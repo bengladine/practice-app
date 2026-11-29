@@ -1,9 +1,9 @@
 {
-  "id": "/gitaar/",
+  "id": "./",
   "name": "Gitaar oefenen",
   "short_name": "Gitaar",
-  "start_url": "/gitaar/",
-  "scope": "/gitaar/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f2ee",
   "theme_color": "#2b7a78",

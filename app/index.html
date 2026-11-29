@@ -247,10 +247,10 @@ async function __repair() {
   try {
     if (indexedDB.databases) { var dbs = await indexedDB.databases(); dbs.forEach(function (d) { if (/firestore/i.test(d.name || "")) indexedDB.deleteDatabase(d.name); }); }
     if (window.caches) { var ks = await caches.keys(); await Promise.all(ks.filter(function (k) { return /^gitaar/.test(k); }).map(function (k) { return caches.delete(k); })); }
-    if (navigator.serviceWorker) { var regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(function (r) { return /\/gitaar\//.test(r.scope); }).map(function (r) { return r.unregister(); })); }
+    if (navigator.serviceWorker) { var regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.filter(function (r) { return r.scope === new URL("./", location.href).href; }).map(function (r) { return r.unregister(); })); }
   } catch (e) {}
 }
-// drumhof.com/gitaar/?reset = repair right away, then open the page normally
+// ?reset = repair right away, then open the page normally
 if (/[?&]reset\b/.test(location.search)) {
   document.getElementById("app").innerHTML = '<p class="sub">Herstellen…</p>';
   window.__booted = true;
@@ -278,7 +278,7 @@ window.addEventListener("unhandledrejection", function (e) { __showStuck("Fout: 
 </script>
 
 <script type="module">
-import { firebaseConfig } from "../huiswerk/firebase-config.js";
+import { firebaseConfig } from "./firebase-config.js";
 const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
 const app = document.getElementById("app");
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -596,7 +596,7 @@ async function shareScreen() {
   const { F, db } = store;
   const linkBox = el("div"), list = el("div");
   const input = el("input", { type: "email", placeholder: "naam@gmail.com" });
-  const linkFor = code => location.origin + "/gitaar/?invite=" + code;
+  const linkFor = code => new URL("./?invite=" + code, location.href).href;
   const send = async url => {
     const msg = "Probeer mijn gitaar-oefenapp: " + url + " – log in met je Google-account, dan krijg je je eigen versie.";
     if (navigator.share) { try { await navigator.share({ title: "Gitaar oefenen", text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }

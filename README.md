@@ -5,7 +5,8 @@
 A practice app for any instrument that every user can shape into their own tool: ready-made modules, a builder to
 combine them, and a request flow where a Claude agent builds what's missing (after approval).
 
-- `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Still the
-  live version at drumhof.com/gitaar; this copy doesn't run standalone yet (it imports `../huiswerk/firebase-config.js`).
+- `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Runs on its own
+  from any folder (`index.html` at the root redirects to it). Still uses the drumhof Firebase project, so the same
+  Google account sees the same songs. drumhof.com/gitaar is unchanged and stays the live version for now.
 - `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.
