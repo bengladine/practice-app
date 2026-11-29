@@ -1,3 +1,4 @@
+import { APP_ICON, APP_NAME } from "../core/brand.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
 import { videoBlock } from "../core/media.js";
@@ -91,7 +92,7 @@ function itemRow(s) {
 function listScreen() {
   app.className = "";
   put(app, el("div", { class: "top" },
-    el("h1", { class: "grow" }, "🎸 Gitaar"),
+    el("h1", { class: "grow" }, APP_ICON + " " + APP_NAME),
     installButton(),
     isOwner() && !needsRules ? el("button", { class: "small", title: "Delen", onclick: shareScreen }, "👥") : null,
     el("button", { class: "primary", onclick: () => songForm(null) }, "+ Toevoegen")));

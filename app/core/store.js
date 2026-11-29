@@ -1,6 +1,7 @@
 import { firebaseConfig } from "../firebase-config.js";
 import { exampleSong } from "../main.js";
 import { overlay } from "../screens/forms.js";
+import { APP_NAME } from "./brand.js";
 import { el, toast } from "./dom.js";
 import { meta, reload, songs } from "./state.js";
 
@@ -198,8 +199,8 @@ async function shareScreen() {
   const input = el("input", { type: "email", placeholder: "naam@gmail.com" });
   const linkFor = code => new URL("./?invite=" + code, location.href).href;
   const send = async url => {
-    const msg = "Probeer mijn gitaar-oefenapp: " + url + " – log in met je Google-account, dan krijg je je eigen versie.";
-    if (navigator.share) { try { await navigator.share({ title: "Gitaar oefenen", text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const msg = "Probeer mijn oefenapp (" + APP_NAME + "): " + url + " – log in met je Google-account, dan krijg je je eigen versie.";
+    if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
   };
   const newLink = async (old) => {

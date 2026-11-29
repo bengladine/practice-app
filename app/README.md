@@ -73,6 +73,11 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   offline; Firestore uses persistentLocalCache so songs and PDFs opened before also work without internet.
 - `?demo`: try it without signing in; everything stays in that browser.
 
+## Name
+Working name "🎵 Oefenen" (the app does guitar and drums now). It is set in one place, `core/brand.js`, plus
+`index.html` and `manifest.webmanifest`. Storage keys, Firestore folders (`gitaar/<uid>`) and invite links keep
+"gitaar", so nothing existing breaks. The icons in `img/` are still the guitar.
+
 ## Files
 - `index.html`: the page shell and the safety-net script (shows "Laden lukt niet" + repair if nothing loads in 12 s).
 - `app.css`: all styles.

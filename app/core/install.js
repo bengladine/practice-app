@@ -1,5 +1,6 @@
 import { current, route } from "../router.js";
 import { overlay } from "../screens/forms.js";
+import { APP_ICON } from "./brand.js";
 import { DEMO, el, toast } from "./dom.js";
 
 // ================= install as app =================
@@ -8,7 +9,7 @@ let installPrompt = null;
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; if (current.screen === "list") route(); });
-window.addEventListener("appinstalled", () => { installPrompt = null; toast("Geïnstalleerd 🎸"); if (current.screen === "list") route(); });
+window.addEventListener("appinstalled", () => { installPrompt = null; toast("Geïnstalleerd " + APP_ICON); if (current.screen === "list") route(); });
 function installButton() {
   if (standalone() || (!installPrompt && !isIOS)) return null;
   return el("button", { class: "small", title: "Op je beginscherm zetten", onclick: async () => {

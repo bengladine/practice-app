@@ -1,3 +1,4 @@
+import { APP_TITLE } from "./core/brand.js";
 import { app, el } from "./core/dom.js";
 import { keepAwake, stopMetronome } from "./core/metronome.js";
 import { songs } from "./core/state.js";
@@ -59,7 +60,7 @@ function route() {
     return;
   }
   keepAwake(false);
-  document.title = "Gitaar oefenen";
+  document.title = APP_TITLE;
   current = { screen: "list" };
   listScreen();
   if (prev === "oefen") window.scrollTo(0, listScroll.y);

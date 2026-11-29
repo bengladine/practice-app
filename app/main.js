@@ -1,3 +1,4 @@
+import { APP_ICON, APP_NAME } from "./core/brand.js";
 import { DEMO, app, el, put, toast } from "./core/dom.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
@@ -6,7 +7,7 @@ import { firebaseConfig } from "./firebase-config.js";
 // ================= sign-in / boot =================
 let needsRules = false;
 const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
-function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, "🎸 Gitaar")), kids); }
+function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
 setSongs(null);
 
 (async function boot() {
