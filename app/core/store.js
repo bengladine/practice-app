@@ -1,9 +1,9 @@
-import { el, toast } from "./dom.js";
-import { meta, reload, songs } from "./state.js";
+import { firebaseConfig } from "../firebase-config.js";
 import { exampleSong } from "../main.js";
 import { overlay } from "../screens/forms.js";
+import { el, toast } from "./dom.js";
+import { meta, reload, songs } from "./state.js";
 
-import { firebaseConfig } from "../firebase-config.js";
 const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
 // ================= storage =================
 // Firebase: private/_gitaar (streak days), private/_gitaar/songs/<id>,
@@ -295,4 +295,4 @@ async function fileBytes(fid) {
 export function setStore(v) { return (store = v); }
 export function setUser(v) { return (user = v); }
 
-export { CHUNK, FB, LEGACY, OWNER, RULES_BLOCK, demoStore, fileBytes, fileCache, firebaseConfig, firebaseStore, idb, idbDo, inviteCode, migrateLegacy, randomCode, readB64, rulesCard, shareScreen, shrinkImage, store, user };
+export { CHUNK, FB, LEGACY, OWNER, RULES_BLOCK, demoStore, fileBytes, fileCache, firebaseStore, idb, idbDo, inviteCode, migrateLegacy, randomCode, readB64, rulesCard, shareScreen, shrinkImage, store, user };

@@ -1,6 +1,7 @@
 import { DEMO, app, el, put, toast } from "./core/dom.js";
 import { reload, setSongs } from "./core/state.js";
-import { OWNER, demoStore, firebaseConfig, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
+import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
+import { firebaseConfig } from "./firebase-config.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;

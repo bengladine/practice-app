@@ -5,6 +5,8 @@ import { startMic, stopMic } from "../guitar/mic.js";
 import { fretboard } from "../guitar/neck.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { OPEN, STR, mod12, noteName, pcOf } from "../guitar/theory.js";
+import { field } from "../screens/forms.js";
+import { sel } from "./index.js";
 
 // ---- note games on the neck ----
 const NATURALS = ["C", "D", "E", "F", "G", "A", "B"];
@@ -205,4 +207,54 @@ function notenCards(item, sec) {
            tick: t => "Gelukt binnen " + t + " s" };
 }
 
-export { ALL_NAMES, NATURALS, notenCards, pick };
+// ================= module: note finder =================
+const noteFinderModule = {
+  id: "note-finder", kind: "noten",
+  addLabel: "🎯 Noten op de hals", formName: "noten op de hals", emptyMessage: "Kies een toonladder",
+  icon: "🎯", kicker: () => "Noten op de hals", unit: "s",
+  defaultTempos: s => s.mode === "flits" ? [5, 3, 2] : [60, 40, 25],
+  title: d => (d.mode === "flits" ? (d.prompt === "geluid" ? "Noten op gehoor · " : "Flitsnoot · ") + ((d.strings || []).length && d.strings.length < 6 ? (d.strings.length === 1 ? STR[d.strings[0]] + "-snaar" : "snaren " + d.strings.slice().sort().map(x => STR[x]).join(" ")) : "alle snaren")
+      : (d.note && d.note !== "random" ? "Alle " + d.note + "'s vinden" : "Willekeurige noot vinden")),
+  practice: (item, sec) => notenCards(item, sec),
+  preview: item => el("p", { class: "hint", style: "margin:0" }, item.mode === "flits" ? "Elke paar seconden een noot, jij speelt hem." : "Tik zo snel mogelijk alle plaatsen aan."),
+  form(s, preview) {
+    let read;
+    const content = [];
+    let mode = s.mode || "zoeken";
+    const note = sel([["random", "Elke ronde een andere"]].concat(ALL_NAMES.map(n => [n, n])), s.note || "F#");
+    const frets = sel([["5", "tot fret 5"], ["12", "tot fret 12"], ["15", "tot fret 15"]], String(s.frets || 12));
+    const all = el("input", { type: "checkbox", checked: !!s.all });
+    const withStr = el("input", { type: "checkbox", checked: s.withString !== false });
+    let strs = (s.strings && s.strings.length ? s.strings : [0, 1, 2, 3, 4, 5]).slice();
+    const strBox = el("div", { class: "chips", style: "margin:4px 0 0" });
+    const drawStr = () => { strBox.textContent = ""; [0, 1, 2, 3, 4, 5].forEach(i => strBox.append(el("button", { type: "button", class: "small" + (strs.includes(i) ? " on" : ""),
+      onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, STR[i]))); };
+    drawStr();
+    const zoekPanel = el("div", null, el("div", { class: "grid2" }, field("Noot", note), field("Hals", frets)),
+      el("p", { class: "hint" }, "Je krijgt een lege hals en tikt alle plaatsen van die noot aan. De tijd-trap (bv. 60 → 40 → 25 s) vinkt zichzelf af als je het binnen de tijd haalt."));
+    const frets2 = sel([["5", "tot fret 5"], ["12", "tot fret 12"], ["15", "tot fret 15"]], String(s.frets || 12));
+    const promptSel = sel([["naam", "Ik zie de naam (bv. F#)"], ["beide", "Ik zie én hoor de noot"], ["geluid", "Ik hoor hem alleen (op gehoor)"]], s.prompt || "naam");
+    const flitsPanel = el("div", null,
+      field("Hoe krijg je de noot?", promptSel),
+      el("label", { class: "field" }, "Snaren", strBox),
+      el("label", { class: "check", style: "margin:6px 0" }, withStr, "Zeg ook op welke snaar (bv. ‘F# op de A-snaar’)"),
+      el("label", { class: "check", style: "margin:6px 0 12px" }, all, "Ook noten met # en b (anders alleen C D E F G A B)"),
+      field("Hals", frets2),
+      el("p", { class: "hint" }, "Elke paar seconden krijg je een noot. Speel hem op je gitaar; pas daarna zie je waar hij ligt. In het oefenscherm kan je 🎤 aanzetten: dan hoort je gsm of je de juiste noot speelt."));
+    const segZ = el("button", { type: "button" }, "🔍 Zoek ze allemaal"), segF = el("button", { type: "button" }, "⚡ Flitsnoot");
+    const setMode = m => { mode = m; segZ.classList.toggle("on", m === "zoeken"); segF.classList.toggle("on", m === "flits");
+      zoekPanel.style.display = m === "zoeken" ? "" : "none"; flitsPanel.style.display = m === "flits" ? "" : "none"; };
+    segZ.onclick = () => setMode("zoeken"); segF.onclick = () => setMode("flits");
+    setMode(mode);
+    content.push(el("div", { class: "seg" }, segZ, segF), zoekPanel, flitsPanel);
+    read = () => mode === "zoeken" ? { mode, note: note.value, frets: +frets.value }
+      : { mode, strings: strs.slice().sort(), withString: withStr.checked, all: all.checked, frets: +frets2.value, prompt: promptSel.value };
+    return { content, read };
+  },
+  // switching between "zoeken" and "flits" changes what the tempo/time ladder means: start it over
+  onEdit(old, data) {
+    if (old.mode !== data.mode) data.sections = { main: Object.assign({}, secState(old, "main"), { tempos: null, ticks: [] }) };
+  }
+};
+
+export { ALL_NAMES, NATURALS, noteFinderModule, notenCards, pick };

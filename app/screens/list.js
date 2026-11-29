@@ -3,10 +3,10 @@ import { installButton } from "../core/install.js";
 import { videoBlock } from "../core/media.js";
 import { kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
-import { drillForm, drillView, isDrill } from "../modules/index.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
 import { partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";
+import { MODULES, drillForm, drillView, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { songForm } from "./forms.js";
 
@@ -72,7 +72,7 @@ function itemRow(s) {
   const pins = parts.filter(p => secState(s, p.key).pin).length;
   const d = el("details", { class: "song", open: openSongs.has(s.id) },
     el("summary", null,
-      el("span", { class: "mark" }, done && done === parts.length ? "✓" : s.kind === "oefening" ? "•" : s.kind === "toonladder" ? "🎼" : s.kind === "akkoorden" ? "♯" : s.kind === "noten" ? "🎯" : "♪"),
+      el("span", { class: "mark" }, done && done === parts.length ? "✓" : s.kind === "oefening" ? "•" : moduleOf(s.kind) ? moduleOf(s.kind).icon : "♪"),
       el("span", null, el("div", { class: "kicker" }, isDrill(s) ? kicker(s) : (s.artist || "")),
         el("div", { style: "font-weight:700" }, s.title)),
       el("span", { class: "sum-right" }, pins ? el("div", { class: "chip pin" }, "📌 " + pins) : null,
@@ -108,7 +108,7 @@ function listScreen() {
       el("span", { class: "grow" },
         el("div", { class: "kicker" }, kicker(s)),
         el("div", { class: "t" }, sec.title),
-        el("div", { class: "p" }, tempos.join(" · ") + (s.kind === "noten" ? " s" : " bpm"),
+        el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
       el("span", { class: "go" }, "›")));
   });
@@ -117,9 +117,7 @@ function listScreen() {
   const drills = songs.filter(isDrill);
   app.append(el("p", { class: "label" }, "Toonladders, akkoorden & noten"));
   app.append(el("div", { class: "row", style: "margin:0 0 10px" },
-    el("button", { onclick: () => drillForm("toonladder") }, "🎼 Toonladder oefenen"),
-    el("button", { onclick: () => drillForm("akkoorden") }, "♯ Akkoorden"),
-    el("button", { onclick: () => drillForm("noten") }, "🎯 Noten op de hals")));
+    MODULES.map(m => el("button", { onclick: () => drillForm(m.kind) }, m.addLabel))));
   // pinned ones are already under "Nu oefenen"; here only the others (paused or learned), to pick up again
   const resting = drills.filter(s => !secState(s, "main").pin);
   if (resting.length) {
@@ -136,6 +134,5 @@ function listScreen() {
   songsL.forEach(s => app.append(itemRow(s)));
   if (exL.length) { app.append(el("p", { class: "label" }, "Oefeningen")); exL.forEach(s => app.append(itemRow(s))); }
 }
-
 
 export { itemRow, listScreen, songView, streakCard };

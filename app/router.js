@@ -53,5 +53,4 @@ function route() {
   if (prev === "oefen") window.scrollTo(0, listScroll.y);
 }
 
-
 export { current, goBack, listScroll, route };

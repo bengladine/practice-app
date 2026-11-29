@@ -1,6 +1,6 @@
-import { DEMO, el, toast } from "./dom.js";
 import { current, route } from "../router.js";
 import { overlay } from "../screens/forms.js";
+import { DEMO, el, toast } from "./dom.js";
 
 // ================= install as app =================
 // Chrome/Edge/Android: the browser's own install prompt. iPhone/iPad: no prompt exists, so show the steps.
@@ -23,6 +23,5 @@ function installButton() {
   } }, "📲 App");
 }
 if ("serviceWorker" in navigator && !DEMO) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw:", e));
-
 
 export { installButton, installPrompt, isIOS, standalone };

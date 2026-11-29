@@ -1,7 +1,7 @@
+import { pageList } from "../guitar/tab.js";
 import { el, mmss, prefs, savePrefs, secs, ytId } from "./dom.js";
 import { stopMetronome } from "./metronome.js";
 import { fileBytes } from "./store.js";
-import { pageList } from "../guitar/tab.js";
 
 // ================= pdf.js (loaded on first use) =================
 let pdfjsP = null;
@@ -81,6 +81,5 @@ async function showFile(f, slot, pages) {
     await draw();
   }
 }
-
 
 export { filesBlock, pdfjs, pdfjsP, showFile, videoBlock };

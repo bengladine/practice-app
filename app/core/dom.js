@@ -38,5 +38,4 @@ function ytId(url) {
 const prefs = (() => { try { return JSON.parse(localStorage.getItem("gitaar-prefs")) || {}; } catch (e) { return {}; } })();
 const savePrefs = () => { try { localStorage.setItem("gitaar-prefs", JSON.stringify(prefs)); } catch (e) {} };
 
-
 export { DEMO, addDays, app, el, mmss, pad, prefs, put, rid, savePrefs, secs, slug, toast, today, todayKey, ymd, ytId };

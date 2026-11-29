@@ -1,7 +1,8 @@
+import { partsOf } from "../guitar/tab.js";
+import { moduleOf } from "../modules/index.js";
+import { route } from "../router.js";
 import { toast } from "./dom.js";
 import { store } from "./store.js";
-import { partsOf } from "../guitar/tab.js";
-import { route } from "../router.js";
 
 // ================= state =================
 let meta = { days: [] }, songs = [];
@@ -22,13 +23,14 @@ async function setSec(song, key, patch, quiet) {
   catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
 }
 function defaultTempos(song) {
-  if (song.kind === "noten") return song.mode === "flits" ? [5, 3, 2] : [60, 40, 25];
+  const m = moduleOf(song.kind);
+  if (m && m.defaultTempos) return m.defaultTempos(song);
   const b = +song.bpm;
   if (!b) return [60, 80, 100];
   return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])];
 }
 const temposOf = (song, key) => { const st = secState(song, key); return st.tempos && st.tempos.length ? st.tempos : defaultTempos(song); };
-const kicker = s => s.kind === "toonladder" ? "Toonladder" : s.kind === "akkoorden" ? ({ posities: "Akkoorden · posities", schema: "Akkoordenschema" }[s.mode] || "Akkoorden · wisselen") : s.kind === "noten" ? "Noten op de hals" : s.kind === "oefening" ? ["Oefening", s.artist].filter(Boolean).join(" · ") : (s.artist ? s.artist + " – " : "") + s.title;
+const kicker = s => moduleOf(s.kind) ? moduleOf(s.kind).kicker(s) : s.kind === "oefening" ? ["Oefening", s.artist].filter(Boolean).join(" · ") : (s.artist ? s.artist + " – " : "") + s.title;
 const practiceHref = (s, sec) => "#/oefen/" + encodeURIComponent(s.id) + "/" + encodeURIComponent(sec.key);
 function pinnedParts() {
   const out = [];

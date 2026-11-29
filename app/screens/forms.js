@@ -2,9 +2,9 @@ import { el, put, rid, slug, toast } from "../core/dom.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
 import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
-import { isDrill } from "../modules/index.js";
 import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year } from "../guitar/sheets.js";
 import { cleanTab, partsOf } from "../guitar/tab.js";
+import { isDrill, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 
 // ================= forms =================
@@ -286,13 +286,12 @@ function partSettings(song, sec) {
     field("Let op", note),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: () => {
-        const t = tempos.value.split(/[^0-9]+/).map(Number).filter(x => x >= (song.kind === "noten" ? 1 : 20) && x <= 300);
+        const t = tempos.value.split(/[^0-9]+/).map(Number).filter(x => x >= (unitOf(song) === "s" ? 1 : 20) && x <= 300);
         ov.remove();
         setSec(song, sec.key, { tempos: t, start: start.value.trim(), pages: pages.value.trim(), note: note.value.trim(), maat: maat.value,
           ticks: (st.ticks || []).filter(x => t.includes(x)) });
       } }, "Opslaan"),
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
-
 
 export { field, overlay, partSettings, songForm };

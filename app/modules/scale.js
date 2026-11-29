@@ -1,4 +1,10 @@
-import { OPEN, SCALES, STR, mod12, pcOf } from "../guitar/theory.js";
+import { el, prefs, savePrefs } from "../core/dom.js";
+import { startMetronome } from "../core/metronome.js";
+import { fretboard } from "../guitar/neck.js";
+import { click, pluck, startSeq } from "../guitar/sound.js";
+import { IVNAME, OPEN, ROOTS, SCALES, STR, mod12, noteName, pcOf } from "../guitar/theory.js";
+import { field } from "../screens/forms.js";
+import { sel } from "./index.js";
 
 // One position = 2 notes per string (pentatonic/blues: the 5 standard boxes) or 3 per string (7-note scales),
 // starting on scale degree <pos> on the low E string. "oct" = one octave from the root, "hals" = all notes, frets 0-15.
@@ -61,4 +67,76 @@ function scaleTab(notes) {
   return rows.join("\n\n");
 }
 
-export { posLabel, positionOptions, scaleNotes, scaleTab, scaleTitle };
+// ================= module: scale =================
+const scaleModule = {
+  id: "scale", kind: "toonladder",
+  addLabel: "🎼 Toonladder oefenen", formName: "toonladder", emptyMessage: "Kies een toonladder",
+  icon: "🎼", kicker: () => "Toonladder",
+  title: d => scaleTitle(d),
+  // practice screen: fretboard (note names / intervals / none), tab up and down, ▶ plays it in eighths
+  practice(item, sec) {
+  const notes = scaleNotes(item.root, item.type, item.pos);
+  const box = el("div", { class: "fb-wrap" });
+  let fb = null;
+  const labels = { noot: "Noten", interval: "Intervallen", geen: "Geen namen" };
+  const lblBtn = el("button", { class: "small" });
+  const draw = () => {
+    fb = fretboard(item, notes, prefs.fbLabel || "noot");
+    box.textContent = ""; box.append(fb.svg);
+    lblBtn.textContent = "🏷 " + labels[prefs.fbLabel || "noot"];
+  };
+  lblBtn.onclick = () => { const k = Object.keys(labels); prefs.fbLabel = k[(k.indexOf(prefs.fbLabel || "noot") + 1) % k.length]; savePrefs(); draw(); };
+  draw();
+  const iv = SCALES[item.type].iv.concat(SCALES[item.type].blue != null ? [SCALES[item.type].blue] : []).sort((a, b) => a - b);
+  const cards = [
+    el("section", { class: "card" },
+      el("div", { class: "row", style: "margin:0;justify-content:space-between" }, el("span", { class: "label", style: "margin:0" }, "Hals"), lblBtn),
+      box,
+      el("p", { class: "hint", style: "margin-top:8px" },
+        "Noten: " + iv.map(d => noteName(item.root, item.type, pcOf(item.root) + d) + " (" + IVNAME[d] + ")").join(" · ") +
+        ". Rood = grondtoon" + (SCALES[item.type].blue != null ? ", groen = blue note" : "") + ".")),
+    item.pos !== "hals" ? el("section", { class: "card" }, el("p", { class: "label" }, "Tab · op en neer"), el("pre", { class: "tab" }, scaleTab(notes))) : null
+  ];
+  const seq = notes.length > 1 ? notes.concat(notes.slice(1, -1).reverse()) : notes;
+  const play = (t, btn) => {
+    if (item.pos === "hals") { startMetronome(t, () => btn.classList.remove("on")); btn.classList.add("on"); return; }
+    startSeq(t, 2, (i, time, later) => {
+      const n = seq[i % seq.length];
+      pluck(time, n.p, .45, 60 / t * .9);
+      if (i % 2 === 0) click(time, i % 8 === 0);
+      later(time, () => fb && fb.hit(n));
+    }, () => { btn.classList.remove("on"); fb && fb.hit(null); });
+    btn.classList.add("on");
+  };
+  return { cards, play, playLabel: item.pos === "hals" ? "🥁" : "▶",
+           hint: item.pos === "hals" ? "🥁 = metronoom" : "▶ = speelt de toonladder op en neer (achtsten)" };
+  },
+  preview: item => fretboard(item, scaleNotes(item.root, item.type, item.pos), "noot").svg,
+  form(s, preview) {
+    let read;
+    const content = [];
+    const root = sel(ROOTS.map(r => [r, r]), s.root || "A");
+    const type = sel(Object.entries(SCALES).map(([k, v]) => [k, v.name]), s.type || "pentmin");
+    const pos = el("select");
+    const fillPos = keep => {
+      const v = keep ? pos.value : (pos.value || s.pos || "1");
+      pos.textContent = "";
+      positionOptions(root.value, type.value).forEach(([k, t]) => pos.append(el("option", { value: k, selected: k === v }, t)));
+      if (!pos.value) pos.value = "1";
+    };
+    const draw = () => {
+      const d = { root: root.value, type: type.value, pos: pos.value };
+      preview.textContent = ""; preview.append(fretboard(d, scaleNotes(d.root, d.type, d.pos), "noot").svg);
+    };
+    root.onchange = type.onchange = () => { fillPos(true); draw(); };
+    pos.onchange = draw;
+    pos.value = s.pos || "1"; fillPos(false); if (s.pos) pos.value = s.pos; draw();
+    content.push(el("div", { class: "grid3" }, field("Grondtoon", root), field("Toonladder", type), field("Positie", pos)), preview,
+      el("p", { class: "hint" }, "Positie 1 begint op de grondtoon op de lage E-snaar; de andere posities schuiven telkens één noot op. " +
+        "Pentatonisch = 2 noten per snaar (de 5 bekende ‘boxen’), 7-tonig = 3 noten per snaar."));
+    read = () => ({ root: root.value, type: type.value, pos: pos.value });
+    return { content, read };
+  }
+};
+
+export { posLabel, positionOptions, scaleModule, scaleNotes, scaleTab, scaleTitle };

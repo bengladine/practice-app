@@ -2,11 +2,11 @@ import { el, prefs, rid, savePrefs, slug, toast } from "../core/dom.js";
 import { meterOf } from "../core/metronome.js";
 import { openSongs, reload, songs } from "../core/state.js";
 import { store } from "../core/store.js";
-import { NOTES_F, NOTES_S, mod12, pcOf } from "./theory.js";
-import { chordCell } from "./neck.js";
-import { chordOf, shapeFor } from "./chords.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
+import { chordOf, shapeFor } from "./chords.js";
+import { chordCell } from "./neck.js";
+import { NOTES_F, NOTES_S, mod12, pcOf } from "./theory.js";
 
 // ================= chord sheets (chords above lyrics), transposing, lyrics =================
 // A sheet line like "A[G]mazing grace, how [C]sweet the [G]sound" (ChordPro style) is shown as
@@ -581,6 +581,5 @@ function pdLibrary(tabName) {
     el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
   show(tabName === "pd" ? "p" : "k");
 }
-
 
 export { CHORD_RE, PD_SONGS, SONGBOOK, addSongbook, albumTracks, art, artistAlbums, cleanTrack, deezerBpm, fetchJSON, findLyricsFor, findSongsterr, firstChordOf, guessKey, hasInlineChords, isChordName, itunes, jsonp, jsonpN, keyIsFlat, keyLabel, lookupLyrics, lyricsCard, normKey, pdLibrary, renderSheet, searchArtists, searchSongs, setSheetKey, shapeForName, sheetChords, sheetFlat, sheetText, sheetTools, songSemis, songbookMatch, songbookTab, songsterrSearch, soundingKey, suggestBox, tabChords, tabFacts, tabLinks, transposeChord, ugSearch, year, ytSearch };

@@ -1,6 +1,6 @@
+import { current } from "../router.js";
 import { el } from "./dom.js";
 import { secState } from "./state.js";
-import { current } from "../router.js";
 
 // ================= metronome =================
 let audio = null, metro = null;

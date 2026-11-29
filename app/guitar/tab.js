@@ -1,4 +1,5 @@
 import { slug } from "../core/dom.js";
+import { isDrill } from "../modules/index.js";
 import { isChordName } from "./sheets.js";
 
 // ================= tab → parts =================
@@ -65,7 +66,7 @@ function parseSections(tab) {
 }
 // Parts of an item. Only a PDF/photo and no tab text? Then the whole thing is one part.
 function partsOf(item) {
-  if (item.kind === "toonladder" || item.kind === "akkoorden" || item.kind === "noten") return [{ key: "main", title: item.title, text: "" }];
+  if (isDrill(item)) return [{ key: "main", title: item.title, text: "" }];
   const p = parseSections(item.tab);
   if (!p.length && (item.files || []).length) {
     return [{ key: "geheel", title: item.kind === "oefening" ? "Heel de oefening" : "Heel het liedje", text: "" }];
@@ -84,6 +85,5 @@ function pageList(str, max) {
   });
   return out.length ? out : Array.from({ length: max }, (_, i) => i + 1);
 }
-
 
 export { cleanTab, pageList, parseSections, partsOf, unwrapTab };
