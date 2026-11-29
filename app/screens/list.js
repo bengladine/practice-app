@@ -76,8 +76,8 @@ function itemRow(s) {
   const d = el("details", { class: "song", open: openSongs.has(s.id) },
     el("summary", null,
       el("span", { class: "mark" }, done && done === parts.length ? "✓" : s.kind === "oefening" ? "•" : moduleOf(s.kind) ? moduleOf(s.kind).icon : "♪"),
-      el("span", null, el("div", { class: "kicker" }, isDrill(s) ? kicker(s) : (s.artist || "")),
-        el("div", { style: "font-weight:700" }, s.title)),
+      el("span", null, el("div", { class: "kicker", "data-notr": !isDrill(s) }, isDrill(s) ? kicker(s) : (s.artist || "")),
+        el("div", { style: "font-weight:700", "data-notr": !isDrill(s) }, s.title)),
       el("span", { class: "sum-right" }, pins ? el("div", { class: "chip pin" }, "📌 " + pins) : null,
         parts.length > 1 ? el("div", null, done + "/" + parts.length + " kan ik") : null)));
   const view = () => isDrill(s) ? drillView(s) : songView(s);
@@ -112,8 +112,8 @@ function listScreen() {
     const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
     app.append(el("a", { class: "prow", href: practiceHref(s, sec) },
       el("span", { class: "grow" },
-        el("div", { class: "kicker" }, kicker(s)),
-        el("div", { class: "t" }, sec.title),
+        el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
+        el("div", { class: "t", "data-notr": !isDrill(s) }, sec.title),
         el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
       el("span", { class: "go" }, "›")));

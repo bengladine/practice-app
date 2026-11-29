@@ -97,6 +97,15 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   drags) as one bar of snare + sticking, or your own sticking (">RLRR >LRLL", repeated to fill 8ths/triplets/16ths).
   Shown as a big sticking (accents, flam/drag grace notes) and as a Drumsheet link (`Stickings=`), embedded like a
   groove. Option: bass drum on every beat. `bpm` = target tempo, ladder 60/80/100%.
+- **Language** (`core/i18n.js`, `core/i18n-en.js`): the app is written in Dutch; English is a layer on top that
+  translates what's on screen with one dictionary (Dutch → English). Numbers don't need their own entries ("Lukt op
+  80" = "Lukt op {#}"); `EN_RULES` handle texts with your own content in them ("Hierna: <step> · 5 min"); texts made
+  of parts (" · ", " – ", " → ") or sentences are translated piece by piece; a leading note name or emoji stays.
+  Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
+  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`); not set = the browser's (Dutch → nl,
+  anything else → en). confirm()/alert() and the browser-tab title are translated too.
+  **New text in the code?** Add its English to `core/i18n-en.js`. In a test, `window.__i18nMissing` lists what is
+  shown in English mode but not in the dictionary.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).

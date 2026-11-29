@@ -1,9 +1,11 @@
 import { APP_TITLE } from "./core/brand.js";
 import { app, el } from "./core/dom.js";
+import { setRawTitle } from "./core/i18n.js";
 import { keepAwake, stopMetronome } from "./core/metronome.js";
 import { songs } from "./core/state.js";
 import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
+import { isDrill } from "./modules/index.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
@@ -53,7 +55,7 @@ function route() {
     if (s && sec) {
       if (prev !== "oefen" || current.id !== s.id + "/" + sec.key) window.scrollTo(0, 0);
       current = { screen: "oefen", id: s.id + "/" + sec.key };
-      document.title = sec.title + " – " + s.title;
+      if (isDrill(s)) document.title = sec.title + " – " + s.title; else setRawTitle(sec.title + " – " + s.title);   // your own names: not translated
       return practiceScreen(s, sec);
     }
     app.append(el("p", { class: "error" }, "Dit stuk bestaat niet meer. ", el("a", { href: "#/" }, "Naar de lijst")));

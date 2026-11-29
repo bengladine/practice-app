@@ -25,7 +25,7 @@ function practiceScreen(song, sec, opts = {}) {
 
   const head = el("div", { class: "top" },
     el("button", { class: "back small", onclick: goBack }, "← Terug"),
-    el("div", { class: "grow" }, el("div", { class: "kicker" }, kicker(song)), el("div", { class: "ttl" }, sec.title)),
+    el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", "data-notr": !isDrill(song) }, sec.title)),
     drill ? el("button", { class: "small", onclick: () => drillForm(song.kind, song) }, "✏️") : null);
 
   const intro = el("section", { class: "card" });

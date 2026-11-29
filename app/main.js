@@ -1,5 +1,6 @@
 import { APP_ICON, APP_NAME } from "./core/brand.js";
 import { DEMO, app, el, put, toast } from "./core/dom.js";
+import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -9,6 +10,7 @@ let needsRules = false;
 const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
 function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
 setSongs(null);
+startI18n();
 
 (async function boot() {
   if (/[?&]reset\b/.test(location.search)) return;   // the safety-net script is repairing
@@ -52,10 +54,11 @@ setSongs(null);
 })();
 
 // ================= demo song =================
-// An original exercise (not a real song), so the demo has something to click.
-function exampleSong() { return {
-  kind: "liedje", artist: "Voorbeeld", title: "Powerchord-rock (oefenliedje)", tuning: "Standaard", capo: 0, bpm: 120,
-  notes: "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’.",
+// An original exercise (not a real song), so the demo has something to click. Made in the visitor's language:
+// it's stored like your own songs, and those aren't translated afterwards.
+function exampleSong() { const en = lang() === "en"; return {
+  kind: "liedje", artist: en ? "Example" : "Voorbeeld", title: en ? "Power-chord rock (practice song)" : "Powerchord-rock (oefenliedje)", tuning: "Standaard", capo: 0, bpm: 120,
+  notes: en ? "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’." : "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’.",
   ug: "", video: "", files: [], created: 1, updated: 1,
   tab: [
     "[Intro]",

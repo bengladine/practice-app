@@ -1,4 +1,5 @@
 import { el, put, rid, slug, toast } from "../core/dom.js";
+import { tr } from "../core/i18n.js";
 import { INSTRUMENTS, instrumentOf, myInstruments, newItemInstrument } from "../core/instruments.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";

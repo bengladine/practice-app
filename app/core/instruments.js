@@ -2,6 +2,7 @@ import { moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { el, prefs, savePrefs, toast } from "./dom.js";
+import { LANGS, lang, setLang } from "./i18n.js";
 import { meta, songs } from "./state.js";
 import { store } from "./store.js";
 
@@ -76,11 +77,14 @@ function instrumentTabs() {
 
 function settingsForm() {
   let picked = myInstruments();
+  const langSel = el("select", { "data-notr": "" });
+  Object.entries(LANGS).forEach(([k, v]) => langSel.append(el("option", { value: k, selected: k === lang() }, v)));
   const ov = overlay("Instellingen",
     el("label", { class: "field" }, "Wat speel je?", instrumentPicker(picked, x => { picked = x; })),
     el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
+    el("label", { class: "field" }, "Taal", langSel),
     el("div", { class: "row" },
-      el("button", { class: "primary", onclick: () => { ov.remove(); setInstruments(picked); } }, "Opslaan"),
+      el("button", { class: "primary", onclick: () => { ov.remove(); if (langSel.value !== lang()) { setLang(langSel.value); return; } setInstruments(picked); } }, "Opslaan"),
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
