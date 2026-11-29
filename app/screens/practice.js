@@ -3,6 +3,7 @@ import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
 import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
+import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { partSettings } from "./forms.js";
@@ -12,7 +13,8 @@ function practiceScreen(song, sec) {
   const st = secState(song, sec.key);
   const tempos = temposOf(song, sec.key);
   const ticks = st.ticks || [];
-  const chips = [song.tuning, song.capo ? "Capo " + song.capo : null, !hasInlineChords(song.tab) || !songSemis(song) ? keyLabel(song.key, song.capo) : null,
+  // a drill stores the tuning key ("dropd"): show its name, and nothing for standard
+  const chips = [isDrill(song) ? (tuningSuffix(song) ? tuningOf(song).name : null) : song.tuning, song.capo ? "Capo " + song.capo : null, !hasInlineChords(song.tab) || !songSemis(song) ? keyLabel(song.key, song.capo) : null,
                  maatOf(song, sec.key) !== "4/4" ? maatOf(song, sec.key) + "-maat" : null].filter(Boolean);
   const drill = isDrill(song) ? drillCards(song, sec) : null;
   // ← / → only between pinned parts of this same song (not to other songs or exercises)

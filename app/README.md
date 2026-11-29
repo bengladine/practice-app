@@ -80,8 +80,18 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
 - `core/`: not guitar-specific. `dom.js` (el/put/toast, dates, prefs), `store.js` (Firebase + demo store, sharing,
   files in chunks), `state.js` (loaded songs + meta, section progress, tempos), `metronome.js` (metronome, visual
   metronome, wake lock), `media.js` (pdf.js, video, PDF/photo blocks), `install.js` (install as app).
-- `guitar/`: `tab.js` (tab → parts), `drills.js` (scales, chords, note games, fretboard, guitar sound),
-  `sheets.js` (chord sheets, transposing, lyrics, song search, songbook).
+- `guitar/`: shared guitar parts. `theory.js` (note names, scales, tunings: `TUNINGS`, `tuningOf`), `chords.js`
+  (chord list, CAGED/triads, progressions), `neck.js` (fretboard SVG, chord diagrams), `sound.js` (Karplus-Strong
+  pluck, strum, click, step sequencer), `mic.js` (YIN pitch detection), `tab.js` (tab → parts), `sheets.js` (chord
+  sheets, transposing, lyrics, song search, songbook).
+- `modules/`: one file per kind of practice item: `scale.js` (toonladder), `chords.js` (akkoorden),
+  `note-finder.js` (noten). `index.js` lists them (`MODULES`) and does the shared parts: list row, form overlay,
+  save/delete. The interface is described at the top of `index.js`. Adding a module = a new file + one line in
+  `MODULES`; nothing else in the app mentions the kinds.
+- **Tuning** (scales and note games): field `tuning` = a key of `TUNINGS` (standaard, dropd, halfdown, dropc,
+  openg, opend, dadgad); empty = standard. Fretboard, tab, string names and the notes follow it, and the title
+  gets " · Drop D". `tuningOf` also reads a song's free text ("Drop D"). Chords stay standard: their shapes are
+  standard-tuning shapes.
 - `screens/`: `list.js`, `practice.js`, `forms.js`.
 - Plain ES modules, no build step. A top-level variable that another file changes has a setter in the file that owns
   it (`setStore`, `setUser`, `setSongs`, `setMeta`, `setAudio`, `setMetro`); an imported variable can't be assigned directly.

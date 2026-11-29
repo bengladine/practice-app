@@ -4,7 +4,7 @@ import { secState, setSec, temposOf } from "../core/state.js";
 import { startMic, stopMic } from "../guitar/mic.js";
 import { fretboard } from "../guitar/neck.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
-import { OPEN, STR, mod12, noteName, pcOf } from "../guitar/theory.js";
+import { TUNINGS, mod12, noteName, pcOf, tuningKey, tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 
@@ -14,11 +14,12 @@ const ALL_NAMES = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function notenCards(item, sec) {
   const st = secState(item, sec.key);
+  const T = tuningOf(item);
   const hi = +item.frets || 12;
   const strings = (item.strings && item.strings.length ? item.strings : [0, 1, 2, 3, 4, 5]).slice().sort();
   const board = el("div", { class: "fb-wrap" });
   const newBoard = () => {
-    const fb = fretboard({ root: "C", type: "majeur", pos: "hals", hi, title: "hals" }, [], "geen");
+    const fb = fretboard({ root: "C", type: "majeur", pos: "hals", hi, title: "hals", tuning: item.tuning }, [], "geen");
     board.textContent = ""; board.append(fb.svg); return fb;
   };
   let fb = newBoard();
@@ -27,7 +28,7 @@ function notenCards(item, sec) {
   const status = el("div", { class: "row", style: "margin:6px 0 0" });
   const where = (pc, onStr) => {
     const out = [];
-    (onStr || [0, 1, 2, 3, 4, 5]).forEach(s => { for (let f = 0; f <= hi; f++) if (mod12(OPEN[s] + f) === pc) out.push({ s, f, p: OPEN[s] + f }); });
+    (onStr || [0, 1, 2, 3, 4, 5]).forEach(s => { for (let f = 0; f <= hi; f++) if (mod12(T.open[s] + f) === pc) out.push({ s, f, p: T.open[s] + f }); });
     return out;
   };
 
@@ -78,7 +79,7 @@ function notenCards(item, sec) {
       game.revealed = false; game.n++; game.t0 = performance.now(); hold = { pc: -1, n: 0 };
       big.textContent = prompt === "geluid" ? "🔊 ?" : name;
       sub.textContent = (prompt === "geluid" ? "Welke noot is dit? Speel hem na" : "Speel deze noot") +
-        (s != null ? " op de " + STR[s] + "-snaar" : strings.length < 6 ? " op " + strings.map(x => STR[x]).join(", ") : "") + ".";
+        (s != null ? " op de " + T.names[s] + "-snaar" : strings.length < 6 ? " op " + strings.map(x => T.names[x]).join(", ") : "") + ".";
       again.style.display = prompt === "naam" ? "none" : "";
       game.ignoreUntil = performance.now() + 250;
       if (prompt !== "naam") { ensureAudio(); pluck(audio.currentTime + .05, spot.p, .45, 1.2); game.ignoreUntil = performance.now() + 1400; }
@@ -163,7 +164,7 @@ function notenCards(item, sec) {
   }
   function tap(z) {
     if (!round || round.done) return;
-    const p = OPEN[z.s] + z.f, key = z.s + ":" + z.f;
+    const p = T.open[z.s] + z.f, key = z.s + ":" + z.f;
     ensureAudio(); pluck(audio.currentTime + .01, p, .4, 1);
     if (mod12(p) === round.pc) {
       if (round.found.has(key)) return;
@@ -213,8 +214,8 @@ const noteFinderModule = {
   addLabel: "🎯 Noten op de hals", formName: "noten op de hals", emptyMessage: "Kies een toonladder",
   icon: "🎯", kicker: () => "Noten op de hals", unit: "s",
   defaultTempos: s => s.mode === "flits" ? [5, 3, 2] : [60, 40, 25],
-  title: d => (d.mode === "flits" ? (d.prompt === "geluid" ? "Noten op gehoor · " : "Flitsnoot · ") + ((d.strings || []).length && d.strings.length < 6 ? (d.strings.length === 1 ? STR[d.strings[0]] + "-snaar" : "snaren " + d.strings.slice().sort().map(x => STR[x]).join(" ")) : "alle snaren")
-      : (d.note && d.note !== "random" ? "Alle " + d.note + "'s vinden" : "Willekeurige noot vinden")),
+  title: d => (d.mode === "flits" ? (d.prompt === "geluid" ? "Noten op gehoor · " : "Flitsnoot · ") + ((d.strings || []).length && d.strings.length < 6 ? (d.strings.length === 1 ? tuningOf(d).names[d.strings[0]] + "-snaar" : "snaren " + d.strings.slice().sort().map(x => tuningOf(d).names[x]).join(" ")) : "alle snaren")
+      : (d.note && d.note !== "random" ? "Alle " + d.note + "'s vinden" : "Willekeurige noot vinden")) + tuningSuffix(d),
   practice: (item, sec) => notenCards(item, sec),
   preview: item => el("p", { class: "hint", style: "margin:0" }, item.mode === "flits" ? "Elke paar seconden een noot, jij speelt hem." : "Tik zo snel mogelijk alle plaatsen aan."),
   form(s, preview) {
@@ -227,8 +228,10 @@ const noteFinderModule = {
     const withStr = el("input", { type: "checkbox", checked: s.withString !== false });
     let strs = (s.strings && s.strings.length ? s.strings : [0, 1, 2, 3, 4, 5]).slice();
     const strBox = el("div", { class: "chips", style: "margin:4px 0 0" });
+    const tun = sel(Object.entries(TUNINGS).map(([k, v]) => [k, v.name]), tuningKey(s.tuning));
     const drawStr = () => { strBox.textContent = ""; [0, 1, 2, 3, 4, 5].forEach(i => strBox.append(el("button", { type: "button", class: "small" + (strs.includes(i) ? " on" : ""),
-      onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, STR[i]))); };
+      onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, TUNINGS[tun.value].names[i]))); };
+    tun.onchange = drawStr;
     drawStr();
     const zoekPanel = el("div", null, el("div", { class: "grid2" }, field("Noot", note), field("Hals", frets)),
       el("p", { class: "hint" }, "Je krijgt een lege hals en tikt alle plaatsen van die noot aan. De tijd-trap (bv. 60 → 40 → 25 s) vinkt zichzelf af als je het binnen de tijd haalt."));
@@ -246,9 +249,9 @@ const noteFinderModule = {
       zoekPanel.style.display = m === "zoeken" ? "" : "none"; flitsPanel.style.display = m === "flits" ? "" : "none"; };
     segZ.onclick = () => setMode("zoeken"); segF.onclick = () => setMode("flits");
     setMode(mode);
-    content.push(el("div", { class: "seg" }, segZ, segF), zoekPanel, flitsPanel);
-    read = () => mode === "zoeken" ? { mode, note: note.value, frets: +frets.value }
-      : { mode, strings: strs.slice().sort(), withString: withStr.checked, all: all.checked, frets: +frets2.value, prompt: promptSel.value };
+    content.push(el("div", { class: "seg" }, segZ, segF), zoekPanel, flitsPanel, field("Stemming", tun));
+    read = () => Object.assign(mode === "zoeken" ? { mode, note: note.value, frets: +frets.value }
+      : { mode, strings: strs.slice().sort(), withString: withStr.checked, all: all.checked, frets: +frets2.value, prompt: promptSel.value }, { tuning: tun.value });
     return { content, read };
   },
   // switching between "zoeken" and "flits" changes what the tempo/time ladder means: start it over

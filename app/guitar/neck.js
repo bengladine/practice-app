@@ -1,7 +1,7 @@
 import { el } from "../core/dom.js";
 import { audio } from "../core/metronome.js";
 import { ensureAudio, pluck, strum } from "./sound.js";
-import { IVNAME, SCALES, STR, noteName } from "./theory.js";
+import { IVNAME, SCALES, noteName, tuningOf } from "./theory.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 function sv(tag, attrs, ...kids) {
@@ -24,7 +24,7 @@ function fretboard(d, notes, label) {
   for (let f = lo; f <= hi; f++) s.append(sv("line", { x1: x(f), x2: x(f), y1: T, y2: T + 5 * G, class: f === 0 ? "fb-nut" : "fb-fret" }));
   for (let st = 0; st < 6; st++) {
     s.append(sv("line", { x1: L - (lo === 0 ? 26 : 0), x2: x(hi), y1: y(st), y2: y(st), class: "fb-string", "stroke-width": 1 + (5 - st) * .35 }));
-    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, STR[st]));
+    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, tuningOf(d).names[st]));
   }
   for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + 5 * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
   const dots = {};

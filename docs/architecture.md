@@ -57,19 +57,23 @@ bass or ukulele cheap to add later. A real instrument system (what drums or pian
 second instrument is actually built**, based on what it turns out to need, not guessed now.
 
 ### 3. Modules (code, in this repo)
-A module is a folder with one small, fixed interface:
+A module is one file with one small, fixed interface. This is what's built now (`app/modules/index.js`):
 
 ```js
-// modules/scale/index.js
-export default {
-  id: "scale",
-  version: 1,
-  title: { nl: "Toonladder", en: "Scale" },
-  configSchema: { root: "note", scale: ["major", "minor", "pentatonic-minor", "blues", …], position: "int?" },
-  defaults: (instrument) => ({ root: "A", scale: "pentatonic-minor" }),
-  render(container, config, ctx) { … },      // draws the module, returns a cleanup function
+const scaleModule = {
+  id: "scale", kind: "toonladder",              // kind = what's stored in the item
+  addLabel: "🎼 Toonladder oefenen", formName: "toonladder", icon: "🎼", kicker: () => "Toonladder",
+  unit: "bpm",                                  // or "s" when the ladder counts seconds
+  title(config) { … },                          // the item's title
+  practice(item, part) { … },                   // → { cards, play(bpm, button), playLabel, hint }
+  preview(item) { … },                          // shown in the item's row on the list
+  form(item, preview) { … },                    // → { content, read() → config or null }
+  defaultTempos(item) { … }, onEdit(old, config) { … }   // optional
 };
 ```
+
+Later additions to this interface, when they're needed: a `configSchema` (so Claude/the builder can make items
+without the form), a `version` + `migrate`, and translations.
 
 `ctx` is everything a module may use: the current tuning, `ctx.audio` (metronome, playNote, playChord),
 `ctx.progress` (read/write this item's progress), `ctx.ui` (buttons, diagrams, fretboard/keyboard/drum-grid views)
@@ -153,8 +157,8 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 2. **Done: make `app/` standalone**: own copy of the Firebase config (now `../huiswerk/firebase-config.js`), own URL, scope
    and service worker. Still the drumhof Firebase project.
 3. **Done: split out the core**: helpers, store, audio and metronome into `core/` files. The app looks the same.
-4. **First modules**: `scale` and `chords` behind the module interface, reading the tuning instead of assuming
-   EADGBE.
+4. **Done: first modules**: `scale`, `chords` and `note-finder` behind the module interface; scales and note games
+   follow the tuning (drop D, open G, …).
 5. **Second instrument** (only when guitar works well): this is where the instrument system gets designed.
 6. **Builder + routines.**
 7. **New Firebase project, migration, open sign-up.**
