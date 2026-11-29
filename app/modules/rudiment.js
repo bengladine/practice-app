@@ -73,11 +73,11 @@ const rudimentModule = {
     const r = rudimentOf(item), q = rudimentQuery(item);
     if (!r) return { cards: [el("p", { class: "error" }, "Deze sticking past niet in de maat. Tik op ✏️ om ze aan te passen.")], play: () => {}, playLabel: "🥁", hint: "" };
     const tempos = temposOf(item, sec.key);
-    const now = el("p", { class: "hint", style: "margin:0 0 8px" });
+    const now = el("p", { class: "hint groove-now", style: "margin:0 0 8px" });
     const box = el("div");
     const show = t => {
       grooveTempo[item.id] = t;
-      now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
+      now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
     };
     show(grooveTempo[item.id] || tempos[0]);

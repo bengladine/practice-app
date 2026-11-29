@@ -56,6 +56,12 @@ function toggleRun() {
   else { session.endAt = Date.now() + session.left; session.running = true; }
   rtTick();
 }
+// pressing ▶ in a groove / rudiment of the current step starts a paused timer (modules/groove.js)
+window.addEventListener("groove-play", e => {
+  if (!session || session.running || !e.detail.playing || !document.getElementById("rt-bar")) return;
+  toggleRun();
+  toast("⏱ De timer loopt mee met de groove");
+});
 function stopSession() { session = null; clearInterval(rtTimer); rtTimer = null; }
 function chime() {
   ensureAudio();

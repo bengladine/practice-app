@@ -110,6 +110,8 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   `js/hostBridge.js` posts `{type: "drumsheet-groove", url}` after every change, to the origins it lists
   (drumhof.com, bengladine.github.io, localhost:8778); this app only accepts it from https://drumsheet.app.
   Pasting a link works too. Needs internet (Drumsheet has no offline copy).
+  Drumsheet also posts `{type: "drumsheet-play", playing}` when an embedded groove plays/stops: the card shows
+  "▶ speelt", and a paused routine timer starts when you press ▶ in the groove (event "groove-play").
 - **Tuning** (scales and note games): field `tuning` = a key of `TUNINGS` (standaard, dropd, halfdown, dropc,
   openg, opend, dadgad); empty = standard. Fretboard, tab, string names and the notes follow it, and the title
   gets " · Drop D". `tuningOf` also reads a song's free text ("Drop D"). Chords stay standard: their shapes are

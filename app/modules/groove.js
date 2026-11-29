@@ -45,11 +45,22 @@ const drumsheetLink = q => el("a", { class: "ext", href: DRUMSHEET + "/?" + q, t
 
 // the tempo each groove was last set to on its practice screen (kept while the app is open)
 const grooveTempo = {};
-// messages from the Drumsheet editor go to the form that is open now
+// messages from Drumsheet (js/hostMessages.js there), only from drumsheet.app:
+// "drumsheet-groove" = the editor's current link → the form that is open now;
+// "drumsheet-play" = an embedded groove starts / stops → its card shows it, and a "groove-play" event
+// ({ detail: { playing } }) lets others follow (a routine's timer starts when you press ▶ in the groove).
 let onDrumsheet = null;
 window.addEventListener("message", e => {
-  if (e.origin !== DRUMSHEET || !e.data || e.data.type !== "drumsheet-groove" || !onDrumsheet) return;
-  onDrumsheet(e.data.url);
+  if (e.origin !== DRUMSHEET || !e.data) return;
+  if (e.data.type === "drumsheet-groove" && onDrumsheet) return onDrumsheet(e.data.url);
+  if (e.data.type !== "drumsheet-play") return;
+  const frame = [...document.querySelectorAll("iframe.groove-frame")].find(f => f.contentWindow === e.source);
+  if (!frame) return;
+  const playing = !!e.data.playing;
+  frame.classList.toggle("playing", playing);
+  const card = frame.closest(".card"), now = card && card.querySelector(".groove-now");
+  if (now) now.textContent = (playing ? "▶ speelt · " : "") + now.dataset.text;
+  window.dispatchEvent(new CustomEvent("groove-play", { detail: { playing } }));
 });
 
 const grooveModule = {
@@ -64,11 +75,11 @@ const grooveModule = {
   practice(item, sec) {
     const tempos = temposOf(item, sec.key);
     const bpm = grooveTempo[item.id] || tempos[0];
-    const now = el("p", { class: "hint", style: "margin:0 0 8px" });
+    const now = el("p", { class: "hint groove-now", style: "margin:0 0 8px" });
     const box = el("div");
     const show = t => {
       grooveTempo[item.id] = t;
-      now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
+      now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
       box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title));
     };
     show(bpm);
