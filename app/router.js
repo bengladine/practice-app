@@ -1,0 +1,57 @@
+import { app, el } from "./core/dom.js";
+import { keepAwake, stopMetronome } from "./core/metronome.js";
+import { songs } from "./core/state.js";
+import { stopMic } from "./guitar/drills.js";
+import { partsOf } from "./guitar/tab.js";
+import { listScreen } from "./screens/list.js";
+import { practiceScreen } from "./screens/practice.js";
+
+// ================= routing =================
+// #/ = list, #/oefen/<id>/<part> = practice screen. Phone/browser back goes back to the list,
+// and a long-press / ctrl-click on a part opens it in a new tab.
+let current = { screen: null };
+const listScroll = { y: 0 };
+function goBack() {
+  if (history.state && history.state.fromList) history.back();
+  else location.hash = "#/";
+}
+window.addEventListener("hashchange", () => route());
+document.addEventListener("click", e => {
+  // remember that this practice screen was opened from the list, so ← Terug can use history.back()
+  const a = e.target.closest && e.target.closest('a[href^="#/oefen/"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  if (e.defaultPrevented) return;
+  e.preventDefault();
+  listScroll.y = window.scrollY;
+  history.pushState({ fromList: true }, "", a.getAttribute("href"));
+  route();
+});
+function route() {
+  if (!songs) return;
+  window.__booted = true;
+  const m = location.hash.match(/^#\/oefen\/([^/]+)\/([^/]+)$/);
+  const prev = current.screen;
+  stopMetronome();
+  stopMic();
+  app.textContent = "";
+  if (m) {
+    const s = songs.find(x => x.id === decodeURIComponent(m[1]));
+    const sec = s && partsOf(s).find(x => x.key === decodeURIComponent(m[2]));
+    if (s && sec) {
+      if (prev !== "oefen" || current.id !== s.id + "/" + sec.key) window.scrollTo(0, 0);
+      current = { screen: "oefen", id: s.id + "/" + sec.key };
+      document.title = sec.title + " – " + s.title;
+      return practiceScreen(s, sec);
+    }
+    app.append(el("p", { class: "error" }, "Dit stuk bestaat niet meer. ", el("a", { href: "#/" }, "Naar de lijst")));
+    return;
+  }
+  keepAwake(false);
+  document.title = "Gitaar oefenen";
+  current = { screen: "list" };
+  listScreen();
+  if (prev === "oefen") window.scrollTo(0, listScroll.y);
+}
+
+
+export { current, goBack, listScroll, route };

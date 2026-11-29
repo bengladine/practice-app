@@ -1,0 +1,92 @@
+import { DEMO, app, el, put, toast } from "./core/dom.js";
+import { reload, setSongs } from "./core/state.js";
+import { OWNER, demoStore, firebaseConfig, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
+
+// ================= sign-in / boot =================
+let needsRules = false;
+const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
+function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, "🎸 Gitaar")), kids); }
+setSongs(null);
+
+(async function boot() {
+  if (/[?&]reset\b/.test(location.search)) return;   // the safety-net script is repairing
+  try {
+    if (DEMO || !firebaseConfig) { setStore(demoStore()); return await reload(); }
+    window.__step = "Firebase laden";
+    setStore(await firebaseStore());
+    const { auth, A } = store;
+    window.__step = "inloggen";
+    A.getRedirectResult(auth).catch(() => {});
+    A.onAuthStateChanged(auth, async u => {
+      setUser(u);
+      window.__step = "je liedjes ophalen";
+      if (!u) return screen(el("section", { class: "card" },
+        el("p", { style: "margin-top:0" }, "Log in met je Google-account. Je liedjes en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
+        el("button", { class: "primary", onclick: async () => {
+          try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
+          catch (e) { if (/popup|operation-not-supported|web-storage/.test(e.code || "")) A.signInWithRedirect(auth, new A.GoogleAuthProvider()); else toast(e.message); }
+        } }, "Inloggen met Google")));
+      try {
+        const how = await store.open(u);
+        if (how === "denied") return screen(el("section", { class: "card" },
+          el("p", { style: "margin-top:0" }, "Je bent ingelogd als ", el("b", null, u.email), ", maar dit account heeft nog geen toegang."),
+          el("p", { class: "hint" }, store.badInvite ? "Deze uitnodigingslink werkt niet meer. Vraag een nieuwe link aan wie je hem stuurde."
+            : "Open de uitnodigingslink die je kreeg (of vraag er een), en log daarna in."),
+          el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),
+            el("button", { onclick: () => A.signOut(auth) }, "Ander account"), el("a", { class: "btn", href: "?demo" }, "Demo bekijken"))));
+        needsRules = how === "rules";
+        await reload();
+        if (store.joined) toast("Welkom! Dit is je eigen gitaar-app. Voeg je eerste liedje toe met + Toevoegen.", 5000);
+      }
+      catch (e) {
+        if (e.code === "permission-denied") screen(el("p", { class: "error" }, "Geen toegang met " + u.email + "."),
+          el("button", { onclick: () => A.signOut(auth) }, "Ander account"));
+        else screen(el("p", { class: "error" }, "Fout bij laden: " + e.message));
+      }
+    });
+  } catch (e) {
+    screen(el("p", { class: "error" }, "Laden mislukt (" + e.message + "). Geen internet? Probeer ", el("a", { href: "?demo" }, "de demo"), "."));
+  }
+})();
+
+// ================= demo song =================
+// An original exercise (not a real song), so the demo has something to click.
+function exampleSong() { return {
+  kind: "liedje", artist: "Voorbeeld", title: "Powerchord-rock (oefenliedje)", tuning: "Standaard", capo: 0, bpm: 120,
+  notes: "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’.",
+  ug: "", video: "", files: [], created: 1, updated: 1,
+  tab: [
+    "[Intro]",
+    "e|-----------------|-----------------|",
+    "B|-----------------|-----------------|",
+    "G|-----------------|-----------------|",
+    "D|-----------------|-----------------|",
+    "A|-2-2-2-2-2-2-2-2-|-5-5-5-5-3-3-3-3-|",
+    "E|-0-0-0-0-0-0-0-0-|-3-3-3-3-1-1-1-1-|",
+    "",
+    "[Riff 1]",
+    "e|-------------------|-------------------|",
+    "B|-------------------|-------------------|",
+    "G|-------------------|-------------------|",
+    "D|-------------------|-------------------|",
+    "A|-------2---2-------|-------2---5-3-----|",
+    "E|-0-0-3---0---0-0-3-|-0-0-3---0-------0-|",
+    "",
+    "[Chorus]",
+    "G5          D5          E5     C5",
+    "Hier komt de tekst van het refrein",
+    "",
+    "[Riff 2]",
+    "e|-------------------|",
+    "B|-------------------|",
+    "G|-------7-5---------|",
+    "D|---5-7-----7-5-----|",
+    "A|-7-------------7-5-|",
+    "E|-------------------|",
+    "",
+    "[Chorus]"
+  ].join("\n"),
+  sections: { "riff-1": { pin: true, tempos: [70, 90, 120] }, "intro": { done: true } }
+}; }
+
+export { exampleSong, isOwner, needsRules, screen };

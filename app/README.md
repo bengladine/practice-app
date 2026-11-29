@@ -73,6 +73,19 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   offline; Firestore uses persistentLocalCache so songs and PDFs opened before also work without internet.
 - `?demo`: try it without signing in; everything stays in that browser.
 
+## Files
+- `index.html`: the page shell and the safety-net script (shows "Laden lukt niet" + repair if nothing loads in 12 s).
+- `app.css`: all styles.
+- `main.js`: sign-in and start-up (the entry point). `router.js`: `#/` = list, `#/oefen/<id>/<part>` = practice screen.
+- `core/`: not guitar-specific. `dom.js` (el/put/toast, dates, prefs), `store.js` (Firebase + demo store, sharing,
+  files in chunks), `state.js` (loaded songs + meta, section progress, tempos), `metronome.js` (metronome, visual
+  metronome, wake lock), `media.js` (pdf.js, video, PDF/photo blocks), `install.js` (install as app).
+- `guitar/`: `tab.js` (tab → parts), `drills.js` (scales, chords, note games, fretboard, guitar sound),
+  `sheets.js` (chord sheets, transposing, lyrics, song search, songbook).
+- `screens/`: `list.js`, `practice.js`, `forms.js`.
+- Plain ES modules, no build step. A top-level variable that another file changes has a setter in the file that owns
+  it (`setStore`, `setUser`, `setSongs`, `setMeta`, `setAudio`, `setMetro`); an imported variable can't be assigned directly.
+
 ## Data (Firebase, project drumhof-a1836)
 One folder per person (Firebase uid), separate from the drum homework and the bookkeeping:
 - `gitaar/<uid>` {days: […]}: practice streak.

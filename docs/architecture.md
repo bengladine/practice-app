@@ -152,7 +152,7 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 1. **Now**: `app/` here, unchanged; this sketch.
 2. **Done: make `app/` standalone**: own copy of the Firebase config (now `../huiswerk/firebase-config.js`), own URL, scope
    and service worker. Still the drumhof Firebase project.
-3. **Split out the core**: helpers, store, audio and metronome into `core/` files. The app looks the same.
+3. **Done: split out the core**: helpers, store, audio and metronome into `core/` files. The app looks the same.
 4. **First modules**: `scale` and `chords` behind the module interface, reading the tuning instead of assuming
    EADGBE.
 5. **Second instrument** (only when guitar works well): this is where the instrument system gets designed.

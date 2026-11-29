@@ -1,0 +1,100 @@
+import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
+import { filesBlock, videoBlock } from "../core/media.js";
+import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
+import { kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
+import { drillCards, drillForm, isDrill } from "../guitar/drills.js";
+import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
+import { goBack, route } from "../router.js";
+import { partSettings } from "./forms.js";
+
+// ================= practice screen (one part) =================
+function practiceScreen(song, sec) {
+  const st = secState(song, sec.key);
+  const tempos = temposOf(song, sec.key);
+  const ticks = st.ticks || [];
+  const chips = [song.tuning, song.capo ? "Capo " + song.capo : null, !hasInlineChords(song.tab) || !songSemis(song) ? keyLabel(song.key, song.capo) : null,
+                 maatOf(song, sec.key) !== "4/4" ? maatOf(song, sec.key) + "-maat" : null].filter(Boolean);
+  const drill = isDrill(song) ? drillCards(song, sec) : null;
+  // ← / → only between pinned parts of this same song (not to other songs or exercises)
+  const pins = pinnedParts().filter(([s]) => s.id === song.id);
+  const idx = pins.findIndex(([s, x]) => s.id === song.id && x.key === sec.key);
+  app.className = "wide";
+
+  const head = el("div", { class: "top" },
+    el("button", { class: "back small", onclick: goBack }, "← Terug"),
+    el("div", { class: "grow" }, el("div", { class: "kicker" }, kicker(song)), el("div", { class: "ttl" }, sec.title)),
+    drill ? el("button", { class: "small", onclick: () => drillForm(song.kind, song) }, "✏️") : null);
+
+  const intro = el("section", { class: "card" });
+  put(intro,
+    chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
+    st.note ? el("p", { class: "note" }, st.note) : null,
+    song.notes && !st.note ? el("p", { class: "note" }, song.notes) : null,
+    st.done ? el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!") : null,
+    el("div", { class: "row" },
+      el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
+        st.pin ? "📌 Aan het oefenen" : "📌 Oefenen"),
+      st.done
+        ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
+        : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, "✓ Kan ik"),
+      el("button", { class: "small", onclick: () => partSettings(song, sec) }, "⚙︎ Instellen")));
+  if (!intro.childNodes.length) intro.remove();
+
+  // tab text, with a size switch (remembered on this device)
+  let tabCard = null;
+  if (sec.text) {
+    const sheet = hasInlineChords(sec.text);
+    const pre = el("pre", { class: "tab" + (sheet ? " sheet" : ""), style: "font-size:" + (prefs.font || 15) + "px" }, sheetText(song, sec.text));
+    const size = d => { prefs.font = Math.max(10, Math.min(26, (prefs.font || 15) + d)); savePrefs(); pre.style.fontSize = prefs.font + "px"; };
+    tabCard = el("section", { class: "card" },
+      el("div", { class: "row", style: "margin:0;justify-content:space-between" },
+        el("span", { class: "label", style: "margin:0" }, sheet ? "Akkoorden & tekst" : "Tab"),
+        el("span", { class: "sizer" }, el("button", { class: "small", onclick: () => size(-1) }, "A−"), el("button", { class: "small", onclick: () => size(1) }, "A+"))),
+      sheetTools(song, sec.text, () => route()), pre);
+  }
+
+  // tempo ladder
+  const steps = el("section", { class: "card" }, el("p", { class: "label" }, (drill && drill.unit === "s" ? "Tijd-trap · " : "Tempo-trap · ") + (drill ? drill.hint : "🥁 = metronoom")));
+  tempos.forEach(t => {
+    const tickTxt = drill && drill.tick ? drill.tick(t) : "Lukt op " + t;
+    const box = el("input", { type: "checkbox", checked: ticks.includes(t), "data-step": t });
+    const txt = el("span", null, ticks.includes(t) ? tickTxt + " ✓" : tickTxt);
+    box.addEventListener("sync", () => { txt.textContent = tickTxt + " ✓"; });
+    box.onchange = () => {
+      const cur = (secState(song, sec.key).ticks || []).filter(x => x !== t);
+      if (box.checked) cur.push(t);
+      txt.textContent = box.checked ? tickTxt + " ✓" : tickTxt;
+      setSec(song, sec.key, { ticks: cur }, true);
+      if (tempos.every(x => cur.includes(x)) && !secState(song, sec.key).done) toast("🎉 Alle tempo's gelukt! Tik op ‘✓ Kan ik’ als het erin zit.", 3500);
+    };
+    const btn = el("button", { onclick: () => {
+      if (metro && metro.bpm === t) return stopMetronome();
+      if (drill) return drill.play(t, btn);
+      startMetronome(t, () => btn.classList.remove("on"), maatOf(song, sec.key));
+      btn.classList.add("on");
+    } }, (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""));
+    steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt)));
+  });
+
+  const vid = videoBlock(song, st.start, "Video");
+  const videoCard = vid ? el("section", { class: "card" }, el("p", { class: "label" }, "Video"), vid) : null;
+
+  const nav = pins.length > 1 && idx >= 0 ? el("div", { class: "nextnav" },
+    idx > 0 ? el("a", { class: "btn small", href: practiceHref(...pins[idx - 1]), onclick: replaceNav }, "← Vorig stuk: " + pins[idx - 1][1].title) : el("span"),
+    idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
+
+  if (drill) put(app, head, intro, drill.cards, steps, drill.after || [], nav);
+  else put(app, head, intro, tabCard, filesBlock(song, st.pages), steps, videoCard,
+    song.lyrics ? lyricsCard(song) : null, nav);
+  keepAwake(true);
+}
+// prev/next replaces the current history entry, so "back" still goes straight to the list
+function replaceNav(e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // new tab: let the browser do it
+  e.preventDefault();
+  history.replaceState(history.state, "", e.currentTarget.getAttribute("href"));
+  route();
+}
+
+
+export { practiceScreen, replaceNav };

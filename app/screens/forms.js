@@ -1,0 +1,298 @@
+import { el, put, rid, slug, toast } from "../core/dom.js";
+import { MAATSOORTEN, meterOf } from "../core/metronome.js";
+import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
+import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
+import { isDrill } from "../guitar/drills.js";
+import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year } from "../guitar/sheets.js";
+import { cleanTab, partsOf } from "../guitar/tab.js";
+import { route } from "../router.js";
+
+// ================= forms =================
+function overlay(title, ...content) {
+  const ov = el("div", { class: "overlay" }, put(el("div", { class: "sheet" }, el("h2", null, title)), content));
+  document.body.append(ov);
+  return ov;
+}
+const field = (label, input, hint) => el("label", { class: "field" }, label, input, hint ? el("p", { class: "hint" }, hint) : null);
+
+function songForm(song) {
+  const s = song || {};
+  let kind = s.kind || "liedje";
+  const f = {
+    artist: el("input", { value: s.artist || "" }),
+    title: el("input", { value: s.title || "", placeholder: "Titel" }),
+    tuning: el("input", { value: s.tuning || "", placeholder: "Standaard, Drop D…" }),
+    capo: el("input", { value: s.capo || "", inputmode: "numeric", placeholder: "0" }),
+    bpm: el("input", { value: s.bpm || "", inputmode: "numeric", placeholder: "bv. 120" }),
+    key: el("input", { value: s.key || "", placeholder: "bv. Em" }),
+    maat: (() => { const x = el("select"); MAATSOORTEN.forEach(m => x.append(el("option", { value: m, selected: m === (s.maat || "4/4") }, m))); return x; })(),
+    ug: el("input", { value: s.ug || "", type: "url", placeholder: "https://tabs.ultimate-guitar.com/…" }),
+    video: el("input", { value: s.video || "", type: "url", placeholder: "YouTube-link (les of origineel)" }),
+    notes: el("input", { value: s.notes || "", placeholder: "bv. les van … / speel mee met het origineel" }),
+    lyrics: el("textarea", { spellcheck: "false", class: "lyrics-in", placeholder: "Leeg laten: bij een nieuw liedje zoekt de pagina de tekst zelf op." }),
+    tab: el("textarea", { spellcheck: "false", placeholder: "[Intro]\ne|-----------------|\nB|-----------------|\n…\n\n[Riff 1]\n…" })
+  };
+  f.tab.value = s.tab || "";
+  f.lyrics.value = s.lyrics || "";
+  // catalogue info picked from the search (album, year, cover, duration)
+  let meta = { album: s.album || "", year: s.year || "", artwork: s.artwork || "", durationMs: s.durationMs || 0, songsterr: s.songsterr || "" };
+  let chosenArtist = null;
+  const foundCard = el("div", { class: "found" });
+  const albumsBox = el("div", { class: "albums" });
+  const artistSug = suggestBox(f.artist, q => kind === "oefening" ? Promise.resolve([]) : searchArtists(q), it => {
+    chosenArtist = it.value; f.artist.value = it.value.artistName; albumsBtn.style.display = ""; f.title.focus();
+  });
+  const titleSug = suggestBox(f.title, q => kind === "oefening" ? Promise.resolve([]) : searchSongs(q, chosenArtist), it => pickTrack(it.value));
+  const albumsBtn = el("button", { class: "small", type: "button", style: "display:none", onclick: async e => {
+    e.preventDefault();
+    if (albumsBox.firstChild) { albumsBox.textContent = ""; return; }
+    albumsBox.append(el("p", { class: "hint" }, "Albums laden…"));
+    const al = await artistAlbums(chosenArtist);
+    albumsBox.textContent = "";
+    if (!al.length) return albumsBox.append(el("p", { class: "hint" }, "Geen albums gevonden."));
+    al.forEach(a => albumsBox.append(el("button", { type: "button", class: "album", onclick: async ev => {
+      ev.preventDefault();
+      albumsBox.textContent = ""; albumsBox.append(el("p", { class: "hint" }, a.collectionName + " laden…"));
+      const tr = await albumTracks(a);
+      albumsBox.textContent = "";
+      albumsBox.append(el("button", { type: "button", class: "small ghost", onclick: ev2 => { ev2.preventDefault(); albumsBox.textContent = ""; albumsBtn.click(); } }, "← Albums"),
+        el("p", { style: "margin:6px 0;font-weight:700" }, a.collectionName + (a.releaseDate ? " (" + year(a.releaseDate) + ")" : "")));
+      tr.forEach(t => albumsBox.append(el("button", { type: "button", class: "track", onclick: ev3 => { ev3.preventDefault(); albumsBox.textContent = ""; pickTrack(t); } },
+        el("span", { class: "tn" }, String(t.trackNumber || "")), cleanTrack(t.trackName))));
+    } }, el("img", { src: a.artworkUrl60 || "", alt: "" }), el("span", null, el("b", null, a.collectionName), el("small", null, year(a.releaseDate))))));
+  } }, "📀 Albums");
+  async function pickTrack(t) {
+    titleSug.clear(); artistSug.clear();
+    f.title.value = cleanTrack(t.trackName); f.artist.value = t.artistName;
+    if (!chosenArtist) chosenArtist = { artistId: t.artistId, artistName: t.artistName };
+    albumsBtn.style.display = "";
+    meta = { album: t.collectionName || "", year: year(t.releaseDate), artwork: art(t.artworkUrl100 || t.artworkUrl60, 200), durationMs: t.trackTimeMillis || 0, songsterr: "" };
+    const line = (ok, txt) => el("div", { class: "found-line" + (ok ? " ok" : "") }, (ok === null ? "… " : ok ? "✓ " : "– ") + txt);
+    const lines = el("div");
+    foundCard.textContent = "";
+    put(foundCard, meta.artwork ? el("img", { src: meta.artwork, alt: "" }) : null,
+      el("div", null, el("b", null, f.title.value), el("div", { class: "hint", style: "margin:0" }, f.artist.value + " · " + [meta.album, meta.year].filter(Boolean).join(" · ")), lines));
+    // chords: from the built-in list, otherwise a search link to Ultimate Guitar
+    const sb = songbookMatch(f.artist.value, f.title.value);
+    if (sb && !f.tab.value.trim()) { f.tab.value = songbookTab(sb); if (sb[2]) f.capo.value = sb[2]; if (sb[3] && !f.bpm.value) f.bpm.value = sb[3]; if (sb[5]) f.maat.value = sb[5]; showParts(); applyFacts(); lines.append(line(true, "Akkoorden ingevuld (uit de lijst)" + (f.key.value ? " · toonsoort " + f.key.value : ""))); }
+    else if (!f.tab.value.trim()) lines.append(line(false, "Akkoorden of tab: open ze via de knoppen hierboven, kopieer ze en tik op 📋 Plak"));
+    // tab: look for the exact song on Songsterr (playable tab), meanwhile the lyrics
+    const tl = line(null, "Tab zoeken op Songsterr…"); lines.append(tl);
+    const tabP = findSongsterr(f.artist.value, f.title.value).then(u => {
+      if (u) { meta.songsterr = u; tl.replaceWith(el("div", { class: "found-line ok" }, "✓ Tab gevonden op ", el("a", { href: u, target: "_blank", rel: "noopener" }, "Songsterr ↗"))); }
+      else tl.replaceWith(line(false, "Niet op Songsterr gevonden: probeer akkoorden of tab op UG"));
+    });
+    // lyrics (private)
+    if (!f.lyrics.value.trim()) {
+      const l = line(null, "Songtekst zoeken…"); lines.append(l);
+      const r = await lookupLyrics(f.artist.value, f.title.value, meta.album, meta.durationMs / 1000);
+      if (r) { f.lyrics.value = r.text; f.lyrics.dataset.source = r.source; l.replaceWith(line(true, "Songtekst gevonden (" + r.source + ")")); }
+      else l.replaceWith(line(false, "Geen songtekst gevonden (je kan hem zelf plakken)"));
+    }
+    // tempo from Deezer (not for 6/8-type songs: there the tempo counts eighths)
+    if (!f.bpm.value) {
+      const bl = line(null, "Tempo zoeken…"); lines.append(bl);
+      const b = await deezerBpm(f.artist.value, f.title.value);
+      if (b && !meterOf(f.maat.value).groups.length) { f.bpm.value = b; bl.replaceWith(line(true, "Tempo " + b + " bpm (Deezer)")); }
+      else bl.replaceWith(line(false, "Tempo niet gevonden: tik mee met 👆 bij Tempo"));
+    }
+    await tabP;
+  }
+
+  // files: keep existing, add new, remove
+  let files = (s.files || []).slice();
+  const added = [], removed = [];
+  const flist = el("ul", { class: "filelist" });
+  const drawFiles = () => {
+    flist.textContent = "";
+    files.concat(added).forEach(x => flist.append(el("li", null,
+      el("span", null, (x.mime === "application/pdf" ? "📄 " : "🖼 ") + x.name + " · " + Math.max(1, Math.round(x.size / 1024)) + " kB"),
+      el("button", { class: "small ghost", onclick: e => {
+        e.preventDefault();
+        if (added.includes(x)) added.splice(added.indexOf(x), 1);
+        else { files = files.filter(y => y !== x); removed.push(x); }
+        drawFiles(); showParts();
+      } }, "✕"))));
+  };
+  const picker = el("input", { type: "file", accept: "application/pdf,image/*", multiple: true, style: "display:none" });
+  picker.onchange = async () => {
+    for (const file of picker.files) {
+      const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      if (!isPdf && !/^image\//.test(file.type)) { toast(file.name + ": alleen PDF of foto"); continue; }
+      const blob = isPdf ? file : await shrinkImage(file);
+      if (blob.size > 15 * 1024 * 1024) { toast(file.name + " is te groot (max 15 MB)"); continue; }
+      added.push({ id: rid() + rid(), name: file.name, mime: isPdf ? "application/pdf" : (blob.type || file.type), size: blob.size, blob });
+    }
+    picker.value = ""; drawFiles(); showParts();
+  };
+  drawFiles();
+
+  const found = el("p", { class: "hint" });
+  const showParts = () => {
+    const p = partsOf({ tab: f.tab.value, kind, files: files.concat(added) });
+    found.textContent = p.length ? "Stukken: " + p.map(x => x.title).join(" · ") : "Nog geen tab of bestand.";
+  };
+  f.tab.addEventListener("input", showParts);
+  // what the tab tells us (Capo/Tuning/Key/6-8 lines, and the key from the chords): fill only empty fields
+  const factsNote = el("p", { class: "hint", style: "margin-top:-4px;color:#1f6e40" });
+  const applyFacts = () => {
+    const fx = tabFacts(f.tab.value), got = [];
+    if (fx.capo != null && !f.capo.value) { f.capo.value = fx.capo || ""; if (fx.capo) got.push("capo " + fx.capo); }
+    if (fx.tuning && !f.tuning.value.trim()) { f.tuning.value = fx.tuning; got.push("stemming " + fx.tuning); }
+    if (fx.maat && f.maat.value === "4/4" && !s.maat) { f.maat.value = fx.maat; got.push(fx.maat + "-maat"); }
+    if (!f.key.value.trim()) {
+      const k = fx.key || guessKey(tabChords(f.tab.value));
+      if (k) { f.key.value = k; got.push("toonsoort " + k + (fx.key ? "" : " (uit de akkoorden)")); }
+    }
+    factsNote.textContent = got.length ? "✓ Herkend uit de tab: " + got.join(" · ") : "";
+    return got;
+  };
+  let factsT = null;
+  f.tab.addEventListener("input", () => { clearTimeout(factsT); factsT = setTimeout(applyFacts, 600); });
+  // tap tempo: tap along on the beat
+  let taps = [];
+  const tapBtn = el("button", { class: "small", type: "button", style: "margin-top:6px;width:100%;justify-content:center", onclick: e => {
+    e.preventDefault();
+    const now = performance.now();
+    taps = taps.filter(t => now - t < 2500).concat(now);
+    if (taps.length >= 3) {
+      const iv = taps.slice(1).map((t, i) => t - taps[i]).slice(-6), avg = iv.reduce((a, b) => a + b, 0) / iv.length;
+      f.bpm.value = Math.round(60000 / avg);
+    }
+    tapBtn.textContent = taps.length < 3 ? "👆 Tik mee (" + taps.length + ")" : "👆 " + f.bpm.value + " – tik verder";
+  } }, "👆 Tik mee");
+
+  const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");
+  const setKind = k => {
+    kind = k;
+    segL.classList.toggle("on", k === "liedje"); segO.classList.toggle("on", k === "oefening");
+    lblArtist.textContent = k === "oefening" ? "Leraar / bron" : "Artiest";
+    f.artist.placeholder = k === "oefening" ? "bv. Justin Guitar, les van Tom" : "Begin te typen, bv. foo…";
+    f.title.placeholder = k === "oefening" ? "bv. Pentatonische ladder in A" : "Begin te typen of kies 📀 Albums";
+    showParts();
+  };
+  segL.onclick = () => setKind("liedje"); segO.onclick = () => setKind("oefening");
+
+  const saveBtn = el("button", { class: "primary" }, "Opslaan");
+  const save = async () => {
+    if (!f.title.value.trim()) { f.title.focus(); return toast("Geef het een titel"); }
+    saveBtn.disabled = true;
+    const id = s.id || slug(f.artist.value + "-" + f.title.value).slice(0, 40) + "-" + rid().slice(0, 4);
+    try {
+      for (let i = 0; i < added.length; i++) {
+        const x = added[i];
+        saveBtn.textContent = "Uploaden " + (i + 1) + "/" + added.length + "…";
+        await store.putFile(x.id, { name: x.name, mime: x.mime, size: x.size, item: id }, await readB64(x.blob),
+          p => { saveBtn.textContent = "Uploaden " + (i + 1) + "/" + added.length + " · " + Math.round(p * 100) + "%"; });
+        files.push({ id: x.id, name: x.name, mime: x.mime, size: x.size });
+      }
+      added.length = 0;
+      saveBtn.textContent = "Opslaan…";
+      const data = {
+        kind, artist: f.artist.value.trim(), title: f.title.value.trim(), tuning: f.tuning.value.trim(),
+        capo: +f.capo.value || 0, bpm: +f.bpm.value || null, maat: f.maat.value, key: f.key.value.trim(), ug: f.ug.value.trim(), video: f.video.value.trim(),
+        notes: f.notes.value.trim(), tab: cleanTab(f.tab.value), files, updated: Date.now(),
+        lyrics: f.lyrics.value.replace(/\r/g, "").trim(), lyricsSource: f.lyrics.value.trim() ? (f.lyrics.dataset.source || s.lyricsSource || "zelf ingevuld") : "",
+        album: meta.album, year: meta.year, artwork: meta.artwork, durationMs: meta.durationMs, songsterr: meta.songsterr
+      };
+      if (!s.id) data.created = Date.now(), data.sections = {};
+      await store.saveSong(id, data);
+      for (const x of removed) { delete fileCache[x.id]; await store.deleteFile(x.id).catch(e => console.warn(e)); }
+      openSongs.add(id); ov.remove(); await reload(); toast("Opgeslagen");
+      // new song without lyrics: look them up in the background
+      if (!s.id && !data.lyrics && data.kind !== "oefening" && data.title) {
+        const saved = songs.find(x => x.id === id);
+        if (saved && await findLyricsFor(saved, true)) route();
+      }
+    } catch (e) {
+      saveBtn.disabled = false; saveBtn.textContent = "Opslaan";
+      toast("Opslaan mislukt: " + (e.code || e.message), 4000);
+    }
+  };
+  saveBtn.onclick = save;
+  const del = async () => {
+    if (!confirm("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.")) return;
+    try {
+      for (const x of s.files || []) await store.deleteFile(x.id).catch(e => console.warn(e));
+      await store.deleteSong(s.id); ov.remove();
+      if (location.hash.startsWith("#/oefen/")) location.hash = "#/";
+      await reload(); toast("Verwijderd");
+    } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
+  };
+  const close = () => { if (added.length && !confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?")) return; ov.remove(); };
+  const ov = overlay(song ? "Bewerken" : "Nieuw",
+    el("div", { class: "seg" }, segL, segO),
+    el("div", { class: "grid2" }, el("label", { class: "field" }, lblArtist, f.artist), el("label", { class: "field" }, "Titel", f.title)),
+    el("div", { class: "row", style: "margin:-4px 0 8px" }, albumsBtn,
+      tabLinks(() => ({ artist: f.artist.value, title: f.title.value, songsterr: meta.songsterr }))),
+    albumsBox, foundCard,
+    el("div", { class: "grid3" }, field("Stemming", f.tuning), field("Capo", f.capo), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
+    el("div", { class: "grid2" }, field("Toonsoort", f.key), field("Maatsoort", f.maat)),
+    factsNote,
+    el("p", { class: "hint", style: "margin-top:-4px" }, "De metronoom telt de maatsoort. Bij 6/8 en 12/8 tikt hij de achtsten, met een accent op elke groep van drie."),
+    el("label", { class: "field" }, "Blad van de leraar (PDF of foto)", flist,
+      el("button", { class: "small", type: "button", onclick: e => { e.preventDefault(); picker.click(); } }, "+ PDF of foto"), picker,
+      el("p", { class: "hint" }, "Op je gsm kan je ook meteen een foto nemen van het blad.")),
+    el("div", { class: "row", style: "margin:0 0 4px" }, el("button", { class: "small", type: "button", onclick: async e => {
+      e.preventDefault();
+      let t = "";
+      try { t = await navigator.clipboard.readText(); } catch (err) {}
+      if (!t || !t.trim()) return toast("Niets om te plakken. Kopieer eerst de tab (bv. op UG), of plak met lang drukken in het vak.", 4000);
+      if (f.tab.value.trim() && !confirm("De tab die er nu staat vervangen door wat je gekopieerd hebt?")) return;
+      f.tab.value = cleanTab(t); showParts();
+      const got = applyFacts();
+      toast("📋 Geplakt" + (got.length ? " · herkend: " + got.join(", ") : ""), 3500);
+    } }, "📋 Plak tab uit klembord")),
+    field("Tab (tekst)", f.tab, "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. " +
+      "Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg."),
+    found,
+    field("Link Ultimate Guitar", f.ug),
+    field("Video", f.video),
+    field("Notitie", f.notes),
+    el("label", { class: "field" }, "Songtekst", f.lyrics,
+      el("div", { class: "row", style: "margin-top:6px" }, el("button", { class: "small", type: "button", onclick: async e => {
+        e.preventDefault();
+        if (!f.title.value.trim()) return toast("Vul eerst artiest en titel in");
+        const b = e.currentTarget; b.disabled = true; b.textContent = "Zoeken…";
+        const r = await lookupLyrics(f.artist.value.trim(), f.title.value.trim());
+        b.disabled = false; b.textContent = "🔎 Tekst opzoeken";
+        if (r) { f.lyrics.value = r.text; f.lyrics.dataset.source = r.source; toast("📝 Tekst gevonden (" + r.source + ")"); }
+        else toast("Geen tekst gevonden. Plak hem gerust zelf.", 3500);
+      } }, "🔎 Tekst opzoeken")),
+      el("p", { class: "hint" }, "Alleen voor jezelf: de tekst wordt bewaard in je eigen (privé) Firebase.")),
+    el("div", { class: "row" },
+      saveBtn,
+      el("button", { onclick: close }, "Annuleren"),
+      song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+  setKind(kind);
+  if (!song) f.title.focus();
+}
+
+function partSettings(song, sec) {
+  const st = secState(song, sec.key);
+  const hasPdf = (song.files || []).some(x => x.mime === "application/pdf");
+  const tempos = el("input", { value: temposOf(song, sec.key).join(", "), inputmode: "numeric" });
+  const start = el("input", { value: st.start || "", placeholder: "bv. 1:23" });
+  const pages = el("input", { value: st.pages || "", placeholder: "alle pagina's" });
+  const note = el("input", { value: st.note || "", placeholder: "bv. alleen downstrokes, palm mute" });
+  const maat = el("select");
+  maat.append(el("option", { value: "", selected: !st.maat }, "Zoals het liedje (" + (song.maat || "4/4") + ")"));
+  MAATSOORTEN.forEach(m => maat.append(el("option", { value: m, selected: st.maat === m }, m)));
+  const ov = overlay(sec.title + " – instellen",
+    field("Tempo-trap (bpm)", tempos, "Gescheiden door komma's, bv. 70, 90, 110"),
+    song.video ? field("Video start op", start, "Minuten:seconden waar dit stuk in de video begint") : null,
+    hasPdf ? field("PDF-pagina's voor dit stuk", pages, "bv. 2 of 2-3. Leeg = alle pagina's.") : null,
+    isDrill(song) ? null : field("Maatsoort van dit stuk", maat),
+    field("Let op", note),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: () => {
+        const t = tempos.value.split(/[^0-9]+/).map(Number).filter(x => x >= (song.kind === "noten" ? 1 : 20) && x <= 300);
+        ov.remove();
+        setSec(song, sec.key, { tempos: t, start: start.value.trim(), pages: pages.value.trim(), note: note.value.trim(), maat: maat.value,
+          ticks: (st.ticks || []).filter(x => t.includes(x)) });
+      } }, "Opslaan"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
+
+export { field, overlay, partSettings, songForm };
