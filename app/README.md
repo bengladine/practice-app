@@ -92,7 +92,14 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   openg, opend, dadgad); empty = standard. Fretboard, tab, string names and the notes follow it, and the title
   gets " · Drop D". `tuningOf` also reads a song's free text ("Drop D"). Chords stay standard: their shapes are
   standard-tuning shapes.
-- `screens/`: `list.js`, `practice.js`, `forms.js`.
+- `screens/`: `list.js`, `practice.js`, `forms.js`, `routine.js`.
+- **Routines** (`screens/routine.js`, "Mijn routines" on the list): your own practice session = steps that each
+  point at a part of an item (`{song, part, min}`) or are free (`{label, min}`). Stored in the folder doc as
+  `meta.routines` (no extra Firestore rules). ▶ Start → `#/routine/<id>/<step>`: the normal practice screen with a
+  sticky bar on top (countdown, pause, ← / Volgende →, what's next). When a step's time is up it rings and turns
+  green, and keeps counting (+0:12); it doesn't skip by itself. The timer keeps running when you go back to the list
+  ("▶ Verder met …"). Finishing ticks today in the streak. `saveMeta` merges, so the streak and routines don't
+  overwrite each other.
 - Plain ES modules, no build step. A top-level variable that another file changes has a setter in the file that owns
   it (`setStore`, `setUser`, `setSongs`, `setMeta`, `setAudio`, `setMetro`); an imported variable can't be assigned directly.
 

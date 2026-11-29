@@ -9,6 +9,7 @@ import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { songForm } from "./forms.js";
+import { routinesSection } from "./routine.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -97,6 +98,7 @@ function listScreen() {
   if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
   app.append(streakCard());
+  app.append(routinesSection());
 
   const pins = pinnedParts();
   app.append(el("p", { class: "label" }, "Nu oefenen" + (pins.length ? " · " + pins.length : "")));

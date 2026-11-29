@@ -9,7 +9,8 @@ import { goBack, route } from "../router.js";
 import { partSettings } from "./forms.js";
 
 // ================= practice screen (one part) =================
-function practiceScreen(song, sec) {
+// opts.inRoutine: shown as a step of a routine (the routine bar does next/previous, so no ← / → between pinned parts)
+function practiceScreen(song, sec, opts = {}) {
   const st = secState(song, sec.key);
   const tempos = temposOf(song, sec.key);
   const ticks = st.ticks || [];
@@ -81,7 +82,7 @@ function practiceScreen(song, sec) {
   const vid = videoBlock(song, st.start, "Video");
   const videoCard = vid ? el("section", { class: "card" }, el("p", { class: "label" }, "Video"), vid) : null;
 
-  const nav = pins.length > 1 && idx >= 0 ? el("div", { class: "nextnav" },
+  const nav = !opts.inRoutine && pins.length > 1 && idx >= 0 ? el("div", { class: "nextnav" },
     idx > 0 ? el("a", { class: "btn small", href: practiceHref(...pins[idx - 1]), onclick: replaceNav }, "← Vorig stuk: " + pins[idx - 1][1].title) : el("span"),
     idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
 

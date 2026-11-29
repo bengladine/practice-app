@@ -40,7 +40,7 @@ function demoStore() {
     async saveSong(id, s) { d.songs[id] = Object.assign({}, d.songs[id], s); write(d); },
     async patchSection(id, key, sec) { const s = d.songs[id]; s.sections = s.sections || {}; s.sections[key] = sec; write(d); },
     async deleteSong(id) { delete d.songs[id]; write(d); },
-    async saveMeta(m) { d.meta = m; write(d); },
+    async saveMeta(m) { d.meta = Object.assign({}, d.meta, m); write(d); },
     async putFile(fid, meta, b64) { await idbDo("readwrite", s => s.put(Object.assign({ data: b64 }, meta), fid)); },
     async getFile(fid) { return idbDo("readonly", s => s.get(fid)); },
     async deleteFile(fid) { await idbDo("readwrite", s => s.delete(fid)); }

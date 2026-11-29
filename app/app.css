@@ -220,3 +220,33 @@
            padding: 10px 16px; border-radius: 12px; z-index: 20; max-width: 90vw; }
   .empty { color: var(--muted); }
   .error { background: #fff; border-radius: var(--radius); padding: 20px; }
+
+  /* routines */
+  .rrow { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: var(--radius);
+          padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .rrow .grow { flex: 1; min-width: 0; }
+  .rrow .t { font-weight: 800; font-size: 1.1rem; }
+  .rrow .p { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.rt-resume { display: block; background: var(--accent); color: #fff; font-weight: 800; text-decoration: none;
+                border-radius: var(--radius); padding: 12px 14px; margin: 12px 0 0; }
+  .rtbar { position: sticky; top: 0; z-index: 5; background: var(--card); border-radius: 0 0 var(--radius) var(--radius);
+           padding: 10px 14px 12px; margin: -16px -14px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .rt-top { display: flex; align-items: center; gap: 8px; }
+  .rt-top .grow { flex: 1; min-width: 0; }
+  .rt-main { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .rt-time { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2ch; margin-right: auto; }
+  .rtbar.paused .rt-time { color: var(--muted); }
+  .rtbar.over .rt-time { color: var(--ok); }
+  .rtbar.over { box-shadow: 0 0 0 3px var(--ok); }
+  .rt-prog { height: 6px; border-radius: 3px; background: var(--bg); margin-top: 8px; overflow: hidden; }
+  .rt-prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+  .rtbar.over .rt-prog i { background: var(--ok); }
+  .rstep { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .rstep:first-child { border-top: 0; }
+  .rstep .grow { flex: 1 1 200px; min-width: 0; display: grid; gap: 6px; }
+  .rstep select, .rstep input { width: 100%; }
+  .rnum { font-weight: 800; color: var(--accent); min-width: 1.4em; padding-top: 10px; }
+  .rminl { display: flex; align-items: center; gap: 4px; font-size: .9rem; }
+  input.rmin { width: 4.5em; }
+  .rbtns { display: flex; gap: 4px; }
+  .rbtns button { padding: 6px 10px; }

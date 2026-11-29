@@ -5,9 +5,10 @@ import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
+import { routineById, routineScreen } from "./screens/routine.js";
 
 // ================= routing =================
-// #/ = list, #/oefen/<id>/<part> = practice screen. Phone/browser back goes back to the list,
+// #/ = list, #/oefen/<id>/<part> = practice screen, #/routine/<id>/<step> = a step of a routine. Phone/browser back goes back to the list,
 // and a long-press / ctrl-click on a part opens it in a new tab.
 let current = { screen: null };
 const listScroll = { y: 0 };
@@ -34,6 +35,17 @@ function route() {
   stopMetronome();
   stopMic();
   app.textContent = "";
+  const rm = location.hash.match(/^#\/routine\/([^/]+)\/(\d+)$/);
+  if (rm) {
+    const r = routineById(decodeURIComponent(rm[1]));
+    if (r) {
+      if (prev !== "routine" || current.id !== rm[1] + "/" + rm[2]) window.scrollTo(0, 0);
+      current = { screen: "routine", id: rm[1] + "/" + rm[2] };
+      return routineScreen(r, Math.min(+rm[2], r.steps.length));
+    }
+    app.append(el("p", { class: "error" }, "Deze routine bestaat niet meer. ", el("a", { href: "#/" }, "Naar de lijst")));
+    return;
+  }
   if (m) {
     const s = songs.find(x => x.id === decodeURIComponent(m[1]));
     const sec = s && partsOf(s).find(x => x.key === decodeURIComponent(m[2]));
