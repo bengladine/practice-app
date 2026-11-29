@@ -7,5 +7,5 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
 
 - `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Still the
   live version at drumhof.com/gitaar; this copy doesn't run standalone yet (it imports `../huiswerk/firebase-config.js`).
-- `docs/architecture.md`: the plan: core, instrument profiles, modules, items, the three customization
+- `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.

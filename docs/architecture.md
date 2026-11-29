@@ -22,23 +22,23 @@ still only one codebase.
 | Tempo ladder, metronome, visual metronome, time signatures | **Core**: every module can use them |
 | PDFs/photos in chunks, wake lock, offline cache | **Core** |
 | One data folder per Google account, invite links, access list | **Core**: accounts and sharing |
-| Fretboard, chord diagrams, Karplus-Strong sound | The **fretted** instrument family |
+| Fretboard, chord diagrams, Karplus-Strong sound | Shared **guitar** views and sound |
 
 The app is a single 3,000-line `index.html`. The plan is to split it step by step, keeping a working app at every
 step, not to rewrite it in one go.
 
-## Four building blocks
+## Building blocks
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Core: accounts, library, practice screen, tempo ladder,      │
 │ metronome, timer, streak/log, files, recordings, sharing     │
-├──────────────┬───────────────────────────────────────────────┤
-│ Instrument   │ Modules (scale, chords, song, groove, …)      │
-│ profiles     │ each: config schema + render + progress       │
-│ (guitar,     ├───────────────────────────────────────────────┤
-│ drums, …)    │ Items = module + config, per account          │
-└──────────────┴───────────────────────────────────────────────┘
+├──────────────────────────────────────────────────────────────┤
+│ Modules (scale, chords, song, …)                             │
+│ each: config schema + render + progress                      │
+├──────────────────────────────────────────────────────────────┤
+│ Items = module + config, per account                         │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Core (the same for every instrument)
@@ -47,20 +47,14 @@ metronome (time signatures, accents, visual), timer and routines, streak and pra
 recordings (as in the drum homework), sharing and invites, offline mode, and translations (the UI is Dutch now;
 anything public needs at least NL + EN).
 
-### 2. Instrument profiles (data, not code)
-An instrument is a description that modules read:
+### 2. Instruments: just guitar for now
+There is one instrument, **guitar**. Tuning (standard, drop D, open G, …) and capo are **options**, set per song or
+item, as the app already does. They are not separate instruments.
 
-```js
-{ id: "guitar",  family: "fretted", strings: ["E2","A2","D3","G3","B3","E4"], frets: 22, sound: "pluck" }
-{ id: "bass",    family: "fretted", strings: ["E1","A1","D2","G2"], frets: 20, sound: "pluck" }
-{ id: "ukulele", family: "fretted", strings: ["G4","C4","E4","A4"], frets: 15, sound: "pluck" }
-{ id: "piano",   family: "keys",    range: ["A0","C8"], sound: "piano" }
-{ id: "drums",   family: "drums",   pieces: ["kick","snare","hihat","ride","crash","tom1","tom2","floor"], sound: "kit" }
-{ id: "voice",   family: "voice",   range: ["C3","C5"], sound: "sine" }
-```
-
-A user can have several instruments, and changing a tuning is just a different `strings` list. Adding an instrument
-from an existing family (mandolin, 7-string, banjo) needs no new code.
+The only rule for now: **don't hard-code "6 strings, EADGBE"** in new code. Read the strings from the tuning setting,
+so the fretboard, scales and chord shapes stay correct in drop D or open G. That small habit is also what makes
+bass or ukulele cheap to add later. A real instrument system (what drums or piano need) gets designed **when the
+second instrument is actually built**, based on what it turns out to need, not guessed now.
 
 ### 3. Modules (code, in this repo)
 A module is a folder with one small, fixed interface:
@@ -70,7 +64,6 @@ A module is a folder with one small, fixed interface:
 export default {
   id: "scale",
   version: 1,
-  families: ["fretted", "keys", "voice"],     // or ["*"] for every instrument
   title: { nl: "Toonladder", en: "Scale" },
   configSchema: { root: "note", scale: ["major", "minor", "pentatonic-minor", "blues", …], position: "int?" },
   defaults: (instrument) => ({ root: "A", scale: "pentatonic-minor" }),
@@ -78,22 +71,20 @@ export default {
 };
 ```
 
-`ctx` is everything a module may use: the instrument profile, `ctx.audio` (metronome, playNote, playChord),
+`ctx` is everything a module may use: the current tuning, `ctx.audio` (metronome, playNote, playChord),
 `ctx.progress` (read/write this item's progress), `ctx.ui` (buttons, diagrams, fretboard/keyboard/drum-grid views)
 and `ctx.t` (translations). **Modules never touch Firebase, sign-in or other users' data.** This keeps a module
 (including one Claude wrote from a request) small, easy to review and unable to break anything outside itself.
 
 The first modules, ported from the guitar app:
 
-| Module | Families | From |
-|---|---|---|
-| `song` | all (tab/chords view for fretted, chart for drums, lead sheet for keys) | songs |
-| `exercise` | all (text, PDF, photo, video link) | exercises |
-| `scale` | fretted, keys, voice | `toonladder` |
-| `chords` (positions / changes / progression) | fretted, keys | `akkoorden` |
-| `note-finder` (find it, flash, ear training, mic) | fretted, keys | `noten` |
-| `groove` (drum pattern + tempo ladder) | drums | new, comes from the drum homework |
-| `rudiment` | drums | new |
+| Module | From |
+|---|---|
+| `song` | songs |
+| `exercise` (text, PDF, photo, video link) | exercises |
+| `scale` | `toonladder` |
+| `chords` (positions / changes / progression) | `akkoorden` |
+| `note-finder` (find it, flash, ear training, mic) | `noten` |
 
 ### 4. Items (data, per account)
 An item is a module plus a config plus progress, so the builder only ever writes data:
@@ -152,8 +143,7 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 - **Plain JavaScript ES modules, no build step**, like now, hosted on GitHub Pages. Each module is its own file and
   loads only when it's used. A build tool (Vite) can come later if it's needed.
 - **Firebase** (Auth + Firestore) as now, in a new project with its own rules and quota.
-- **Sound**: one `ctx.audio` with engines per family: pluck (Karplus-Strong, already there), piano (samples), drum
-  kit (samples), sine/voice.
+- **Sound**: one `ctx.audio` (Karplus-Strong pluck, already there). Other sounds come with other instruments.
 - **Tests**: per module, a test that renders every config in its `defaults` and examples without errors. CI runs it
   on every pull request, which matters most for Claude-written modules.
 
@@ -163,9 +153,9 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 2. **Make `app/` standalone**: own copy of the Firebase config (now `../huiswerk/firebase-config.js`), own URL, scope
    and service worker. Still the drumhof Firebase project.
 3. **Split out the core**: helpers, store, audio and metronome into `core/` files. The app looks the same.
-4. **First modules**: `scale` and `chords` behind the module interface, reading the instrument profile, so they
-   already work for bass and ukulele.
-5. **Second family**: drums (`groove`, `rudiment`) or keys, to prove the design isn't guitar-shaped.
+4. **First modules**: `scale` and `chords` behind the module interface, reading the tuning instead of assuming
+   EADGBE.
+5. **Second instrument** (only when guitar works well): this is where the instrument system gets designed.
 6. **Builder + routines.**
 7. **New Firebase project, migration, open sign-up.**
 8. **Request flow** with the Claude agent.
@@ -173,6 +163,9 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 ## Open questions
 
 - Name and domain (working name: practice-app; tagline *"Practice doesn't make perfect. Perfect practice does."*).
-- Free vs paid: is the builder free and requests paid, or are there request limits?
+- Free vs paid. Current idea: **free for players** (to get users), **teachers pay** to use it with their students.
+  Keep a teacher → student link possible in the data model, but don't build it yet. Note that requests cost money
+  (each one is a Claude run), so even in a free app they probably need a monthly limit.
 - Copyright: songs stay "bring your own tab" plus links, as now. A public app can't ship copyrighted lyrics or tabs.
-- Does the drum homework (teacher → students) become a module/feature here, or stay on drumhof?
+- The drum homework **stays on drumhof**. It works and students use it. Once this app has a teacher feature that
+  can do everything it does, moving it can be reconsidered.
