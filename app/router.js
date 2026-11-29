@@ -1,7 +1,7 @@
 import { app, el } from "./core/dom.js";
 import { keepAwake, stopMetronome } from "./core/metronome.js";
 import { songs } from "./core/state.js";
-import { stopMic } from "./guitar/drills.js";
+import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";

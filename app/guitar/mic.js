@@ -1,0 +1,63 @@
+import { audio } from "../core/metronome.js";
+import { ensureAudio } from "./sound.js";
+import { mod12 } from "./theory.js";
+
+// YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar: 70–1100 Hz
+function detectPitch(x, sr) {
+  const n = x.length;
+  let rms = 0; for (let i = 0; i < n; i++) rms += x[i] * x[i];
+  rms = Math.sqrt(rms / n);
+  if (rms < 0.006) return null;
+  const maxLag = Math.min(Math.floor(sr / 70), Math.floor(n / 2)), minLag = Math.floor(sr / 1100);
+  const W = n - maxLag;
+  const d = new Float32Array(maxLag + 1);
+  for (let tau = 1; tau <= maxLag; tau++) {
+    let s = 0;
+    for (let i = 0; i < W; i++) { const v = x[i] - x[i + tau]; s += v * v; }
+    d[tau] = s;
+  }
+  // cumulative mean normalised difference
+  let run = 0; const c = new Float32Array(maxLag + 1); c[0] = 1;
+  for (let tau = 1; tau <= maxLag; tau++) { run += d[tau]; c[tau] = run ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = minLag; t <= maxLag; t++) {
+    if (c[t] < 0.15) { while (t + 1 <= maxLag && c[t + 1] < c[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return null;
+  // parabolic interpolation
+  const a = c[tau - 1] || c[tau], b = c[tau], cc = c[tau + 1] || c[tau];
+  const shift = (a - cc) / (2 * (a - 2 * b + cc)) || 0;
+  return { freq: sr / (tau + (isFinite(shift) ? shift : 0)), clarity: 1 - b, rms };
+}
+
+// ---- microphone: hears which note you play (YIN pitch detection) ----
+let mic = null;
+async function startMic(onNote, onLevel) {
+  stopMic();
+  try {
+    ensureAudio();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const srcN = audio.createMediaStreamSource(stream), an = audio.createAnalyser();
+    an.fftSize = 4096; srcN.connect(an);
+    const buf = new Float32Array(3072);
+    const timer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const r = detectPitch(buf, audio.sampleRate);
+      onLevel && onLevel(r ? r.rms : 0);
+      if (!r || r.clarity < .8) return;
+      const midi = 69 + 12 * Math.log2(r.freq / 440), near = Math.round(midi);
+      if (Math.abs(midi - near) < .4) onNote(mod12(near), r.freq);
+    }, 45);
+    mic = { stream, timer, srcN };
+    return true;
+  } catch (e) { console.warn("mic:", e); return false; }
+}
+function stopMic() {
+  if (!mic) return;
+  clearInterval(mic.timer);
+  try { mic.srcN.disconnect(); } catch (e) {}
+  mic.stream.getTracks().forEach(t => t.stop());
+  mic = null;
+}
+
+export { detectPitch, mic, startMic, stopMic };

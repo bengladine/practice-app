@@ -2,7 +2,7 @@ import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
 import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
-import { drillCards, drillForm, isDrill } from "../guitar/drills.js";
+import { drillCards, drillForm, isDrill } from "../modules/index.js";
 import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
 import { goBack, route } from "../router.js";
 import { partSettings } from "./forms.js";

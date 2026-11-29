@@ -3,7 +3,7 @@ import { installButton } from "../core/install.js";
 import { videoBlock } from "../core/media.js";
 import { kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
-import { drillForm, drillView, isDrill } from "../guitar/drills.js";
+import { drillForm, drillView, isDrill } from "../modules/index.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
 import { partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";

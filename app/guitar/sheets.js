@@ -2,7 +2,9 @@ import { el, prefs, rid, savePrefs, slug, toast } from "../core/dom.js";
 import { meterOf } from "../core/metronome.js";
 import { openSongs, reload, songs } from "../core/state.js";
 import { store } from "../core/store.js";
-import { NOTES_F, NOTES_S, chordCell, chordOf, mod12, pcOf, shapeFor } from "./drills.js";
+import { NOTES_F, NOTES_S, mod12, pcOf } from "./theory.js";
+import { chordCell } from "./neck.js";
+import { chordOf, shapeFor } from "./chords.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 

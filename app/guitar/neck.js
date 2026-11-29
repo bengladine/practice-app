@@ -1,0 +1,95 @@
+import { el } from "../core/dom.js";
+import { audio } from "../core/metronome.js";
+import { ensureAudio, pluck, strum } from "./sound.js";
+import { IVNAME, SCALES, STR, noteName } from "./theory.js";
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+  kids.forEach(k => k != null && n.append(typeof k === "string" ? document.createTextNode(k) : k));
+  return n;
+}
+// Fretboard: high e on top (like tab). Returns { svg, hit(note) } to light up the note being played.
+function fretboard(d, notes, label) {
+  const hals = d.pos === "hals";
+  const minF = Math.min(...notes.map(n => n.f)), maxF = Math.max(...notes.map(n => n.f));
+  const lo = hals || minF === 0 ? 0 : minF - 1, hi = hals ? (d.hi || 15) : Math.max(maxF, lo + 4);
+  const W = hals ? 46 : 58, G = 26, L = 34, T = 14;
+  const width = L + (hi - lo) * W + 12, height = T + 5 * G + 34;
+  const s = sv("svg", { viewBox: "0 0 " + width + " " + height, class: "fb" + (hals ? " hals" : ""), role: "img", "aria-label": d.title || "hals" });
+  const x = f => L + (f - lo) * W, xc = f => f === 0 ? L - 16 : L + (f - lo - .5) * W, y = st => T + (5 - st) * G;
+  [3, 5, 7, 9, 15].forEach(f => { if (f > lo && f <= hi) s.append(sv("circle", { cx: xc(f), cy: T + 2.5 * G, r: 5, class: "fb-mark" })); });
+  if (12 > lo && 12 <= hi) [1.5, 3.5].forEach(k => s.append(sv("circle", { cx: xc(12), cy: T + k * G, r: 5, class: "fb-mark" })));
+  for (let f = lo; f <= hi; f++) s.append(sv("line", { x1: x(f), x2: x(f), y1: T, y2: T + 5 * G, class: f === 0 ? "fb-nut" : "fb-fret" }));
+  for (let st = 0; st < 6; st++) {
+    s.append(sv("line", { x1: L - (lo === 0 ? 26 : 0), x2: x(hi), y1: y(st), y2: y(st), class: "fb-string", "stroke-width": 1 + (5 - st) * .35 }));
+    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, STR[st]));
+  }
+  for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + 5 * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
+  const dots = {};
+  notes.forEach(n => {
+    const txt = label === "interval" ? IVNAME[n.d] : label === "noot" ? noteName(d.root, d.type, n.p) : "";
+    const g = sv("g", { class: "fb-dot" + (n.d === 0 ? " root" : n.d === (SCALES[d.type] || {}).blue ? " blue" : "") + (n.f === 0 ? " open" : "") },
+      sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
+      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
+    dots[n.s + ":" + n.f] = g;
+    g.addEventListener("click", () => { ensureAudio(); pluck(audio.currentTime + .02, n.p, .45, 1.6); g.classList.add("hit"); setTimeout(() => g.classList.remove("hit"), 400); });
+    s.append(g);
+  });
+  let lit = [];
+  const hitAll = list => { lit.forEach(g => g.classList.remove("hit")); lit = (list || []).map(n => dots[n.s + ":" + n.f]).filter(Boolean); lit.forEach(g => g.classList.add("hit")); };
+  // extra dots (games) and tap zones per string/fret
+  const extra = [];
+  const addDot = (n, cls, txt, ttl) => {
+    const g = sv("g", { class: "fb-dot extra " + (cls || "") }, sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
+      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
+    s.append(g); extra.push(g);
+    if (ttl) setTimeout(() => g.remove(), ttl);
+    return g;
+  };
+  const clear = () => { extra.forEach(g => g.remove()); extra.length = 0; };
+  const zones = cb => {
+    for (let st = 0; st < 6; st++) for (let f = lo; f <= hi; f++) {
+      const x0 = f === 0 ? L - 30 : x(f - 1), x1 = f === 0 ? L : x(f);
+      const r = sv("rect", { x: x0, y: y(st) - G / 2, width: x1 - x0, height: G, class: "fb-zone" });
+      r.addEventListener("click", () => cb({ s: st, f }));
+      s.append(r);
+    }
+  };
+  return { svg: s, hit: n => hitAll(n ? [n] : []), hitAll, addDot, clear, zones };
+}
+function chordDiagram(ch) {
+  const used = ch.frets.filter(f => f !== "x" && f > 0);
+  const maxF = used.length ? Math.max(...used) : 0, minF = used.length ? Math.min(...used) : 0;
+  const base = maxF > 4 ? minF : 1;
+  const W = 18, L = 22, T = 40, H = 22, rows = 5;
+  const s = sv("svg", { viewBox: "0 0 " + (L + 5 * W + 22) + " " + (T + rows * H + 10), class: "cd", role: "img", "aria-label": ch.name });
+  s.append(sv("text", { x: L + 2.5 * W, y: 16, "text-anchor": "middle", class: "cd-name" }, ch.name));
+  s.append(sv("line", { x1: L, x2: L + 5 * W, y1: T, y2: T, class: base === 1 ? "fb-nut" : "fb-fret" }));
+  for (let r = 1; r <= rows; r++) s.append(sv("line", { x1: L, x2: L + 5 * W, y1: T + r * H, y2: T + r * H, class: "fb-fret" }));
+  for (let i = 0; i < 6; i++) s.append(sv("line", { x1: L + i * W, x2: L + i * W, y1: T, y2: T + rows * H, class: "fb-string" }));
+  if (base > 1) s.append(sv("text", { x: L + 5 * W + 9, y: T + H * .7, class: "cd-base" }, base + "fr"));
+  // barre: the lowest fret held on 3+ strings, from the first such string to the high e
+  const bar = base > 1 || minF > 0 ? minF : 0;
+  const barStr = bar ? ch.frets.map((f, i) => f === bar ? i : -1).filter(i => i >= 0) : [];
+  if (bar && barStr.length >= 3 && ch.frets[5] === bar) {
+    const a = barStr[0], yy = T + (bar - base + .5) * H;
+    s.append(sv("rect", { x: L + a * W - 7, y: yy - 7, width: (5 - a) * W + 14, height: 14, rx: 7, class: "cd-dot" }));
+  }
+  ch.frets.forEach((f, i) => {
+    const xx = L + i * W;
+    if (f === "x") s.append(sv("text", { x: xx, y: T - 5, "text-anchor": "middle", class: "cd-x" }, "×"));
+    else if (f === 0) s.append(sv("circle", { cx: xx, cy: T - 10, r: 5, class: "cd-open" }));
+    else s.append(sv("circle", { cx: xx, cy: T + (f - base + .5) * H, r: 7, class: "cd-dot" }));
+  });
+  return s;
+}
+// a chord diagram you can tap to hear
+function chordCell(c, onTap) {
+  const cell = el("div", { class: "chord tap", title: "Tik om te horen" }, chordDiagram(c));
+  cell.addEventListener("click", () => { strum(c.frets); onTap && onTap(cell); });
+  return cell;
+}
+
+export { SVGNS, chordCell, chordDiagram, fretboard, sv };

@@ -2,7 +2,7 @@ import { el, put, rid, slug, toast } from "../core/dom.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
 import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
-import { isDrill } from "../guitar/drills.js";
+import { isDrill } from "../modules/index.js";
 import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year } from "../guitar/sheets.js";
 import { cleanTab, partsOf } from "../guitar/tab.js";
 import { route } from "../router.js";
