@@ -13,7 +13,7 @@ import { sel } from "./index.js";
 // "schema" = a progression in roman numerals, in a key.
 const drillChords = item => item.mode === "posities" ? chordVoicings(item) : item.mode === "schema" ? progressionChords(item) : (item.chords || []).map(chordOf).filter(Boolean);
 const chordsModule = {
-  id: "chords", kind: "akkoorden",
+  id: "chords", kind: "akkoorden", instrument: "guitar",
   addLabel: "♯ Akkoorden", formName: "akkoorden", emptyMessage: "Kies minstens één akkoord of een geldig schema",
   icon: "♯", kicker: s => ({ posities: "Akkoorden · posities", schema: "Akkoordenschema" }[s.mode] || "Akkoorden · wisselen"),
   title: d => d.mode === "schema" ? (progTokens(d).length > 5 && progShort(d) ? progShort(d) : progTokens(d).join("–")) + " in " + d.root

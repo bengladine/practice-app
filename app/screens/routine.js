@@ -1,4 +1,5 @@
 import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
+import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, shows } from "../core/instruments.js";
 import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { meta, pinnedParts, songs } from "../core/state.js";
 import { store } from "../core/store.js";
@@ -142,7 +143,9 @@ function finishScreen(r) {
 
 // ---- on the list ----
 function routinesSection() {
-  const list = routinesOf(), wrap = el("div");
+  // a routine shows when one of its steps is for an instrument on screen (or it has only free steps)
+  const list = routinesOf().filter(r => { const its = r.steps.map(stepTarget).filter(Boolean); return !its.length || its.some(([it]) => shows(it)); });
+  const wrap = el("div");
   const running = session && routineById(session.id);
   if (running) wrap.append(el("a", { class: "rt-resume", href: routineHref(running, session.n) },
     "▶ Verder met " + running.title + " · stap " + (session.n + 1) + " van " + running.steps.length));
@@ -150,7 +153,7 @@ function routinesSection() {
     el("span", { class: "label", style: "margin:0" }, "Mijn routines"),
     el("button", { class: "small", onclick: () => routineForm() }, "+ Routine maken")));
   if (!list.length) wrap.append(el("p", { class: "empty" },
-    "Stel je eigen oefensessie samen: bv. 5 min toonladder → 5 min akkoorden wisselen → 10 min een liedje. ▶ leidt je er stap voor stap door, met een timer."));
+    "Stel je eigen oefensessie samen: bv. " + (currentTab() === "drums" ? "5 min rudimenten → 5 min een groove → 10 min meespelen met een liedje" : "5 min toonladder → 5 min akkoorden wisselen → 10 min een liedje") + ". ▶ leidt je er stap voor stap door, met een timer."));
   list.forEach(r => wrap.append(el("div", { class: "rrow" },
     el("span", { class: "grow" },
       el("div", { class: "kicker" }, r.steps.length + (r.steps.length === 1 ? " stap" : " stappen") + " · " + totalMin(r) + " min"),
@@ -173,10 +176,15 @@ function routineForm(r) {
     const x = el("select");
     x.append(el("option", { value: "", selected: !st.song }, "✍︎ Eigen stap (bv. opwarmen)"));
     const opt = (it, sec, label) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, label);
-    const drills = songs.filter(isDrill);
-    if (drills.length) { const g = el("optgroup", { label: "Toonladders, akkoorden, noten & grooves" }); drills.forEach(d => g.append(opt(d, partsOf(d)[0], d.title))); x.append(g); }
-    songs.filter(it => !isDrill(it)).forEach(it => {
-      const g = el("optgroup", { label: (it.kind === "oefening" ? "Oefening · " : "") + it.title });
+    // your instruments only; with more than one, the instrument's icon in front of each group
+    const many = myInstruments().length > 1;
+    const mine = songs.filter(it => myInstruments().includes(instrumentOf(it)));
+    myInstruments().forEach(k => {
+      const drills = mine.filter(it => isDrill(it) && instrumentOf(it) === k);
+      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].icon + " " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0], d.title))); x.append(g); }
+    });
+    mine.filter(it => !isDrill(it)).forEach(it => {
+      const g = el("optgroup", { label: (many ? INSTRUMENTS[instrumentOf(it)].icon + " " : "") + (it.kind === "oefening" ? "Oefening · " : "") + it.title });
       partsOf(it).forEach(sec => g.append(opt(it, sec, sec.title)));
       x.append(g);
     });

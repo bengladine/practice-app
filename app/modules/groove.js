@@ -53,7 +53,7 @@ window.addEventListener("message", e => {
 });
 
 const grooveModule = {
-  id: "groove", kind: "groove",
+  id: "groove", kind: "groove", instrument: "drums",
   addLabel: "🥁 Groove (drums)", formName: "groove", emptyMessage: "Maak een groove in Drumsheet of plak een Drumsheet-link",
   icon: "🥁", kicker: () => "Groove · drums",
   title: d => d.name || "Groove · " + grooveInfo(d.groove),

@@ -1,4 +1,5 @@
 import { el, put, rid, slug, toast } from "../core/dom.js";
+import { INSTRUMENTS, instrumentOf, myInstruments, newItemInstrument } from "../core/instruments.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
 import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
@@ -162,6 +163,10 @@ function songForm(song) {
     tapBtn.textContent = taps.length < 3 ? "👆 Tik mee (" + taps.length + ")" : "👆 " + f.bpm.value + " – tik verder";
   } }, "👆 Tik mee");
 
+  // the instrument (only asked when you play more than one; a new item gets the tab you're on)
+  const instr = el("select");
+  Object.entries(INSTRUMENTS).filter(([k]) => myInstruments().includes(k) || k === s.instrument)
+    .forEach(([k, v]) => instr.append(el("option", { value: k, selected: k === (song ? instrumentOf(song) : newItemInstrument()) }, v.icon + " " + v.name)));
   const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");
   const setKind = k => {
     kind = k;
@@ -189,7 +194,7 @@ function songForm(song) {
       added.length = 0;
       saveBtn.textContent = "Opslaan…";
       const data = {
-        kind, artist: f.artist.value.trim(), title: f.title.value.trim(), tuning: f.tuning.value.trim(),
+        kind, instrument: instr.value, artist: f.artist.value.trim(), title: f.title.value.trim(), tuning: f.tuning.value.trim(),
         capo: +f.capo.value || 0, bpm: +f.bpm.value || null, maat: f.maat.value, key: f.key.value.trim(), ug: f.ug.value.trim(), video: f.video.value.trim(),
         notes: f.notes.value.trim(), tab: cleanTab(f.tab.value), files, updated: Date.now(),
         lyrics: f.lyrics.value.replace(/\r/g, "").trim(), lyricsSource: f.lyrics.value.trim() ? (f.lyrics.dataset.source || s.lyricsSource || "zelf ingevuld") : "",
@@ -222,6 +227,7 @@ function songForm(song) {
   const close = () => { if (added.length && !confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?")) return; ov.remove(); };
   const ov = overlay(song ? "Bewerken" : "Nieuw",
     el("div", { class: "seg" }, segL, segO),
+    instr.options.length > 1 ? field("Instrument", instr) : null,
     el("div", { class: "grid2" }, el("label", { class: "field" }, lblArtist, f.artist), el("label", { class: "field" }, "Titel", f.title)),
     el("div", { class: "row", style: "margin:-4px 0 8px" }, albumsBtn,
       tabLinks(() => ({ artist: f.artist.value, title: f.title.value, songsterr: meta.songsterr }))),

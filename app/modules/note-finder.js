@@ -210,7 +210,7 @@ function notenCards(item, sec) {
 
 // ================= module: note finder =================
 const noteFinderModule = {
-  id: "note-finder", kind: "noten",
+  id: "note-finder", kind: "noten", instrument: "guitar",
   addLabel: "🎯 Noten op de hals", formName: "noten op de hals", emptyMessage: "Kies een toonladder",
   icon: "🎯", kicker: () => "Noten op de hals", unit: "s",
   defaultTempos: s => s.mode === "flits" ? [5, 3, 2] : [60, 40, 25],

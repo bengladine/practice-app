@@ -69,7 +69,7 @@ function scaleTab(notes, names = STR) {
 
 // ================= module: scale =================
 const scaleModule = {
-  id: "scale", kind: "toonladder",
+  id: "scale", kind: "toonladder", instrument: "guitar",
   addLabel: "🎼 Toonladder oefenen", formName: "toonladder", emptyMessage: "Kies een toonladder",
   icon: "🎼", kicker: () => "Toonladder",
   title: d => scaleTitle(d),

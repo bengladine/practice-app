@@ -1,0 +1,87 @@
+import { moduleOf } from "../modules/index.js";
+import { route } from "../router.js";
+import { overlay } from "../screens/forms.js";
+import { el, prefs, savePrefs, toast } from "./dom.js";
+import { meta, songs } from "./state.js";
+import { store } from "./store.js";
+
+// ================= instruments =================
+// What you play (meta.instruments, chosen on the list or with ⚙︎) and which one the list shows now (prefs.tab:
+// an instrument id or "all", remembered on this device). This is a filter, not a wall: routines can mix
+// instruments, and an item without an instrument (older songs) counts as guitar.
+// An item's instrument: its module's instrument (scale → guitar, groove → drums), else item.instrument.
+const INSTRUMENTS = {
+  guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden & noten" },
+  drums: { name: "Drums", icon: "🥁", modules: "Grooves & rudimenten" }
+};
+const instrumentOf = item => (moduleOf(item.kind) || {}).instrument || (INSTRUMENTS[item.instrument] ? item.instrument : "guitar");
+const instrumentsChosen = () => Array.isArray(meta.instruments) && meta.instruments.some(k => INSTRUMENTS[k]);
+// until you choose: the instruments of the items you have, else guitar
+function myInstruments() {
+  const list = instrumentsChosen() ? meta.instruments : [...new Set((songs || []).map(instrumentOf))];
+  const ok = Object.keys(INSTRUMENTS).filter(k => list.includes(k));
+  return ok.length ? ok : ["guitar"];
+}
+function currentTab() {
+  const mine = myInstruments();
+  if (mine.length === 1) return mine[0];
+  return prefs.tab === "all" || mine.includes(prefs.tab) ? prefs.tab : "all";
+}
+const showsInstrument = k => currentTab() === "all" ? myInstruments().includes(k) : currentTab() === k;
+const shows = item => showsInstrument(instrumentOf(item));
+// the instrument a new song/exercise gets
+const newItemInstrument = () => currentTab() === "all" ? myInstruments()[0] : currentTab();
+
+async function setInstruments(list) {
+  meta.instruments = Object.keys(INSTRUMENTS).filter(k => list.includes(k));
+  route();
+  try { await store.saveMeta({ instruments: meta.instruments }); } catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
+}
+function setTab(k) { prefs.tab = k; savePrefs(); route(); }
+
+// toggle buttons for each instrument; onChange(list) after every tap
+function instrumentPicker(selected, onChange) {
+  let picked = selected.slice();
+  const box = el("div", { class: "chips instr-pick" });
+  const draw = () => {
+    box.textContent = "";
+    Object.entries(INSTRUMENTS).forEach(([k, v]) => box.append(el("button", { type: "button", class: picked.includes(k) ? "on" : "",
+      onclick: () => { picked = picked.includes(k) ? picked.filter(x => x !== k) : picked.concat(k); if (!picked.length) picked = [k]; draw(); onChange(picked); } },
+      v.icon + " " + v.name)));
+  };
+  draw();
+  return box;
+}
+
+// first time on the list: "Wat speel je?" (stays until you tap Klaar)
+function instrumentsCard() {
+  if (instrumentsChosen()) return null;
+  let picked = myInstruments();
+  return el("section", { class: "card onboard" },
+    el("p", { class: "label" }, "Wat speel je?"),
+    el("p", { class: "hint", style: "margin-top:0" }, "Je ziet dan alleen wat bij jouw instrument hoort. Speel je er meer, dan kies je bovenaan welk je nu oefent. Aanpassen kan later met ⚙︎."),
+    instrumentPicker(picked, x => { picked = x; }),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => setInstruments(picked) }, "Klaar")));
+}
+
+// 🎸 Gitaar | 🥁 Drums | Alles, only when you play more than one
+function instrumentTabs() {
+  const mine = myInstruments();
+  if (mine.length < 2) return null;
+  const tab = currentTab();
+  return el("div", { class: "seg instr-tabs" },
+    mine.map(k => el("button", { type: "button", class: tab === k ? "on" : "", onclick: () => setTab(k) }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)),
+    el("button", { type: "button", class: tab === "all" ? "on" : "", onclick: () => setTab("all") }, "Alles"));
+}
+
+function settingsForm() {
+  let picked = myInstruments();
+  const ov = overlay("Instellingen",
+    el("label", { class: "field" }, "Wat speel je?", instrumentPicker(picked, x => { picked = x; })),
+    el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: () => { ov.remove(); setInstruments(picked); } }, "Opslaan"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
+export { INSTRUMENTS, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };

@@ -93,6 +93,12 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   `note-finder.js` (noten), `groove.js` (groove, drums). `index.js` lists them (`MODULES`) and does the shared parts: list row, form overlay,
   save/delete. The interface is described at the top of `index.js`. Adding a module = a new file + one line in
   `MODULES`; nothing else in the app mentions the kinds.
+- **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
+  ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
+  instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).
+  An item's instrument = its module's `instrument`, else `item.instrument` (songs/exercises; the form asks when you
+  play more than one; empty = guitar). Routines show on a tab when one of their steps is for it (or they only have
+  free steps); they can mix instruments. Nothing is deleted when you switch an instrument off.
 - **Grooves** (`modules/groove.js`, kind "groove"): `groove` = the query of a Drumsheet / Groove Scribe link,
   `bpm` = its tempo (top of the ladder, 60% → 80% → 100%), `name`. Drumsheet (drumsheet.app, GPL v2, a separate
   program) draws and plays it in an iframe (`GrooveEmbed.html?…&Tempo=<ladder step>`); a tempo button reloads it at

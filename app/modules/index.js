@@ -11,6 +11,7 @@ import { scaleModule } from "./scale.js";
 // ================= modules =================
 // A module is one kind of practice item. Every module has the same shape:
 //   id            stable name ("scale")
+//   instrument    "guitar", "drums" (core/instruments.js): the list only shows it for that instrument
 //   kind          what is stored in the item ("toonladder"; kept from the guitar app's data)
 //   addLabel      the button on the list that makes a new one
 //   formName      shown in the form title ("Nieuw: toonladder")
