@@ -85,9 +85,16 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   pluck, strum, click, step sequencer), `mic.js` (YIN pitch detection), `tab.js` (tab → parts), `sheets.js` (chord
   sheets, transposing, lyrics, song search, songbook).
 - `modules/`: one file per kind of practice item: `scale.js` (toonladder), `chords.js` (akkoorden),
-  `note-finder.js` (noten). `index.js` lists them (`MODULES`) and does the shared parts: list row, form overlay,
+  `note-finder.js` (noten), `groove.js` (groove, drums). `index.js` lists them (`MODULES`) and does the shared parts: list row, form overlay,
   save/delete. The interface is described at the top of `index.js`. Adding a module = a new file + one line in
   `MODULES`; nothing else in the app mentions the kinds.
+- **Grooves** (`modules/groove.js`, kind "groove"): `groove` = the query of a Drumsheet / Groove Scribe link,
+  `bpm` = its tempo (top of the ladder, 60% → 80% → 100%), `name`. Drumsheet (drumsheet.app, GPL v2, a separate
+  program) draws and plays it in an iframe (`GrooveEmbed.html?…&Tempo=<ladder step>`); a tempo button reloads it at
+  that tempo, you play it with ▶ inside the groove. The form shows the full Drumsheet editor in an iframe: Drumsheet's
+  `js/hostBridge.js` posts `{type: "drumsheet-groove", url}` after every change, to the origins it lists
+  (drumhof.com, bengladine.github.io, localhost:8778); this app only accepts it from https://drumsheet.app.
+  Pasting a link works too. Needs internet (Drumsheet has no offline copy).
 - **Tuning** (scales and note games): field `tuning` = a key of `TUNINGS` (standaard, dropd, halfdown, dropc,
   openg, opend, dadgad); empty = standard. Fretboard, tab, string names and the notes follow it, and the title
   gets " · Drop D". `tuningOf` also reads a song's free text ("Drop D"). Chords stay standard: their shapes are

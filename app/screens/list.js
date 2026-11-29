@@ -117,7 +117,7 @@ function listScreen() {
 
   const songsL = songs.filter(s => !s.kind || s.kind === "liedje"), exL = songs.filter(s => s.kind === "oefening");
   const drills = songs.filter(isDrill);
-  app.append(el("p", { class: "label" }, "Toonladders, akkoorden & noten"));
+  app.append(el("p", { class: "label" }, "Toonladders, akkoorden, noten & grooves"));
   app.append(el("div", { class: "row", style: "margin:0 0 10px" },
     MODULES.map(m => el("button", { onclick: () => drillForm(m.kind) }, m.addLabel))));
   // pinned ones are already under "Nu oefenen"; here only the others (paused or learned), to pick up again

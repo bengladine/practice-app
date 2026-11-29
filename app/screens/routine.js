@@ -174,7 +174,7 @@ function routineForm(r) {
     x.append(el("option", { value: "", selected: !st.song }, "✍︎ Eigen stap (bv. opwarmen)"));
     const opt = (it, sec, label) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, label);
     const drills = songs.filter(isDrill);
-    if (drills.length) { const g = el("optgroup", { label: "Toonladders, akkoorden & noten" }); drills.forEach(d => g.append(opt(d, partsOf(d)[0], d.title))); x.append(g); }
+    if (drills.length) { const g = el("optgroup", { label: "Toonladders, akkoorden, noten & grooves" }); drills.forEach(d => g.append(opt(d, partsOf(d)[0], d.title))); x.append(g); }
     songs.filter(it => !isDrill(it)).forEach(it => {
       const g = el("optgroup", { label: (it.kind === "oefening" ? "Oefening · " : "") + it.title });
       partsOf(it).forEach(sec => g.append(opt(it, sec, sec.title)));

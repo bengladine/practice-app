@@ -159,7 +159,8 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 3. **Done: split out the core**: helpers, store, audio and metronome into `core/` files. The app looks the same.
 4. **Done: first modules**: `scale`, `chords` and `note-finder` behind the module interface; scales and note games
    follow the tuning (drop D, open G, …).
-5. **Second instrument** (only when guitar works well): this is where the instrument system gets designed.
+5. **Second instrument, started: drums.** A `groove` module played and written in Drumsheet (embedded, so the GPL
+   code stays a separate program). Next for drums: rudiments, and Drumsheet telling the app when it plays/stops.
 6. **Builder + routines.** Routines are done (your own session from your items, with a timer per step). Still to do: Claude
    turning a description into an item or routine, and choosing what the home screen shows.
 7. **New Firebase project, migration, open sign-up.**

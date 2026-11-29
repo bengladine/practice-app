@@ -1,0 +1,139 @@
+import { el, toast } from "../core/dom.js";
+import { secState, temposOf } from "../core/state.js";
+import { field } from "../screens/forms.js";
+
+// ================= module: groove (drums, played and written in Drumsheet) =================
+// A groove is the query of a Drumsheet / Groove Scribe link ("TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-…|&S=…&K=…"),
+// stored as item.groove. Drumsheet (drumsheet.app, Ben's own, GPL v2) draws and plays it in an <iframe>; this app only
+// passes links and listens to its messages, so no Drumsheet code is copied in here.
+// The form shows the full Drumsheet editor; after every change Drumsheet posts { type: "drumsheet-groove", url }
+// to this page (js/hostBridge.js in Drumsheet, which only sends to the origins it lists). Pasting a link works too.
+const DRUMSHEET = "https://drumsheet.app";
+
+// the groove part of any Drumsheet / Groove Scribe / GrooveEmbed link (or a bare query); null if it isn't one
+function grooveQuery(link) {
+  let q = String(link || "").trim();
+  if (!q) return null;
+  const i = q.indexOf("?");
+  if (i >= 0) q = q.slice(i + 1);
+  q = q.replace(/#.*$/, "");
+  return /(^|&)(H|S|K|T\d|Measures|TimeSig)=/.test(q) ? q : null;
+}
+const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); return m ? decodeURIComponent(m[1]) : null; };
+const withTempo = (q, bpm) => /(^|&)Tempo=\d+/.test(q) ? q.replace(/((?:^|&)Tempo=)\d+/, "$1" + bpm) : q + "&Tempo=" + bpm;
+const grooveInfo = q => {
+  const bars = +grooveParam(q, "Measures") || 1;
+  return (grooveParam(q, "TimeSig") || "4/4") + " · " + bars + (bars === 1 ? " maat" : " maten");
+};
+// Notation grows with the width: ≈ 0.14 × width per staff line + ~85px for the controls (as in the drum homework).
+// 4/4 puts one bar per line, shorter meters two.
+function sizeGroove(f) {
+  const q = f.dataset.q || "", bars = +grooveParam(q, "Measures") || 1, ts = grooveParam(q, "TimeSig") || "4/4";
+  const lines = /^4\//.test(ts) ? bars : Math.ceil(bars / 2);
+  const extra = /[RLB]/.test(grooveParam(q, "Stickings") || "") ? 20 : 0;
+  f.style.height = Math.round(85 + (0.14 * (f.offsetWidth || 340) + extra) * lines) + "px";
+}
+window.addEventListener("resize", () => document.querySelectorAll("iframe.groove-frame").forEach(sizeGroove));
+function grooveFrame(q, bpm, title) {
+  const f = el("iframe", { class: "groove-frame", title: title || "Groove", "data-q": q, allow: "autoplay",
+    src: DRUMSHEET + "/GrooveEmbed.html?" + withTempo(q, bpm) });
+  f.addEventListener("load", () => sizeGroove(f));
+  requestAnimationFrame(() => sizeGroove(f));
+  return f;
+}
+const drumsheetLink = q => el("a", { class: "ext", href: DRUMSHEET + "/?" + q, target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗");
+
+// the tempo each groove was last set to on its practice screen (kept while the app is open)
+const grooveTempo = {};
+// messages from the Drumsheet editor go to the form that is open now
+let onDrumsheet = null;
+window.addEventListener("message", e => {
+  if (e.origin !== DRUMSHEET || !e.data || e.data.type !== "drumsheet-groove" || !onDrumsheet) return;
+  onDrumsheet(e.data.url);
+});
+
+const grooveModule = {
+  id: "groove", kind: "groove",
+  addLabel: "🥁 Groove (drums)", formName: "groove", emptyMessage: "Maak een groove in Drumsheet of plak een Drumsheet-link",
+  icon: "🥁", kicker: () => "Groove · drums",
+  title: d => d.name || "Groove · " + grooveInfo(d.groove),
+  defaultTempos: s => {
+    const b = +s.bpm || 80;
+    return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])];
+  },
+  practice(item, sec) {
+    const tempos = temposOf(item, sec.key);
+    const bpm = grooveTempo[item.id] || tempos[0];
+    const now = el("p", { class: "hint", style: "margin:0 0 8px" });
+    const box = el("div");
+    const show = t => {
+      grooveTempo[item.id] = t;
+      now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
+      box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title));
+    };
+    show(bpm);
+    const cards = [el("section", { class: "card" },
+      el("p", { class: "label" }, "Groove · " + grooveInfo(item.groove)), now, box, drumsheetLink(item.groove))];
+    // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
+    const play = (t, btn) => {
+      show(t);
+      btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
+      box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    return { cards, play, playLabel: "🥁", hint: "🥁 = groove op dat tempo" };
+  },
+  preview: item => el("div", null,
+    el("p", { class: "hint", style: "margin:0 0 6px" }, grooveInfo(item.groove) + (item.bpm ? " · " + item.bpm + " bpm" : "")),
+    grooveFrame(item.groove, +item.bpm || 80, item.title)),
+  form(s, preview) {
+    let q = s.groove || "";
+    const name = el("input", { value: s.name || "", placeholder: "bv. Rock beat 1, Bossa nova" });
+    const link = el("input", { value: q ? DRUMSHEET + "/?" + q : "", placeholder: "https://drumsheet.app/?…" });
+    const status = el("p", { class: "hint", style: "margin:4px 0 8px" });
+    const editorBox = el("div", { class: "ds-editor" });
+    const drawPreview = () => {
+      preview.textContent = "";
+      if (q) preview.append(grooveFrame(q, +grooveParam(q, "Tempo") || 80, "Voorbeeld"));
+    };
+    const take = (url, from) => {
+      const nq = grooveQuery(url);
+      if (!nq) { status.textContent = "Dat is geen Drumsheet- of Groove Scribe-link."; return; }
+      q = nq; link.value = DRUMSHEET + "/?" + q;
+      status.textContent = (from === "drumsheet" ? "✓ Overgenomen uit Drumsheet · " : "✓ ") + grooveInfo(q) + (grooveParam(q, "Tempo") ? " · " + grooveParam(q, "Tempo") + " bpm" : "");
+      if (from !== "drumsheet") drawPreview();
+    };
+    link.oninput = () => take(link.value, "link");
+    onDrumsheet = url => { if (document.body.contains(editorBox)) take(url, "drumsheet"); };
+    let open = false;
+    const editBtn = el("button", { type: "button", class: "primary small", onclick: () => {
+      open = !open;
+      editorBox.textContent = "";
+      if (open) editorBox.append(el("iframe", { class: "ds-frame", title: "Drumsheet", allow: "autoplay; clipboard-write",
+        src: DRUMSHEET + "/" + (q ? "?" + q : "") }));
+      else drawPreview();
+      preview.style.display = open ? "none" : "";
+      editBtn.textContent = open ? "✓ Klaar met schrijven" : q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet";
+    } }, q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet");
+    const paste = el("button", { type: "button", class: "small", onclick: async () => {
+      try { link.value = (await navigator.clipboard.readText()).trim(); take(link.value, "link"); }
+      catch (e) { toast("Plakken lukt niet: plak de link zelf in het veld"); }
+    } }, "📋 Plak link");
+    if (q) take(link.value, "link"); else drawPreview();
+    const content = [
+      field("Naam", name),
+      el("div", { class: "row", style: "margin:4px 0 8px" }, editBtn, paste),
+      editorBox,
+      field("Drumsheet-link", link), status, preview,
+      el("p", { class: "hint" }, "Schrijf de groove in Drumsheet: hij komt vanzelf hierheen. Of plak een link uit Drumsheet of Groove Scribe. " +
+        "Het tempo van de groove wordt het hoogste tempo van de trap (60% → 80% → 100%).")
+    ];
+    const read = () => q ? { name: name.value.trim(), groove: q, bpm: +grooveParam(q, "Tempo") || 80 } : null;
+    return { content, read };
+  },
+  // a new groove (other tempo) starts its ladder over
+  onEdit(old, data) {
+    if (old.bpm !== data.bpm) data.sections = { main: Object.assign({}, secState(old, "main"), { tempos: null, ticks: [] }) };
+  }
+};
+
+export { DRUMSHEET, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };
