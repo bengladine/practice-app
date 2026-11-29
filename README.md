@@ -1,4 +1,4 @@
-# practice-app (working name)
+# practice-app (placeholder name: Perfecting Practice)
 
 *Practice doesn't make perfect. Perfect practice does.*
 
