@@ -93,6 +93,10 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   `note-finder.js` (noten), `groove.js` (groove, drums). `index.js` lists them (`MODULES`) and does the shared parts: list row, form overlay,
   save/delete. The interface is described at the top of `index.js`. Adding a module = a new file + one line in
   `MODULES`; nothing else in the app mentions the kinds.
+- **Rudiments** (`modules/rudiment.js`, kind "rudiment", drums): 11 standard rudiments (rolls, diddles, flams,
+  drags) as one bar of snare + sticking, or your own sticking (">RLRR >LRLL", repeated to fill 8ths/triplets/16ths).
+  Shown as a big sticking (accents, flam/drag grace notes) and as a Drumsheet link (`Stickings=`), embedded like a
+  groove. Option: bass drum on every beat. `bpm` = target tempo, ladder 60/80/100%.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).

@@ -261,3 +261,14 @@
   .instr-tabs { margin: 0 0 12px; }
   .instr-pick button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .card.onboard { border: 2px solid var(--accent); }
+
+  /* rudiments: the sticking, one group per beat */
+  .sticking { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 800 1.6rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .st-beat { display: inline-flex; gap: 4px; padding: 2px 8px; border-radius: 10px; background: var(--bg); }
+  .st-n { position: relative; min-width: 1ch; text-align: center; color: var(--muted); font-weight: 600; }
+  .st-n.left { color: var(--accent); }
+  .st-n.acc { color: var(--pin); font-weight: 900; }
+  .st-n.acc::before { content: ">"; position: absolute; top: -.75em; left: 0; right: 0; font-size: .55em; }
+  .st-n small { font-size: .5em; vertical-align: super; margin-right: 1px; }
+  .st-n.rest { color: var(--line); }
+  .song-body .sticking, .fb-wrap .sticking { font-size: 1.2rem; }
