@@ -9,6 +9,7 @@ import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from ".
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
 import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
 import { CHORD_LEVELS as EAR_CHORDS, DIRS as EAR_DIRS, INT_LEVELS as EAR_INTS } from "../app/modules/ear-data.js";
+import { PATTERNS as VOICE_PATTERNS, VOICE_TYPES } from "../app/voice/data.js";
 import { LEVELS as READ_LEVELS, VOICINGS as READ_VOICINGS } from "../app/modules/reading-data.js";
 import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
@@ -97,6 +98,15 @@ export function catalog() {
    b) { "kind": "pianoakkoorden", "mode": "prog", "root": ROOT, "prog": PROG (exactly one of the PROG numerals strings above),
       "style": "tel"|"hou" (chord on every beat / held), "beats": 2|4, "bpm": N }
       (the right hand with smooth voice leading, the left hand the root)
+
+12. kind "inzingen" (voice warm-up: a pattern sung on every start note from the bottom of the voice range up by a half step,
+   the piano plays a cue chord and the notes along): { "kind": "inzingen", "pattern": PATTERN, "voice": VOICE, "dir": "op"|"op-neer",
+   "cue": true|false, "bpm": 40-200 }   PATTERN: ${VOICE_PATTERNS.map(p => p[0] + " = " + p[1]).join("; ")}.
+   VOICE: ${VOICE_TYPES.map(v => v[0] + " (" + v[1] + ")").join(", ")}.
+
+13. kind "toonraken" (voice, pitch matching with the microphone: hear a note, sing it, hold it in tune for a second; ladder =
+   seconds per note): { "kind": "toonraken", "voice": VOICE, "pool": "stam" (white keys) | "alle", "strict": true|false (±15 instead of
+   ±25 cents), "anyOctave": true|false }
 
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
@@ -262,6 +272,15 @@ export function validateItem(raw) {
     }
     if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
     return { ok: true, item: { kind: k, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
+  }
+  if (k === "inzingen") {
+    if (!VOICE_PATTERNS.some(p => p[0] === o.pattern) || !VOICE_TYPES.some(v => v[0] === o.voice) || !["op", "op-neer"].includes(o.dir)) return fail("inzingen fields");
+    if (!isInt(o.bpm) || o.bpm < 40 || o.bpm > 200) return fail("bpm");
+    return { ok: true, item: { kind: k, pattern: o.pattern, voice: o.voice, dir: o.dir, cue: o.cue !== false, bpm: o.bpm } };
+  }
+  if (k === "toonraken") {
+    if (!VOICE_TYPES.some(v => v[0] === o.voice) || !["stam", "alle"].includes(o.pool || "stam")) return fail("toonraken fields");
+    return { ok: true, item: { kind: k, voice: o.voice, pool: o.pool || "stam", strict: !!o.strict, anyOctave: o.anyOctave !== false } };
   }
   if (k === "gehoor") {
     if (!["int", "akk"].includes(o.what) || !["1", "2", "3", "4"].includes(String(o.level))) return fail("gehoor fields");

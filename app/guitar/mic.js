@@ -2,7 +2,7 @@ import { audio } from "../core/metronome.js";
 import { ensureAudio } from "./sound.js";
 import { mod12 } from "./theory.js";
 
-// YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar: 70–1100 Hz
+// YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar and voices: 70–1100 Hz
 function detectPitch(x, sr) {
   const n = x.length;
   let rms = 0; for (let i = 0; i < n; i++) rms += x[i] * x[i];
@@ -31,8 +31,10 @@ function detectPitch(x, sr) {
 }
 
 // ---- microphone: hears which note you play (YIN pitch detection) ----
+// onNote(pitch class, freq): only near a note (within 40 cents); onRaw(freq): every clear pitch, also out of tune
+// (singing: how far off you are)
 let mic = null;
-async function startMic(onNote, onLevel) {
+async function startMic(onNote, onLevel, onRaw) {
   stopMic();
   try {
     ensureAudio();
@@ -45,8 +47,9 @@ async function startMic(onNote, onLevel) {
       const r = detectPitch(buf, audio.sampleRate);
       onLevel && onLevel(r ? r.rms : 0);
       if (!r || r.clarity < .8) return;
+      onRaw && onRaw(r.freq);
       const midi = 69 + 12 * Math.log2(r.freq / 440), near = Math.round(midi);
-      if (Math.abs(midi - near) < .4) onNote(mod12(near), r.freq);
+      if (onNote && Math.abs(midi - near) < .4) onNote(mod12(near), r.freq);
     }, 45);
     mic = { stream, timer, srcN };
     return true;

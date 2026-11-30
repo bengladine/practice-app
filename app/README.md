@@ -129,6 +129,12 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   **pianoakkoorden** (one chord in all inversions, broken then block; or a progression from PROGS with voice leading,
   bass in the left hand, chord on every beat or held).
 - **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
+  `voice/data.js`: voice types (bass … soprano, a comfortable range each), warm-up patterns, cents off a target.
+  Modules: **inzingen** (a pattern sung from the bottom of your range up by a half step and back, the piano gives a
+  cue chord and plays along, keys lit; 🎤 shows the note you sing and how many cents off) and **toonraken** (the
+  piano plays a note in your range, you sing it; a meter shows the cents, hold it ±25 (strict ±15) for 1 s; an
+  octave off counts if you want; time ladder: rounds of 10). `guitar/mic.js` has a third callback for every clear
+  pitch, also out of tune.
 - **Metronome options** (`core/metronome.js`, ⚙︎ in the metronome bar, per device in `prefs.metro`): speed training
   (+N bpm every M bars, up to +10/+20/+40 or no limit) and gaps (N bars click, M bars silent; the bar dims). Read
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows

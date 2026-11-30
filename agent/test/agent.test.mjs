@@ -226,6 +226,19 @@ test("validateItem: piano", () => {
   assert.match(SYSTEM, /kind "pianoakkoorden"/);
 });
 
+test("validateItem: voice; warm-up start notes stay in the range", async () => {
+  const w = { kind: "inzingen", pattern: "octave", voice: "alt", dir: "op", cue: true, bpm: 80 };
+  assert.deepEqual(validateItem(JSON.stringify(w)).item, w);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, w, { voice: "contratenor" }))).error);
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "toonraken", voice: "bas" })).item, { kind: "toonraken", voice: "bas", pool: "stam", strict: false, anyOctave: true });
+  const { VOICE_TYPES, PATTERNS, warmupStarts } = await import("../../app/voice/data.js");
+  for (const [v, , lo, hi] of VOICE_TYPES) for (const [p, , iv] of PATTERNS) {
+    const st = warmupStarts({ voice: v, pattern: p, dir: "op" });
+    assert.ok(st[0] >= lo && Math.max(...st) + Math.max(...iv) <= hi, v + " " + p);
+  }
+  assert.match(SYSTEM, /kind "toonraken"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);
