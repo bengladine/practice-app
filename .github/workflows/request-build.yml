@@ -26,11 +26,11 @@ jobs:
       # the Firebase admin key is NOT here: only the one step that needs it gets it (Claude's step never sees it)
       HAS_FIREBASE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -73,7 +73,8 @@ jobs:
             When done, run: node agent/check.mjs origin/main   and fix every problem it lists.
           claude_args: |
             --model claude-opus-5-5
-            --allowedTools Read,Edit,Write,Glob,Grep,Bash(node agent/check.mjs:*),Bash(node --check:*),Bash(git diff:*),Bash(git status:*)
+            --add-dir ${{ runner.temp }}
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(node agent/check.mjs:*),Bash(node --check:*),Bash(git diff:*),Bash(git status:*)"
       - name: Check
         run: node agent/check.mjs origin/main
       - name: Pull request
