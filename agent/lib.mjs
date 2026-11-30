@@ -2,11 +2,12 @@
 // and the checks on its answer before anything reaches a user's account. triage.mjs wires it to Firestore,
 // the Claude API and GitHub; the tests (test/) use fakes.
 //
-// The allowed values come from the app itself (scales, tunings, chords, progressions, rudiments), so the agent
+// The allowed values come from the app itself (scales, tunings, chords, progressions, rudiments, polyrhythms), so the agent
 // can't drift from what the app understands.
 import { ROOTS, SCALES, TUNINGS } from "../app/guitar/theory.js";
 import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from "../app/guitar/chords.js";
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
+import { MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
 export const MODEL = "claude-opus-5-5";
 const NOTE_NAMES = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"];
@@ -58,6 +59,13 @@ export function catalog() {
    (R/L hands, > before a note = accent, - = rest; repeated to fill one 4/4 bar, so div must be divisible by the number of notes)
    RUD: ${rud}
    kick = bass drum on every beat. bpm = target tempo (ladder 60/80/100%).
+
+6. kind "polyritme" (drums, played and written by Drumsheet): { "kind": "polyritme", "a": 2-9, "b": 2-9, "voiceA": VOICE,
+   "voiceB": VOICE, "mode": MODE, "sticking": true|false, "bpm": 30-300 }
+   a notes (layer A) against b notes (layer B) in the same time. VOICE: ${POLY_VOICES.map(v => v[0] + " (" + v[1] + ", line " + v[2] + ")").join(", ")}.
+   voiceA and voiceB must be on different lines. MODE (what Drumsheet plays, the user plays the rest): ${POLY_MODES.map(m => m[0] + " = " + m[1]).join("; ")}.
+   Drumsheet can split a beat only in 2, 3, 4, 6 or 8, so one of the two (reduced) numbers must be one of those:
+   ${POLY_PRESETS.map(p => p.join(":")).join(", ")} work; 5:7 or 7:5 don't (say so). bpm = the beat.
 
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
@@ -209,6 +217,13 @@ export function validateItem(raw) {
     }
     if (!RUDIMENTS.some(r => r.id === o.rud)) return fail("rud");
     return { ok: true, item: { kind: k, rud: o.rud, kick, bpm: o.bpm } };
+  }
+  if (k === "polyritme") {
+    const d = { a: o.a, b: o.b, voiceA: o.voiceA, voiceB: o.voiceB, mode: o.mode, sticking: o.sticking ?? true, bpm: o.bpm };
+    if (!isInt(d.a) || !isInt(d.b) || !POLY_VOICES.some(v => v[0] === d.voiceA) || !POLY_VOICES.some(v => v[0] === d.voiceB)) return fail("polyritme fields");
+    if (!POLY_MODES.some(m => m[0] === d.mode) || typeof d.sticking !== "boolean" || !isInt(d.bpm) || d.bpm < 30 || d.bpm > 300) return fail("polyritme fields");
+    if (polyProblem(d)) return fail("polyritme: " + polyProblem(d));
+    return { ok: true, item: Object.assign({ kind: k }, d) };
   }
   return fail("unknown kind");
 }

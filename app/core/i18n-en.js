@@ -199,21 +199,24 @@ const EN = {
   // ---- module: polyritme ----
   "🔀 Polyritme": "🔀 Polyrhythm", "Polyritme": "Polyrhythm", "Polyritme · drums": "Polyrhythm · drums", "Nieuw: polyritme": "New: polyrhythm",
   "Bewerken: polyritme": "Edit: polyrhythm", "Polyritme {#}:{#}": "Polyrhythm {#}:{#}", "{#}:{#}": "{#}:{#}", "Eigen…": "Custom…",
-  "A": "A", "B": "B", "A stil": "A muted", "B stil": "B muted", "A · {#}": "A · {#}", "B · {#}": "B · {#}", "Samen": "Together", "Tellen": "Count",
-  "Kies twee verschillende getallen van {#} tot {#}": "Choose two different numbers from {#} to {#}",
-  "Klik hoog": "Click high", "Klik laag": "Click low", "Woodblock": "Woodblock", "Koebel": "Cowbell", "Rimshot": "Rimshot", "Hi-hat": "Hi-hat", "Bass drum": "Bass drum",
-  "Verhouding": "Ratio", "Verhouding (A:B)": "Ratio (A:B)", "⇄ Wissel A en B": "⇄ Swap A and B", "Laag A": "Layer A", "Laag B": "Layer B",
-  "Laag A (noten per cyclus)": "Layer A (notes per cycle)", "Laag B (noten per cyclus)": "Layer B (notes per cycle)",
-  "Geluid laag A": "Sound layer A", "Geluid laag B": "Sound layer B", "Stil": "Muted", "Beide hoorbaar": "Both audible", "Laag A stil": "Layer A muted", "Laag B stil": "Layer B muted",
-  "Een laag stil = jij speelt die, je hoort alleen de andere.": "A muted layer = you play it, you only hear the other one.",
-  "Accent op de gezamenlijke eerste tel": "Accent on the shared first beat", "Doeltempo (bpm van laag B)": "Target tempo (bpm of layer B)",
-  "Kies voor elke laag een ander geluid, dan hoor je ze uit elkaar.": "Choose a different sound for each layer, so you can tell them apart.",
-  "Snel aanpassen": "Quick settings", "Uitfaden": "Fade out", "Hoe vaak": "How often", "Uit": "Off",
-  "{#} cyclus aan, {#} uit": "{#} cycle on, {#} off", "{#} cycli aan, {#} uit": "{#} cycles on, {#} off", "Teltekens tonen": "Show counting",
-  "Uitfaden: die laag valt om de paar cycli weg. Speel hem zelf door en hoor of je nog gelijk zit als hij terugkomt.":
-    "Fade out: that layer drops out every few cycles. Keep playing it yourself and hear whether you're still in time when it comes back.",
-  "Het tempo is dat van laag B (de puls). Eerst één cyclus aftellen op B.": "The tempo is that of layer B (the pulse). First a count-in of one cycle on B.",
-  "Tempo-trap · 🔀 = beide lagen op dat tempo (laag B)": "Tempo ladder · 🔀 = both layers at that tempo (layer B)", "🔀 = beide lagen op dat tempo (laag B)": "🔀 = both layers at that tempo (layer B)",
+  "Bass drum": "Bass drum", "Snare": "Snare", "Cross-stick": "Cross-stick", "Hi-hat": "Hi-hat", "Ride": "Ride", "Ride bell": "Ride bell",
+  "Koebel": "Cowbell", "Hi-hat voet": "Hi-hat foot", "Hoge tom": "High tom", "Floor tom": "Floor tom",
+  "Samen": "Together", "Zonder A": "Without A", "Zonder B": "Without B", "Wisselen": "Alternate",
+  "Zonder A (jij speelt A)": "Without A (you play A)", "Zonder B (jij speelt B)": "Without B (you play B)",
+  "Wisselen: {#} maten samen, {#} zonder A": "Alternate: {#} bars together, {#} without A",
+  "Verhouding (A tegen B)": "Ratio (A against B)", "A (noten)": "A (notes)", "B (noten)": "B (notes)", "Geluid A": "Sound A", "Geluid B": "Sound B",
+  "Drumsheet speelt": "Drumsheet plays", "Sticking tonen (R/L, B = beide handen)": "Show sticking (R/L, B = both hands)",
+  "Wat Drumsheet weglaat, speel jij. Op het oefenscherm kan je dit snel wisselen.": "What Drumsheet leaves out, you play. You can switch this quickly on the practice screen.",
+  "Wat Drumsheet weglaat, speel jij.": "What Drumsheet leaves out, you play.", "Op het oefenscherm kan je dit snel wisselen.": "You can switch this quickly on the practice screen.",
+  "Doeltempo (bpm van de tel)": "Target tempo (bpm of the beat)",
+  "🔀 = polyritme op dat tempo (de tel)": "🔀 = polyrhythm at that tempo (the beat)", "Tempo-trap · 🔀 = polyritme op dat tempo (de tel)": "Tempo ladder · 🔀 = polyrhythm at that tempo (the beat)",
+  "Kies een verhouding die Drumsheet kan schrijven, en twee geluiden op een andere lijn": "Choose a ratio Drumsheet can write, and two sounds on different lines",
+  "Kies voor A en B een geluid op een andere lijn (bv. koebel en bass drum).": "Choose sounds on different lines for A and B (e.g. cowbell and bass drum).",
+  "Drumsheet kan {#}:{#} niet schrijven: een tel kan daar enkel in {#}, {#}, {#}, {#} of {#} gedeeld worden.": "Drumsheet can't write {#}:{#}: a beat can only be split into {#}, {#}, {#}, {#} or {#} there.",
+  "Samen: luister en lees mee. Zonder A of B: Drumsheet laat die laag weg, jij speelt hem. Wisselen: {#} maten samen, dan {#} maten zonder A. Zit je nog gelijk als hij terugkomt?":
+    "Together: listen and read along. Without A or B: Drumsheet leaves that layer out, you play it. Alternate: {#} bars together, then {#} bars without A. Are you still in time when it comes back?",
+  "Samen: luister en lees mee.": "Together: listen and read along.", "Zonder A of B: Drumsheet laat die laag weg, jij speelt hem.": "Without A or B: Drumsheet leaves that layer out, you play it.",
+  "Wisselen: {#} maten samen, dan {#} maten zonder A.": "Alternate: {#} bars together, then {#} bars without A.", "Zit je nog gelijk als hij terugkomt?": "Are you still in time when it comes back?",
   // ---- routines ----
   "Mijn routines": "My routines", "+ Routine maken": "+ Make a routine", "Routine maken": "Make routine", "Nieuwe routine": "New routine", "Routine bewerken": "Edit routine",
   "Stel je eigen oefensessie samen: bv. {#} min toonladder → {#} min akkoorden wisselen → {#} min een liedje. ▶ leidt je er stap voor stap door, met een timer.":
@@ -278,6 +281,10 @@ const EN = {
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
 const EN_RULES = [
+  // polyrhythm: voice names inside a sentence
+  [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " against " + tr(m[2])],
+  [/^([AB]): (.+), (\d+)×( in dezelfde tijd\.)?$/, (m, tr) => m[1] + ": " + tr(m[2]) + ", " + m[3] + "×" + (m[4] ? " in the same time." : "")],
+  [/^([AB]) \((.+)\) speelt op de tel, (\d+\/\d+)(, (\d+)× per maat)?\.$/, (m, tr) => m[1] + " (" + tr(m[2]) + ") plays on the beat, " + m[3] + (m[4] ? ", " + m[5] + "× per bar" : "") + "."],
   [/^Hierna: (.+)$/, (m, tr) => "Next: " + tr(m[1])],
   [/^Alle (.+)'s vinden$/, m => "Find all " + m[1] + "'s"],
   [/^(.+) gedaan!$/, m => m[1] + " done!"],
