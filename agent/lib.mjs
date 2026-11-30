@@ -46,7 +46,11 @@ export function catalog() {
 4. kind "groove" (drums, shown and played by Drumsheet): { "kind": "groove", "name": TEXT, "groove": QUERY, "bpm": 30-300 }
    QUERY = a Groove Scribe / Drumsheet link query: "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----o-------o---|&K=|o-------o-o-----|"
    Div = notes per bar in 4/4 (8, 16, 32; 12/24 = triplets). Each voice line has one |...| segment per measure with exactly Div*(beats/4) characters.
-   H (hi-hat): x closed, o open, - rest. S (snare): o normal, O accent, g ghost, f flam, d drag, - rest. K (kick): o hit, - rest.
+   H (hi-hat / cymbals): x closed, X accented, o open, + foot, r ride, C crash, - rest.
+   S (snare): o normal, O accent, g ghost, f flam, d drag, x cross-stick, - rest. K (kick): o hit, - rest.
+   Toms (optional, same length): T1 high tom, T2 mid tom, T3 low tom, T4 floor tom: o hit, - rest.
+   Stickings (optional, same length): R right, L left, - none. Use it for sticking patterns, e.g. a paradiddle around the toms.
+   A groove can be any drum pattern, not only a beat: fills, rudiments orchestrated over snare and toms, etc.
    "bpm" = the target tempo (top of the ladder; the ladder is 60% / 80% / 100%).
 
 5. kind "rudiment" (drums): { "kind": "rudiment", "rud": RUD, "kick": true|false, "bpm": 30-300 }
@@ -129,8 +133,10 @@ export function grooveOk(q) {
   if (!Number.isInteger(per) || per < 1) return false;
   const voices = ["H", "S", "K", "T1", "T2", "T3", "T4"].map(get).filter(v => v != null);
   if (!voices.some(v => /[^-|]/.test(v))) return false;
+  const sticks = get("Stickings");
+  if (sticks != null) { if (!/^\|([-RLrlBb]+\|)+$/.test(sticks)) return false; voices.push(sticks); }
   return voices.every(v => {
-    if (!/^\|([-xXoOgfdbBrRmncC+]+\|)+$/.test(v)) return false;
+    if (!/^\|([-xXoOgfdbBrRLlmncC+]+\|)+$/.test(v)) return false;
     const segs = v.slice(1, -1).split("|");
     return segs.length === measures && segs.every(s => s.length === per);
   });

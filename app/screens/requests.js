@@ -1,6 +1,6 @@
 import { DEMO, el, put, rid, slug, toast } from "../core/dom.js";
 import { lang } from "../core/i18n.js";
-import { INSTRUMENTS, myInstruments, newItemInstrument } from "../core/instruments.js";
+import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { meta, reload, songs } from "../core/state.js";
 import { store } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
@@ -100,6 +100,7 @@ function requestForm() {
 
 // "➕ Toevoegen": the agent's item or routine becomes yours. Checked again here: only known modules, only your items.
 async function addFromRequest(r) {
+  let shownAfter = null;
   try {
     if (r.item) {
       const m = moduleOf(r.item.kind);
@@ -107,6 +108,13 @@ async function addFromRequest(r) {
       const data = Object.assign({}, r.item, { updated: Date.now(), created: Date.now(), sections: { main: { pin: true } } });
       data.title = m.title(data);
       await store.saveSong(slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4), data);
+      // a drum exercise for someone who only had guitar on: switch drums on, or it would be added but hidden
+      const k = instrumentOf(data);
+      if (instrumentsChosen() && !meta.instruments.includes(k)) {
+        meta.instruments = meta.instruments.concat(k);
+        await store.saveMeta({ instruments: meta.instruments });
+      }
+      shownAfter = k;
     } else if (r.routine) {
       const steps = (r.routine.steps || []).map(st => {
         if (!st.song) return { label: String(st.label || "").slice(0, 80), min: Math.max(1, Math.min(120, +st.min || 5)) };
@@ -122,6 +130,8 @@ async function addFromRequest(r) {
     await store.saveRequest(r.id, { status: "added", updated: Date.now() });
     requestsCache = (requestsCache || []).map(x => x.id === r.id ? Object.assign({}, x, { status: "added" }) : x);
     await reload();
+    // on another instrument's tab? go to the one it's on, so you see it
+    if (shownAfter && currentTab() !== "all" && currentTab() !== shownAfter) setTab(shownAfter);
     toast(r.routine ? "Routine toegevoegd" : "Toegevoegd aan ‘Nu oefenen’");
   } catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message)); }
 }

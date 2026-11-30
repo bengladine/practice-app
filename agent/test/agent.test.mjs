@@ -47,6 +47,10 @@ test("invalid items are refused", () => {
 
 test("groove check: measures and lengths must fit", () => {
   assert.ok(grooveOk(ROCK));
+  // a paradiddle around the toms, with stickings
+  assert.ok(grooveOk("TimeSig=4/4&Div=16&Measures=1&S=|o---o-----------|&T1=|-o------o-------|&T2=|--oo----------oo|&T4=|------oo--oo----|&K=|o---o---o---o---|&Stickings=|RLRRLRLLRLRRLRLL|"));
+  assert.ok(!grooveOk("TimeSig=4/4&Div=16&Measures=1&S=|o---o---o---o---|&Stickings=|RLRRLRLL|"), "stickings of the wrong length");
+  assert.ok(!grooveOk("TimeSig=4/4&Div=16&Measures=1&S=|o---o---o---o---|&Stickings=|RLRRLRLLRLRRLRLQ|"), "unknown sticking");
   assert.ok(grooveOk("TimeSig=3/4&Div=8&Measures=2&H=|x-x-x-|x-x-x-|&K=|o-----|o-----|"));
   assert.equal(grooveOk("TimeSig=4/4&Div=16&Measures=2&H=|x-x-x-x-x-x-x-x-|"), false, "2 measures but 1 segment");
   assert.equal(grooveOk("TimeSig=4/4&Div=16&Measures=1&H=|----------------|"), false, "only rests");
