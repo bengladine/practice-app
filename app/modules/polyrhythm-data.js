@@ -16,7 +16,10 @@ const VOICES = [
 const voice = id => VOICES.find(v => v[0] === id);
 const HANDS = ["snare", "xstick", "hihat", "ride", "bell", "cowbell", "tom", "floor"];
 const PER_BEAT = [2, 3, 4, 6, 8];        // what one beat can be split into in Drumsheet (Div = 4 × this, in x/4)
-const MODES = [["both", "Samen"], ["noA", "Zonder A (jij speelt A)"], ["noB", "Zonder B (jij speelt B)"], ["swap", "Wisselen: 2 maten samen, 2 zonder A"]];
+const MODES = [["both", "Samen"], ["noA", "Zonder A (jij speelt A)"], ["noB", "Zonder B (jij speelt B)"], ["swap", "Wisselen: 2 maten samen, 2 zonder A"],
+  ["onlyC", "Alleen het anker (jij speelt A en B)"]];
+// the optional third layer C: an anchor that keeps time under the polyrhythm (e.g. hi-hat foot on every beat)
+const ANCHORS = [["beat", "Op elke tel"], ["24", "Op 2 en 4"], ["13", "Op 1 en 3"], ["off", "Tussen de tellen (&)"], ["cycle", "Op de 1 van elke cyclus"]];
 
 const gcd = (x, y) => y ? gcd(y, x % y) : x;
 
@@ -40,13 +43,23 @@ function polyLayout(a, b) {
 const PRESETS = [[3, 2], [2, 3], [4, 3], [3, 4], [5, 4], [4, 5], [5, 3], [3, 5], [7, 4], [5, 2], [7, 2]]
   .filter(([a, b]) => polyLayout(a, b));
 
-const defaults = s => ({ a: +s.a || 3, b: +s.b || 2, voiceA: voice(s.voiceA) ? s.voiceA : "cowbell", voiceB: voice(s.voiceB) ? s.voiceB : "kick",
-  mode: MODES.some(m => m[0] === s.mode) ? s.mode : "both", sticking: s.sticking !== false, bpm: +s.bpm || 80 });
+const defaults = s => {
+  const voiceC = voice(s.voiceC) ? s.voiceC : "";
+  let mode = MODES.some(m => m[0] === s.mode) ? s.mode : "both";
+  if (mode === "onlyC" && !voiceC) mode = "both";
+  return { a: +s.a || 3, b: +s.b || 2, voiceA: voice(s.voiceA) ? s.voiceA : "cowbell", voiceB: voice(s.voiceB) ? s.voiceB : "kick",
+    voiceC, rhythmC: ANCHORS.some(x => x[0] === s.rhythmC) ? s.rhythmC : "beat",
+    mode, sticking: s.sticking !== false, bpm: +s.bpm || 80 };
+};
+// two voices can share a line only as bass drum + hi-hat foot (both feet; Drumsheet writes them together as X)
+const clash = (x, y) => voice(x)[2] === voice(y)[2] && !([x, y].includes("kick") && [x, y].includes("foot"));
 
 // why it can't be written (for the form), or "" when it can
 function polyProblem(d) {
   if (!polyLayout(d.a, d.b)) return "Drumsheet kan " + d.a + ":" + d.b + " niet schrijven: een tel kan daar enkel in 2, 3, 4, 6 of 8 gedeeld worden.";
-  if (voice(d.voiceA)[2] === voice(d.voiceB)[2]) return "Kies voor A en B een geluid op een andere lijn (bv. koebel en bass drum).";
+  if (clash(d.voiceA, d.voiceB)) return "Kies voor A en B een geluid op een andere lijn (bv. koebel en bass drum).";
+  if (d.voiceC && (clash(d.voiceC, d.voiceA) || clash(d.voiceC, d.voiceB))) return "Kies voor het anker een geluid op een andere lijn dan A en B (bv. hi-hat voet).";
+  if (d.voiceC && d.rhythmC === "off" && polyLayout(d.a, d.b).per % 2) return "Tussen de tellen kan niet bij triolen: kies een ander ritme voor het anker.";
   return "";
 }
 
@@ -59,17 +72,28 @@ function polyQuery(item, mode) {
   const at = count => new Set(Array.from({ length: count }, (_, i) => Math.round(i * cyc / count)));
   const posA = at(L.A), posB = at(L.B);
   const bars = mode === "swap" ? 4 : 1;
-  const [, , lineA, chA] = voice(d.voiceA), [, , lineB, chB] = voice(d.voiceB);
+  const [, , lineA, chA] = voice(d.voiceA), [, , lineB, chB] = voice(d.voiceB), [, , lineC, chC] = d.voiceC ? voice(d.voiceC) : [];
+  const inC = i => {
+    const beat = Math.floor(i / L.per), onBeat = i % L.per === 0;
+    return d.rhythmC === "beat" ? onBeat : d.rhythmC === "24" ? onBeat && beat % 2 === 1 : d.rhythmC === "13" ? onBeat && beat % 2 === 0
+      : d.rhythmC === "off" ? i % L.per === L.per / 2 : i % cyc === 0;
+  };
+  // what one line plays at one step (kick o + foot x = X)
+  const cell = chars => chars.length === 0 ? "-" : chars.length === 1 ? chars[0] : chars.includes("o") && chars.includes("x") ? "X" : chars[0];
   const lines = { H: [], S: [], K: [], T1: [], T4: [], Stickings: [] };
   const handA = HANDS.includes(d.voiceA), handB = HANDS.includes(d.voiceB);
   for (let bar = 0; bar < bars; bar++) {
-    const playA = mode !== "noA" && !(mode === "swap" && bar >= 2), playB = mode !== "noB";
+    const playA = !["noA", "onlyC"].includes(mode) && !(mode === "swap" && bar >= 2), playB = !["noB", "onlyC"].includes(mode);
     const seg = { H: "", S: "", K: "", T1: "", T4: "", Stickings: "" };
     for (let i = 0; i < L.n; i++) {
       const p = i % cyc, inA = posA.has(p), inB = posB.has(p);
       for (const k of Object.keys(seg)) {
         if (k === "Stickings") continue;
-        seg[k] += (k === lineA && inA && playA) ? chA : (k === lineB && inB && playB) ? chB : "-";
+        const here = [];
+        if (k === lineA && inA && playA) here.push(chA);
+        if (k === lineB && inB && playB) here.push(chB);
+        if (lineC && k === lineC && inC(i)) here.push(chC);
+        seg[k] += cell(here);
       }
       // sticking: the hands' part of the pattern (both hands on the shared note: B = both)
       const sa = inA && handA, sb = inB && handB;
@@ -85,4 +109,4 @@ function polyQuery(item, mode) {
   return q;
 }
 
-export { HANDS, MODES, PRESETS, VOICES, defaults, polyLayout, polyProblem, polyQuery, voice };
+export { ANCHORS, HANDS, MODES, PRESETS, VOICES, defaults, polyLayout, polyProblem, polyQuery, voice };

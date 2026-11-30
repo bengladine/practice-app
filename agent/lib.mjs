@@ -7,7 +7,7 @@
 import { ROOTS, SCALES, TUNINGS } from "../app/guitar/theory.js";
 import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from "../app/guitar/chords.js";
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
-import { MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
+import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
 export const MODEL = "claude-opus-5-5";
 const NOTE_NAMES = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"];
@@ -61,9 +61,10 @@ export function catalog() {
    kick = bass drum on every beat. bpm = target tempo (ladder 60/80/100%).
 
 6. kind "polyritme" (drums, played and written by Drumsheet): { "kind": "polyritme", "a": 2-9, "b": 2-9, "voiceA": VOICE,
-   "voiceB": VOICE, "mode": MODE, "sticking": true|false, "bpm": 30-300 }
+   "voiceB": VOICE, "voiceC": VOICE or "", "rhythmC": ANCHOR, "mode": MODE, "sticking": true|false, "bpm": 30-300 }
    a notes (layer A) against b notes (layer B) in the same time. VOICE: ${POLY_VOICES.map(v => v[0] + " (" + v[1] + ", line " + v[2] + ")").join(", ")}.
-   voiceA and voiceB must be on different lines. MODE (what Drumsheet plays, the user plays the rest): ${POLY_MODES.map(m => m[0] + " = " + m[1]).join("; ")}.
+   voiceC = optional third layer, an anchor that keeps time (e.g. "foot" on every beat); "" = none. ANCHOR: ${POLY_ANCHORS.map(x => x[0] + " = " + x[1]).join("; ")}.
+   Voices must be on different lines, except kick + foot (both feet). Mode onlyC only with a voiceC. MODE (what Drumsheet plays, the user plays the rest): ${POLY_MODES.map(m => m[0] + " = " + m[1]).join("; ")}.
    Drumsheet can split a beat only in 2, 3, 4, 6 or 8, so one of the two (reduced) numbers must be one of those:
    ${POLY_PRESETS.map(p => p.join(":")).join(", ")} work; 5:7 or 7:5 don't (say so). bpm = the beat.
 
@@ -220,6 +221,10 @@ export function validateItem(raw) {
   }
   if (k === "polyritme") {
     const d = { a: o.a, b: o.b, voiceA: o.voiceA, voiceB: o.voiceB, mode: o.mode, sticking: o.sticking ?? true, bpm: o.bpm };
+    if (o.voiceC) {
+      if (!POLY_VOICES.some(v => v[0] === o.voiceC) || !POLY_ANCHORS.some(x => x[0] === (o.rhythmC || "beat"))) return fail("polyritme anchor");
+      Object.assign(d, { voiceC: o.voiceC, rhythmC: o.rhythmC || "beat" });
+    } else if (d.mode === "onlyC") return fail("polyritme: onlyC without an anchor");
     if (!isInt(d.a) || !isInt(d.b) || !POLY_VOICES.some(v => v[0] === d.voiceA) || !POLY_VOICES.some(v => v[0] === d.voiceB)) return fail("polyritme fields");
     if (!POLY_MODES.some(m => m[0] === d.mode) || typeof d.sticking !== "boolean" || !isInt(d.bpm) || d.bpm < 30 || d.bpm > 300) return fail("polyritme fields");
     if (polyProblem(d)) return fail("polyritme: " + polyProblem(d));
