@@ -97,9 +97,11 @@ test("item summaries: part keys like the app's", () => {
 
 // a fake Firestore with the methods triage/status use
 function fakeDb(requests, items = {}) {
-  const state = { requests: requests.map(r => Object.assign({}, r, { data: Object.assign({}, r.data) })) };
+  const state = { requests: requests.map(r => Object.assign({}, r, { data: Object.assign({}, r.data) })), usage: {} };
   return {
     state,
+    async usage(m) { return state.usage[m] || 0; },
+    async addUsage(m) { state.usage[m] = (state.usage[m] || 0) + 1; },
     async newRequests() { return state.requests.filter(r => r.data.status === "new"); },
     async recentCount(uid, since) { return state.requests.filter(r => r.uid === uid && r.data.status !== "new" && r.data.created >= since).length; },
     async items(uid) { return items[uid] || []; },
@@ -138,6 +140,21 @@ test("run: answers, opens an issue for a module, retries failures, respects the 
   await run({ db, answer, openIssue, now, log: () => {} });
   await run({ db, answer, openIssue, now, log: () => {} });
   assert.equal(get("c").status, "error"); assert.equal(get("c").attempts, 3);
+});
+
+test("run: stops at the monthly budget, the rest waits for next month", async () => {
+  const now = Date.UTC(2026, 10, 30);
+  const reqs = Array.from({ length: 6 }, (_, i) => ({ uid: "u" + i, id: "r" + i, data: { status: "new", text: "request number " + i, instrument: "drums", lang: "nl", created: now - 10 + i } }));
+  const db = fakeDb(reqs);
+  db.state.usage["2026-11"] = LIMITS.perMonth - 2;
+  let calls = 0;
+  const answer = async () => { calls++; return { decision: "question", reply: "Welk tempo?", item_json: "", routine_json: "", module_title: "", module_spec: "" }; };
+  await run({ db, answer, openIssue: async () => ({}), now, log: () => {} });
+  assert.equal(calls, 2); assert.equal(db.state.usage["2026-11"], LIMITS.perMonth);
+  assert.deepEqual(db.state.requests.map(r => r.data.status), ["answered", "answered", "new", "new", "new", "new"]);
+  // next month: answered again
+  await run({ db, answer, openIssue: async () => ({}), now: Date.UTC(2026, 11, 1), log: () => {} });
+  assert.equal(calls, 6); assert.equal(db.state.usage["2026-12"], 4);
 });
 
 test("status from GitHub: building → ready, never back", async () => {

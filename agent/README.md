@@ -25,8 +25,9 @@ app: "Mis je iets?" ──► gitaar/<uid>/requests/<id>  (status "new", in the 
 
 - `lib.mjs`: what Claude is told (the app's modules and their allowed values, read from the app's own code), the
   JSON shape of its answer, and the checks on that answer (`validateItem`, `validateRoutine`, `decide`).
-- `triage.mjs`: the hourly run (Firestore ↔ Claude ↔ GitHub). Limits: 10 requests per run, 5 per user per 30
-  days (then "limit"), 3 attempts per request (then "error").
+- `triage.mjs`: the hourly run (Firestore ↔ Claude ↔ GitHub). Limits (`LIMITS`): **10 calls to Claude per month
+  in total** (counted in Firestore `agentUsage/<YYYY-MM>`; over it, requests wait until next month), 3 per user per
+  30 days (the app says so too; then "limit"), 10 per run, 3 attempts per request (then "error").
 - `status.mjs`: `node status.mjs <issue> building|ready|declined`, used by the workflows.
 - `check.mjs`: run before a build becomes a pull request: only files in `app/` changed, everything parses, every
   import exists. Also part of the tests.
@@ -64,8 +65,9 @@ Without the secrets the workflows do nothing (they say so in the log).
   ($4 / $20 per million tokens): **about $0.03 to $0.10 per request**.
 - Building a module: a Claude Code session that reads a part of the app and writes a module: **roughly $0.50 to $3
   per module**, depending on the size.
-- The limits in `triage.mjs` (`LIMITS`) cap what one user can cost. Check the real costs in the Anthropic console
-  after the first few requests.
+- **Budget: about $1 a month.** `LIMITS.perMonth` = 10 calls, at most ~$0.10 each. Raise it when you want more.
+- Also set a **spend limit** in the Anthropic console (*Settings → Limits*): a hard stop, whatever the code does.
+- Check the real costs in the console after the first few requests. Runs without new requests cost nothing.
 
 ## Safety
 

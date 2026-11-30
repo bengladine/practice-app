@@ -234,8 +234,10 @@ const EN = {
   "Mis je iets?": "Missing something?", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
-  "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt.":
-    "Describe what you'd like to practise or what the app should be able to do. Claude reads your request. If it can be done with what's there, you get something to add right away. If not, it gets built when the owner approves it.",
+  "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt. Je kan {#} vragen per maand stellen.":
+    "Describe what you'd like to practise or what the app should be able to do. Claude reads your request. If it can be done with what's there, you get something to add right away. If not, it gets built when the owner approves it. You can ask {#} things a month.",
+  "Je kan {#} vragen per maand stellen. Je volgende kan vanaf {#}/{#}/{#}.": "You can ask {#} things a month. You can ask your next one from {#}/{#}/{#}.",
+  "Je kan {#} vragen per maand stellen.": "You can ask {#} things a month.", "Je volgende kan vanaf {#}/{#}/{#}.": "You can ask your next one from {#}/{#}/{#}.",
   "bv. Een oefening waarbij de tempo-trap elke {#} minuten {#} bpm sneller gaat. Of: shuffle-grooves voor drums.": "e.g. An exercise where the tempo ladder gets {#} bpm faster every {#} minutes. Or: shuffle grooves for drums.",
   "Alleen je vraag en je instrument gaan naar Claude, plus de namen van je oefeningen (zodat een routine ernaar kan verwijzen). Niet je naam of e-mail. Moet er iets gebouwd worden, dan komt een korte beschrijving (zonder jou) publiek op GitHub.":
     "Only your request and your instrument go to Claude, plus the names of your exercises (so a routine can refer to them). Not your name or e-mail. If something must be built, a short description (without you) goes public on GitHub.",
@@ -246,7 +248,7 @@ const EN = {
   "Eerdere vragen · {#}": "Earlier requests · {#}", "Je hebt al {#} vragen open. Wacht even op een antwoord.": "You already have {#} open requests. Wait for an answer first.",
   "Beschrijf het in een paar woorden meer": "Describe it in a few more words",
   "Bewaard. In de demo antwoordt niemand: log in om echt te vragen.": "Saved. Nobody answers in the demo: sign in to really ask.",
-  "Verstuurd! Het antwoord komt hier, meestal binnen het uur.": "Sent! The answer appears here, usually within the hour.",
+  "Verstuurd! Het antwoord komt hier, meestal binnen het uur (soms later).": "Sent! The answer appears here, usually within the hour (sometimes later).",
   "Dit soort oefening kent de app (nog) niet": "The app doesn't know this kind of exercise (yet)", "De oefeningen uit dit antwoord bestaan niet meer": "The exercises in this answer don't exist anymore",
   "Routine toegevoegd": "Routine added",
   "Drumtab of notities (tekst)": "Drum tab or notes (text)",

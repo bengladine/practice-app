@@ -7,7 +7,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { MODEL, OUTPUT_SCHEMA, STATUS_REPLY, SYSTEM, decide, userMessage } from "./lib.mjs";
 
-export const LIMITS = { perRun: 10, perUserPer30Days: 5, attempts: 3 };
+// perMonth caps the cost: at most 10 calls to Claude per calendar month (UTC), for all users together, retries
+// included. At $0.03 to $0.10 a call that's at most about $1. Requests over it wait (status stays "new") until
+// next month.
+export const LIMITS = { perRun: 10, perUserPer30Days: 3, perMonth: 10, attempts: 3 };
+export const monthKey = now => new Date(now).toISOString().slice(0, 7);
 
 // ---------- Claude ----------
 export function claudeAnswerer(client = new Anthropic()) {
@@ -55,7 +59,7 @@ export function githubIssues(token = process.env.GITHUB_TOKEN, repo = process.en
 // the app's data: gitaar/<uid> (folder doc), gitaar/<uid>/songs/<id>, gitaar/<uid>/requests/<id>
 export async function firestoreDb() {
   const { initializeApp, cert } = await import("firebase-admin/app");
-  const { getFirestore } = await import("firebase-admin/firestore");
+  const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
   initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const fs = getFirestore();
   const users = () => fs.collection("gitaar").listDocuments();
@@ -76,6 +80,9 @@ export async function firestoreDb() {
       const q = await fs.collection("gitaar").doc(uid).collection("songs").get();
       return q.docs.map(d => itemSummary(d.id, d.data()));
     },
+    // calls to Claude this month: agentUsage/<YYYY-MM> {calls}
+    async usage(month) { const d = await fs.collection("agentUsage").doc(month).get(); return d.exists ? d.data().calls || 0 : 0; },
+    async addUsage(month) { await fs.collection("agentUsage").doc(month).set({ calls: FieldValue.increment(1) }, { merge: true }); },
     async update(uid, id, patch) { await fs.collection("gitaar").doc(uid).collection("requests").doc(id).set(patch, { merge: true }); },
     async byIssue(issue) {
       const out = [];
@@ -103,7 +110,9 @@ export function itemSummary(id, s) {
 // ---------- one run ----------
 export async function run({ db, answer, openIssue, now = Date.now(), log = console.log }) {
   const todo = (await db.newRequests()).slice(0, LIMITS.perRun);
-  log("new requests:", todo.length);
+  const month = monthKey(now);
+  let used = await db.usage(month);
+  log("new requests:", todo.length, "· calls this month:", used + "/" + LIMITS.perMonth);
   for (const r of todo) {
     const req = r.data, lang = req.lang === "en" ? "en" : "nl";
     try {
@@ -112,7 +121,14 @@ export async function run({ db, answer, openIssue, now = Date.now(), log = conso
         log(r.id, "→ limit");
         continue;
       }
+      if (used >= LIMITS.perMonth) {
+        // the monthly budget is spent: leave the rest as "new" for next month
+        log("monthly limit reached:", used + "/" + LIMITS.perMonth, "· waiting:", todo.length - todo.indexOf(r));
+        break;
+      }
       const items = await db.items(r.uid);
+      used++;
+      await db.addUsage(month);   // counted before the call: a failed call can cost too
       const a = await answer({ text: String(req.text || "").slice(0, 1000), instrument: req.instrument, lang }, items);
       if (a.refused) {
         await db.update(r.uid, r.id, { status: "declined", reply: STATUS_REPLY.declined[lang], updated: now });

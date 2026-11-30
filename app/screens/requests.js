@@ -69,6 +69,9 @@ function requestCard(r) {
 function requestForm() {
   const open = (requestsCache || []).filter(r => OPEN_STATUSES.includes(r.status)).length;
   if (open >= 3) return toast("Je hebt al 3 vragen open. Wacht even op een antwoord.", 4000);
+  // 3 per 30 days, like the agent (agent/triage.mjs LIMITS.perUserPer30Days)
+  const recent = (requestsCache || []).filter(r => (r.created || 0) > Date.now() - 30 * 864e5).map(r => r.created).sort();
+  if (recent.length >= 3) return toast("Je kan 3 vragen per maand stellen. Je volgende kan vanaf " + new Date(recent[recent.length - 3] + 30 * 864e5).toLocaleDateString() + ".", 5000);
   const text = el("textarea", { maxlength: 1000, rows: 5, placeholder: "bv. Een oefening waarbij de tempo-trap elke 2 minuten 5 bpm sneller gaat. Of: shuffle-grooves voor drums." });
   const instr = el("select");
   myInstruments().forEach(k => instr.append(el("option", { value: k, selected: k === newItemInstrument() }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
@@ -81,11 +84,11 @@ function requestForm() {
       await store.saveRequest(id, r);
       requestsCache = [Object.assign({ id }, r)].concat(requestsCache || []);
       ov.remove(); route();
-      toast(DEMO ? "Bewaard. In de demo antwoordt niemand: log in om echt te vragen." : "Verstuurd! Het antwoord komt hier, meestal binnen het uur.", 4000);
+      toast(DEMO ? "Bewaard. In de demo antwoordt niemand: log in om echt te vragen." : "Verstuurd! Het antwoord komt hier, meestal binnen het uur (soms later).", 4000);
     } catch (e) { toast("Versturen mislukt: " + (e.code || e.message)); }
   };
   const ov = overlay("Mis je iets?",
-    el("p", { class: "hint", style: "margin-top:0" }, "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt."),
+    el("p", { class: "hint", style: "margin-top:0" }, "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt. Je kan 3 vragen per maand stellen."),
     el("label", { class: "field" }, "Je vraag", text),
     myInstruments().length > 1 ? field("Voor", instr) : null,
     el("p", { class: "hint" }, "Alleen je vraag en je instrument gaan naar Claude, plus de namen van je oefeningen (zodat een routine ernaar kan verwijzen). Niet je naam of e-mail. Moet er iets gebouwd worden, dan komt een korte beschrijving (zonder jou) publiek op GitHub."),
