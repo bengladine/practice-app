@@ -276,7 +276,25 @@
   .st-n.rest { color: var(--line); }
   .song-body .sticking, .fb-wrap .sticking { font-size: 1.2rem; }
   iframe.groove-frame.playing { box-shadow: 0 0 0 3px var(--ok); }
-  .overlay.drums .gtr-only, .drums .gtr-only { display: none !important; }
+  /* song form and song: guitar-only parts hide for other instruments, key-only parts (key) hide for drums */
+  .overlay.notgtr .gtr-only, .notgtr .gtr-only, .overlay.drums .gtr-only, .drums .gtr-only { display: none !important; }
+  .overlay.drums .tonal-only { display: none !important; }
+
+  /* piano keyboard (piano/keyboard.js) */
+  .kb-wrap { overflow-x: auto; }
+  .kb { width: 100%; min-width: 300px; display: block; }
+  .kb-w { fill: #fff; stroke: #333; stroke-width: 1; }
+  .kb-b { fill: #222; stroke: #111; }
+  .kb-w.in { fill: #cfe8e4; } .kb-b.in { fill: var(--accent); }
+  .kb-w.root { fill: #f6c6b5; } .kb-b.root { fill: var(--pin); }
+  .kb-w.l { fill: #cddaf3; } .kb-b.l { fill: #3d5fa8; }
+  .kb-w.lit { fill: var(--ok); } .kb-b.lit { fill: var(--ok); }
+  .kb-lbl { font: 700 9px system-ui, sans-serif; fill: #222; pointer-events: none; }
+  .kb-lbl.on-black { fill: #fff; font-size: 7.5px; }
+  .kb-c { font: 8px system-ui, sans-serif; fill: #999; }
+  .pc-item { padding: 6px; border-radius: 10px; margin-bottom: 6px; }
+  .pc-item.on { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .pc-name { margin: 0 0 4px; }
 
   /* requests */
   .req { background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }

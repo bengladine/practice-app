@@ -168,17 +168,25 @@ function songForm(song) {
   const instr = el("select");
   Object.entries(INSTRUMENTS).filter(([k]) => myInstruments().includes(k) || k === s.instrument)
     .forEach(([k, v]) => instr.append(el("option", { value: k, selected: k === (song ? instrumentOf(song) : newItemInstrument()) }, v.icon + " " + v.name)));
-  // guitar-only parts of the form (tuning, capo, key, UG) hide for a drum song; the tab box explains itself per instrument
+  // guitar-only parts of the form (tuning, capo, UG) hide for other instruments, the key for drums; the tab box
+  // explains itself per instrument
   const gtr = n => { n.classList.add("gtr-only"); return n; };
+  const tonal = n => { n.classList.add("tonal-only"); return n; };
+  const BOX = {
+    guitar: ["Tab (tekst)", "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg.",
+      "[Intro]\ne|-----------------|\nB|-----------------|\n…\n\n[Riff 1]\n…"],
+    drums: ["Drumtab of notities (tekst)", "Plak een drumtab (bv. van Songsterr) of schrijf je eigen notities. Kopjes zoals [Intro], [Verse], [Chorus] worden aparte stukken die je apart oefent. Alleen een PDF? Laat dit leeg.",
+      "[Intro]\nHH|x-x-x-x-x-x-x-x-|\nSD|----o-------o---|\nBD|o-------o-o-----|\n\n[Verse]\n…"],
+    piano: ["Akkoorden of notities (tekst)", "Plak de akkoorden of schrijf je eigen notities. Kopjes zoals [Intro], [Couplet], [Refrein] worden aparte stukken die je apart oefent. Bladmuziek? Voeg ze toe als PDF of foto en laat dit leeg.",
+      "[Intro]\nC   G   Am   F\n\n[Couplet]\n…"],
+    voice: ["Notities (tekst)", "Schrijf notities per stuk: waar je ademt, de hoge noten, hoe je het wil zingen. Kopjes zoals [Couplet], [Refrein], [Brug] worden aparte stukken die je apart oefent. De songtekst zelf vind je hieronder.",
+      "[Couplet 1]\nadem na regel 2\n\n[Refrein]\nhoge noot op ‘…’: steun!"]
+  };
   const tabLabel = el("span"), tabHint = el("p", { class: "hint" });
   const setInstr = () => {
-    const drums = instr.value === "drums";
-    tabLabel.textContent = drums ? "Drumtab of notities (tekst)" : "Tab (tekst)";
-    tabHint.textContent = drums
-      ? "Plak een drumtab (bv. van Songsterr) of schrijf je eigen notities. Kopjes zoals [Intro], [Verse], [Chorus] worden aparte stukken die je apart oefent. Alleen een PDF? Laat dit leeg."
-      : "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg.";
-    f.tab.placeholder = drums ? "[Intro]\nHH|x-x-x-x-x-x-x-x-|\nSD|----o-------o---|\nBD|o-------o-o-----|\n\n[Verse]\n…" : "[Intro]\ne|-----------------|\nB|-----------------|\n…\n\n[Riff 1]\n…";
-    if (typeof ov !== "undefined") ov.classList.toggle("drums", drums);
+    const [label, hint, ph] = BOX[instr.value] || BOX.guitar;
+    tabLabel.textContent = label; tabHint.textContent = hint; f.tab.placeholder = ph;
+    if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); }
   };
   instr.onchange = setInstr;   // first call: at the end, once the form (ov) exists
   const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");
@@ -248,7 +256,7 @@ function songForm(song) {
       el("a", { class: "btn small", target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = ytSearch(f.artist.value, f.title.value, instr.value); } }, "🔎 YouTube ↗")),
     albumsBox, foundCard,
     el("div", { class: "grid3" }, gtr(field("Stemming", f.tuning)), gtr(field("Capo", f.capo)), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
-    el("div", { class: "grid2" }, gtr(field("Toonsoort", f.key)), field("Maatsoort", f.maat)),
+    el("div", { class: "grid2" }, tonal(field("Toonsoort", f.key)), field("Maatsoort", f.maat)),
     factsNote,
     el("p", { class: "hint", style: "margin-top:-4px" }, "De metronoom telt de maatsoort. Bij 6/8 en 12/8 tikt hij de achtsten, met een accent op elke groep van drie."),
     el("label", { class: "field" }, "Blad van de leraar (PDF of foto)", flist,

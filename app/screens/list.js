@@ -17,8 +17,9 @@ import { routinesSection } from "./routine.js";
 // ================= list screen =================
 function songView(song) {
   const body = el("div", { class: "song-body" });
-  const gtr = instrumentOf(song) === "guitar";   // a drum song: no tuning, capo, key, UG or chord tools
-  const chips = [gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, gtr && !hasInlineChords(song.tab) ? keyLabel(song.key, song.capo) : null, song.bpm ? song.bpm + " bpm" : null, song.maat && song.maat !== "4/4" ? song.maat + "-maat" : null,
+  // tuning, capo, UG and chord tools only for guitar; the key for every instrument but drums; no tab sites for voice
+  const ins = instrumentOf(song), gtr = ins === "guitar", tonal = ins !== "drums";
+  const chips = [gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, tonal && (!gtr || !hasInlineChords(song.tab)) ? keyLabel(song.key, gtr ? song.capo : 0) : null, song.bpm ? song.bpm + " bpm" : null, song.maat && song.maat !== "4/4" ? song.maat + "-maat" : null,
                  (song.files || []).length ? "📄 " + song.files.length : null].filter(Boolean);
   put(body,
     song.artwork || song.album ? el("div", { class: "albumline" }, song.artwork ? el("img", { src: song.artwork, alt: "" }) : null,
@@ -27,7 +28,7 @@ function songView(song) {
     song.notes ? el("p", { class: "note" }, song.notes) : null,
     el("div", { class: "row", style: "margin-bottom:8px" },
       gtr && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
-      !song.pd && song.title && song.kind !== "oefening" ? tabLinks(() => song).filter(x => gtr ? !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent)) : !x.classList.contains("gtr-only")) : null,
+      !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => gtr ? !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent)) : !x.classList.contains("gtr-only")) : null,
       !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
       videoBlock(song, 0, "Video"),
       !song.lyrics && !song.pd && song.title ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,

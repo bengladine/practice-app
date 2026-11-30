@@ -88,6 +88,16 @@ export function catalog() {
    interval levels: ${EAR_INTS.map(l => l[0] + " = " + l[1]).join("; ")}. DIR: ${EAR_DIRS.map(x => x[0] + " = " + x[1]).join("; ")}.
    chord levels: ${EAR_CHORDS.map(l => l[0] + " = " + l[1]).join("; ")}.
 
+10. kind "pianoladder" (piano scale on a keyboard, played up and down): { "kind": "pianoladder", "root": ROOT, "type": SCALE,
+   "octaves": 1|2, "hands": "r"|"l"|"beide", "bpm": 30-300 }   (ROOT and SCALE as for "toonladder")
+
+11. kind "pianoakkoorden" (piano chords), two modes:
+   a) { "kind": "pianoakkoorden", "mode": "omk", "root": ROOT, "qual": "maj"|"min"|"7"|"maj7"|"m7"|"dim"|"aug"|"sus2"|"sus4"|"m7b5", "bpm": N }
+      (one chord in all its inversions, broken and as a block)
+   b) { "kind": "pianoakkoorden", "mode": "prog", "root": ROOT, "prog": PROG (exactly one of the PROG numerals strings above),
+      "style": "tel"|"hou" (chord on every beat / held), "beats": 2|4, "bpm": N }
+      (the right hand with smooth voice leading, the left hand the root)
+
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
 
@@ -238,6 +248,20 @@ export function validateItem(raw) {
     }
     if (!RUDIMENTS.some(r => r.id === o.rud)) return fail("rud");
     return { ok: true, item: { kind: k, rud: o.rud, kick, bpm: o.bpm } };
+  }
+  if (k === "pianoladder") {
+    if (!ROOTS.includes(o.root) || !SCALES[o.type] || ![1, 2].includes(o.octaves) || !["r", "l", "beide"].includes(o.hands)) return fail("pianoladder fields");
+    if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 300) return fail("bpm");
+    return { ok: true, item: { kind: k, root: o.root, type: o.type, octaves: o.octaves, hands: o.hands, bpm: o.bpm } };
+  }
+  if (k === "pianoakkoorden") {
+    if (!ROOTS.includes(o.root) || !isInt(o.bpm) || o.bpm < 30 || o.bpm > 300) return fail("pianoakkoorden fields");
+    if (o.mode === "omk") {
+      if (!["maj", "min", "7", "maj7", "m7", "dim", "aug", "sus2", "sus4", "m7b5"].includes(o.qual)) return fail("qual");
+      return { ok: true, item: { kind: k, mode: "omk", root: o.root, qual: o.qual, bpm: o.bpm } };
+    }
+    if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
+    return { ok: true, item: { kind: k, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
   }
   if (k === "gehoor") {
     if (!["int", "akk"].includes(o.what) || !["1", "2", "3", "4"].includes(String(o.level))) return fail("gehoor fields");

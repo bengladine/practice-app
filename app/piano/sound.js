@@ -1,0 +1,41 @@
+import { audio } from "../core/metronome.js";
+import { ensureAudio, master } from "../guitar/sound.js";
+
+// ---- piano sound: a few harmonics with a hammer attack and a decay that is longer for low notes ----
+// Not a sampled grand, but clearly a struck string with a key (and no files to download). Shares the audio clock
+// and the limiter with the guitar sound, so the metronome and the tempo ladder work the same.
+const PARTIALS = [[1, 1], [2, .45], [3, .25], [4, .12], [5, .06], [6, .035]];
+function piano(t, midi, vol, dur) {
+  ensureAudio();
+  vol = vol || .35;
+  const f0 = 440 * Math.pow(2, (midi - 69) / 12);
+  const decay = Math.max(.5, 2.6 - (midi - 36) * .035);         // seconds to fade: ~2.6 s at C2, ~1 s at C6
+  const hold = Math.min(dur || decay, decay);
+  const out = audio.createGain(), fl = audio.createBiquadFilter();
+  fl.type = "lowpass";
+  fl.frequency.setValueAtTime(Math.min(9000, f0 * 9), t);
+  fl.frequency.exponentialRampToValueAtTime(Math.max(600, f0 * 2.5), t + hold);   // brighter at the strike
+  out.gain.setValueAtTime(0, t);
+  out.gain.linearRampToValueAtTime(vol, t + .004);
+  out.gain.exponentialRampToValueAtTime(vol * .35, t + .25);
+  out.gain.exponentialRampToValueAtTime(.0001, t + hold + .3);   // key released: damper
+  fl.connect(out).connect(master);
+  for (const [n, a] of PARTIALS) {
+    const fn = f0 * n * (1 + .0004 * n * n);                       // a touch of string stiffness: partials slightly sharp
+    if (fn > 16000) break;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine"; o.frequency.value = fn;
+    g.gain.value = a / (1 + (midi - 60) * .01 * n);               // high notes: fewer overtones
+    o.connect(g).connect(fl); o.start(t); o.stop(t + hold + .35);
+  }
+  // the hammer: a very short noise tick
+  const len = Math.floor(audio.sampleRate * .02), buf = audio.createBuffer(1, len, audio.sampleRate), y = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) y[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const nz = audio.createBufferSource(), ng = audio.createGain(), nf = audio.createBiquadFilter();
+  nz.buffer = buf; nf.type = "bandpass"; nf.frequency.value = Math.min(4000, f0 * 4); ng.gain.value = vol * .25;
+  nz.connect(nf).connect(ng).connect(master); nz.start(t);
+}
+// a chord: all at once (spread 8 ms, like a real hand)
+function pianoChord(t, midis, vol, dur) { midis.forEach((m, i) => piano(t + i * .008, m, (vol || .3) / Math.sqrt(midis.length) * 1.4, dur)); }
+
+export { piano, pianoChord };

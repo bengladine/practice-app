@@ -215,6 +215,17 @@ test("validateItem: gehoor", () => {
   assert.match(SYSTEM, /kind "gehoor"/);
 });
 
+test("validateItem: piano", () => {
+  const sc = { kind: "pianoladder", root: "Eb", type: "majeur", octaves: 2, hands: "beide", bpm: 80 };
+  assert.deepEqual(validateItem(JSON.stringify(sc)).item, sc);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, sc, { hands: "both" }))).error);
+  const pr = { kind: "pianoakkoorden", mode: "prog", root: "G", prog: "ii7 V7 Imaj7", style: "hou", beats: 4, bpm: 70 };
+  assert.deepEqual(validateItem(JSON.stringify(pr)).item, pr);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, pr, { prog: "I V vi" }))).error, "only listed progressions");
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "pianoakkoorden", mode: "omk", root: "D", qual: "m7", bpm: 60 })).item.qual, "m7");
+  assert.match(SYSTEM, /kind "pianoakkoorden"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);

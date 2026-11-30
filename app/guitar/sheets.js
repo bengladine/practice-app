@@ -379,7 +379,7 @@ function tabLinks(get) {
           a("🎸 Songsterr ↗", g => g.songsterr || songsterrSearch(g.artist, g.title))];
 }
 const ytSearch = (artist, title, instrument) => "https://www.youtube.com/results?search_query=" +
-  encodeURIComponent(((artist || "") + " " + (title || "") + (instrument === "drums" ? " drum cover" : " guitar")).trim());
+  encodeURIComponent(((artist || "") + " " + (title || "") + ({ drums: " drum cover", piano: " piano tutorial", voice: " karaoke" }[instrument] || " guitar")).trim());
 // "Everlong (Remastered 2011)" → "Everlong"
 const cleanTrack = t => String(t || "").replace(/\s*[\(\[]\s*(\d{4}\s*)?(remaster(ed)?|mono|stereo|single version|album version)[^\)\]]*[\)\]]/ig, "")
   .replace(/\s+-\s+(\d{4}\s+)?remaster(ed)?.*$/i, "").trim();

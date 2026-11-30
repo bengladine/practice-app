@@ -121,6 +121,14 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   descending, together or mixed) or a chord (arpeggio, then strummed) in the plucked guitar sound and tap what it
   is; 4 levels each, every level adds to the one before. Free practice (▶ Start, a new one after every answer), or
   the time ladder (`unit: "s"`, 8 · 5 · 3): a round of 10 with that many seconds per question. Stops when you leave.
+- **Piano** (instrument "piano" 🎹): songs without tuning/capo/UG, with key; `piano/keyboard.js` (an SVG keyboard:
+  marks root/in/left hand, `.light()` for what sounds), `piano/sound.js` (a struck-string synth: harmonics, hammer
+  tick, longer decay for low notes; same audio clock and limiter as the guitar), `piano/voicing.js` (chords as MIDI,
+  inversions, progressions with smooth voice leading: each chord takes the inversion that moves least).
+  Modules: **pianoladder** (scale on the keyboard, 1–2 octaves, right/left/both hands, played up and down) and
+  **pianoakkoorden** (one chord in all inversions, broken then block; or a progression from PROGS with voice leading,
+  bass in the left hand, chord on every beat or held).
+- **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
 - **Metronome options** (`core/metronome.js`, ⚙︎ in the metronome bar, per device in `prefs.metro`): speed training
   (+N bpm every M bars, up to +10/+20/+40 or no limit) and gaps (N bars click, M bars silent; the bar dims). Read
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows

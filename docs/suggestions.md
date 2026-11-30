@@ -1,0 +1,50 @@
+# Suggestions
+
+Everything Claude has proposed for the app (and Drumsheet), so nothing gets lost. Kept up to date: new ideas are added,
+done ones move to the bottom. Order within a section = rough priority.
+
+## Open: app
+
+- **Piano and voice** (in progress): keyboard, piano sound, modules per instrument (see the plan in the pull requests).
+- **Piano: fingering** (finger numbers per scale, both hands): needs a correct table per key; better checked by a
+  piano teacher than guessed.
+- **Piano: sheet music reading** (notes on the staff → key), like the note finder for guitar.
+- **Ear training for every instrument**: now only guitar; the same module could serve piano and voice (and drums:
+  rhythm dictation).
+- **Describe it, Claude builds the item** in the builder ("a routine that goes up 5 bpm every 2 minutes"): like the
+  request agent, but instant and only data (no code).
+- **A Drumsheet groove per song part** (verse groove, chorus groove) in drum songs.
+- **Independence: your own ostinato** (paste a Drumsheet link), and a polyrhythm as ostinato.
+- **Reading for guitar**: rhythm reading (strumming patterns) with the same generator.
+- **Timing feedback through the microphone** ("you're dragging on beat 3"): big project, would make the app unique.
+- **Polyrhythm**: three ratios against each other (4:3:2); rare, skipped for now.
+- Small: the Drumsheet frame height is estimated (some white space under long notation); in "without A" Drumsheet
+  shows no sticking above the notes you play yourself.
+
+## Open: Drumsheet (pull requests only, Ben merges: others use it)
+
+- **Quintuplets and septuplets** (Div 20/28): unlocks 5:4 and 7:4 in plain 4/4 in the polyrhythm module.
+- **Speed training and gaps for the embedded player** (URL parameters), so the Drumsheet exercises get them too.
+- The drag sample is about half as loud as a normal snare hit (original sample); maybe even it out.
+
+## Open: decisions and business
+
+- **Final name** (placeholder "Perfecting Practice").
+- **Open to everyone** or invite-only (now invite-only); per-user and monthly limits on requests are in place.
+- **Teachers pay, players free**: a teacher → student link (assign items/routines, see progress).
+
+## For Ben to do
+
+- Delete the merged branch `request-5` in practice-app (Branches).
+- Untick "Allow GitHub Actions to create and approve pull requests" (no longer needed).
+
+## Done
+
+- Own Firebase project (practice-app-503d7), rules in `firestore.rules`.
+- Request flow: answers in the app, modules as GitHub issues built in a session; owner without per-user limit;
+  stopgap exercise while a module waits; 10 Claude calls a month, 3 per user.
+- Drum songs without guitar things; instruments filter; English.
+- Polyrhythm on the kit in Drumsheet, with a third layer (anchor).
+- Independence (ostinato + variations, fills), reading trainer, ear training (guitar).
+- Metronome options: speed training and gaps in the click.
+- Drumsheet: drag sound fixed, play/stop messages, host bridge.
