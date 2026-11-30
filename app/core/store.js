@@ -47,9 +47,30 @@ function demoStore() {
     async deleteFile(fid) { await idbDo("readwrite", s => s.delete(fid)); },
     // requests ("Mis je iets?"): in the demo they stay in this browser; nobody answers them
     async listRequests() { return Object.entries(d.requests || {}).map(([id, r]) => Object.assign({ id }, r)); },
-    async saveRequest(id, r) { d.requests = d.requests || {}; d.requests[id] = Object.assign({}, d.requests[id], r); write(d); }
+    async saveRequest(id, r) { d.requests = d.requests || {}; d.requests[id] = Object.assign({}, d.requests[id], r); write(d); },
+    // ideas board: in the demo a few examples and your votes stay in this browser (d.admin = true shows the owner's tools)
+    isAdmin() { return !!d.admin; },
+    async listSuggestions() {
+      if (!d.suggestions) { d.suggestions = DEMO_IDEAS(); write(d); }
+      return Object.entries(d.suggestions).filter(([, x]) => x.approved || d.admin).map(([id, x]) => Object.assign({ id, voted: !!(d.votes || {})[id] }, x));
+    },
+    async vote(sid, on) {
+      d.votes = d.votes || {}; const x = d.suggestions[sid];
+      if (!!d.votes[sid] === on) return;
+      if (on) d.votes[sid] = true; else delete d.votes[sid];
+      x.votes = (x.votes || 0) + (on ? 1 : -1); write(d);
+    },
+    async saveSuggestion(sid, patch) { d.suggestions[sid] = Object.assign({}, d.suggestions[sid], patch); write(d); },
+    async addSuggestion(x) { const sid = "s" + Date.now().toString(36); d.suggestions[sid] = Object.assign({ votes: 0, reply: "", created: Date.now() }, x); write(d); return sid; },
+    async deleteSuggestion(sid) { delete d.suggestions[sid]; write(d); }
   };
 }
+const DEMO_IDEAS = () => ({
+  d1: { title: "Ritmedictee voor drums", body: "Een maat horen en dan het ritme kiezen of meetikken.", instrument: "drums", status: "planned", approved: true, votes: 7, reply: "Komt na de piano.", created: 1 },
+  d2: { title: "Vingerzetting bij piano-toonladders", body: "Vingernummers voor beide handen bij elke toonladder.", instrument: "piano", status: "open", approved: true, votes: 4, reply: "", created: 2 },
+  d3: { title: "Bereik van je stem meten", body: "Zo laag en zo hoog mogelijk zingen, en dan weet de app je stemsoort.", instrument: "voice", status: "open", approved: true, votes: 3, reply: "", created: 3 },
+  d4: { title: "Snelheidstraining in de Drumsheet-oefeningen", body: "Het tempo vanzelf laten oplopen, ook bij grooves en rudimenten.", instrument: "drums", status: "done", approved: true, votes: 5, reply: "Staat erin!", created: 4 }
+});
 // Data lives in gitaar/<uid> (one folder per person; meta = the folder doc, plus songs/ and files/).
 // Who may use the app: the teacher, and everyone with a doc gitaarAccess/<e-mail> (the teacher adds them in 👥 Delen).
 // Before the new rules are published, the teacher's data is still read from the old place private/_gitaar.
@@ -122,6 +143,35 @@ async function firebaseStore() {
     // the agent (agent/, a GitHub Action with an admin key) reads the new ones and writes its answer back
     async listRequests() { const q = await F.getDocs(F.collection(db, ...st.base, "requests")); return q.docs.map(x => Object.assign({ id: x.id }, x.data())); },
     async saveRequest(id, r) { await F.setDoc(F.doc(db, ...st.base, "requests", id), r, { merge: true }); },
+    // ideas board: suggestions/<id> (+ votes/<uid>), see firestore.rules. The rules only allow queries they can prove,
+    // so: the approved ones + your own (two queries), or everything for the owner.
+    isAdmin() { return (st.auth.currentUser && (st.auth.currentUser.email || "").toLowerCase()) === OWNER; },
+    async listSuggestions() {
+      const col = F.collection(db, "suggestions"), uid = st.auth.currentUser && st.auth.currentUser.uid;
+      const snaps = this.isAdmin() ? [await F.getDocs(col)]
+        : await Promise.all([F.getDocs(F.query(col, F.where("approved", "==", true))), F.getDocs(F.query(col, F.where("uid", "==", uid)))]);
+      const byId = {};
+      snaps.forEach(q => q.docs.forEach(x => { byId[x.id] = Object.assign({ id: x.id }, x.data()); }));
+      const list = Object.values(byId);
+      list.forEach(x => { if (x.created && x.created.toMillis) x.created = x.created.toMillis(); });
+      // which ones you voted for: one small read per approved idea (the board is small)
+      await Promise.all(list.filter(x => x.approved).map(async x => {
+        try { x.voted = (await F.getDoc(F.doc(col, x.id, "votes", uid))).exists(); } catch (e) { x.voted = false; }
+      }));
+      return list;
+    },
+    async vote(sid, on) {
+      const ref = F.doc(db, "suggestions", sid), v = F.doc(db, "suggestions", sid, "votes", st.auth.currentUser.uid), b = F.writeBatch(db);
+      if (on) b.set(v, { created: Date.now() }); else b.delete(v);
+      b.update(ref, { votes: F.increment(on ? 1 : -1) });
+      await b.commit();
+    },
+    async saveSuggestion(sid, patch) { await F.updateDoc(F.doc(db, "suggestions", sid), patch); },
+    async addSuggestion(x) {
+      const ref = await F.addDoc(F.collection(db, "suggestions"), Object.assign({ votes: 0, reply: "", uid: st.auth.currentUser.uid, created: F.serverTimestamp() }, x));
+      return ref.id;
+    },
+    async deleteSuggestion(sid) { await F.deleteDoc(F.doc(db, "suggestions", sid)); },
     async putFile(fid, meta, b64, onProgress) {
       const n = Math.ceil(b64.length / CHUNK);
       for (let i = 0; i < n; i++) {

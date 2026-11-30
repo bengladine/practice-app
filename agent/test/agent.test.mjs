@@ -105,6 +105,7 @@ function fakeDb(requests, items = {}) {
   return {
     state,
     async isOwner(uid) { return uid === "owner"; },
+    async addSuggestion(x) { (state.suggestions = state.suggestions || []).push(x); return "sug" + state.suggestions.length; },
     async usage(m) { return state.usage[m] || 0; },
     async addUsage(m) { state.usage[m] = (state.usage[m] || 0) + 1; },
     async newRequests() { return state.requests.filter(r => r.data.status === "new"); },
@@ -130,7 +131,7 @@ test("run: answers, opens an issue for a module, retries failures, respects the 
   const answer = async (req, items) => {
     seen.push(req);
     if (/paradiddles/.test(req.text)) return { decision: "item", reply: "Alsjeblieft", item_json: JSON.stringify({ kind: "rudiment", rud: "paradiddle", kick: false, bpm: 80 }), routine_json: "", module_title: "", module_spec: "" };
-    if (/odd meter/.test(req.text)) return { decision: "module", reply: "Needs building", item_json: "", routine_json: "", module_title: "Odd meter grooves", module_spec: "A module ..." };
+    if (/odd meter/.test(req.text)) return { decision: "module", reply: "Needs building", item_json: "", routine_json: "", module_title: "Odd meter grooves", module_spec: "A module ...", board_title: "Maten in 7/8", board_body: "Grooves in oneven maatsoorten." };
     throw new Error("overloaded");
   };
   const issues = [];
@@ -139,6 +140,9 @@ test("run: answers, opens an issue for a module, retries failures, respects the 
   const get = id => db.state.requests.find(r => r.id === id).data;
   assert.equal(get("a").status, "answered"); assert.equal(get("a").item.rud, "paradiddle");
   assert.equal(get("b").status, "waiting"); assert.equal(get("b").issue, 42); assert.equal(issues.length, 1);
+  // …and it's on the ideas board, waiting for approval, linked from the request, with the author's uid only
+  assert.equal(get("b").suggestion, "sug1");
+  assert.deepEqual(db.state.suggestions[0], { uid: "u1", title: "Maten in 7/8", body: "Grooves in oneven maatsoorten.", instrument: "drums", status: "open", approved: false, votes: 0, reply: "", issue: 42 });
   assert.equal(get("c").status, "new", "a failure is retried next run"); assert.equal(get("c").attempts, 1);
   assert.equal(get("e").status, "answered", "the owner has no per-user limit");
   assert.equal(get("d").status, "limit"); assert.ok(!seen.some(r => r.text === "one more please"), "over the limit: Claude isn't asked");

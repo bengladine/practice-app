@@ -30,5 +30,48 @@ service cloud.firestore {
     match /gitaarInvites/{code} {
       allow read, write: if isTeacher();
     }
+    // Ideas board (screens/ideas.js). Everyone with access reads the approved ideas; the author also sees their own
+    // waiting one. Ideas are added by the request agent (admin key, bypasses these rules) or by the owner; only the
+    // owner approves, sets the status and replies. Votes: one per user (votes/{uid}), and the counter may only move
+    // by 1 together with that vote.
+    match /suggestions/{sid} {
+      allow read: if gitaarAllowed()
+        && (resource.data.approved == true || resource.data.uid == request.auth.uid || isTeacher());
+      allow create: if isTeacher()
+        && request.resource.data.keys().hasOnly(["title", "body", "uid", "instrument", "status", "approved", "votes", "reply", "created"])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 1000
+        && request.resource.data.votes == 0;
+      allow update: if isTeacher()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["title", "body", "instrument", "status", "approved", "reply"])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 1000
+        && request.resource.data.status in ["open", "planned", "progress", "done", "declined"]
+        && request.resource.data.approved is bool
+        && request.resource.data.reply is string && request.resource.data.reply.size() <= 500;
+      allow update: if gitaarAllowed() && resource.data.approved == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["votes"])
+        && (
+          (request.resource.data.votes == resource.data.votes + 1
+            && !exists(/databases/$(database)/documents/suggestions/$(sid)/votes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/suggestions/$(sid)/votes/$(request.auth.uid)))
+          || (request.resource.data.votes == resource.data.votes - 1
+            && exists(/databases/$(database)/documents/suggestions/$(sid)/votes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/suggestions/$(sid)/votes/$(request.auth.uid)))
+        );
+      allow delete: if isTeacher();
+
+      match /votes/{uid} {
+        allow read: if gitaarAllowed() && request.auth.uid == uid;
+        allow create: if gitaarAllowed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["created"])
+          && get(/databases/$(database)/documents/suggestions/$(sid)).data.approved == true
+          && getAfter(/databases/$(database)/documents/suggestions/$(sid)).data.votes
+            == get(/databases/$(database)/documents/suggestions/$(sid)).data.votes + 1;
+        allow delete: if gitaarAllowed() && request.auth.uid == uid
+          && getAfter(/databases/$(database)/documents/suggestions/$(sid)).data.votes
+            == get(/databases/$(database)/documents/suggestions/$(sid)).data.votes - 1;
+      }
+    }
   }
 }

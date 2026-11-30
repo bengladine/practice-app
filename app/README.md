@@ -141,6 +141,13 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows
   the tempo that plays. For the click only (songs, exercises, routines, the full-neck scale): Drumsheet exercises
   play their own tempo.
+- **Ideas board** (`screens/ideas.js`, `#/ideeen`, "💡 Ideeënbord" next to "Mis je iets?"): what the app should do next.
+  Everyone with access sees the approved ideas, votes (one vote each, `suggestions/<id>/votes/<uid>`, counter and vote
+  in one batch) and follows the status (open, planned, in progress, done, not planned) and the owner's reply. New ideas
+  come through "Mis je iets?": what needs building is put on the board by the agent (waiting for approval, the
+  author sees it), and the request shows the board's status. The owner (OWNER in core/store.js) approves, sets the
+  status, replies, edits, hides, deletes, posts directly, and can put Claude's list of ideas on it at once. Rules:
+  `firestore.rules` (`suggestions`). Demo: four example ideas, votes in the browser (`d.admin` = owner tools).
 - **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without

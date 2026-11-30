@@ -302,6 +302,22 @@ const EN = {
   "⏱ = een ronde van {#}, zoveel seconden per noot": "⏱ = a round of {#}, that many seconds per note", "Tijd-trap · ⏱ = een ronde van {#}, zoveel seconden per noot": "Time ladder · ⏱ = a round of {#}, that many seconds per note",
   "Zing deze noot en hou hem vast.": "Sing this note and hold it.", "Geraakt!": "Hit!", "{#} / {#} geraakt": "{#} / {#} hit", "Te laat. Luister nog eens en probeer de volgende.": "Too late. Listen again and try the next one.",
   "De microfoon werkt niet: geef de app toegang tot de microfoon en probeer opnieuw.": "The microphone doesn't work: give the app access to the microphone and try again.",
+  // ---- ideas board ----
+  "Ideeënbord": "Ideas board", "💡 Ideeënbord": "💡 Ideas board", "Meeste stemmen": "Most votes", "Nieuwste": "Newest", "✨ Nieuw idee": "✨ New idea",
+  "Wat moet de app nog kunnen? Stem op de ideeën die jij wil: de populairste komen eerst aan de beurt. Een nieuw idee? Vraag het via ‘Mis je iets?’: kan het al, dan krijg je het meteen. Anders komt het hier op het bord.":
+    "What should the app do next? Vote for the ideas you want: the most popular ones come first. A new idea? Ask through ‘Missing something?’: if it's already possible, you get it right away. If not, it goes on this board.",
+  "Demo: deze ideeën zijn voorbeelden, en je stemmen blijven in deze browser.": "Demo: these ideas are examples, and your votes stay in this browser.",
+  "⚙︎ Zelf een idee toevoegen": "⚙︎ Add an idea yourself", "bv. Ritmedictee voor drums": "e.g. Rhythm dictation for drums", "Uitleg": "Explanation",
+  "Alle instrumenten": "All instruments", "Toevoegen": "Add", "📥 Ideeën van Claude": "📥 Claude's ideas", "Ideeën · {#}": "Ideas · {#}", "Ideas · {#}": "Ideas · {#}", "Nog geen ideeën. Wat mis jij?": "No ideas yet. What are you missing?",
+  "Wacht op jouw goedkeuring · {#}": "Waiting for your approval · {#}", "Jouw idee, wacht op goedkeuring": "Your idea, waiting for approval", "Stem": "Vote", "Stem intrekken": "Take back your vote",
+  "⏳ Wacht op goedkeuring": "⏳ Waiting for approval", "Wacht op goedkeuring": "Waiting for approval", "⚙︎ Beheren": "⚙︎ Manage", "Status": "Status",
+  "💡 Open": "💡 Open", "🗓 Gepland": "🗓 Planned", "🔨 Mee bezig": "🔨 In progress", "✅ Klaar": "✅ Done", "✖ Niet gepland": "✖ Not planned",
+  "Open": "Open", "Gepland": "Planned", "Mee bezig": "In progress", "Niet gepland": "Not planned",
+  "Antwoord": "Reply", "Antwoord:": "Reply:", "Antwoord (optioneel)": "Reply (optional)", "✓ Goedkeuren en bewaren": "✓ Approve and save", "Bewaren": "Save", "Verbergen": "Hide",
+  "Klaar of niet gepland · {#}": "Done or not planned · {#}", "Bewaard": "Saved", "Die staan er al op": "They're already on it",
+  "{#} ideeën uit de lijst van Claude op het bord zetten?": "Put {#} ideas from Claude's list on the board?", "{#} ideeën toegevoegd": "{#} ideas added",
+  "Dit idee verwijderen?": "Delete this idea?", "🗑 Verwijderen": "🗑 Delete", "Op het ideeënbord": "On the ideas board",
+  "Stemmen mislukt: ": "Voting failed: ", "Een titel van minstens {#} letters": "A title of at least {#} letters",
   // ---- module: gehoor ----
   "👂 Gehoor": "👂 Ear", "Gehoor": "Ear", "Gehoortraining": "Ear training", "Nieuw: gehoor": "New: ear training", "Bewerken: gehoor": "Edit: ear training",
   "kleine secunde": "minor second", "grote secunde": "major second", "kleine terts": "minor third", "grote terts": "major third", "reine kwart": "perfect fourth",
@@ -455,6 +471,7 @@ const EN_RULES = [
   [/^Zing op (.+)\. (\S+): van (\S+) omhoog tot (\S+)( en terug)? \((\d+) keer\)\.( Voor elke herhaling speelt de piano het akkoord\.)?$/, (m, tr) => "Sing on " + ({ "‘ma-me-mi-mo-mu’ of op een lip trill": "‘ma-me-mi-mo-mu’ or on a lip trill", "‘nee-nee-nee’ of ‘zing’": "‘nay-nay-nay’ or ‘sing’", "‘wow’ of op een sirene": "‘wow’ or on a siren", "‘a’ op één adem": "‘ah’ on one breath", "neuriënd (‘mmm’), lippen los": "humming (‘mmm’), lips loose" }[m[1]] || m[1]) +
     ". " + tr(m[2]) + ": from " + m[3] + " up to " + m[4] + (m[5] ? " and back" : "") + " (" + m[6] + " times)." + (m[7] ? " Before every repetition the piano plays the chord." : "")],
   [/^Je zingt (\S+)$/, m => "You're singing " + m[1]],
+  [/^· (\S+) (.+?)( · (\d+) (stem|stemmen))?$/, (m, tr) => "· " + m[1] + " " + tr(m[2]) + (m[3] ? " · " + m[4] + (m[4] === "1" ? " vote" : " votes") : "")],
   [/^Je zingt (\S+) · (\d+) cent te (hoog|laag)$/, m => "You're singing " + m[1] + " · " + m[2] + " cents too " + (m[3] === "hoog" ? "high" : "low")],
   [/^(\S+) · ([+-]?\d+) cent( \(een octaaf (lager|hoger): telt mee\))?$/, m => m[1] + " · " + m[2] + " cents" + (m[3] ? " (an octave " + (m[4] === "lager" ? "lower" : "higher") + ": counts)" : "")],
   [/^Nog eens\? Elke noot binnen (\d+) seconden\.$/, m => "Again? Every note within " + m[1] + " seconds."],

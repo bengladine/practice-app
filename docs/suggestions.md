@@ -49,4 +49,5 @@ done ones move to the bottom. Order within a section = rough priority.
 - Piano (keyboard, sound, scales, chords: inversions and voice leading) and voice (warm-ups, pitch matching with
   the microphone); ear training for piano and voice too; a list of all suggestions (this file).
 - Metronome options: speed training and gaps in the click.
+- Ideas board in the app (votes, statuses, owner tools), fed by "Mis je iets?".
 - Drumsheet: drag sound fixed, play/stop messages, host bridge.
