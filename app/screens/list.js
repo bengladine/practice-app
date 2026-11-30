@@ -13,6 +13,7 @@ import { route } from "../router.js";
 import { songForm } from "./forms.js";
 import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
+import { accountButton } from "./account.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -96,11 +97,13 @@ function itemRow(s) {
 function listScreen() {
   app.className = "";
   put(app, el("div", { class: "top" },
-    el("h1", { class: "grow" }, APP_ICON + " " + APP_NAME),
+    el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
     installButton(),
     isOwner() && !needsRules ? el("button", { class: "small", title: "Delen", onclick: shareScreen }, "👥") : null,
     el("button", { class: "small", title: "Instellingen", onclick: settingsForm }, "⚙︎"),
-    el("button", { class: "primary", onclick: () => songForm(null) }, "+ Toevoegen")));
+    accountButton(),
+    // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
+    el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: () => songForm(null) }, el("span", { class: "add-plus" }, "+"), el("span", { class: "add-txt" }, " Toevoegen"))));
   if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
   put(app, instrumentsCard(), instrumentTabs());
@@ -126,8 +129,8 @@ function listScreen() {
   const songsL = mine.filter(s => !s.kind || s.kind === "liedje"), exL = mine.filter(s => s.kind === "oefening");
   const drills = mine.filter(isDrill);
   const tab = currentTab();
-  app.append(el("p", { class: "label" }, tab === "all" ? myInstruments().map(k => INSTRUMENTS[k].modules).join(" · ") : INSTRUMENTS[tab].modules));
-  app.append(el("div", { class: "row", style: "margin:0 0 10px" },
+  app.append(el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules));
+  app.append(el("div", { class: "row module-btns", style: "margin:0 0 10px" },
     MODULES.filter(m => showsInstrument(m.instrument)).map(m => el("button", { onclick: () => drillForm(m.kind) }, m.addLabel))));
   // pinned ones are already under "Nu oefenen"; here only the others (paused or learned), to pick up again
   const resting = drills.filter(s => !secState(s, "main").pin);

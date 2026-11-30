@@ -21,7 +21,7 @@ function installButton() {
         el("li", null, "Kies ", el("b", null, "Zet op beginscherm"), " en tik op ", el("b", null, "Voeg toe"), "."),
         el("li", null, "Open de app en log één keer opnieuw in.")),
       el("button", { class: "primary", onclick: () => ov.remove() }, "Oké"));
-  } }, "📲 App");
+  } }, "📲", el("span", { class: "add-txt" }, " App"));
 }
 if ("serviceWorker" in navigator && !DEMO) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw:", e));
 
