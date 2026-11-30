@@ -117,9 +117,10 @@ against the module's `configSchema`, so it goes live right away.
 1. The user writes the request in the app → `requests/<id>` {uid, instrument, text, status: "new"}.
 2. A Claude agent picks it up (a scheduled task, or a webhook on new requests). It first checks: *can existing
    modules do this?* If so, it replies with a ready-made item/routine and is done.
-3. If not, it writes a short spec and a pull request with a new module (or an extra option on an existing one), plus
-   tests. Status → "waiting for approval", and the owner gets a notification.
-4. The owner reviews and merges or declines. On merge the app is deployed; status → "ready", and the user sees it.
+3. If not, it writes a short spec as a GitHub issue. Status → "waiting for approval".
+4. The owner decides, and builds it together with Claude Code in a session (an automatic build by an agent was tried
+   and dropped: modules this central deserve a hands-on design). Merged with "Closes #n" → status "ready";
+   closed as not planned → "declined".
 5. Each module has `visibility`: `public` (in the builder for everyone, the default) or `private` with a list of
    uids. A private module is "account linked", but its code still lives in this repo and is reviewed and tested
    like everything else.

@@ -1,6 +1,6 @@
 // Sets the status of the request(s) behind a GitHub issue, so the user sees what happens:
 //   node status.mjs <issue number> building|ready|declined
-// Run by .github/workflows/request-build.yml (building) and request-status.yml (ready on merge, declined on close).
+// Run by .github/workflows/request-status.yml (issue closed: ready, or declined when not planned). "building" by hand.
 import { STATUS_REPLY } from "./lib.mjs";
 import { firestoreDb } from "./triage.mjs";
 

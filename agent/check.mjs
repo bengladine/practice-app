@@ -1,4 +1,4 @@
-// Checks a change Claude made for a request, before it becomes a pull request (request-build.yml):
+// Checks a change to the app before it becomes a pull request (and in the tests):
 //  1. only files under app/ changed (the agent, workflows and docs are off limits);
 //  2. every app JavaScript file parses as an ES module;
 //  3. every import names something its target file exports, and no file assigns to an imported name.

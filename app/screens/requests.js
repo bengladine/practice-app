@@ -11,8 +11,8 @@ import { field, overlay } from "./forms.js";
 // ================= requests ("Mis je iets?") =================
 // You describe what you're missing. The agent (agent/triage.mjs, a GitHub Action, roughly every hour) reads it:
 // - if existing modules can do it, it answers with a ready-made item or routine: "➕ Toevoegen" adds it;
-// - if not, it writes a short spec as a GitHub issue; when the owner approves (label "approved"), Claude builds it
-//   as a pull request; once that is merged the request says it's ready.
+// - if not, it writes a short spec as a GitHub issue; the owner decides and builds it (with Claude Code); when the
+//   issue closes the request says it's ready (or "not built" when closed as not planned).
 // A request: gitaar/<uid>/requests/<id> { text, instrument, lang, status, created, updated,
 //   reply?, item? (a module item's fields), routine? ({ title, steps }), issue?, error? }
 // status: new → answered | waiting (for approval) → building → ready | declined; added = you added the answer.
