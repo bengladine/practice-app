@@ -302,6 +302,10 @@ const EN = {
   "⏱ = een ronde van {#}, zoveel seconden per noot": "⏱ = a round of {#}, that many seconds per note", "Tijd-trap · ⏱ = een ronde van {#}, zoveel seconden per noot": "Time ladder · ⏱ = a round of {#}, that many seconds per note",
   "Zing deze noot en hou hem vast.": "Sing this note and hold it.", "Geraakt!": "Hit!", "{#} / {#} geraakt": "{#} / {#} hit", "Te laat. Luister nog eens en probeer de volgende.": "Too late. Listen again and try the next one.",
   "De microfoon werkt niet: geef de app toegang tot de microfoon en probeer opnieuw.": "The microphone doesn't work: give the app access to the microphone and try again.",
+  // ---- account ----
+  "Account": "Account", "Demo": "Demo", "Je gebruikt de demo: alles blijft in deze browser, zonder account.": "You're using the demo: everything stays in this browser, without an account.",
+  "Je liedjes, oefeningen en vinkjes horen bij dit Google-account.": "Your songs, exercises and ticks belong to this Google account.",
+  "🔄 Ander account": "🔄 Other account", "Uitloggen": "Sign out", "Sluiten": "Close", " Toevoegen": " Add", " App": " App",
   // ---- ideas board ----
   "Ideeënbord": "Ideas board", "💡 Ideeënbord": "💡 Ideas board", "Meeste stemmen": "Most votes", "Nieuwste": "Newest", "✨ Nieuw idee": "✨ New idea",
   "Wat moet de app nog kunnen? Stem op de ideeën die jij wil: de populairste komen eerst aan de beurt. Een nieuw idee? Vraag het via ‘Mis je iets?’: kan het al, dan krijg je het meteen. Anders komt het hier op het bord.":

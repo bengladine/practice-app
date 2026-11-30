@@ -4,6 +4,7 @@ import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { signIn } from "./screens/account.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -26,10 +27,7 @@ startI18n();
       window.__step = "je liedjes ophalen";
       if (!u) return screen(el("section", { class: "card" },
         el("p", { style: "margin-top:0" }, "Log in met je Google-account. Je liedjes en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
-        el("button", { class: "primary", onclick: async () => {
-          try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
-          catch (e) { if (/popup|operation-not-supported|web-storage/.test(e.code || "")) A.signInWithRedirect(auth, new A.GoogleAuthProvider()); else toast(e.message); }
-        } }, "Inloggen met Google")));
+        el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google")));
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },
