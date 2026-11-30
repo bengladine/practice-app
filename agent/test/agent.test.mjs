@@ -208,6 +208,13 @@ test("validateItem: lezen; random bars are never all rests", async () => {
   assert.match(SYSTEM, /kind "lezen"/);
 });
 
+test("validateItem: gehoor", () => {
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "2", dir: "mix" })).item, { kind: "gehoor", what: "int", level: "2", dir: "mix" });
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "akk", level: 3, dir: "op" })).item, { kind: "gehoor", what: "akk", level: "3" });
+  assert.ok(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "5" })).error);
+  assert.match(SYSTEM, /kind "gehoor"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);

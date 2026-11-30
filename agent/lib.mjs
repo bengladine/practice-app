@@ -8,6 +8,7 @@ import { ROOTS, SCALES, TUNINGS } from "../app/guitar/theory.js";
 import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from "../app/guitar/chords.js";
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
 import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
+import { CHORD_LEVELS as EAR_CHORDS, DIRS as EAR_DIRS, INT_LEVELS as EAR_INTS } from "../app/modules/ear-data.js";
 import { LEVELS as READ_LEVELS, VOICINGS as READ_VOICINGS } from "../app/modules/reading-data.js";
 import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
@@ -81,6 +82,11 @@ export function catalog() {
 8. kind "lezen" (drums, reading trainer: random bars at a level, written and played by Drumsheet; new bars with 🎲):
    { "kind": "lezen", "level": LEVEL, "voicing": VOICING, "bars": 1|2|4, "bpm": 30-300 }
    LEVEL: ${READ_LEVELS.map(l => l[0] + " = " + l[1]).join("; ")}. VOICING: ${READ_VOICINGS.map(v => v[0] + " = " + v[1]).join("; ")}.
+
+9. kind "gehoor" (guitar, ear training: hear it, tap what it is; ladder = seconds per question, rounds of 10):
+   { "kind": "gehoor", "what": "int", "level": "1"-"4", "dir": DIR } or { "kind": "gehoor", "what": "akk", "level": "1"-"4" }
+   interval levels: ${EAR_INTS.map(l => l[0] + " = " + l[1]).join("; ")}. DIR: ${EAR_DIRS.map(x => x[0] + " = " + x[1]).join("; ")}.
+   chord levels: ${EAR_CHORDS.map(l => l[0] + " = " + l[1]).join("; ")}.
 
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
@@ -232,6 +238,12 @@ export function validateItem(raw) {
     }
     if (!RUDIMENTS.some(r => r.id === o.rud)) return fail("rud");
     return { ok: true, item: { kind: k, rud: o.rud, kick, bpm: o.bpm } };
+  }
+  if (k === "gehoor") {
+    if (!["int", "akk"].includes(o.what) || !["1", "2", "3", "4"].includes(String(o.level))) return fail("gehoor fields");
+    if (o.what === "akk") return { ok: true, item: { kind: k, what: "akk", level: String(o.level) } };
+    if (!EAR_DIRS.some(x => x[0] === (o.dir || "op"))) return fail("gehoor dir");
+    return { ok: true, item: { kind: k, what: "int", level: String(o.level), dir: o.dir || "op" } };
   }
   if (k === "lezen") {
     if (!READ_LEVELS.some(l => l[0] === String(o.level)) || !READ_VOICINGS.some(v => v[0] === o.voicing) || ![1, 2, 4].includes(o.bars)) return fail("lezen fields");
