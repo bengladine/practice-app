@@ -164,7 +164,8 @@ Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to
 6. **Builder + routines.** Routines are done (your own session from your items, with a timer per step). Still to do: Claude
    turning a description into an item or routine, and choosing what the home screen shows.
 7. **New Firebase project, migration, open sign-up.**
-8. **Request flow** with the Claude agent.
+8. **Done (needs the keys, see agent/README.md): request flow** with the Claude agent: answers from existing modules
+   right away, new modules as a pull request after approval.
 
 ## Open questions
 

@@ -1,0 +1,46 @@
+# Answers new requests from the app ("Mis je iets?") with Claude, about every hour. See agent/README.md.
+# Needs the repository secrets ANTHROPIC_API_KEY and FIREBASE_SERVICE_ACCOUNT; without them it does nothing.
+name: Requests · answer
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write          # an issue when something must be built
+concurrency:
+  group: requests-triage
+  cancel-in-progress: false
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Secrets present?
+        id: ready
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::notice::ANTHROPIC_API_KEY or FIREBASE_SERVICE_ACCOUNT is not set: nothing to do (see agent/README.md)."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: agent
+      - run: node triage.mjs
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: agent
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

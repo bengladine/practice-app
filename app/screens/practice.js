@@ -1,4 +1,5 @@
 import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
+import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
@@ -15,7 +16,8 @@ function practiceScreen(song, sec, opts = {}) {
   const tempos = temposOf(song, sec.key);
   const ticks = st.ticks || [];
   // a drill stores the tuning key ("dropd"): show its name, and nothing for standard
-  const chips = [isDrill(song) ? (tuningSuffix(song) ? tuningOf(song).name : null) : song.tuning, song.capo ? "Capo " + song.capo : null, !hasInlineChords(song.tab) || !songSemis(song) ? keyLabel(song.key, song.capo) : null,
+  const gtr = instrumentOf(song) === "guitar";   // a drum song: no tuning, capo, key or chord tools
+  const chips = [isDrill(song) ? (tuningSuffix(song) ? tuningOf(song).name : null) : gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, gtr && (!hasInlineChords(song.tab) || !songSemis(song)) ? keyLabel(song.key, song.capo) : null,
                  maatOf(song, sec.key) !== "4/4" ? maatOf(song, sec.key) + "-maat" : null].filter(Boolean);
   const drill = isDrill(song) ? drillCards(song, sec) : null;
   // ← / → only between pinned parts of this same song (not to other songs or exercises)
@@ -53,7 +55,7 @@ function practiceScreen(song, sec, opts = {}) {
       el("div", { class: "row", style: "margin:0;justify-content:space-between" },
         el("span", { class: "label", style: "margin:0" }, sheet ? "Akkoorden & tekst" : "Tab"),
         el("span", { class: "sizer" }, el("button", { class: "small", onclick: () => size(-1) }, "A−"), el("button", { class: "small", onclick: () => size(1) }, "A+"))),
-      sheetTools(song, sec.text, () => route()), pre);
+      gtr ? sheetTools(song, sec.text, () => route()) : null, pre);
   }
 
   // tempo ladder

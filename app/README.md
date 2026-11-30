@@ -97,6 +97,10 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   drags) as one bar of snare + sticking, or your own sticking (">RLRR >LRLL", repeated to fill 8ths/triplets/16ths).
   Shown as a big sticking (accents, flam/drag grace notes) and as a Drumsheet link (`Stickings=`), embedded like a
   groove. Option: bass drum on every beat. `bpm` = target tempo, ladder 60/80/100%.
+- **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
+  folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
+  reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
+  browser code, so the agent can check answers against it.
 - **Language** (`core/i18n.js`, `core/i18n-en.js`): the app is written in Dutch; English is a layer on top that
   translates what's on screen with one dictionary (Dutch → English). Numbers don't need their own entries ("Lukt op
   80" = "Lukt op {#}"); `EN_RULES` handle texts with your own content in them ("Hierna: <step> · 5 min"); texts made
@@ -112,6 +116,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   An item's instrument = its module's `instrument`, else `item.instrument` (songs/exercises; the form asks when you
   play more than one; empty = guitar). Routines show on a tab when one of their steps is for it (or they only have
   free steps); they can mix instruments. Nothing is deleted when you switch an instrument off.
+  A **drum song or exercise** shows no guitar things: no tuning, capo, key, UG links/field or chord tools (transpose,
+  chord diagrams); the form hides them as soon as you pick 🥁 (class `gtr-only`). Songsterr, YouTube (searches a drum
+  cover), tempo, time signature, parts, PDF/photo and lyrics stay; the text box asks for a drum tab or notes.
 - **Grooves** (`modules/groove.js`, kind "groove"): `groove` = the query of a Drumsheet / Groove Scribe link,
   `bpm` = its tempo (top of the ladder, 60% → 80% → 100%), `name`. Drumsheet (drumsheet.app, GPL v2, a separate
   program) draws and plays it in an iframe (`GrooveEmbed.html?…&Tempo=<ladder step>`); a tempo button reloads it at

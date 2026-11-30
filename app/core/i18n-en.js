@@ -230,6 +230,32 @@ const EN = {
   "Voorbeeld": "Example", "Powerchord-rock (oefenliedje)": "Power-chord rock (practice song)",
   "Groove": "Groove", "Tab": "Tab",
   "de demo": "the demo",
+  // requests
+  "Mis je iets?": "Missing something?", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
+  "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
+    "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
+  "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt. Je kan {#} vragen per maand stellen.":
+    "Describe what you'd like to practise or what the app should be able to do. Claude reads your request. If it can be done with what's there, you get something to add right away. If not, it gets built when the owner approves it. You can ask {#} things a month.",
+  "Je kan {#} vragen per maand stellen. Je volgende kan vanaf {#}/{#}/{#}.": "You can ask {#} things a month. You can ask your next one from {#}/{#}/{#}.",
+  "Je kan {#} vragen per maand stellen.": "You can ask {#} things a month.", "Je volgende kan vanaf {#}/{#}/{#}.": "You can ask your next one from {#}/{#}/{#}.",
+  "bv. Een oefening waarbij de tempo-trap elke {#} minuten {#} bpm sneller gaat. Of: shuffle-grooves voor drums.": "e.g. An exercise where the tempo ladder gets {#} bpm faster every {#} minutes. Or: shuffle grooves for drums.",
+  "Alleen je vraag en je instrument gaan naar Claude, plus de namen van je oefeningen (zodat een routine ernaar kan verwijzen). Niet je naam of e-mail. Moet er iets gebouwd worden, dan komt een korte beschrijving (zonder jou) publiek op GitHub.":
+    "Only your request and your instrument go to Claude, plus the names of your exercises (so a routine can refer to them). Not your name or e-mail. If something must be built, a short description (without you) goes public on GitHub.",
+  "⏳ Verstuurd · nog geen antwoord": "⏳ Sent · no answer yet", "💬 Antwoord": "💬 Answer", "🛠 Moet gebouwd worden · wacht op goedkeuring": "🛠 Needs to be built · waiting for approval",
+  "🔨 Wordt gebouwd": "🔨 Being built", "✅ Klaar · staat in de app": "✅ Ready · it's in the app", "✖ Niet gebouwd": "✖ Not built", "✓ Toegevoegd": "✓ Added",
+  "⏸ Even wachten": "⏸ Please wait", "⚠ Er ging iets mis": "⚠ Something went wrong",
+  "➕ Toevoegen aan ‘Nu oefenen’": "➕ Add to ‘Practising now’", "➕ Routine toevoegen": "➕ Add routine", "Herlaad de app als je het nog niet ziet.": "Reload the app if you don't see it yet.",
+  "Eerdere vragen · {#}": "Earlier requests · {#}", "Je hebt al {#} vragen open. Wacht even op een antwoord.": "You already have {#} open requests. Wait for an answer first.",
+  "Beschrijf het in een paar woorden meer": "Describe it in a few more words",
+  "Bewaard. In de demo antwoordt niemand: log in om echt te vragen.": "Saved. Nobody answers in the demo: sign in to really ask.",
+  "Verstuurd! Het antwoord komt hier, meestal binnen het uur (soms later).": "Sent! The answer appears here, usually within the hour (sometimes later).",
+  "Dit soort oefening kent de app (nog) niet": "The app doesn't know this kind of exercise (yet)", "De oefeningen uit dit antwoord bestaan niet meer": "The exercises in this answer don't exist anymore",
+  "Routine toegevoegd": "Routine added",
+  "Drumtab of notities (tekst)": "Drum tab or notes (text)",
+  "Plak een drumtab (bv. van Songsterr) of schrijf je eigen notities. Kopjes zoals [Intro], [Verse], [Chorus] worden aparte stukken die je apart oefent. Alleen een PDF? Laat dit leeg.":
+    "Paste a drum tab (e.g. from Songsterr) or write your own notes. Headings like [Intro], [Verse], [Chorus] become separate parts you practise on their own. Only a PDF? Leave this empty.",
+  "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff {#}], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff {#}] boven dat stuk. Alleen een PDF? Laat dit leeg.":
+    "Paste the tab, e.g. from Ultimate Guitar. Headings like [Intro], [Riff {#}], [Chorus] become separate parts. One missing? Type a line like [Riff {#}] above that part yourself. Only a PDF? Leave this empty.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
@@ -256,6 +282,8 @@ const EN_RULES = [
   [/^‘(.+)’ verwijderen\?$/, (m, tr) => "Delete ‘" + tr(m[1]) + "’?"],
   [/^Bron: (.+)\. Alleen voor jezelf om mee te oefenen\.$/, m => "Source: " + m[1] + ". Just for you, to practise with."],
   [/^Opslaan mislukt: (.+)$/, m => "Couldn't save: " + m[1]],
+  [/^Versturen mislukt: (.+)$/, m => "Couldn't send: " + m[1]],
+  [/^Toevoegen mislukt: (.+)$/, m => "Couldn't add: " + m[1]],
   [/^Laden mislukt \((.+)\)\. Geen internet\? Probeer$/, m => "Loading failed (" + m[1] + "). No internet? Try"],
   [/^Verwijderen mislukt: (.+)$/, m => "Couldn't delete: " + m[1]],
   [/^Probeer mijn oefenapp \((.+)\): (.+) – log in met je Google-account, dan krijg je je eigen versie\.$/, m => "Try my practice app (" + m[1] + "): " + m[2] + " – sign in with your Google account and you get your own version."],

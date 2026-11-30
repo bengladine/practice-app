@@ -10,3 +10,6 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   Google account sees the same songs. drumhof.com/gitaar is unchanged and stays the live version for now.
 - `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.
+- `agent/`: the request agent ("Mis je iets?" in the app): Claude answers requests with a ready-made item or
+  routine, or writes a spec that is built as a pull request after the owner approves. Setup and costs:
+  `agent/README.md`. Workflows in `.github/workflows/`.

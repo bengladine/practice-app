@@ -44,7 +44,10 @@ function demoStore() {
     async saveMeta(m) { d.meta = Object.assign({}, d.meta, m); write(d); },
     async putFile(fid, meta, b64) { await idbDo("readwrite", s => s.put(Object.assign({ data: b64 }, meta), fid)); },
     async getFile(fid) { return idbDo("readonly", s => s.get(fid)); },
-    async deleteFile(fid) { await idbDo("readwrite", s => s.delete(fid)); }
+    async deleteFile(fid) { await idbDo("readwrite", s => s.delete(fid)); },
+    // requests ("Mis je iets?"): in the demo they stay in this browser; nobody answers them
+    async listRequests() { return Object.entries(d.requests || {}).map(([id, r]) => Object.assign({ id }, r)); },
+    async saveRequest(id, r) { d.requests = d.requests || {}; d.requests[id] = Object.assign({}, d.requests[id], r); write(d); }
   };
 }
 // Data lives in gitaar/<uid> (one folder per person; meta = the folder doc, plus songs/ and files/).
@@ -115,6 +118,10 @@ async function firebaseStore() {
     async patchSection(id, key, sec) { await F.updateDoc(F.doc(songs(), id), { ["sections." + key]: sec, updated: Date.now() }); },
     async deleteSong(id) { await F.deleteDoc(F.doc(songs(), id)); },
     async saveMeta(m) { await F.setDoc(metaRef(), m, { merge: true }); },
+    // requests ("Mis je iets?") live in your own folder: gitaar/<uid>/requests/<id> (the existing rules cover it);
+    // the agent (agent/, a GitHub Action with an admin key) reads the new ones and writes its answer back
+    async listRequests() { const q = await F.getDocs(F.collection(db, ...st.base, "requests")); return q.docs.map(x => Object.assign({ id: x.id }, x.data())); },
+    async saveRequest(id, r) { await F.setDoc(F.doc(db, ...st.base, "requests", id), r, { merge: true }); },
     async putFile(fid, meta, b64, onProgress) {
       const n = Math.ceil(b64.length / CHUNK);
       for (let i = 0; i < n; i++) {
