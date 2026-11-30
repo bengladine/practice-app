@@ -10,8 +10,7 @@ done ones move to the bottom. Order within a section = rough priority.
 - **Piano: sheet music reading** (notes on the staff → key), like the note finder for guitar.
 - **Voice: range finder** (sing as low and as high as is comfortable; sets your voice type), sirens with a live pitch
   line, and singing intervals (hear one note, sing the third/fifth above).
-- **Ear training for every instrument**: now only guitar; the same module could serve piano and voice (and drums:
-  rhythm dictation).
+- **Ear training for drums**: rhythm dictation (hear a bar, pick or tap the rhythm).
 - **Describe it, Claude builds the item** in the builder ("a routine that goes up 5 bpm every 2 minutes"): like the
   request agent, but instant and only data (no code).
 - **A Drumsheet groove per song part** (verse groove, chorus groove) in drum songs.
@@ -48,6 +47,6 @@ done ones move to the bottom. Order within a section = rough priority.
 - Polyrhythm on the kit in Drumsheet, with a third layer (anchor).
 - Independence (ostinato + variations, fills), reading trainer, ear training (guitar).
 - Piano (keyboard, sound, scales, chords: inversions and voice leading) and voice (warm-ups, pitch matching with
-  the microphone); a list of all suggestions (this file).
+  the microphone); ear training for piano and voice too; a list of all suggestions (this file).
 - Metronome options: speed training and gaps in the click.
 - Drumsheet: drag sound fixed, play/stop messages, host bridge.

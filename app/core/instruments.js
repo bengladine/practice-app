@@ -14,8 +14,8 @@ import { store } from "./store.js";
 const INSTRUMENTS = {
   guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
   drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
-  piano: { name: "Piano", icon: "🎹", modules: "Toonladders & akkoorden" },
-  voice: { name: "Zang", icon: "🎤", modules: "Inzingen & toon raken" }
+  piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden & gehoor" },
+  voice: { name: "Zang", icon: "🎤", modules: "Inzingen, toon raken & gehoor" }
 };
 const instrumentOf = item => (moduleOf(item.kind) || {}).instrument || (INSTRUMENTS[item.instrument] ? item.instrument : "guitar");
 const instrumentsChosen = () => Array.isArray(meta.instruments) && meta.instruments.some(k => INSTRUMENTS[k]);
