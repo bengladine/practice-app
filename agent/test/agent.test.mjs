@@ -161,6 +161,15 @@ test("run: stops at the monthly budget, the rest waits for next month", async ()
   assert.equal(calls, 6); assert.equal(db.state.usage["2026-12"], 4);
 });
 
+test("decide: a module with a stopgap item keeps the item (if valid) and still opens the issue", () => {
+  const item = JSON.stringify({ kind: "rudiment", rud: "paradiddle", kick: false, bpm: 80 });
+  const a = { decision: "module", reply: "Voorlopig dit", item_json: item, routine_json: "", module_title: "Polyrhythms", module_spec: "..." };
+  let d = decide(a, { instrument: "drums" }, [], 1);
+  assert.equal(d.patch.status, "waiting"); assert.equal(d.patch.item.rud, "paradiddle"); assert.ok(d.issue);
+  d = decide(Object.assign({}, a, { item_json: "{\"kind\":\"nope\"}" }), { instrument: "drums" }, [], 1);
+  assert.equal(d.patch.status, "waiting"); assert.ok(!("item" in d.patch)); assert.ok(d.issue);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);

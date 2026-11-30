@@ -74,6 +74,9 @@ Decide what to do, in this order:
 2. "routine": they want a practice session combining things they already have (and/or free steps). Give a routine.
 3. "module": it can't be done with the existing modules and it is a reasonable practice feature for guitar or drums
    that fits the app. Write a spec for a developer (who will build it as a new module). Don't promise it will be built.
+   Also choose "module" when an existing module only comes close but misses what the user explicitly asks for (a
+   specific sound, control, way of practising or feedback). Then you may also give the closest existing item in
+   "item_json" as a stopgap, so they can start right away; say so in the reply.
 4. "question": the request is too vague to act on. Ask one short question.
 5. "decline": it isn't about practising music in this app, or it's not something the app should do.
 
@@ -97,7 +100,7 @@ export const OUTPUT_SCHEMA = {
   properties: {
     decision: { type: "string", enum: ["item", "routine", "module", "question", "decline"] },
     reply: { type: "string", description: "To the user, in their language, 1-3 short sentences." },
-    item_json: { type: "string", description: "For decision item: the item as a JSON object (see the modules). Else \"\"." },
+    item_json: { type: "string", description: "For decision item (or optionally module, as a stopgap): the item as a JSON object (see the modules). Else \"\"." },
     routine_json: { type: "string", description: "For decision routine: the routine as a JSON object. Else \"\"." },
     module_title: { type: "string", description: "For decision module: a short English title for the new module. Else \"\"." },
     module_spec: { type: "string", description: "For decision module: the spec for the developer, in English (markdown). Else \"\"." }
@@ -264,7 +267,9 @@ export function decide(answer, req, items, now) {
       "",
       "<sub>The user's name and e-mail are not in this issue. Their request stays in their own account.</sub>"
     ].join("\n");
-    return { patch: Object.assign(base, { status: "waiting" }), issue: { title: "Request: " + title, body } };
+    // a stopgap with what exists, if Claude gave one and it's valid (an invalid one is just left out)
+    const v = answer.item_json ? validateItem(answer.item_json) : { ok: false };
+    return { patch: Object.assign(base, { status: "waiting" }, v.ok ? { item: v.item } : {}), issue: { title: "Request: " + title, body } };
   }
   // question / decline: just the reply
   return { patch: Object.assign(base, { status: "answered" }) };
