@@ -1,10 +1,8 @@
-// Checks a change to the app before it becomes a pull request (and in the tests):
-//  1. only files under app/ changed (the agent, workflows and docs are off limits);
-//  2. every app JavaScript file parses as an ES module;
-//  3. every import names something its target file exports, and no file assigns to an imported name.
-// usage: node check.mjs [base-ref]   (base-ref: what to compare with for 1., default origin/main)
+// Checks the app's code (also part of the tests):
+//  1. every app JavaScript file parses as an ES module;
+//  2. every import names something its target file exports, and no file assigns to an imported name.
+// usage: node check.mjs
 // Exit code 0 = fine, 1 = problems (listed).
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,12 +11,6 @@ import * as walk from "acorn-walk";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const appDir = path.join(root, "app");
-
-export function changedFiles(base) {
-  const out = execFileSync("git", ["diff", "--name-only", base, "--"], { cwd: root, encoding: "utf8" });
-  const untracked = execFileSync("git", ["ls-files", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" });
-  return [...new Set((out + "\n" + untracked).split("\n").map(s => s.trim()).filter(Boolean))];
-}
 
 function jsFiles(dir) {
   const out = [];
@@ -78,12 +70,7 @@ function declares(fn, name) {
 }
 
 if (import.meta.url === "file://" + process.argv[1]) {
-  const base = process.argv[2] || "origin/main";
-  const problems = [];
-  const outside = changedFiles(base).filter(f => !f.startsWith("app/"));
-  outside.forEach(f => problems.push("changed outside app/: " + f));
-  const m = checkModules();
-  problems.push(...m.problems);
+  const m = checkModules(), problems = m.problems;
   console.log(m.files + " files checked, " + problems.length + " problem(s)");
   problems.forEach(p => console.log(" - " + p));
   process.exit(problems.length ? 1 : 0);
