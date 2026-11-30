@@ -28,9 +28,9 @@ jobs:
           else
             echo "go=yes" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.ready.outputs.go == 'yes'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.ready.outputs.go == 'yes'
         with:
           node-version: 22
