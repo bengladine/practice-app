@@ -196,6 +196,18 @@ const EN = {
   "Deze sticking past niet in de maat: {#} moet deelbaar zijn door het aantal noten.": "This sticking doesn't fit the bar: {#} must be divisible by the number of notes.",
   "Sticking past niet in de maat": "Sticking doesn't fit the bar", "Kies een rudiment, of schrijf een sticking die in de maat past": "Choose a rudiment, or write a sticking that fits the bar",
   "Rolls": "Rolls", "Diddles": "Diddles", "Flams": "Flams", "Drags": "Drags",
+  // ---- metronome options ----
+  "Metronoom": "Metronome", "Opties": "Options", "Sneller worden": "Speed up", "bpm elke": "bpm every", "maten, tot": "bars, up to",
+  "+{#} bpm": "+{#} bpm", "zonder limiet": "no limit", "Gaten in de klik": "Gaps in the click", "maten klik,": "bars of click,", "maten stil": "bars silent",
+  "Begin op een tempo dat lukt; de klik gaat zelf omhoog. Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag.":
+    "Start at a tempo you can play; the click speeds up by itself. Tap ■ Stop when it gets too fast: that's your tempo for today.",
+  "Begin op een tempo dat lukt; de klik gaat zelf omhoog.": "Start at a tempo you can play; the click speeds up by itself.",
+  "Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag.": "Tap ■ Stop when it gets too fast: that's your tempo for today.",
+  "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?": "In the silent bars you keep time yourself. Are you still in time when the click comes back?",
+  "In de stille maten hou je zelf de tijd.": "In the silent bars you keep time yourself.", "Zit je nog gelijk als de klik terugkomt?": "Are you still in time when the click comes back?",
+  "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo.": "For the click (songs, exercises, routines). Drumsheet exercises play their own tempo.",
+  "Geldt voor de klik (liedjes, oefeningen, routines).": "For the click (songs, exercises, routines).", "Drumsheet-oefeningen spelen hun eigen tempo.": "Drumsheet exercises play their own tempo.",
+  "⏫ +{#} bpm per maat": "⏫ +{#} bpm every bar", "+{#} bpm per maat": "+{#} bpm every bar", "+{#} bpm per {#} maten": "+{#} bpm every {#} bars", "{#} aan, {#} stil": "{#} on, {#} silent", "A−": "A−", "A+": "A+", "⏫ +{#} bpm per {#} maten": "⏫ +{#} bpm every {#} bars", "🔇 {#} aan, {#} stil": "🔇 {#} on, {#} silent",
   // ---- module: onafhankelijkheid ----
   "🧩 Onafhankelijkheid": "🧩 Independence", "Onafhankelijkheid": "Independence", "Onafhankelijkheid · drums": "Independence · drums",
   "Nieuw: onafhankelijkheid": "New: independence", "Bewerken: onafhankelijkheid": "Edit: independence", "Fills": "Fills",
