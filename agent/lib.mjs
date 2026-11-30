@@ -262,7 +262,7 @@ export function decide(answer, req, items, now) {
       "",
       "## For the owner",
       "",
-      "- Build it: add the label **`approved`**. Claude then builds it as a pull request (`.github/workflows/request-build.yml`), which you review and merge.",
+      "- Build it: in a Claude Code session (\"build issue #n\"), as a pull request with `Closes #n`. When it's merged the issue closes and the user sees “ready”.",
       "- Don't build it: close this issue as *not planned*. The user sees “not built”.",
       "",
       "<sub>The user's name and e-mail are not in this issue. Their request stays in their own account.</sub>"
@@ -277,7 +277,7 @@ export function decide(answer, req, items, now) {
 
 // what the user sees when the status changes from GitHub (status.mjs)
 export const STATUS_REPLY = {
-  building: { nl: "Goedgekeurd! Claude bouwt het nu.", en: "Approved! Claude is building it now." },
+  building: { nl: "Goedgekeurd! Het wordt nu gebouwd.", en: "Approved! It's being built now." },
   ready: { nl: "Het staat in de app. Herlaad de app als je het nog niet ziet.", en: "It's in the app. Reload the app if you don't see it yet." },
   declined: { nl: "Dit wordt (voorlopig) niet gebouwd.", en: "This won't be built (for now)." },
   limit: { nl: "Je hebt deze maand al veel gevraagd. Probeer het later opnieuw.", en: "You've asked a lot this month. Please try again later." }

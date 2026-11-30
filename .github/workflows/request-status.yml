@@ -1,25 +1,19 @@
-# Keeps the user's request in step with GitHub: a merged pull request that closes a request issue → "ready";
-# a request issue closed as not planned → "declined". Needs FIREBASE_SERVICE_ACCOUNT.
+# Keeps the user's request in step with GitHub: a request issue (label "request") closed as completed → "ready"
+# (a merged pull request with "Closes #n" does that), closed as not planned → "declined". Needs FIREBASE_SERVICE_ACCOUNT.
 name: Requests · status
 on:
-  pull_request:
-    types: [closed]
-    branches: [main]
   issues:
     types: [closed]
 permissions:
   contents: read
   issues: read
-  pull-requests: read
 jobs:
   status:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-    if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'request-')) ||
-      (github.event_name == 'issues' && github.event.issue.state_reason == 'not_planned' && contains(github.event.issue.labels.*.name, 'request'))
+    if: contains(github.event.issue.labels.*.name, 'request')
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -32,9 +26,8 @@ jobs:
       - name: Update the request
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
           ISSUE: ${{ github.event.issue.number }}
-          EVENT: ${{ github.event_name }}
+          REASON: ${{ github.event.issue.state_reason }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then node agent/status.mjs "${BRANCH#request-}" ready
-          else node agent/status.mjs "$ISSUE" declined; fi
+          if [ "$REASON" = "not_planned" ]; then node agent/status.mjs "$ISSUE" declined
+          else node agent/status.mjs "$ISSUE" ready; fi

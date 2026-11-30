@@ -89,7 +89,7 @@ test("decide: item, routine, module, question", () => {
   assert.equal(d.issue.title, "Request: Odd meter grooves");
   assert.match(d.issue.body, /Instrument: \*\*drums\*\*/);
   assert.match(d.issue.body, /Spec text/);
-  assert.match(d.issue.body, /`approved`/);
+  assert.match(d.issue.body, /Closes #n/);
   d = decide({ decision: "question", reply: "Welk tempo?" }, req, [], 1);
   assert.equal(d.patch.status, "answered"); assert.equal(d.patch.reply, "Welk tempo?");
 });
