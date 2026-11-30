@@ -16,8 +16,9 @@ function practiceScreen(song, sec, opts = {}) {
   const tempos = temposOf(song, sec.key);
   const ticks = st.ticks || [];
   // a drill stores the tuning key ("dropd"): show its name, and nothing for standard
-  const gtr = instrumentOf(song) === "guitar";   // a drum song: no tuning, capo, key or chord tools
-  const chips = [isDrill(song) ? (tuningSuffix(song) ? tuningOf(song).name : null) : gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, gtr && (!hasInlineChords(song.tab) || !songSemis(song)) ? keyLabel(song.key, song.capo) : null,
+  // tuning, capo and chord tools only for guitar; the key for every instrument but drums
+  const gtr = instrumentOf(song) === "guitar", tonal = instrumentOf(song) !== "drums";
+  const chips = [isDrill(song) ? (tuningSuffix(song) ? tuningOf(song).name : null) : gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, tonal && (!gtr || !hasInlineChords(song.tab) || !songSemis(song)) ? keyLabel(song.key, gtr ? song.capo : 0) : null,
                  maatOf(song, sec.key) !== "4/4" ? maatOf(song, sec.key) + "-maat" : null].filter(Boolean);
   const drill = isDrill(song) ? drillCards(song, sec) : null;
   // ← / → only between pinned parts of this same song (not to other songs or exercises)

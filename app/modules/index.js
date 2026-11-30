@@ -8,6 +8,8 @@ import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
 import { independenceModule } from "./independence.js";
 import { noteFinderModule } from "./note-finder.js";
+import { pianoChordsModule } from "./piano-chords.js";
+import { pianoScaleModule } from "./piano-scale.js";
 import { polyrhythmModule } from "./polyrhythm.js";
 import { readingModule } from "./reading.js";
 import { rudimentModule } from "./rudiment.js";
@@ -30,7 +32,7 @@ import { scaleModule } from "./scale.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule];
+const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind);
 const isDrill = s => !!moduleOf(s.kind);
 const drillTitle = d => moduleOf(d.kind).title(d);
