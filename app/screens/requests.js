@@ -1,0 +1,126 @@
+import { DEMO, el, put, rid, slug, toast } from "../core/dom.js";
+import { lang } from "../core/i18n.js";
+import { INSTRUMENTS, myInstruments, newItemInstrument } from "../core/instruments.js";
+import { meta, reload, songs } from "../core/state.js";
+import { store } from "../core/store.js";
+import { partsOf } from "../guitar/tab.js";
+import { moduleOf } from "../modules/index.js";
+import { route } from "../router.js";
+import { field, overlay } from "./forms.js";
+
+// ================= requests ("Mis je iets?") =================
+// You describe what you're missing. The agent (agent/triage.mjs, a GitHub Action, roughly every hour) reads it:
+// - if existing modules can do it, it answers with a ready-made item or routine: "➕ Toevoegen" adds it;
+// - if not, it writes a short spec as a GitHub issue; when the owner approves (label "approved"), Claude builds it
+//   as a pull request; once that is merged the request says it's ready.
+// A request: gitaar/<uid>/requests/<id> { text, instrument, lang, status, created, updated,
+//   reply?, item? (a module item's fields), routine? ({ title, steps }), issue?, error? }
+// status: new → answered | waiting (for approval) → building → ready | declined; added = you added the answer.
+const REQ_STATUS = {
+  new: ["⏳", "Verstuurd · nog geen antwoord"], answered: ["💬", "Antwoord"], waiting: ["🛠", "Moet gebouwd worden · wacht op goedkeuring"],
+  building: ["🔨", "Wordt gebouwd"], ready: ["✅", "Klaar · staat in de app"], declined: ["✖", "Niet gebouwd"], added: ["✓", "Toegevoegd"],
+  limit: ["⏸", "Even wachten"], error: ["⚠", "Er ging iets mis"]
+};
+const OPEN_STATUSES = ["new", "waiting", "building"];
+let requestsCache = null;   // last list from the store (null = not loaded yet)
+async function loadRequests() {
+  try { requestsCache = (await store.listRequests()).sort((a, b) => (b.created || 0) - (a.created || 0)); }
+  catch (e) { requestsCache = requestsCache || []; }
+  return requestsCache;
+}
+
+function requestsSection() {
+  const wrap = el("div");
+  const draw = list => {
+    wrap.textContent = "";
+    put(wrap, el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
+      el("span", { class: "label", style: "margin:0" }, "Mis je iets?"),
+      el("button", { class: "small", onclick: () => requestForm() }, "✨ Vraag het")));
+    if (!list.length) {
+      wrap.append(el("p", { class: "empty" }, "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring."));
+      return;
+    }
+    list.slice(0, 5).forEach(r => wrap.append(requestCard(r)));
+    if (list.length > 5) {
+      const more = el("details", { class: "resting" }, el("summary", null, "Eerdere vragen · " + (list.length - 5)));
+      list.slice(5).forEach(r => more.append(requestCard(r)));
+      wrap.append(more);
+    }
+  };
+  draw(requestsCache || []);
+  // refresh in the background: answers arrive while the app is open
+  loadRequests().then(list => { if (wrap.isConnected) draw(list); });
+  return wrap;
+}
+
+function requestCard(r) {
+  const [icon, label] = REQ_STATUS[r.status] || REQ_STATUS.new;
+  const answer = r.status === "answered" && (r.item || r.routine);
+  return el("div", { class: "req" + (answer ? " has-answer" : "") },
+    el("div", { class: "req-head" }, el("span", { class: "chip" + (answer || r.status === "ready" ? " ok" : "") }, icon + " " + label),
+      el("span", { class: "hint", style: "margin:0" }, r.created ? new Date(r.created).toLocaleDateString() : "")),
+    el("p", { class: "req-text", "data-notr": "" }, r.text),
+    r.reply ? el("p", { class: "note", "data-notr": "" }, r.reply) : null,
+    answer ? el("div", { class: "row", style: "margin:8px 0 0" },
+      el("button", { class: "small primary", onclick: () => addFromRequest(r) }, r.routine ? "➕ Routine toevoegen" : "➕ Toevoegen aan ‘Nu oefenen’")) : null,
+    r.status === "ready" ? el("p", { class: "hint" }, "Herlaad de app als je het nog niet ziet.") : null);
+}
+
+function requestForm() {
+  const open = (requestsCache || []).filter(r => OPEN_STATUSES.includes(r.status)).length;
+  if (open >= 3) return toast("Je hebt al 3 vragen open. Wacht even op een antwoord.", 4000);
+  const text = el("textarea", { maxlength: 1000, rows: 5, placeholder: "bv. Een oefening waarbij de tempo-trap elke 2 minuten 5 bpm sneller gaat. Of: shuffle-grooves voor drums." });
+  const instr = el("select");
+  myInstruments().forEach(k => instr.append(el("option", { value: k, selected: k === newItemInstrument() }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
+  const send = async () => {
+    const t = text.value.trim();
+    if (t.length < 10) return toast("Beschrijf het in een paar woorden meer");
+    const id = Date.now().toString(36) + "-" + rid();
+    const r = { text: t.slice(0, 1000), instrument: instr.value, lang: lang(), status: "new", created: Date.now(), updated: Date.now() };
+    try {
+      await store.saveRequest(id, r);
+      requestsCache = [Object.assign({ id }, r)].concat(requestsCache || []);
+      ov.remove(); route();
+      toast(DEMO ? "Bewaard. In de demo antwoordt niemand: log in om echt te vragen." : "Verstuurd! Het antwoord komt hier, meestal binnen het uur.", 4000);
+    } catch (e) { toast("Versturen mislukt: " + (e.code || e.message)); }
+  };
+  const ov = overlay("Mis je iets?",
+    el("p", { class: "hint", style: "margin-top:0" }, "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt."),
+    el("label", { class: "field" }, "Je vraag", text),
+    myInstruments().length > 1 ? field("Voor", instr) : null,
+    el("p", { class: "hint" }, "Alleen je vraag en je instrument gaan naar Claude, plus de namen van je oefeningen (zodat een routine ernaar kan verwijzen). Niet je naam of e-mail. Moet er iets gebouwd worden, dan komt een korte beschrijving (zonder jou) publiek op GitHub."),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: send }, "Versturen"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+  text.focus();
+}
+
+// "➕ Toevoegen": the agent's item or routine becomes yours. Checked again here: only known modules, only your items.
+async function addFromRequest(r) {
+  try {
+    if (r.item) {
+      const m = moduleOf(r.item.kind);
+      if (!m) return toast("Dit soort oefening kent de app (nog) niet");
+      const data = Object.assign({}, r.item, { updated: Date.now(), created: Date.now(), sections: { main: { pin: true } } });
+      data.title = m.title(data);
+      await store.saveSong(slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4), data);
+    } else if (r.routine) {
+      const steps = (r.routine.steps || []).map(st => {
+        if (!st.song) return { label: String(st.label || "").slice(0, 80), min: Math.max(1, Math.min(120, +st.min || 5)) };
+        const it = songs.find(x => x.id === st.song);
+        const sec = it && (partsOf(it).find(p => p.key === st.part) || partsOf(it)[0]);
+        return it && sec ? { song: it.id, part: sec.key, min: Math.max(1, Math.min(120, +st.min || 5)) } : null;
+      }).filter(Boolean);
+      if (!steps.length) return toast("De oefeningen uit dit antwoord bestaan niet meer");
+      const list = (meta.routines || []).concat([{ id: rid(), title: String(r.routine.title || "Routine").slice(0, 60), steps }]);
+      meta.routines = list;
+      await store.saveMeta({ routines: list });
+    }
+    await store.saveRequest(r.id, { status: "added", updated: Date.now() });
+    requestsCache = (requestsCache || []).map(x => x.id === r.id ? Object.assign({}, x, { status: "added" }) : x);
+    await reload();
+    toast(r.routine ? "Routine toegevoegd" : "Toegevoegd aan ‘Nu oefenen’");
+  } catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message)); }
+}
+
+export { OPEN_STATUSES, REQ_STATUS, addFromRequest, loadRequests, requestCard, requestForm, requestsCache, requestsSection };

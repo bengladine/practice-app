@@ -11,6 +11,7 @@ import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { songForm } from "./forms.js";
+import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
 
 // ================= list screen =================
@@ -142,6 +143,7 @@ function listScreen() {
   if (!songsL.length) app.append(el("p", { class: "empty" }, "Nog geen liedjes. Voeg er een toe met + Toevoegen" + (showsInstrument("guitar") ? ", of kies er een met 💡 Liedjes kiezen." : ".")));
   songsL.forEach(s => app.append(itemRow(s)));
   if (exL.length) { app.append(el("p", { class: "label" }, "Oefeningen")); exL.forEach(s => app.append(itemRow(s))); }
+  app.append(requestsSection());
 }
 
 export { itemRow, listScreen, songView, streakCard };

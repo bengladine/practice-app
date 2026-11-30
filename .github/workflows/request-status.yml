@@ -1,0 +1,40 @@
+# Keeps the user's request in step with GitHub: a merged pull request that closes a request issue → "ready";
+# a request issue closed as not planned → "declined". Needs FIREBASE_SERVICE_ACCOUNT.
+name: Requests · status
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  issues:
+    types: [closed]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'request-')) ||
+      (github.event_name == 'issues' && github.event.issue.state_reason == 'not_planned' && contains(github.event.issue.labels.*.name, 'request'))
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+        working-directory: agent
+      - name: Update the request
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          ISSUE: ${{ github.event.issue.number }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then node agent/status.mjs "${BRANCH#request-}" ready
+          else node agent/status.mjs "$ISSUE" declined; fi

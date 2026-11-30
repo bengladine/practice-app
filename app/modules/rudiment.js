@@ -3,49 +3,12 @@ import { secState, temposOf } from "../core/state.js";
 import { field } from "../screens/forms.js";
 import { drumsheetLink, grooveFrame, grooveTempo } from "./groove.js";
 import { sel } from "./index.js";
+import { RUDIMENTS, rudimentOf, rudimentQuery } from "./rudiment-data.js";
 
 // ================= module: rudiment (drums) =================
 // A rudiment = one bar of snare (accents O, normal o, flam f, drag d, rest -) with its sticking (R/L), written as a
 // Drumsheet link, so Drumsheet draws and plays it (same embed as grooves). Item fields: rud (id from RUDIMENTS, or
 // "eigen" with own: ">RLRR >LRLL" and div), kick (bass drum on every beat), bpm (target tempo: top of the ladder).
-const RUDIMENTS = [
-  // [id, name, group, Div (notes per 4/4 bar: 8 = eighths, 12 = eighth triplets, 16 = sixteenths), snare, sticking]
-  ["single", "Single stroke roll", "Rolls", 16, "oooooooooooooooo", "RLRLRLRLRLRLRLRL"],
-  ["double", "Double stroke roll", "Rolls", 16, "oooooooooooooooo", "RRLLRRLLRRLLRRLL"],
-  ["triplets", "Single stroke triplets", "Rolls", 12, "OooOooOooOoo", "RLRLRLRLRLRL"],
-  ["five", "Five stroke roll", "Rolls", 16, "ooooO---ooooO---", "RRLLR---LLRRL---"],
-  ["paradiddle", "Single paradiddle", "Diddles", 16, "OoooOoooOoooOooo", "RLRRLRLLRLRRLRLL"],
-  ["dblparadiddle", "Double paradiddle", "Diddles", 12, "OoooooOooooo", "RLRLRRLRLRLL"],
-  ["paradiddlediddle", "Paradiddle-diddle", "Diddles", 12, "OoooooOooooo", "RLRRLLRLRRLL"],
-  ["flam", "Flam", "Flams", 8, "ffffffff", "RLRLRLRL"],
-  ["flamtap", "Flam tap", "Flams", 16, "fofofofofofofofo", "RRLLRRLLRRLLRRLL"],
-  ["flamaccent", "Flam accent", "Flams", 12, "foofoofoofoo", "RLRLRLRLRLRL"],
-  ["drag", "Drag", "Drags", 8, "dddddddd", "RLRLRLRL"]
-].map(([id, name, group, div, snare, stick]) => ({ id, name, group, div, snare, stick }));
-
-// "eigen": ">RLRR >LRLL" (> = accent, - = rest), repeated to fill the bar; null if it doesn't fit
-function ownRudiment(text, div) {
-  const notes = [];
-  let acc = false;
-  for (const ch of String(text || "").toUpperCase()) {
-    if (ch === ">") acc = true;
-    else if (ch === "R" || ch === "L") { notes.push([ch, acc ? "O" : "o"]); acc = false; }
-    else if (ch === "-") { notes.push(["-", "-"]); acc = false; }
-  }
-  if (!notes.length || notes.length > div || div % notes.length) return null;
-  const full = Array.from({ length: div }, (_, i) => notes[i % notes.length]);
-  return { id: "eigen", name: "Eigen sticking", div, snare: full.map(n => n[1]).join(""), stick: full.map(n => n[0]).join("") };
-}
-const rudimentOf = d => d.rud === "eigen" ? ownRudiment(d.own, +d.div || 16) : RUDIMENTS.find(r => r.id === d.rud) || null;
-// the Drumsheet link query for it
-function rudimentQuery(d) {
-  const r = rudimentOf(d);
-  if (!r) return null;
-  const n = r.div, beat = n / 4;
-  const kick = d.kick ? Array.from({ length: n }, (_, i) => i % beat === 0 ? "o" : "-").join("") : "-".repeat(n);
-  return "TimeSig=4/4&Div=" + n + "&Tempo=" + (+d.bpm || 80) + "&Measures=1&Title=" + encodeURIComponent(r.name) +
-    "&H=|" + "-".repeat(n) + "|&S=|" + r.snare + "|&K=|" + kick + "|&Stickings=|" + r.stick + "|";
-}
 // the sticking, big: one group per beat; accents bold, flams/drags with their grace note(s) from the other hand
 function stickingView(r) {
   const beat = r.div / 4, other = h => h === "R" ? "l" : "r";
@@ -131,4 +94,4 @@ const rudimentModule = {
   }
 };
 
-export { RUDIMENTS, ownRudiment, rudimentModule, rudimentOf, rudimentQuery, stickingView };
+export { rudimentModule, stickingView };

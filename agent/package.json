@@ -1,0 +1,18 @@
+{
+  "name": "practice-app-agent",
+  "private": true,
+  "type": "module",
+  "description": "Reads requests from the app and answers them with Claude (see README.md).",
+  "scripts": {
+    "triage": "node triage.mjs",
+    "status": "node status.mjs",
+    "check": "node check.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "acorn": "8.19.0",
+    "acorn-walk": "8.3.5",
+    "firebase-admin": "14.5.1"
+  }
+}

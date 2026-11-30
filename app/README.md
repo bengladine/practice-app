@@ -97,6 +97,10 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   drags) as one bar of snare + sticking, or your own sticking (">RLRR >LRLL", repeated to fill 8ths/triplets/16ths).
   Shown as a big sticking (accents, flam/drag grace notes) and as a Drumsheet link (`Stickings=`), embedded like a
   groove. Option: bass drum on every beat. `bpm` = target tempo, ladder 60/80/100%.
+- **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
+  folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
+  reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
+  browser code, so the agent can check answers against it.
 - **Language** (`core/i18n.js`, `core/i18n-en.js`): the app is written in Dutch; English is a layer on top that
   translates what's on screen with one dictionary (Dutch → English). Numbers don't need their own entries ("Lukt op
   80" = "Lukt op {#}"); `EN_RULES` handle texts with your own content in them ("Hierna: <step> · 5 min"); texts made
