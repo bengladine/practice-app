@@ -113,6 +113,11 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   of groove (backbeat added where free, crash on the 1), then a bar where the cell goes around snare, toms and floor
   tom with R/L. Practice screen: variation n / total, ◀ ▶ 🎲 (an unticked one), ✓ per variation; saved in
   `sections.main.cur` / `.vars`. Changing the list in ✏️ starts again at the first.
+- **Metronome options** (`core/metronome.js`, ⚙︎ in the metronome bar, per device in `prefs.metro`): speed training
+  (+N bpm every M bars, up to +10/+20/+40 or no limit) and gaps (N bars click, M bars silent; the bar dims). Read
+  at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows
+  the tempo that plays. For the click only (songs, exercises, routines, the full-neck scale): Drumsheet exercises
+  play their own tempo.
 - **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without

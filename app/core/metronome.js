@@ -1,5 +1,6 @@
 import { current } from "../router.js";
-import { el } from "./dom.js";
+import { overlay } from "../screens/forms.js";
+import { el, prefs, savePrefs } from "./dom.js";
 import { secState } from "./state.js";
 
 // ================= metronome =================
@@ -12,26 +13,49 @@ function meterOf(maat) {
   const groups = d === 8 && n % 3 === 0 && n > 3 ? Array.from({ length: n / 3 - 1 }, (_, i) => (i + 1) * 3) : [];
   return { bar: n, groups };
 }
+// options for the click (⚙︎ in the metronome bar; per device, in prefs.metro), read at every bar so changes apply at once:
+// speed: +step bpm every `every` bars, up to `upTo` bpm above where you started (0 = no limit, max 300);
+// gap: `on` bars of click, then `off` bars of silence: keep the time yourself (the dots keep going, dimmed).
+const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2 };
+const metroOpts = () => Object.assign({}, METRO_DEFAULTS, prefs.metro || {});
 const maatOf = (song, key) => (key && secState(song, key).maat) || song.maat || "4/4";
 function startMetronome(bpm, onStop, maat) {
   const { bar, groups } = meterOf(maat);
   stopMetronome();
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
-  let next = audio.currentTime + 0.1, beat = 0;
+  let next = audio.currentTime + 0.1, beat = 0, cur = bpm, silent = false;
+  const timers = [];
+  // what the metronome bar shows follows the sound: changed when that bar starts, not when it's scheduled
+  const showAt = (t, patch) => timers.push(setTimeout(() => { if (metro && metro.timer === timer) Object.assign(metro.visual, patch); },
+    Math.max(0, (t - audio.currentTime) * 1000)));
   const tick = () => {
     while (next < audio.currentTime + 0.2) {
-      const o = audio.createOscillator(), g = audio.createGain();
       const b = beat % bar;
-      o.frequency.value = b === 0 ? 1500 : groups.includes(b) ? 1250 : 1000;
-      g.gain.setValueAtTime(0.5, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.05);
-      o.connect(g).connect(audio.destination); o.start(next); o.stop(next + 0.06);
-      next += 60 / bpm; beat++;
+      if (b === 0 && beat > 0) {
+        const o = metroOpts(), n = beat / bar;                       // n = bars played so far
+        let changed = false;
+        if (o.speed && n % Math.max(1, o.every) === 0) {
+          const top = o.upTo > 0 ? Math.min(300, bpm + o.upTo) : 300, nb = Math.min(top, cur + Math.max(1, o.step));
+          if (nb !== cur) { cur = nb; changed = true; }
+        }
+        const gapNow = !!o.gap && n % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on);
+        if (gapNow !== silent || changed) { silent = gapNow; showAt(next, { t0: next, bpm: cur, gap: silent }); }
+      }
+      if (!silent) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = b === 0 ? 1500 : groups.includes(b) ? 1250 : 1000;
+        g.gain.setValueAtTime(0.5, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.05);
+        o.connect(g).connect(audio.destination); o.start(next); o.stop(next + 0.06);
+      }
+      next += 60 / cur; beat++;
     }
   };
   const t0 = next;
   tick();
-  metro = { bpm, timer: setInterval(tick, 50), onStop, visual: { t0, bpm, bar, groups, maat: maat || "4/4" } };
+  const timer = setInterval(tick, 50);
+  // metro.bpm stays the tempo you started (the ladder button that's "on"); visual.bpm is what plays now
+  metro = { bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar, groups, maat: maat || "4/4", gap: false, click: true } };
   vizStart();
 }
 function stopMetronome() {
@@ -64,10 +88,13 @@ function vizEl() {
   svg.append(s("circle", { cx: 60, cy: 128, r: 3.5, fill: "#2b1a0e" }));
   const bpmTxt = el("div", { class: "mt-bpm" });
   const dots = el("div", { class: "mt-dots" });
-  const box = el("div", { class: "mt", role: "status" }, svg, dots,
-    el("div", { class: "mt-side" }, bpmTxt, el("button", { class: "small mt-stop", onclick: () => stopMetronome() }, "■ Stop")));
+  const info = el("div", { class: "mt-info" });
+  const box = el("div", { class: "mt", role: "status" }, svg, el("div", { class: "mt-mid" }, dots, info),
+    el("div", { class: "mt-side" }, bpmTxt, el("div", { class: "row", style: "margin:0;gap:6px;flex-wrap:nowrap" },
+      el("button", { class: "small mt-stop", onclick: () => stopMetronome() }, "■ Stop"),
+      el("button", { class: "small", title: "Opties", "aria-label": "Opties", onclick: () => metroForm() }, "⚙︎"))));
   document.body.append(box);
-  viz = { box, arm, weight, bpmTxt, dots, raf: 0, bar: 0, bpm: 0, maat: "" };
+  viz = { box, arm, weight, bpmTxt, dots, info, raf: 0, bar: 0, bpm: 0, maat: "" };
   return viz;
 }
 function vizStart() {
@@ -82,6 +109,11 @@ function vizStart() {
       const y = 26 + (Math.min(208, Math.max(40, m.bpm)) - 40) / 168 * 70;
       v.weight.setAttribute("transform", "translate(0 " + y.toFixed(1) + ")");
     }
+    v.box.classList.toggle("gap", !!m.gap);
+    if (m.click) {
+      const o = metroOpts(), txt = [o.speed ? "⏫ +" + o.step + " bpm per " + (o.every === 1 ? "maat" : o.every + " maten") : "", o.gap ? "🔇 " + o.on + " aan, " + o.off + " stil" : ""].filter(Boolean).join(" · ");
+      if (v.info.textContent !== txt) v.info.textContent = txt;
+    } else if (v.info.textContent) v.info.textContent = "";
     if (v.bar !== m.bar) {
       v.bar = m.bar; v.dots.textContent = "";
       for (let i = 0; i < m.bar; i++) v.dots.append(el("i", { class: i === 0 ? "one" : (m.groups || []).includes(i) ? "grp" : null }));
@@ -99,6 +131,31 @@ function vizStart() {
 }
 
 
+// ⚙︎ the click's options (speed training, gaps); they apply from the next bar
+function metroForm() {
+  const o = metroOpts();
+  const num = (v, min, max) => el("input", { type: "number", min, max, value: v, style: "width:5em" });
+  const speed = el("input", { type: "checkbox", checked: o.speed }), step = num(o.step, 1, 20), every = num(o.every, 1, 32);
+  const upTo = el("select");
+  [[10, "+10 bpm"], [20, "+20 bpm"], [40, "+40 bpm"], [0, "zonder limiet"]].forEach(([v, t]) => upTo.append(el("option", { value: v, selected: v === o.upTo }, t)));
+  const gap = el("input", { type: "checkbox", checked: o.gap }), on = num(o.on, 1, 16), off = num(o.off, 1, 16);
+  const save = () => {
+    prefs.metro = { speed: speed.checked, step: +step.value || 5, every: +every.value || 4, upTo: +upTo.value,
+      gap: gap.checked, on: +on.value || 2, off: +off.value || 2 };
+    savePrefs();
+  };
+  [speed, step, every, upTo, gap, on, off].forEach(x => { x.onchange = save; });
+  const ov = overlay("Metronoom",
+    el("label", { class: "check" }, speed, "Sneller worden"),
+    el("p", { class: "row", style: "align-items:center;gap:6px;margin:4px 0 0" }, "+", step, "bpm elke", every, "maten, tot", upTo),
+    el("p", { class: "hint" }, "Begin op een tempo dat lukt; de klik gaat zelf omhoog. Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag."),
+    el("label", { class: "check", style: "margin-top:12px" }, gap, "Gaten in de klik"),
+    el("p", { class: "row", style: "align-items:center;gap:6px;margin:4px 0 0" }, on, "maten klik,", off, "maten stil"),
+    el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?"),
+    el("p", { class: "hint" }, "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo."),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { save(); ov.remove(); } }, "Klaar")));
+}
+
 // keep the phone screen on while practising
 let wake = null;
 async function keepAwake(on) {
@@ -113,4 +170,4 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 export function setAudio(v) { return (audio = v); }
 export function setMetro(v) { return (metro = v); }
 
-export { MAATSOORTEN, audio, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };
+export { METRO_DEFAULTS, MAATSOORTEN, audio, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };
