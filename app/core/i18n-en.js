@@ -196,6 +196,24 @@ const EN = {
   "Deze sticking past niet in de maat: {#} moet deelbaar zijn door het aantal noten.": "This sticking doesn't fit the bar: {#} must be divisible by the number of notes.",
   "Sticking past niet in de maat": "Sticking doesn't fit the bar", "Kies een rudiment, of schrijf een sticking die in de maat past": "Choose a rudiment, or write a sticking that fits the bar",
   "Rolls": "Rolls", "Diddles": "Diddles", "Flams": "Flams", "Drags": "Drags",
+  // ---- module: polyritme ----
+  "🔀 Polyritme": "🔀 Polyrhythm", "Polyritme": "Polyrhythm", "Polyritme · drums": "Polyrhythm · drums", "Nieuw: polyritme": "New: polyrhythm",
+  "Bewerken: polyritme": "Edit: polyrhythm", "Polyritme {#}:{#}": "Polyrhythm {#}:{#}", "{#}:{#}": "{#}:{#}", "Eigen…": "Custom…",
+  "A": "A", "B": "B", "A stil": "A muted", "B stil": "B muted", "A · {#}": "A · {#}", "B · {#}": "B · {#}", "Samen": "Together", "Tellen": "Count",
+  "Kies twee verschillende getallen van {#} tot {#}": "Choose two different numbers from {#} to {#}",
+  "Klik hoog": "Click high", "Klik laag": "Click low", "Woodblock": "Woodblock", "Koebel": "Cowbell", "Rimshot": "Rimshot", "Hi-hat": "Hi-hat", "Bass drum": "Bass drum",
+  "Verhouding": "Ratio", "Verhouding (A:B)": "Ratio (A:B)", "⇄ Wissel A en B": "⇄ Swap A and B", "Laag A": "Layer A", "Laag B": "Layer B",
+  "Laag A (noten per cyclus)": "Layer A (notes per cycle)", "Laag B (noten per cyclus)": "Layer B (notes per cycle)",
+  "Geluid laag A": "Sound layer A", "Geluid laag B": "Sound layer B", "Stil": "Muted", "Beide hoorbaar": "Both audible", "Laag A stil": "Layer A muted", "Laag B stil": "Layer B muted",
+  "Een laag stil = jij speelt die, je hoort alleen de andere.": "A muted layer = you play it, you only hear the other one.",
+  "Accent op de gezamenlijke eerste tel": "Accent on the shared first beat", "Doeltempo (bpm van laag B)": "Target tempo (bpm of layer B)",
+  "Kies voor elke laag een ander geluid, dan hoor je ze uit elkaar.": "Choose a different sound for each layer, so you can tell them apart.",
+  "Snel aanpassen": "Quick settings", "Uitfaden": "Fade out", "Hoe vaak": "How often", "Uit": "Off",
+  "{#} cyclus aan, {#} uit": "{#} cycle on, {#} off", "{#} cycli aan, {#} uit": "{#} cycles on, {#} off", "Teltekens tonen": "Show counting",
+  "Uitfaden: die laag valt om de paar cycli weg. Speel hem zelf door en hoor of je nog gelijk zit als hij terugkomt.":
+    "Fade out: that layer drops out every few cycles. Keep playing it yourself and hear whether you're still in time when it comes back.",
+  "Het tempo is dat van laag B (de puls). Eerst één cyclus aftellen op B.": "The tempo is that of layer B (the pulse). First a count-in of one cycle on B.",
+  "Tempo-trap · 🔀 = beide lagen op dat tempo (laag B)": "Tempo ladder · 🔀 = both layers at that tempo (layer B)", "🔀 = beide lagen op dat tempo (laag B)": "🔀 = both layers at that tempo (layer B)",
   // ---- routines ----
   "Mijn routines": "My routines", "+ Routine maken": "+ Make a routine", "Routine maken": "Make routine", "Nieuwe routine": "New routine", "Routine bewerken": "Edit routine",
   "Stel je eigen oefensessie samen: bv. {#} min toonladder → {#} min akkoorden wisselen → {#} min een liedje. ▶ leidt je er stap voor stap door, met een timer.":
