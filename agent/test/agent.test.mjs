@@ -104,6 +104,7 @@ function fakeDb(requests, items = {}) {
   const state = { requests: requests.map(r => Object.assign({}, r, { data: Object.assign({}, r.data) })), usage: {} };
   return {
     state,
+    async isOwner(uid) { return uid === "owner"; },
     async usage(m) { return state.usage[m] || 0; },
     async addUsage(m) { state.usage[m] = (state.usage[m] || 0) + 1; },
     async newRequests() { return state.requests.filter(r => r.data.status === "new"); },
@@ -121,6 +122,8 @@ test("run: answers, opens an issue for a module, retries failures, respects the 
     { uid: "u1", id: "b", data: { status: "new", text: "odd meter grooves in 7/8 with a click on every group", instrument: "drums", lang: "en", created: now - 4 } },
     { uid: "u2", id: "c", data: { status: "new", text: "this one makes Claude fail", instrument: "guitar", lang: "nl", created: now - 3 } },
     ...Array.from({ length: LIMITS.perUserPer30Days }, (_, i) => ({ uid: "u3", id: "old" + i, data: { status: "answered", created: now - 1000 } })),
+    ...Array.from({ length: LIMITS.perUserPer30Days }, (_, i) => ({ uid: "owner", id: "own" + i, data: { status: "answered", created: now - 1000 } })),
+    { uid: "owner", id: "e", data: { status: "new", text: "paradiddles please, owner", instrument: "drums", lang: "nl", created: now - 1 } },
     { uid: "u3", id: "d", data: { status: "new", text: "one more please", instrument: "guitar", lang: "en", created: now - 2 } }
   ]);
   const seen = [];
@@ -137,6 +140,7 @@ test("run: answers, opens an issue for a module, retries failures, respects the 
   assert.equal(get("a").status, "answered"); assert.equal(get("a").item.rud, "paradiddle");
   assert.equal(get("b").status, "waiting"); assert.equal(get("b").issue, 42); assert.equal(issues.length, 1);
   assert.equal(get("c").status, "new", "a failure is retried next run"); assert.equal(get("c").attempts, 1);
+  assert.equal(get("e").status, "answered", "the owner has no per-user limit");
   assert.equal(get("d").status, "limit"); assert.ok(!seen.some(r => r.text === "one more please"), "over the limit: Claude isn't asked");
   // the request sent to Claude has no user id or e-mail
   assert.deepEqual(Object.keys(seen[0]).sort(), ["instrument", "lang", "text"]);

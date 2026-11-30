@@ -11,6 +11,8 @@ import { MODEL, OUTPUT_SCHEMA, STATUS_REPLY, SYSTEM, decide, userMessage } from 
 // included. At $0.03 to $0.10 a call that's at most about $1. Requests over it wait (status stays "new") until
 // next month.
 export const LIMITS = { perRun: 10, perUserPer30Days: 3, perMonth: 10, attempts: 3 };
+// the owner (same e-mail as OWNER in app/core/store.js) has no per-user limit, to test; the monthly total still counts
+export const OWNER = "drumhof.gent@gmail.com";
 export const monthKey = now => new Date(now).toISOString().slice(0, 7);
 
 // ---------- Claude ----------
@@ -60,6 +62,7 @@ export function githubIssues(token = process.env.GITHUB_TOKEN, repo = process.en
 export async function firestoreDb() {
   const { initializeApp, cert } = await import("firebase-admin/app");
   const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
+  const { getAuth } = await import("firebase-admin/auth");
   initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const fs = getFirestore();
   const users = () => fs.collection("gitaar").listDocuments();
@@ -75,6 +78,9 @@ export async function firestoreDb() {
     async recentCount(uid, since) {
       const q = await fs.collection("gitaar").doc(uid).collection("requests").where("created", ">=", since).get();
       return q.docs.filter(d => d.data().status !== "new").length;
+    },
+    async isOwner(uid) {
+      try { return ((await getAuth().getUser(uid)).email || "").toLowerCase() === OWNER; } catch (e) { return false; }
     },
     async items(uid) {
       const q = await fs.collection("gitaar").doc(uid).collection("songs").get();
@@ -116,7 +122,7 @@ export async function run({ db, answer, openIssue, now = Date.now(), log = conso
   for (const r of todo) {
     const req = r.data, lang = req.lang === "en" ? "en" : "nl";
     try {
-      if (await db.recentCount(r.uid, now - 30 * 864e5) >= LIMITS.perUserPer30Days) {
+      if (!(await db.isOwner(r.uid)) && await db.recentCount(r.uid, now - 30 * 864e5) >= LIMITS.perUserPer30Days) {
         await db.update(r.uid, r.id, { status: "limit", reply: STATUS_REPLY.limit[lang], updated: now });
         log(r.id, "→ limit");
         continue;

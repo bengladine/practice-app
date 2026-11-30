@@ -2,7 +2,7 @@ import { DEMO, el, put, rid, slug, toast } from "../core/dom.js";
 import { lang } from "../core/i18n.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { meta, reload, songs } from "../core/state.js";
-import { store } from "../core/store.js";
+import { OWNER, store, user } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
 import { moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
@@ -72,7 +72,8 @@ function requestForm() {
   if (open >= 3) return toast("Je hebt al 3 vragen open. Wacht even op een antwoord.", 4000);
   // 3 per 30 days, like the agent (agent/triage.mjs LIMITS.perUserPer30Days)
   const recent = (requestsCache || []).filter(r => (r.created || 0) > Date.now() - 30 * 864e5).map(r => r.created).sort();
-  if (recent.length >= 3) return toast("Je kan 3 vragen per maand stellen. Je volgende kan vanaf " + new Date(recent[recent.length - 3] + 30 * 864e5).toLocaleDateString() + ".", 5000);
+  const owner = !DEMO && user && (user.email || "").toLowerCase() === OWNER;   // the owner tests freely (the monthly total still counts)
+  if (recent.length >= 3 && !owner) return toast("Je kan 3 vragen per maand stellen. Je volgende kan vanaf " + new Date(recent[recent.length - 3] + 30 * 864e5).toLocaleDateString() + ".", 5000);
   const text = el("textarea", { maxlength: 1000, rows: 5, placeholder: "bv. Een oefening waarbij de tempo-trap elke 2 minuten 5 bpm sneller gaat. Of: shuffle-grooves voor drums." });
   const instr = el("select");
   myInstruments().forEach(k => instr.append(el("option", { value: k, selected: k === newItemInstrument() }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
