@@ -102,7 +102,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   different lines), written and played by Drumsheet like a groove. One layer is on the beat (B when the other fits
   in 2/3/4/6/8 per beat, else A: 5:4 = 5/4 with 16ths), in 4/4 when the pulse is 2 or 4, else its own meter. What
   Drumsheet plays: both, without A, without B (you play it), or alternating (2 bars both, 2 without A); switchable on
-  the practice screen. Sticking R/L (B = both hands). `bpm` = the beat, ladder 60/80/100%. 5:7-like ratios can't be
+  the practice screen. Optional third layer, the anchor (`voiceC` + `rhythmC`: every beat, 2 and 4, 1 and 3, the &,
+  or the 1 of each cycle), e.g. hi-hat foot; bass drum + hi-hat foot may share a line (X). Mode "only the anchor":
+  you play A and B. Sticking R/L (B = both hands). `bpm` = the beat, ladder 60/80/100%. 5:7-like ratios can't be
   written (Drumsheet has no quintuplets/septuplets yet).
 - **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,

@@ -204,6 +204,14 @@ const EN = {
   "Samen": "Together", "Zonder A": "Without A", "Zonder B": "Without B", "Wisselen": "Alternate",
   "Zonder A (jij speelt A)": "Without A (you play A)", "Zonder B (jij speelt B)": "Without B (you play B)",
   "Wisselen: {#} maten samen, {#} zonder A": "Alternate: {#} bars together, {#} without A",
+  "Alleen het anker (jij speelt A en B)": "Only the anchor (you play A and B)", "Anker": "Anchor", "Geen": "None",
+  "Op elke tel": "On every beat", "Op {#} en {#}": "On {#} and {#}", "Tussen de tellen (&)": "Between the beats (&)", "Op de {#} van elke cyclus": "On the {#} of every cycle",
+  "op elke tel": "on every beat", "op {#} en {#}": "on {#} and {#}", "tussen de tellen (&)": "between the beats (&)", "op de {#} van elke cyclus": "on the {#} of every cycle",
+  "Anker (derde laag, optioneel)": "Anchor (third layer, optional)", "Ritme van het anker": "Anchor rhythm",
+  "Iets dat de tijd houdt onder het polyritme, bv. de hi-hat voet op elke tel.": "Something that keeps time under the polyrhythm, e.g. the hi-hat foot on every beat.",
+  "Anker: Drumsheet speelt enkel het anker, jij de rest.": "Anchor: Drumsheet only plays the anchor, you play the rest.",
+  "Kies voor het anker een geluid op een andere lijn dan A en B (bv. hi-hat voet).": "Choose an anchor sound on a different line than A and B (e.g. hi-hat foot).",
+  "Tussen de tellen kan niet bij triolen: kies een ander ritme voor het anker.": "Between the beats doesn't work with triplets: choose another anchor rhythm.",
   "Verhouding (A tegen B)": "Ratio (A against B)", "A (noten)": "A (notes)", "B (noten)": "B (notes)", "Geluid A": "Sound A", "Geluid B": "Sound B",
   "Drumsheet speelt": "Drumsheet plays", "Sticking tonen (R/L, B = beide handen)": "Show sticking (R/L, B = both hands)",
   "Wat Drumsheet weglaat, speel jij. Op het oefenscherm kan je dit snel wisselen.": "What Drumsheet leaves out, you play. You can switch this quickly on the practice screen.",
@@ -283,6 +291,7 @@ const EN = {
 const EN_RULES = [
   // polyrhythm: voice names inside a sentence
   [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " against " + tr(m[2])],
+  [/^Anker: (.+), (.+)\.$/, (m, tr) => "Anchor: " + tr(m[1]) + ", " + tr(m[2]) + "."],
   [/^([AB]): (.+), (\d+)×( in dezelfde tijd\.)?$/, (m, tr) => m[1] + ": " + tr(m[2]) + ", " + m[3] + "×" + (m[4] ? " in the same time." : "")],
   [/^([AB]) \((.+)\) speelt op de tel, (\d+\/\d+)(, (\d+)× per maat)?\.$/, (m, tr) => m[1] + " (" + tr(m[2]) + ") plays on the beat, " + m[3] + (m[4] ? ", " + m[5] + "× per bar" : "") + "."],
   [/^Hierna: (.+)$/, (m, tr) => "Next: " + tr(m[1])],

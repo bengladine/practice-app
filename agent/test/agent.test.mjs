@@ -180,6 +180,10 @@ test("validateItem: polyritme", () => {
   assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { a: 5, b: 7 }))).error, "5:7 can't be written");
   assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { voiceA: "ride", voiceB: "hihat" }))).error, "same line");
   assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { mode: "loud" }))).error);
+  const anchored = Object.assign({}, ok, { voiceB: "kick", voiceC: "foot", rhythmC: "24", mode: "onlyC" });
+  assert.deepEqual(validateItem(JSON.stringify(anchored)).item, anchored, "kick + foot may share a line");
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { mode: "onlyC" }))).error, "onlyC needs an anchor");
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { voiceC: "ride" }))).error, "anchor on A's line (cowbell = H)");
   assert.match(SYSTEM, /kind "polyritme"/);
 });
 
