@@ -208,6 +208,17 @@ const EN = {
   "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo.": "For the click (songs, exercises, routines). Drumsheet exercises play their own tempo.",
   "Geldt voor de klik (liedjes, oefeningen, routines).": "For the click (songs, exercises, routines).", "Drumsheet-oefeningen spelen hun eigen tempo.": "Drumsheet exercises play their own tempo.",
   "⏫ +{#} bpm per maat": "⏫ +{#} bpm every bar", "+{#} bpm per maat": "+{#} bpm every bar", "+{#} bpm per {#} maten": "+{#} bpm every {#} bars", "{#} aan, {#} stil": "{#} on, {#} silent", "A−": "A−", "A+": "A+", "⏫ +{#} bpm per {#} maten": "⏫ +{#} bpm every {#} bars", "🔇 {#} aan, {#} stil": "🔇 {#} on, {#} silent",
+  // ---- module: lezen ----
+  "📖 Lezen": "📖 Reading", "Lezen": "Reading", "Lezen · drums": "Reading · drums", "Nieuw: lezen": "New: reading", "Bewerken: lezen": "Edit: reading",
+  "Kwartnoten en rusten": "Quarter notes and rests", "Achtsten": "Eighths", "Eenvoudige zestienden": "Simple sixteenths", "Alle zestienden": "All sixteenths",
+  "Triolen": "Triplets", "Triolen, alle": "Triplets, all", "Snare en bass drum (door elkaar)": "Snare and bass drum (mixed)", "Snare over hi-hat achtsten": "Snare over hi-hat eighths",
+  "Reeks {#}": "Set {#}", "Tempo {#} bpm": "Tempo {#} bpm", "🎲 Nieuwe maten": "🎲 New bars", "lees eerst, speel dan mee met ▶.": "read first, then play along with ▶.",
+  "Lees de maten eerst: tel hardop ({#} e & a), speel ze, en druk dan pas op ▶ om te horen of het klopte.": "Read the bars first: count out loud (1 e & a), play them, and only then press ▶ to hear whether you got it right.",
+  "Lees de maten eerst: tel hardop ({#} trip let), speel ze, en druk dan pas op ▶ om te horen of het klopte.": "Read the bars first: count out loud (1 trip let), play them, and only then press ▶ to hear whether you got it right.",
+  "Niveau": "Level", "Op": "On", "Lengte": "Length", "{#} maat": "{#} bar", "{#} maten": "{#} bars", "Kies een niveau": "Choose a level",
+  "Elke keer andere maten op dit niveau. Op het oefenscherm maak je met 🎲 nieuwe.": "Different bars at this level every time. On the practice screen 🎲 makes new ones.",
+  "Elke keer andere maten op dit niveau.": "Different bars at this level every time.", "Op het oefenscherm maak je met 🎲 nieuwe.": "On the practice screen 🎲 makes new ones.",
+  "📖 = de maten op dat tempo": "📖 = the bars at that tempo", "Tempo-trap · 📖 = de maten op dat tempo": "Tempo ladder · 📖 = the bars at that tempo",
   // ---- module: onafhankelijkheid ----
   "🧩 Onafhankelijkheid": "🧩 Independence", "Onafhankelijkheid": "Independence", "Onafhankelijkheid · drums": "Independence · drums",
   "Nieuw: onafhankelijkheid": "New: independence", "Bewerken: onafhankelijkheid": "Edit: independence", "Fills": "Fills",

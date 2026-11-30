@@ -113,6 +113,10 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   of groove (backbeat added where free, crash on the 1), then a bar where the cell goes around snare, toms and floor
   tom with R/L. Practice screen: variation n / total, ◀ ▶ 🎲 (an unticked one), ✓ per variation; saved in
   `sections.main.cur` / `.vars`. Changing the list in ✏️ starts again at the first.
+- **Reading** (`modules/reading.js`, data and link in `reading-data.js`, kind "lezen", drums): random bars at a level
+  (quarters and rests → eighths → simple 16ths → all 16ths → triplets → all triplets; never a bar of only rests), on
+  snare, snare + bass drum mixed, or snare over hi-hat eighths; 1, 2 or 4 bars. 🎲 makes new bars (not saved: every
+  visit is new reading). Read first, then ▶ to check.
 - **Metronome options** (`core/metronome.js`, ⚙︎ in the metronome bar, per device in `prefs.metro`): speed training
   (+N bpm every M bars, up to +10/+20/+40 or no limit) and gaps (N bars click, M bars silent; the bar dims). Read
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows
