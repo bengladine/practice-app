@@ -143,7 +143,7 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
 - Plain ES modules, no build step. A top-level variable that another file changes has a setter in the file that owns
   it (`setStore`, `setUser`, `setSongs`, `setMeta`, `setAudio`, `setMetro`); an imported variable can't be assigned directly.
 
-## Data (Firebase, project drumhof-a1836)
+## Data (Firebase, project practice-app-503d7)
 One folder per person (Firebase uid), separate from the drum homework and the bookkeeping:
 - `gitaar/<uid>` {days: […]}: practice streak.
 - `gitaar/<uid>/songs/<id>`: songs, exercises, scales, chords, note games (kind, tab, lyrics, sections {pin, done, tempos, ticks, best, …}).
@@ -154,7 +154,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already
   in stay in), list of people with ✕, or add someone by e-mail.
 
-Rules (block in the Firestore rules, before the last two `}`; the app shows it to the teacher until it is published):
+Rules: the whole file is `firestore.rules` in the repository root (paste it in Firebase → Firestore → Rules). The part about this data:
 ```
 function gitaarAllowed() {
   return request.auth != null && request.auth.token.email_verified == true

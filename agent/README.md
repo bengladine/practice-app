@@ -37,12 +37,9 @@ app: "Mis je iets?" ──► gitaar/<uid>/requests/<id>  (status "new", in the 
 
 1. **Claude API key**: create one at console.anthropic.com → API keys. In GitHub: *practice-app → Settings →
    Secrets and variables → Actions → New repository secret*, name `ANTHROPIC_API_KEY`.
-2. **Firebase admin key**: Firebase console → *Project settings → Service accounts → Generate new private key*.
-   Paste the whole JSON file as the secret `FIREBASE_SERVICE_ACCOUNT`.
-   ⚠️ This key can read and write **everything** in that Firebase project. Today that's the drumhof project, with
-   your students' homework and your bookkeeping. GitHub keeps secrets safe, and the workflows only give the key to
-   the steps that need it (never to the step where Claude writes code), but the clean way is a separate Firebase
-   project for the practice app first.
+2. **Firebase admin key**: Firebase console → project *practice-app-503d7* → *Project settings → Service accounts →
+   Generate new private key*. Paste the whole JSON file as the secret `FIREBASE_SERVICE_ACCOUNT`, then delete the file.
+   This key can read and write everything in that project (only the practice app's data, nothing of drumhof.com).
 3. **Let Actions open pull requests**: *Settings → Actions → General → Workflow permissions* → tick
    "Allow GitHub Actions to create and approve pull requests".
 4. **Try it**: send a request in the app (signed in, not the demo), then *Actions → Requests · answer → Run workflow*.

@@ -140,13 +140,13 @@ modules/<id>                {visibility, users: [uid]}   (only for private modul
 ```
 
 Moving existing guitar users: a one-time script copies `gitaar/<uid>/songs/*` to `users/<uid>/items/*` (`kind` →
-`module`, fields → `config`, `sections` → `progress`). Until that is done, `app/` keeps working on the drumhof project.
+`module`, fields → `config`, `sections` → `progress`). Since 2026-11-30 `app/` runs on its own Firebase project (practice-app-503d7), still with the `gitaar/<uid>` layout.
 
 ## Tech choices (proposal)
 
 - **Plain JavaScript ES modules, no build step**, like now, hosted on GitHub Pages. Each module is its own file and
   loads only when it's used. A build tool (Vite) can come later if it's needed.
-- **Firebase** (Auth + Firestore) as now, in a new project with its own rules and quota.
+- **Firebase** (Auth + Firestore) in its own project, practice-app-503d7 (rules: `firestore.rules`).
 - **Sound**: one `ctx.audio` (Karplus-Strong pluck, already there). Other sounds come with other instruments.
 - **Tests**: per module, a test that renders every config in its `defaults` and examples without errors. CI runs it
   on every pull request, which matters most for Claude-written modules.

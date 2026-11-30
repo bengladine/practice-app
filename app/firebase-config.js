@@ -1,10 +1,10 @@
-// Firebase web config (project drumhof-a1836, shared with drumhof.com for now; this app gets its own project before going public).
-// Public by design: every Firebase web app ships it. The Firestore rules decide who may write.
+// Firebase web config: the app's own project, practice-app-503d7 (separate from drumhof.com and Drumsheet).
+// Public by design: every Firebase web app ships it. The Firestore rules (firestore.rules) decide who may read or write.
 export const firebaseConfig = {
-  apiKey: "AIzaSyAsU8kmG-4ffGrNPOlotrdpijpwNX91o9E",
-  authDomain: "drumhof-a1836.firebaseapp.com",
-  projectId: "drumhof-a1836",
-  storageBucket: "drumhof-a1836.firebasestorage.app",
-  messagingSenderId: "3973757785",
-  appId: "1:3973757785:web:fcb278d1bfabd6a2682a48"
+  apiKey: "AIzaSyC-mvZX-T9acf5BYKBWCynijWOK9gkcqws",
+  authDomain: "practice-app-503d7.firebaseapp.com",
+  projectId: "practice-app-503d7",
+  storageBucket: "practice-app-503d7.firebasestorage.app",
+  messagingSenderId: "692430198464",
+  appId: "1:692430198464:web:e7304626a3379a30bdbf25"
 };
