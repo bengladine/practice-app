@@ -4,7 +4,7 @@ import { INSTRUMENTS, instrumentOf, myInstruments, newItemInstrument } from "../
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
 import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
-import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year } from "../guitar/sheets.js";
+import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year, ytSearch } from "../guitar/sheets.js";
 import { cleanTab, partsOf } from "../guitar/tab.js";
 import { isDrill, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
@@ -168,6 +168,19 @@ function songForm(song) {
   const instr = el("select");
   Object.entries(INSTRUMENTS).filter(([k]) => myInstruments().includes(k) || k === s.instrument)
     .forEach(([k, v]) => instr.append(el("option", { value: k, selected: k === (song ? instrumentOf(song) : newItemInstrument()) }, v.icon + " " + v.name)));
+  // guitar-only parts of the form (tuning, capo, key, UG) hide for a drum song; the tab box explains itself per instrument
+  const gtr = n => { n.classList.add("gtr-only"); return n; };
+  const tabLabel = el("span"), tabHint = el("p", { class: "hint" });
+  const setInstr = () => {
+    const drums = instr.value === "drums";
+    tabLabel.textContent = drums ? "Drumtab of notities (tekst)" : "Tab (tekst)";
+    tabHint.textContent = drums
+      ? "Plak een drumtab (bv. van Songsterr) of schrijf je eigen notities. Kopjes zoals [Intro], [Verse], [Chorus] worden aparte stukken die je apart oefent. Alleen een PDF? Laat dit leeg."
+      : "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg.";
+    f.tab.placeholder = drums ? "[Intro]\nHH|x-x-x-x-x-x-x-x-|\nSD|----o-------o---|\nBD|o-------o-o-----|\n\n[Verse]\n…" : "[Intro]\ne|-----------------|\nB|-----------------|\n…\n\n[Riff 1]\n…";
+    if (typeof ov !== "undefined") ov.classList.toggle("drums", drums);
+  };
+  instr.onchange = setInstr;   // first call: at the end, once the form (ov) exists
   const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");
   const setKind = k => {
     kind = k;
@@ -231,10 +244,11 @@ function songForm(song) {
     instr.options.length > 1 ? field("Instrument", instr) : null,
     el("div", { class: "grid2" }, el("label", { class: "field" }, lblArtist, f.artist), el("label", { class: "field" }, "Titel", f.title)),
     el("div", { class: "row", style: "margin:-4px 0 8px" }, albumsBtn,
-      tabLinks(() => ({ artist: f.artist.value, title: f.title.value, songsterr: meta.songsterr }))),
+      tabLinks(() => ({ artist: f.artist.value, title: f.title.value, songsterr: meta.songsterr })),
+      el("a", { class: "btn small", target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = ytSearch(f.artist.value, f.title.value, instr.value); } }, "🔎 YouTube ↗")),
     albumsBox, foundCard,
-    el("div", { class: "grid3" }, field("Stemming", f.tuning), field("Capo", f.capo), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
-    el("div", { class: "grid2" }, field("Toonsoort", f.key), field("Maatsoort", f.maat)),
+    el("div", { class: "grid3" }, gtr(field("Stemming", f.tuning)), gtr(field("Capo", f.capo)), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
+    el("div", { class: "grid2" }, gtr(field("Toonsoort", f.key)), field("Maatsoort", f.maat)),
     factsNote,
     el("p", { class: "hint", style: "margin-top:-4px" }, "De metronoom telt de maatsoort. Bij 6/8 en 12/8 tikt hij de achtsten, met een accent op elke groep van drie."),
     el("label", { class: "field" }, "Blad van de leraar (PDF of foto)", flist,
@@ -250,10 +264,9 @@ function songForm(song) {
       const got = applyFacts();
       toast("📋 Geplakt" + (got.length ? " · herkend: " + got.join(", ") : ""), 3500);
     } }, "📋 Plak tab uit klembord")),
-    field("Tab (tekst)", f.tab, "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. " +
-      "Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg."),
+    el("label", { class: "field" }, tabLabel, f.tab, tabHint),
     found,
-    field("Link Ultimate Guitar", f.ug),
+    gtr(field("Link Ultimate Guitar", f.ug)),
     field("Video", f.video),
     field("Notitie", f.notes),
     el("label", { class: "field" }, "Songtekst", f.lyrics,
@@ -272,6 +285,7 @@ function songForm(song) {
       el("button", { onclick: close }, "Annuleren"),
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
   setKind(kind);
+  setInstr();
   if (!song) f.title.focus();
 }
 

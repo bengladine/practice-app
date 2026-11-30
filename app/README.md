@@ -112,6 +112,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   An item's instrument = its module's `instrument`, else `item.instrument` (songs/exercises; the form asks when you
   play more than one; empty = guitar). Routines show on a tab when one of their steps is for it (or they only have
   free steps); they can mix instruments. Nothing is deleted when you switch an instrument off.
+  A **drum song or exercise** shows no guitar things: no tuning, capo, key, UG links/field or chord tools (transpose,
+  chord diagrams); the form hides them as soon as you pick 🥁 (class `gtr-only`). Songsterr, YouTube (searches a drum
+  cover), tempo, time signature, parts, PDF/photo and lyrics stay; the text box asks for a drum tab or notes.
 - **Grooves** (`modules/groove.js`, kind "groove"): `groove` = the query of a Drumsheet / Groove Scribe link,
   `bpm` = its tempo (top of the ladder, 60% → 80% → 100%), `name`. Drumsheet (drumsheet.app, GPL v2, a separate
   program) draws and plays it in an iframe (`GrooveEmbed.html?…&Tempo=<ladder step>`); a tempo button reloads it at

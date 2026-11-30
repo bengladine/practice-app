@@ -372,12 +372,14 @@ async function findSongsterr(artist, title) {
   return hit && hit.songId ? "https://www.songsterr.com/a/wa/song?id=" + hit.songId : null;
 }
 // the three ways to find chords/tabs for a song (opens in the browser)
+// the UG buttons get class "gtr-only" (chords and guitar tabs); Songsterr has every instrument, drums too
 function tabLinks(get) {
-  const a = (label, url) => el("a", { class: "btn small", target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = url(get()); } }, label);
-  return [a("📖 Akkoorden (UG) ↗", g => ugSearch(g.artist, g.title, 300)), a("🎼 Tab (UG) ↗", g => ugSearch(g.artist, g.title, 200)),
+  const a = (label, url, cls) => el("a", { class: "btn small" + (cls ? " " + cls : ""), target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = url(get()); } }, label);
+  return [a("📖 Akkoorden (UG) ↗", g => ugSearch(g.artist, g.title, 300), "gtr-only"), a("🎼 Tab (UG) ↗", g => ugSearch(g.artist, g.title, 200), "gtr-only"),
           a("🎸 Songsterr ↗", g => g.songsterr || songsterrSearch(g.artist, g.title))];
 }
-const ytSearch = (artist, title) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(((artist || "") + " " + (title || "") + " guitar").trim());
+const ytSearch = (artist, title, instrument) => "https://www.youtube.com/results?search_query=" +
+  encodeURIComponent(((artist || "") + " " + (title || "") + (instrument === "drums" ? " drum cover" : " guitar")).trim());
 // "Everlong (Remastered 2011)" → "Everlong"
 const cleanTrack = t => String(t || "").replace(/\s*[\(\[]\s*(\d{4}\s*)?(remaster(ed)?|mono|stereo|single version|album version)[^\)\]]*[\)\]]/ig, "")
   .replace(/\s+-\s+(\d{4}\s+)?remaster(ed)?.*$/i, "").trim();

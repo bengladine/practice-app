@@ -1,7 +1,7 @@
 import { APP_ICON, APP_NAME } from "../core/brand.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
-import { INSTRUMENTS, currentTab, instrumentTabs, instrumentsCard, myInstruments, settingsForm, shows, showsInstrument } from "../core/instruments.js";
+import { INSTRUMENTS, currentTab, instrumentOf, instrumentTabs, instrumentsCard, myInstruments, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
 import { kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
@@ -16,7 +16,8 @@ import { routinesSection } from "./routine.js";
 // ================= list screen =================
 function songView(song) {
   const body = el("div", { class: "song-body" });
-  const chips = [song.tuning, song.capo ? "Capo " + song.capo : null, !hasInlineChords(song.tab) ? keyLabel(song.key, song.capo) : null, song.bpm ? song.bpm + " bpm" : null, song.maat && song.maat !== "4/4" ? song.maat + "-maat" : null,
+  const gtr = instrumentOf(song) === "guitar";   // a drum song: no tuning, capo, key, UG or chord tools
+  const chips = [gtr ? song.tuning : null, gtr && song.capo ? "Capo " + song.capo : null, gtr && !hasInlineChords(song.tab) ? keyLabel(song.key, song.capo) : null, song.bpm ? song.bpm + " bpm" : null, song.maat && song.maat !== "4/4" ? song.maat + "-maat" : null,
                  (song.files || []).length ? "📄 " + song.files.length : null].filter(Boolean);
   put(body,
     song.artwork || song.album ? el("div", { class: "albumline" }, song.artwork ? el("img", { src: song.artwork, alt: "" }) : null,
@@ -24,13 +25,13 @@ function songView(song) {
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     song.notes ? el("p", { class: "note" }, song.notes) : null,
     el("div", { class: "row", style: "margin-bottom:8px" },
-      song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
-      !song.pd && song.title && song.kind !== "oefening" ? tabLinks(() => song).filter(x => !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent))) : null,
-      !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
+      gtr && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
+      !song.pd && song.title && song.kind !== "oefening" ? tabLinks(() => song).filter(x => gtr ? !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent)) : !x.classList.contains("gtr-only")) : null,
+      !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
       videoBlock(song, 0, "Video"),
       !song.lyrics && !song.pd && song.title ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,
       el("button", { class: "small", onclick: () => songForm(song) }, "✏️ Bewerken")),
-    sheetTools(song, song.tab, () => route()),
+    gtr ? sheetTools(song, song.tab, () => route()) : null,
     lyricsCard(song));
 
   const parts = partsOf(song);

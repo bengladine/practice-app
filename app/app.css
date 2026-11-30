@@ -273,3 +273,4 @@
   .st-n.rest { color: var(--line); }
   .song-body .sticking, .fb-wrap .sticking { font-size: 1.2rem; }
   iframe.groove-frame.playing { box-shadow: 0 0 0 3px var(--ok); }
+  .overlay.drums .gtr-only, .drums .gtr-only { display: none !important; }

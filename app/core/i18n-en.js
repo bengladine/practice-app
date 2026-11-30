@@ -230,6 +230,11 @@ const EN = {
   "Voorbeeld": "Example", "Powerchord-rock (oefenliedje)": "Power-chord rock (practice song)",
   "Groove": "Groove", "Tab": "Tab",
   "de demo": "the demo",
+  "Drumtab of notities (tekst)": "Drum tab or notes (text)",
+  "Plak een drumtab (bv. van Songsterr) of schrijf je eigen notities. Kopjes zoals [Intro], [Verse], [Chorus] worden aparte stukken die je apart oefent. Alleen een PDF? Laat dit leeg.":
+    "Paste a drum tab (e.g. from Songsterr) or write your own notes. Headings like [Intro], [Verse], [Chorus] become separate parts you practise on their own. Only a PDF? Leave this empty.",
+  "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff {#}], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff {#}] boven dat stuk. Alleen een PDF? Laat dit leeg.":
+    "Paste the tab, e.g. from Ultimate Guitar. Headings like [Intro], [Riff {#}], [Chorus] become separate parts. One missing? Type a line like [Riff {#}] above that part yourself. Only a PDF? Leave this empty.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
