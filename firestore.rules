@@ -1,0 +1,34 @@
+rules_version = '2';
+// Firestore rules for the practice app (Firebase project practice-app-503d7).
+// Paste this whole file in Firebase console → Firestore Database → Rules, and press Publish.
+// Invite-only for now: the owner, people the owner added (👥 Delen), and people who signed in via an invite link.
+// Anything not matched here (e.g. agentUsage/, written by the request agent with its admin key) is closed to the app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isTeacher() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == "drumhof.gent@gmail.com";
+    }
+    function gitaarAllowed() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && (isTeacher() || exists(/databases/$(database)/documents/gitaarAccess/$(request.auth.token.email.lower())));
+    }
+    // everyone's own folder: meta doc, songs/, files/, requests/
+    match /gitaar/{uid}/{document=**} {
+      allow read, write: if gitaarAllowed() && request.auth.uid == uid;
+    }
+    match /gitaarAccess/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+      // joining with an invite link: only for your own e-mail, and only with a link that still exists
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == email
+        && request.resource.data.keys().hasOnly(["added", "invite"])
+        && request.resource.data.invite is string
+        && exists(/databases/$(database)/documents/gitaarInvites/$(request.resource.data.invite));
+      allow read, write: if isTeacher();
+    }
+    match /gitaarInvites/{code} {
+      allow read, write: if isTeacher();
+    }
+  }
+}
