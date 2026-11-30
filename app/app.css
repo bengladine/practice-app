@@ -296,6 +296,11 @@
   .pc-item.on { background: color-mix(in srgb, var(--ok) 14%, transparent); }
   .pc-name { margin: 0 0 4px; }
 
+  /* pitch matching (modules/pitch-match.js): -50 … +50 cents, the green zone in the middle */
+  .pm-meter { position: relative; height: 26px; margin: 10px 0 4px; border-radius: 13px; background: linear-gradient(90deg, #f3d3c7, #f6f1e6 30%, #f6f1e6 70%, #f3d3c7); border: 1px solid var(--line); }
+  .pm-ok { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ok) 35%, transparent); }
+  .pm-needle { position: absolute; top: -4px; bottom: -4px; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink, #222); transition: left .08s linear; }
+
   /* requests */
   .req { background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
   .req.has-answer { border: 2px solid var(--ok); }
