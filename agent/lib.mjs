@@ -8,6 +8,7 @@ import { ROOTS, SCALES, TUNINGS } from "../app/guitar/theory.js";
 import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from "../app/guitar/chords.js";
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
 import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
+import { LEVELS as READ_LEVELS, VOICINGS as READ_VOICINGS } from "../app/modules/reading-data.js";
 import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
 export const MODEL = "claude-opus-5-5";
@@ -76,6 +77,10 @@ export function catalog() {
    (which notes of a beat: 1 e & a, or 1 trip let in the jazz one), one cell on every beat, worked through one by one.
    form "over": the cells on the snare or bass drum over the ostinato (not a voice the ostinato already plays, except kick over a hi-hat foot).
    form "fill": groove bars, then a bar where the cell is a fill around the toms. SET: ${IND_SETS.map(x => x[0] + " = " + x[1]).join("; ")}.
+
+8. kind "lezen" (drums, reading trainer: random bars at a level, written and played by Drumsheet; new bars with 🎲):
+   { "kind": "lezen", "level": LEVEL, "voicing": VOICING, "bars": 1|2|4, "bpm": 30-300 }
+   LEVEL: ${READ_LEVELS.map(l => l[0] + " = " + l[1]).join("; ")}. VOICING: ${READ_VOICINGS.map(v => v[0] + " = " + v[1]).join("; ")}.
 
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
@@ -227,6 +232,11 @@ export function validateItem(raw) {
     }
     if (!RUDIMENTS.some(r => r.id === o.rud)) return fail("rud");
     return { ok: true, item: { kind: k, rud: o.rud, kick, bpm: o.bpm } };
+  }
+  if (k === "lezen") {
+    if (!READ_LEVELS.some(l => l[0] === String(o.level)) || !READ_VOICINGS.some(v => v[0] === o.voicing) || ![1, 2, 4].includes(o.bars)) return fail("lezen fields");
+    if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 300) return fail("bpm");
+    return { ok: true, item: { kind: k, level: String(o.level), voicing: o.voicing, bars: o.bars, bpm: o.bpm } };
   }
   if (k === "onafhankelijkheid") {
     const d = { ost: o.ost, form: o.form || "over", set: String(o.set ?? "1"), bpm: o.bpm };

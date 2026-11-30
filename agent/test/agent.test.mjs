@@ -196,6 +196,18 @@ test("validateItem: onafhankelijkheid", () => {
   assert.match(SYSTEM, /kind "onafhankelijkheid"/);
 });
 
+test("validateItem: lezen; random bars are never all rests", async () => {
+  const it = { kind: "lezen", level: "3", voicing: "mix", bars: 2, bpm: 70 };
+  assert.deepEqual(validateItem(JSON.stringify(it)).item, it);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, it, { bars: 3 }))).error);
+  const { randomBars, readingQuery } = await import("../../app/modules/reading-data.js");
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 200; i++) assert.ok(randomBars({ level: "1", bars: 1 }, rnd)[0].some(c => c));
+  const q = readingQuery({ level: "5", voicing: "hh", bars: 1 }, [[0b111, 0b001, 0b101, 0b000]], rnd);
+  assert.match(q, /Div=12/); assert.match(q, /S=\|oooo--o-o---\|/); assert.match(q, /H=\|x-xx-xx-xx-x\|/);
+  assert.match(SYSTEM, /kind "lezen"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);
