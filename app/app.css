@@ -273,6 +273,20 @@
   .st-n.rest { color: var(--line); }
   .song-body .sticking, .fb-wrap .sticking { font-size: 1.2rem; }
   iframe.groove-frame.playing { box-shadow: 0 0 0 3px var(--ok); }
+  /* polyrhythm: one lane per layer + the composite + the counting grid, a playhead sweeps the cycle */
+  .pr { position: relative; min-width: 280px; padding: 4px 0; }
+  .pr-lane { display: flex; align-items: center; height: 26px; }
+  .pr-lane.c, .pr-lane.grid { height: 18px; }
+  .pr-name { width: 64px; flex: none; font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .pr-track { position: relative; flex: 1; height: 100%; border-left: 1px solid var(--line); }
+  .pr-track i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); }
+  .pr-lane.b i, .pr-track i.b { background: var(--pin); }
+  .pr-track i.ab { background: var(--ink); }
+  .pr-lane.c i { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+  .pr-track i.lit { animation: pr-lit .25s ease-out; }
+  @keyframes pr-lit { from { transform: scale(1.7); box-shadow: 0 0 0 4px var(--ok); } to { transform: none; box-shadow: none; } }
+  .pr-track b { position: absolute; top: 0; font: 600 .75rem ui-monospace, monospace; color: var(--muted); }
+  .pr-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ok); pointer-events: none; }
   .overlay.drums .gtr-only, .drums .gtr-only { display: none !important; }
 
   /* requests */

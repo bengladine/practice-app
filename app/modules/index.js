@@ -6,6 +6,7 @@ import { overlay } from "../screens/forms.js";
 import { chordsModule } from "./chords.js";
 import { grooveModule } from "./groove.js";
 import { noteFinderModule } from "./note-finder.js";
+import { polyrhythmModule } from "./polyrhythm.js";
 import { rudimentModule } from "./rudiment.js";
 import { scaleModule } from "./scale.js";
 
@@ -26,7 +27,7 @@ import { scaleModule } from "./scale.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, noteFinderModule, grooveModule, rudimentModule];
+const MODULES = [scaleModule, chordsModule, noteFinderModule, grooveModule, rudimentModule, polyrhythmModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind);
 const isDrill = s => !!moduleOf(s.kind);
 const drillTitle = d => moduleOf(d.kind).title(d);
