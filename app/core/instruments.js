@@ -12,8 +12,8 @@ import { store } from "./store.js";
 // instruments, and an item without an instrument (older songs) counts as guitar.
 // An item's instrument: its module's instrument (scale → guitar, groove → drums), else item.instrument.
 const INSTRUMENTS = {
-  guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden & noten" },
-  drums: { name: "Drums", icon: "🥁", modules: "Grooves & rudimenten" }
+  guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
+  drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" }
 };
 const instrumentOf = item => (moduleOf(item.kind) || {}).instrument || (INSTRUMENTS[item.instrument] ? item.instrument : "guitar");
 const instrumentsChosen = () => Array.isArray(meta.instruments) && meta.instruments.some(k => INSTRUMENTS[k]);

@@ -117,6 +117,10 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   (quarters and rests → eighths → simple 16ths → all 16ths → triplets → all triplets; never a bar of only rests), on
   snare, snare + bass drum mixed, or snare over hi-hat eighths; 1, 2 or 4 bars. 🎲 makes new bars (not saved: every
   visit is new reading). Read first, then ▶ to check.
+- **Ear training** (`modules/ear.js`, data in `ear-data.js`, kind "gehoor", guitar): hear an interval (ascending,
+  descending, together or mixed) or a chord (arpeggio, then strummed) in the plucked guitar sound and tap what it
+  is; 4 levels each, every level adds to the one before. Free practice (▶ Start, a new one after every answer), or
+  the time ladder (`unit: "s"`, 8 · 5 · 3): a round of 10 with that many seconds per question. Stops when you leave.
 - **Metronome options** (`core/metronome.js`, ⚙︎ in the metronome bar, per device in `prefs.metro`): speed training
   (+N bpm every M bars, up to +10/+20/+40 or no limit) and gaps (N bars click, M bars silent; the bar dims). Read
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows
