@@ -212,6 +212,7 @@ test("validateItem: gehoor", () => {
   assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "2", dir: "mix" })).item, { kind: "gehoor", what: "int", level: "2", dir: "mix" });
   assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "akk", level: 3, dir: "op" })).item, { kind: "gehoor", what: "akk", level: "3" });
   assert.ok(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "5" })).error);
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor-zang", what: "akk", level: "1" })).item, { kind: "gehoor-zang", what: "akk", level: "1" });
   assert.match(SYSTEM, /kind "gehoor"/);
 });
 

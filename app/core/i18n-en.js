@@ -209,7 +209,7 @@ const EN = {
   "Geldt voor de klik (liedjes, oefeningen, routines).": "For the click (songs, exercises, routines).", "Drumsheet-oefeningen spelen hun eigen tempo.": "Drumsheet exercises play their own tempo.",
   "⏫ +{#} bpm per maat": "⏫ +{#} bpm every bar", "+{#} bpm per maat": "+{#} bpm every bar", "+{#} bpm per {#} maten": "+{#} bpm every {#} bars", "{#} aan, {#} stil": "{#} on, {#} silent", "A−": "A−", "A+": "A+", "⏫ +{#} bpm per {#} maten": "⏫ +{#} bpm every {#} bars", "🔇 {#} aan, {#} stil": "🔇 {#} on, {#} silent",
   // ---- piano and voice ----
-  "Piano": "Piano", "Zang": "Voice", "Toonladders & akkoorden": "Scales & chords", "Inzingen & toon raken": "Warm-ups & pitch",
+  "Piano": "Piano", "Zang": "Voice", "Toonladders, akkoorden & gehoor": "Scales, chords & ear", "Inzingen, toon raken & gehoor": "Warm-ups, pitch & ear",
   "Stel je eigen oefensessie samen: bv. {#} min toonladders → {#} min akkoorden en omkeringen → {#} min een liedje. ▶ leidt je er stap voor stap door, met een timer.":
     "Put together your own practice session: e.g. {#} min scales → {#} min chords and inversions → {#} min a song. ▶ takes you through it step by step, with a timer.",
   "Stel je eigen oefensessie samen: bv. {#} min inzingen → {#} min toon raken → {#} min een liedje. ▶ leidt je er stap voor stap door, met een timer.":

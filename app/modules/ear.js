@@ -2,12 +2,14 @@ import { el } from "../core/dom.js";
 import { audio } from "../core/metronome.js";
 import { QUAL } from "../guitar/chords.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
+import { piano } from "../piano/sound.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 import { CHORD_LEVELS, DIRS, INTERVALS, INT_LEVELS, WHATS, answersOf, defaults } from "./ear-data.js";
 
 // ================= module: gehoor (guitar, ear training) =================
-// Hear an interval or a chord (plucked guitar sound), tap what it is. Free practice: ▶ Start, then a new one after
+// Hear an interval or a chord (guitar sound for guitar, piano sound for piano and voice), tap what it is. One
+// implementation, three modules (kinds gehoor / gehoor-piano / gehoor-zang), so each instrument's list has it. Free practice: ▶ Start, then a new one after
 // every answer. The ladder is about speed (like the note finder): a round of 10 with t seconds per question.
 // Item fields: what ("int" / "akk"), level ("1"–"4": each adds to the one before), dir (intervals: op / neer / samen / mix).
 const ROUND = 10;
@@ -15,8 +17,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const intName = n => INTERVALS.find(i => i[0] === n)[1];
 const answerName = (d, a) => d.what === "akk" ? QUAL[a].name : intName(a);
 
+function makeEar({ id, kind, instrument, play: note, low }) {
 const earModule = {
-  id: "ear", kind: "gehoor", instrument: "guitar",
+  id, kind, instrument,
   addLabel: "👂 Gehoor", formName: "gehoor", emptyMessage: "Kies wat je wil herkennen",
   icon: "👂", kicker: () => "Gehoortraining", unit: "s",
   title: s => {
@@ -40,11 +43,11 @@ const earModule = {
       const t = audio.currentTime + .05;
       if (d.what === "akk") {
         const iv = QUAL[x.a].iv;
-        iv.forEach((n, i) => pluck(t + i * .35, x.root + n, .4, 1.2));
-        iv.forEach((n, i) => pluck(t + iv.length * .35 + .3 + i * .03, x.root + n, .32, 2));
-      } else if (x.dir === "samen") { pluck(t, x.root, .4, 1.8); pluck(t, x.root + x.a, .4, 1.8); }
-      else if (x.dir === "neer") { pluck(t, x.root + x.a, .45, 1); pluck(t + .7, x.root, .45, 1.4); }
-      else { pluck(t, x.root, .45, 1); pluck(t + .7, x.root + x.a, .45, 1.4); }
+        iv.forEach((n, i) => note(t + i * .35, x.root + n, .4, 1.2));
+        iv.forEach((n, i) => note(t + iv.length * .35 + .3 + i * .03, x.root + n, .32, 2));
+      } else if (x.dir === "samen") { note(t, x.root, .4, 1.8); note(t, x.root + x.a, .4, 1.8); }
+      else if (x.dir === "neer") { note(t, x.root + x.a, .45, 1); note(t + .7, x.root, .45, 1.4); }
+      else { note(t, x.root, .45, 1); note(t + .7, x.root + x.a, .45, 1.4); }
     };
     const drawScore = () => { score.textContent = asked ? right + " / " + asked + " goed" + (streak > 1 ? " · " + streak + " op rij" : "") + (round ? " · ronde " + Math.min(asked + 1, ROUND) + " / " + ROUND : "") : ""; };
     const clearTimers = () => { clearInterval(timer); clearTimeout(nextT); timer = nextT = null; };
@@ -54,7 +57,7 @@ const earModule = {
       if (round && asked >= ROUND) return finish();
       const a = pick(answers.filter(x => !q || answers.length < 2 || x !== q.a || Math.random() < .3));
       const dir = d.dir === "mix" ? pick(["op", "neer", "samen"]) : d.dir;
-      q = { a, dir, root: 45 + Math.floor(Math.random() * 15), done: false };
+      q = { a, dir, root: low + Math.floor(Math.random() * 15), done: false };
       big.textContent = "?"; sub.textContent = d.what === "akk" ? "Welk akkoord?" : "Welk interval?" + (d.dir === "mix" ? " (" + DIRS.find(x => x[0] === dir)[1].toLowerCase() + ")" : "");
       startBtn.style.display = "none"; again.style.display = "";
       drawButtons(); drawScore(); hear(q);
@@ -127,4 +130,10 @@ const earModule = {
   }
 };
 
-export { earModule };
+return earModule;
+}
+const earModule = makeEar({ id: "ear", kind: "gehoor", instrument: "guitar", play: pluck, low: 45 });
+const earPianoModule = makeEar({ id: "earPiano", kind: "gehoor-piano", instrument: "piano", play: piano, low: 52 });
+const earVoiceModule = makeEar({ id: "earVoice", kind: "gehoor-zang", instrument: "voice", play: piano, low: 50 });
+
+export { earModule, earPianoModule, earVoiceModule };

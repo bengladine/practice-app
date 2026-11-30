@@ -84,7 +84,7 @@ export function catalog() {
    { "kind": "lezen", "level": LEVEL, "voicing": VOICING, "bars": 1|2|4, "bpm": 30-300 }
    LEVEL: ${READ_LEVELS.map(l => l[0] + " = " + l[1]).join("; ")}. VOICING: ${READ_VOICINGS.map(v => v[0] + " = " + v[1]).join("; ")}.
 
-9. kind "gehoor" (guitar, ear training: hear it, tap what it is; ladder = seconds per question, rounds of 10):
+9. kind "gehoor" (guitar; "gehoor-piano" and "gehoor-zang" are the same for piano and voice, with a piano sound) (ear training: hear it, tap what it is; ladder = seconds per question, rounds of 10):
    { "kind": "gehoor", "what": "int", "level": "1"-"4", "dir": DIR } or { "kind": "gehoor", "what": "akk", "level": "1"-"4" }
    interval levels: ${EAR_INTS.map(l => l[0] + " = " + l[1]).join("; ")}. DIR: ${EAR_DIRS.map(x => x[0] + " = " + x[1]).join("; ")}.
    chord levels: ${EAR_CHORDS.map(l => l[0] + " = " + l[1]).join("; ")}.
@@ -282,7 +282,7 @@ export function validateItem(raw) {
     if (!VOICE_TYPES.some(v => v[0] === o.voice) || !["stam", "alle"].includes(o.pool || "stam")) return fail("toonraken fields");
     return { ok: true, item: { kind: k, voice: o.voice, pool: o.pool || "stam", strict: !!o.strict, anyOctave: o.anyOctave !== false } };
   }
-  if (k === "gehoor") {
+  if (k === "gehoor" || k === "gehoor-piano" || k === "gehoor-zang") {
     if (!["int", "akk"].includes(o.what) || !["1", "2", "3", "4"].includes(String(o.level))) return fail("gehoor fields");
     if (o.what === "akk") return { ok: true, item: { kind: k, what: "akk", level: String(o.level) } };
     if (!EAR_DIRS.some(x => x[0] === (o.dir || "op"))) return fail("gehoor dir");

@@ -109,7 +109,7 @@ export function itemSummary(id, s) {
     const key = m[1].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (key && !parts.includes(key)) parts.push(key);
   }
-  if (["toonladder", "akkoorden", "noten", "groove", "rudiment", "polyritme", "onafhankelijkheid", "lezen", "gehoor", "pianoladder", "pianoakkoorden", "inzingen", "toonraken"].includes(s.kind)) parts.splice(0, parts.length, "main");
+  if (["toonladder", "akkoorden", "noten", "groove", "rudiment", "polyritme", "onafhankelijkheid", "lezen", "gehoor", "pianoladder", "pianoakkoorden", "inzingen", "toonraken", "gehoor-piano", "gehoor-zang"].includes(s.kind)) parts.splice(0, parts.length, "main");
   return { id, kind: s.kind || "liedje", title: String(s.title || "").slice(0, 80), parts: parts.slice(0, 12) };
 }
 
