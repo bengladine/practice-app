@@ -97,11 +97,13 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   drags) as one bar of snare + sticking, or your own sticking (">RLRR >LRLL", repeated to fill 8ths/triplets/16ths).
   Shown as a big sticking (accents, flam/drag grace notes) and as a Drumsheet link (`Stickings=`), embedded like a
   groove. Option: bass drum on every beat. `bpm` = target tempo, ladder 60/80/100%.
-- **Polyrhythms** (`modules/polyrhythm.js`, kind "polyritme", drums): two click layers in a ratio a:b (2–9, presets
-  3:2 … 7:4), each with its own synthesised sound (click, woodblock, cowbell, rimshot, hi-hat, kick), `mute` "none"/"a"/"b",
-  `accent` on the shared downbeat. `bpm` = tempo of layer B (one cycle = b beats), ladder 60/80/100%. Practice screen:
-  lanes A / B / both + counting grid (lcm, "1 & a 2 & a"), a playhead, one cycle count-in; quick controls (not saved):
-  ratio, swap, mute, sound and volume per layer, fade-out (a layer drops out every N cycles).
+- **Polyrhythms** (`modules/polyrhythm.js`, maths and link in `polyrhythm-data.js`, kind "polyritme", drums): a:b on
+  two drum voices of your choice (cowbell, ride, bell, hi-hat, snare, cross-stick, toms, bass drum, hi-hat foot; on
+  different lines), written and played by Drumsheet like a groove. One layer is on the beat (B when the other fits
+  in 2/3/4/6/8 per beat, else A: 5:4 = 5/4 with 16ths), in 4/4 when the pulse is 2 or 4, else its own meter. What
+  Drumsheet plays: both, without A, without B (you play it), or alternating (2 bars both, 2 without A); switchable on
+  the practice screen. Sticking R/L (B = both hands). `bpm` = the beat, ladder 60/80/100%. 5:7-like ratios can't be
+  written (Drumsheet has no quintuplets/septuplets yet).
 - **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without

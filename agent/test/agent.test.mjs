@@ -174,6 +174,15 @@ test("decide: a module with a stopgap item keeps the item (if valid) and still o
   assert.equal(d.patch.status, "waiting"); assert.ok(!("item" in d.patch)); assert.ok(d.issue);
 });
 
+test("validateItem: polyritme", () => {
+  const ok = { kind: "polyritme", a: 3, b: 2, voiceA: "cowbell", voiceB: "kick", mode: "noA", sticking: true, bpm: 90 };
+  assert.deepEqual(validateItem(JSON.stringify(ok)).item, ok);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { a: 5, b: 7 }))).error, "5:7 can't be written");
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { voiceA: "ride", voiceB: "hihat" }))).error, "same line");
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, ok, { mode: "loud" }))).error);
+  assert.match(SYSTEM, /kind "polyritme"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);
