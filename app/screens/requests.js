@@ -55,7 +55,8 @@ function requestsSection() {
 
 function requestCard(r) {
   const [icon, label] = REQ_STATUS[r.status] || REQ_STATUS.new;
-  const answer = r.status === "answered" && (r.item || r.routine);
+  // an answer to add: the item/routine, or a stopgap item while a module waits for approval
+  const answer = (r.status === "answered" && (r.item || r.routine)) || (r.status === "waiting" && r.item && !r.itemAdded);
   return el("div", { class: "req" + (answer ? " has-answer" : "") },
     el("div", { class: "req-head" }, el("span", { class: "chip" + (answer || r.status === "ready" ? " ok" : "") }, icon + " " + label),
       el("span", { class: "hint", style: "margin:0" }, r.created ? new Date(r.created).toLocaleDateString() : "")),
@@ -127,8 +128,10 @@ async function addFromRequest(r) {
       meta.routines = list;
       await store.saveMeta({ routines: list });
     }
-    await store.saveRequest(r.id, { status: "added", updated: Date.now() });
-    requestsCache = (requestsCache || []).map(x => x.id === r.id ? Object.assign({}, x, { status: "added" }) : x);
+    // a stopgap added while the module waits: the request keeps waiting (so it still becomes "ready" when built)
+    const done = r.status === "waiting" ? { itemAdded: Date.now() } : { status: "added" };
+    await store.saveRequest(r.id, Object.assign({ updated: Date.now() }, done));
+    requestsCache = (requestsCache || []).map(x => x.id === r.id ? Object.assign({}, x, done) : x);
     await reload();
     // on another instrument's tab? go to the one it's on, so you see it
     if (shownAfter && currentTab() !== "all" && currentTab() !== shownAfter) setTab(shownAfter);
