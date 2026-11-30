@@ -106,6 +106,13 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   or the 1 of each cycle), e.g. hi-hat foot; bass drum + hi-hat foot may share a line (X). Mode "only the anchor":
   you play A and B. Sticking R/L (B = both hands). `bpm` = the beat, ladder 60/80/100%. 5:7-like ratios can't be
   written (Drumsheet has no quintuplets/septuplets yet).
+- **Independence** (`modules/independence.js`, data and link in `independence-data.js`, kind "onafhankelijkheid",
+  drums): an ostinato that keeps going (hi-hat 8ths/16ths, with kick or snare, ride + hi-hat foot, four on the floor,
+  jazz ride in triplets) and variations on top: one rhythmic cell (which notes of a beat: 1 e & a / 1 trip let) on
+  every beat, on snare or bass drum, from 1 note to all (15 cells on 16ths, 7 on triplets). Form "fill": 1 or 3 bars
+  of groove (backbeat added where free, crash on the 1), then a bar where the cell goes around snare, toms and floor
+  tom with R/L. Practice screen: variation n / total, ◀ ▶ 🎲 (an unticked one), ✓ per variation; saved in
+  `sections.main.cur` / `.vars`. Changing the list in ✏️ starts again at the first.
 - **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without

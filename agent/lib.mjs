@@ -7,6 +7,7 @@
 import { ROOTS, SCALES, TUNINGS } from "../app/guitar/theory.js";
 import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from "../app/guitar/chords.js";
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
+import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
 import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
 export const MODEL = "claude-opus-5-5";
@@ -67,6 +68,14 @@ export function catalog() {
    Voices must be on different lines, except kick + foot (both feet). Mode onlyC only with a voiceC. MODE (what Drumsheet plays, the user plays the rest): ${POLY_MODES.map(m => m[0] + " = " + m[1]).join("; ")}.
    Drumsheet can split a beat only in 2, 3, 4, 6 or 8, so one of the two (reduced) numbers must be one of those:
    ${POLY_PRESETS.map(p => p.join(":")).join(", ")} work; 5:7 or 7:5 don't (say so). bpm = the beat.
+
+7. kind "onafhankelijkheid" (drums, independence and fills, played and written by Drumsheet):
+   { "kind": "onafhankelijkheid", "ost": OST, "form": "over"|"fill", "voice": "snare"|"kick" (form over), "fillBars": 1|3 (form fill),
+     "set": SET, "bpm": 30-300 }
+   An ostinato keeps going (OST: ${OSTINATOS.map(o => o[0] + " = " + o[1]).join("; ")}); the variations are rhythmic cells
+   (which notes of a beat: 1 e & a, or 1 trip let in the jazz one), one cell on every beat, worked through one by one.
+   form "over": the cells on the snare or bass drum over the ostinato (not a voice the ostinato already plays, except kick over a hi-hat foot).
+   form "fill": groove bars, then a bar where the cell is a fill around the toms. SET: ${IND_SETS.map(x => x[0] + " = " + x[1]).join("; ")}.
 
 Every item gets a tempo ladder (✓ per tempo), can be pinned to "Practising now", and can be a step in a routine.
 Songs and exercises (kind "liedje" / "oefening") are the user's own: tab or drum tab text with [Part] headings, PDF/photo, video, lyrics.
@@ -218,6 +227,15 @@ export function validateItem(raw) {
     }
     if (!RUDIMENTS.some(r => r.id === o.rud)) return fail("rud");
     return { ok: true, item: { kind: k, rud: o.rud, kick, bpm: o.bpm } };
+  }
+  if (k === "onafhankelijkheid") {
+    const d = { ost: o.ost, form: o.form || "over", set: String(o.set ?? "1"), bpm: o.bpm };
+    if (d.form === "fill") d.fillBars = o.fillBars === 1 ? 1 : 3; else d.voice = o.voice || "snare";
+    if (!OSTINATOS.some(x => x[0] === d.ost) || !IND_FORMS.some(x => x[0] === d.form) || !IND_SETS.some(x => x[0] === d.set)) return fail("onafhankelijkheid fields");
+    if (d.voice && !IND_VOICES.some(v => v[0] === d.voice)) return fail("onafhankelijkheid voice");
+    if (!isInt(d.bpm) || d.bpm < 30 || d.bpm > 300) return fail("bpm");
+    if (indepProblem(d)) return fail("onafhankelijkheid: " + indepProblem(d));
+    return { ok: true, item: Object.assign({ kind: k }, d) };
   }
   if (k === "polyritme") {
     const d = { a: o.a, b: o.b, voiceA: o.voiceA, voiceB: o.voiceB, mode: o.mode, sticking: o.sticking ?? true, bpm: o.bpm };

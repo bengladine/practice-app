@@ -187,6 +187,15 @@ test("validateItem: polyritme", () => {
   assert.match(SYSTEM, /kind "polyritme"/);
 });
 
+test("validateItem: onafhankelijkheid", () => {
+  const over = { kind: "onafhankelijkheid", ost: "ride4", form: "over", set: "2", bpm: 90, voice: "kick" };
+  assert.deepEqual(validateItem(JSON.stringify(over)).item, over, "kick over a hi-hat foot is fine");
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, over, { ost: "hh8k" }))).error, "kick over a kick ostinato");
+  const fill = { kind: "onafhankelijkheid", ost: "hh8", form: "fill", set: "all", bpm: 80, voice: "snare" };
+  assert.deepEqual(validateItem(JSON.stringify(fill)).item, { kind: "onafhankelijkheid", ost: "hh8", form: "fill", set: "all", bpm: 80, fillBars: 3 });
+  assert.match(SYSTEM, /kind "onafhankelijkheid"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);
