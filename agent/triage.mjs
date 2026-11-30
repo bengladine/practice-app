@@ -89,6 +89,8 @@ export async function firestoreDb() {
     // calls to Claude this month: agentUsage/<YYYY-MM> {calls}
     async usage(month) { const d = await fs.collection("agentUsage").doc(month).get(); return d.exists ? d.data().calls || 0 : 0; },
     async addUsage(month) { await fs.collection("agentUsage").doc(month).set({ calls: FieldValue.increment(1) }, { merge: true }); },
+    // an idea on the board: suggestions/<id> (the author's uid, so they can see it while it waits for approval)
+    async addSuggestion(x) { const ref = await fs.collection("suggestions").add(Object.assign({}, x, { created: FieldValue.serverTimestamp() })); return ref.id; },
     async update(uid, id, patch) { await fs.collection("gitaar").doc(uid).collection("requests").doc(id).set(patch, { merge: true }); },
     async byIssue(issue) {
       const out = [];
@@ -141,12 +143,13 @@ export async function run({ db, answer, openIssue, now = Date.now(), log = conso
         log(r.id, "→ refused");
         continue;
       }
-      const { patch, issue } = decide(a, req, items, now);
+      const { patch, issue, suggestion } = decide(a, req, items, now);
       if (issue) {
         const made = await openIssue(issue);
         patch.issue = made.number;
         patch.issueUrl = made.url;
       }
+      if (suggestion) patch.suggestion = await db.addSuggestion(Object.assign({ uid: r.uid }, suggestion, patch.issue ? { issue: patch.issue } : {}));
       await db.update(r.uid, r.id, patch);
       log(r.id, "→", patch.status, a.decision, issue ? "issue #" + patch.issue : "");
     } catch (e) {

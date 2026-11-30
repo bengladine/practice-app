@@ -7,6 +7,7 @@ import { partsOf } from "../guitar/tab.js";
 import { moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
+import { IDEA_STATUS, ideasCache, loadIdeas } from "./ideas.js";
 
 // ================= requests ("Mis je iets?") =================
 // You describe what you're missing. The agent (agent/triage.mjs, a GitHub Action, roughly every hour) reads it:
@@ -35,7 +36,8 @@ function requestsSection() {
     wrap.textContent = "";
     put(wrap, el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
       el("span", { class: "label", style: "margin:0" }, "Mis je iets?"),
-      el("button", { class: "small", onclick: () => requestForm() }, "✨ Vraag het")));
+      el("span", { class: "row", style: "margin:0;gap:6px" }, el("a", { class: "btn small", href: "#/ideeen" }, "💡 Ideeënbord"),
+        el("button", { class: "small", onclick: () => requestForm() }, "✨ Vraag het"))));
     if (!list.length) {
       wrap.append(el("p", { class: "empty" }, "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring."));
       return;
@@ -49,8 +51,20 @@ function requestsSection() {
   };
   draw(requestsCache || []);
   // refresh in the background: answers arrive while the app is open
-  loadRequests().then(list => { if (wrap.isConnected) draw(list); });
+  // a request that went to the ideas board shows the board's status: load the board once if one did
+  loadRequests().then(async list => {
+    if (list.some(r => r.suggestion) && !ideasCache) await loadIdeas();
+    if (wrap.isConnected) draw(list);
+  });
   return wrap;
+}
+
+// "on the ideas board: planned · 4 votes" (or waiting for approval), with a link to the board
+function boardLine(sid) {
+  const x = (ideasCache || []).find(y => y.id === sid);
+  const [icon, label] = !x ? ["💡", "Op het ideeënbord"] : x.approved ? IDEA_STATUS[x.status] || IDEA_STATUS.open : ["⏳", "Wacht op goedkeuring"];
+  return el("p", { class: "hint", style: "margin:6px 0 0" }, el("a", { href: "#/ideeen" }, "💡 Ideeënbord"), " · " + icon + " " + label +
+    (x && x.approved ? " · " + (x.votes || 0) + (x.votes === 1 ? " stem" : " stemmen") : ""));
 }
 
 function requestCard(r) {
@@ -62,6 +76,7 @@ function requestCard(r) {
       el("span", { class: "hint", style: "margin:0" }, r.created ? new Date(r.created).toLocaleDateString() : "")),
     el("p", { class: "req-text", "data-notr": "" }, r.text),
     r.reply ? el("p", { class: "note", "data-notr": "" }, r.reply) : null,
+    r.suggestion ? boardLine(r.suggestion) : null,
     answer ? el("div", { class: "row", style: "margin:8px 0 0" },
       el("button", { class: "small primary", onclick: () => addFromRequest(r) }, r.routine ? "➕ Routine toevoegen" : "➕ Toevoegen aan ‘Nu oefenen’")) : null,
     r.status === "ready" ? el("p", { class: "hint" }, "Herlaad de app als je het nog niet ziet.") : null);

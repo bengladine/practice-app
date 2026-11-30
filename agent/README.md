@@ -14,6 +14,8 @@ app: "Mis je iets?" ──► gitaar/<uid>/requests/<id>  (status "new", in the 
  lib.mjs →     user's own items  →   "request") with Claude's
  user taps ➕   user taps ➕          spec, status "waiting"
                                         │
+             + the idea on the ideas board in the app (waiting for your approval; others vote once you approve)
+                                        │
              you build it with Claude Code: pull request "Closes #n"  (or close as not planned → "declined")
                                         │
                      merged → issue closed → request-status.yml → status "ready"
