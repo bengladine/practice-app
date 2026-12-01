@@ -5,6 +5,10 @@ done ones move to the bottom. Order within a section = rough priority.
 
 ## Open: app
 
+- **Sight-reading from your own sheet music**: (1) a PDF or photo as a sight-reading piece, with the 30-minute
+  clock, the metronome and an optional YouTube link (no sound from the PDF itself); (2) MusicXML import (MuseScore,
+  many score sites): shown and played like the generated pieces, the bar lit; (3) maybe Claude reading a PDF into
+  notes: fine for simple melodies, not error-free, a few cents a page.
 - **Keys / organ, still open**: more melodies to accompany (and in other keys), sight-reading in 3/4 and with
   accidentals, organ: changing manuals and registration, legato with finger substitution; check the pedal footing
   with an organist.
