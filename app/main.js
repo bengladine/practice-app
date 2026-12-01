@@ -5,6 +5,7 @@ import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { signIn } from "./screens/account.js";
+import { attach as attachHomework } from "./core/homework.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -19,6 +20,7 @@ startI18n();
     if (DEMO || !firebaseConfig) { setStore(demoStore()); return await reload(); }
     window.__step = "Firebase laden";
     setStore(await firebaseStore());
+    attachHomework(store);
     const { auth, A } = store;
     window.__step = "inloggen";
     A.getRedirectResult(auth).catch(() => {});

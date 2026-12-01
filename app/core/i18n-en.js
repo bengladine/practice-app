@@ -17,6 +17,37 @@ const EN = {
   "Demo: alles blijft in deze browser.": "Demo: everything stays in this browser.",
   "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’.": "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’.",
   "dag op rij geoefend": "day in a row practised", "dagen op rij geoefend": "days in a row practised",
+  // ---- homework (core/homework.js, screens/homework.js, screens/teacher.js) ----
+  "📚 Huiswerk van": "📚 Homework from", "je leraar": "your teacher", "Eerder huiswerk · {#}": "Earlier homework · {#}",
+  "Nog geen huiswerk. Na je volgende les staat het hier.": "No homework yet. After your next lesson it shows up here.",
+  "Deze oefening bestaat niet meer.": "This exercise no longer exists.",
+  "Deze leerlingenlink is al gebruikt door een ander account. Vraag je leraar om een nieuwe.": "This student link was already used by another account. Ask your teacher for a new one.",
+  "Deze leerlingenlink werkt niet meer. Vraag je leraar om een nieuwe.": "This student link no longer works. Ask your teacher for a new one.",
+  "Leerlingen": "Students", "👩‍🏫 Leerlingen": "👩‍🏫 Students", "+ Leerling": "+ Student", "Leerling": "Student", "Link sturen": "Send link",
+  "+ Huiswerk": "+ Homework", "Laatste {#} dagen": "Last {#} days", "Nog niet ingelogd · stuur de link": "Not signed in yet · send the link",
+  "nog geen huiswerk": "no homework yet", "🔗 Link": "🔗 Link", "✏️ Leerling": "✏️ Student", "{#}/{#} doelen": "{#}/{#} goals",
+  "{#}/{#} tempo's": "{#}/{#} tempos", "✓ kan het": "✓ can do it", "Nog niet ingelogd.": "Not signed in yet.", "Nog geen huiswerk.": "No homework yet.",
+  "🔥 {#} dag op rij · {#} geoefend deze maand": "🔥 {#}-day streak · {#} practised this month",
+  "🔥 {#} dagen op rij · {#} geoefend deze maand": "🔥 {#}-day streak · {#} practised this month",
+  "Dit is voor leraren.": "This is for teachers.",
+  "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app.":
+    "No students yet. Add one and send the link (🔗). After signing in once, your student sees the homework in the app.",
+  "Deze leerling bestaat niet meer.": "This student no longer exists.",
+  "Nieuwe leerling": "New student", "Voornaam": "First name", "Taal van de app": "App language",
+  "Alleen als voorstel; de leerling kan het zelf wijzigen.": "Only a suggestion; the student can change it.", "Toevoegen": "Add",
+  "Vul een naam in": "Fill in a name", "Nieuw huiswerk": "New homework", "Huiswerk bewerken": "Edit homework",
+  "Datum van de les": "Lesson date", "Leeg = ‘Huiswerk’ + de datum": "Empty = ‘Homework’ + the date", "Opmerkingen": "Notes",
+  "Algemene opmerkingen, één per regel (optioneel)": "General notes, one per line (optional)", "Nog geen oefeningen.": "No exercises yet.",
+  "＋ Oefening": "＋ Exercise", "Geven": "Give", "Hoger": "Up", "Weg": "Remove", "Voeg minstens één oefening toe": "Add at least one exercise",
+  "Oefening toevoegen": "Add exercise", "Oefening bewerken": "Edit exercise", "Soort oefening": "Type of exercise",
+  "📝 Vrije oefening (tekst, video)": "📝 Free exercise (text, video)", "bv. Fill uit les {#}": "e.g. Fill from lesson {#}",
+  "bv. Fill, Liedje, Techniek": "e.g. Fill, Song, Technique", "Soort": "Type", "Tekst": "Text",
+  "Uitleg, tab of noten (optioneel)": "Explanation, tab or notes (optional)", "Geef de oefening een titel": "Give the exercise a title",
+  "Doel": "Goal", "bv. Vlot spelen op {#} bpm": "e.g. Play it cleanly at {#} bpm", "Let op": "Watch out for",
+  "Eén per regel, bv. Hi-hat zacht houden": "One per line, e.g. Keep the hi-hat soft", "Tempo's": "Tempos",
+  "bv. {#} {#} {#} (leeg = standaard)": "e.g. {#} {#} {#} (empty = default)",
+  "De stappen van de tempo-trap. Leeg: de standaard van deze oefening.": "The steps of the tempo ladder. Empty: this exercise's default.",
+  "Video": "Video", "YouTube-link (optioneel)": "YouTube link (optional)",
   // ---- practice reminder (core/remind.js) ----
   "🔔 Herinnering: uit": "🔔 Reminder: off", "🔔 Herinnering: elke dag om": "🔔 Reminder: every day at", "Herinnering": "Reminder",
   "Uur van je herinnering": "Time of your reminder", "Alleen op dagen zonder vinkje.": "Only on days without a tick.",
@@ -548,6 +579,13 @@ const EN = {
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
 const EN_RULES = [
+  // homework (core/homework.js, screens/teacher.js): texts with a name in them
+  [/^(Nieuw huiswerk|Huiswerk bewerken) · (.+)$/, m => (m[1] === "Nieuw huiswerk" ? "New homework" : "Edit homework") + " · " + m[2]],
+  [/^Leerling: (.+)$/, m => "Student: " + m[1]],
+  [/^Staat bij (.+) ✓$/, m => "Sent to " + m[1] + " ✓"],
+  [/^Welkom! Je bent verbonden met (.+)\. Je huiswerk staat bovenaan\.$/, m => "Welcome! You're connected with " + m[1] + ". Your homework is at the top."],
+  [/^Toegevoegd\. Stuur (.+) de link \(🔗\) en laat hem\/haar één keer inloggen\.$/, m => "Added. Send " + m[1] + " the link (🔗) and have them sign in once."],
+  [/^Link gekopieerd: plak hem in een bericht aan (.+)$/, m => "Link copied: paste it in a message to " + m[1]],
   // polyrhythm: voice names inside a sentence
   [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " against " + tr(m[2])],
   [/^[b#]?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(ø|°|maj7|m7|7|\+|sus2|sus4)?$/, m => m[0]],    // Roman numerals: the same in English

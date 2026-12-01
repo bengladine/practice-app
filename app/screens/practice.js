@@ -11,6 +11,7 @@ import { partSettings } from "./forms.js";
 
 // ================= practice screen (one part) =================
 // opts.inRoutine: shown as a step of a routine (the routine bar does next/previous, so no ← / → between pinned parts)
+// opts.hw: an exercise from your teacher (screens/homework.js): no editing, pinning or settings
 function practiceScreen(song, sec, opts = {}) {
   const st = secState(song, sec.key);
   const tempos = temposOf(song, sec.key);
@@ -22,28 +23,28 @@ function practiceScreen(song, sec, opts = {}) {
                  maatOf(song, sec.key) !== "4/4" ? maatOf(song, sec.key) + "-maat" : null].filter(Boolean);
   const drill = isDrill(song) ? drillCards(song, sec) : null;
   // ← / → only between pinned parts of this same song (not to other songs or exercises)
-  const pins = pinnedParts().filter(([s]) => s.id === song.id);
+  const pins = opts.hw ? [] : pinnedParts().filter(([s]) => s.id === song.id);
   const idx = pins.findIndex(([s, x]) => s.id === song.id && x.key === sec.key);
   app.className = "wide";
 
   const head = el("div", { class: "top" },
     el("button", { class: "back small", onclick: goBack }, "← Terug"),
     el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", "data-notr": !isDrill(song) }, sec.title)),
-    drill ? el("button", { class: "small", onclick: () => drillForm(song.kind, song) }, "✏️") : null);
+    drill && !opts.hw ? el("button", { class: "small", onclick: () => drillForm(song.kind, song) }, "✏️") : null);
 
   const intro = el("section", { class: "card" });
   put(intro,
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     st.note ? el("p", { class: "note" }, st.note) : null,
-    song.notes && !st.note ? el("p", { class: "note" }, song.notes) : null,
+    song.notes && !st.note ? el("p", { class: "note", style: opts.hw ? "white-space:pre-line" : null, "data-notr": !!opts.hw }, song.notes) : null,
     st.done ? el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!") : null,
     el("div", { class: "row" },
-      el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
+      opts.hw ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
         st.pin ? "📌 Aan het oefenen" : "📌 Oefenen"),
       st.done
         ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
         : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, "✓ Kan ik"),
-      el("button", { class: "small", onclick: () => partSettings(song, sec) }, "⚙︎ Instellen")));
+      opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, "⚙︎ Instellen")));
   if (!intro.childNodes.length) intro.remove();
 
   // tab text, with a size switch (remembered on this device)
@@ -89,8 +90,9 @@ function practiceScreen(song, sec, opts = {}) {
     idx > 0 ? el("a", { class: "btn small", href: practiceHref(...pins[idx - 1]), onclick: replaceNav }, "← Vorig stuk: " + pins[idx - 1][1].title) : el("span"),
     idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
 
-  if (drill) put(app, head, intro, drill.cards, steps, drill.after || [], nav);
-  else put(app, head, intro, tabCard, filesBlock(song, st.pages), steps, videoCard,
+  const ladder = opts.hw && song.noTempos ? null : steps;   // homework without tempos: only ✓ Kan ik
+  if (drill) put(app, head, intro, drill.cards, ladder, drill.after || [], nav);
+  else put(app, head, intro, tabCard, filesBlock(song, st.pages), ladder, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);
   keepAwake(true);
 }

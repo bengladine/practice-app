@@ -10,6 +10,8 @@ import { ideasScreen } from "./screens/ideas.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
+import { homeworkScreen } from "./screens/homework.js";
+import { refreshTeaching, studentScreen, teacherScreen } from "./screens/teacher.js";
 
 // ================= routing =================
 // #/ = list, #/oefen/<id>/<part> = practice screen, #/routine/<id>/<step> = a step of a routine, #/ideeen = ideas board. Phone/browser back goes back to the list,
@@ -44,6 +46,23 @@ function route() {
     current = { screen: "ideeen" };
     document.title = "Ideeënbord";
     return ideasScreen();
+  }
+  // homework: #/huiswerk/<sid>/<hid>/<i> = an exercise from your teacher, #/leraar(/<sid>) = the teacher's screens
+  const hm = location.hash.match(/^#\/huiswerk\/([^/]+)\/([^/]+)\/(\d+)$/);
+  if (hm) {
+    const id = hm.slice(1).join("/");
+    if (prev !== "huiswerk" || current.id !== id) window.scrollTo(0, 0);
+    current = { screen: "huiswerk", id };
+    const r = homeworkScreen(decodeURIComponent(hm[1]), decodeURIComponent(hm[2]), +hm[3]);
+    if (r) setRawTitle(r.item.title);
+    return;
+  }
+  const lm = location.hash.match(/^#\/leraar(?:\/([^/]+))?$/);
+  if (lm) {
+    if (prev !== "leraar") { window.scrollTo(0, 0); refreshTeaching(); }
+    current = { screen: "leraar", id: lm[1] || "" };
+    document.title = "Leerlingen";
+    return lm[1] ? studentScreen(decodeURIComponent(lm[1])) : teacherScreen();
   }
   const rm = location.hash.match(/^#\/routine\/([^/]+)\/(\d+)$/);
   if (rm) {

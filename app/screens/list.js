@@ -15,6 +15,8 @@ import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
+import { teacherOk } from "../core/homework.js";
+import { homeworkSection } from "./homework.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -101,6 +103,7 @@ function listScreen() {
     el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
     installButton(),
     isOwner() && !needsRules ? el("button", { class: "small", title: "Delen", onclick: shareScreen }, "👥") : null,
+    teacherOk ? el("a", { class: "btn small", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫") : null,
     el("button", { class: "small", title: "Instellingen", onclick: settingsForm }, "⚙︎"),
     accountButton(),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
@@ -109,6 +112,7 @@ function listScreen() {
   if (needsRules && isOwner()) app.append(rulesCard());
   put(app, instrumentsCard(), instrumentTabs());
   app.append(streakCard());
+  put(app, homeworkSection());
   app.append(routinesSection());
 
   const pins = pinnedParts().filter(([s]) => shows(s));

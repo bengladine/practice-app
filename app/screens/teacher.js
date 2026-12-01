@@ -1,0 +1,240 @@
+import { app, el, put, todayKey, toast } from "../core/dom.js";
+import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, saveHomework,
+  streakOf, teacherOk, updateStudent } from "../core/homework.js";
+import { INSTRUMENTS } from "../core/instruments.js";
+import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.js";
+import { goBack, route } from "../router.js";
+import { field, overlay } from "./forms.js";
+
+// ================= homework: the teacher's side =================
+// #/leraar = your students (streak, last 14 days, newest homework, invite link), #/leraar/<sid> = one student's homework
+// with how far they got per exercise. Homework is made of Practime items (any module) or a free exercise (text/video).
+// Data: core/homework.js. Loaded fresh each time the screen opens (it isn't part of your own songs).
+let students = null, loading = false;
+async function refresh() {
+  loading = true;
+  try { students = await loadTeaching(); }
+  catch (e) { toast("Laden mislukt: " + (e.code || e.message), 5000); students = students || []; }
+  loading = false;
+  if (/^#\/leraar/.test(location.hash)) route();
+}
+
+async function copyLink(e) {
+  const link = inviteLink(e.id);
+  const text = "Hoi " + e.name + "! Hier is je oefen-app met je huiswerk. Open de link en log in (eenmalig): " + link;
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (err) { if (err.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(link); toast("Link gekopieerd: plak hem in een bericht aan " + e.name, 3500); }
+  catch (err) { prompt("Kopieer deze link:", link); }
+}
+
+function studentForm(e) {
+  const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"));
+  lng.value = (e && e.lang) || "nl";
+  const save = async () => {
+    const n = name.value.trim();
+    if (!n) return toast("Vul een naam in");
+    try {
+      if (e) await updateStudent(e.id, { name: n, lang: lng.value });
+      else await addStudent(n, lng.value);
+      ov.remove(); refresh();
+      if (!e) toast("Toegevoegd. Stuur " + n + " de link (🔗) en laat hem/haar één keer inloggen.", 4500);
+    } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
+  };
+  const del = async () => {
+    if (!confirm(e.name + " en al het huiswerk en de vinkjes verwijderen? Dit kan je niet ongedaan maken.")) return;
+    try { await deleteStudent(e); ov.remove(); location.hash = "#/leraar"; refresh(); }
+    catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
+  };
+  const ov = overlay(e ? "Leerling: " + e.name : "Nieuwe leerling",
+    field("Naam", name), field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren"),
+      e ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+  name.focus();
+}
+
+// ---- one exercise: a module item or a free exercise, plus goal, focus points and tempos ----
+const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
+const numbers = v => [...new Set(String(v || "").split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
+function exerciseForm(ex, onDone) {
+  const choose = el("select");
+  choose.append(el("option", { value: "oefening" }, "📝 Vrije oefening (tekst, video)"));
+  Object.entries(INSTRUMENTS).forEach(([k, ins]) => {
+    const ms = MODULES.filter(m => instrumentsOf(m).includes(k));
+    if (ms.length) choose.append(put(el("optgroup", { label: ins.icon + " " + ins.name }), ms.map(m => el("option", { value: m.kind + "|" + k }, m.addLabel))));
+  });
+  const ins0 = ex && moduleOf(ex.kind) ? (ex.instrument || instrumentsOf(moduleOf(ex.kind))[0]) : null;
+  choose.value = ex ? (moduleOf(ex.kind) ? moduleOf(ex.kind).kind + "|" + ins0 : "oefening") : "oefening";
+  if (!choose.value) choose.selectedIndex = 0;
+  const body = el("div");
+  const goal = el("input", { value: (ex && ex.goal) || "", placeholder: "bv. Vlot spelen op 100 bpm" });
+  const focus = el("textarea", { rows: 3, placeholder: "Eén per regel, bv. Hi-hat zacht houden" });
+  focus.value = ((ex && ex.focus) || []).join("\n");
+  const tempos = el("input", { value: ((ex && ex.tempos) || []).join(" "), inputmode: "numeric", placeholder: "bv. 70 85 100 (leeg = standaard)" });
+  const video = el("input", { value: (ex && ex.video) || "", type: "url", placeholder: "YouTube-link (optioneel)" });
+  let read = null;
+  const build = () => {
+    body.textContent = "";
+    const [kind, insKey] = choose.value.split("|");
+    const m = moduleOf(kind);
+    const same = ex && (moduleOf(ex.kind) || {}).kind === (m || {}).kind;
+    if (m) {
+      const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
+      const f = m.form(same ? ex : {}, preview);
+      put(body, f.content);
+      read = () => {
+        const d = f.read();
+        if (!d) { toast(m.emptyMessage); return null; }
+        const item = Object.assign({ kind: m.kind }, d);
+        if (m.instruments) item.instrument = insKey;
+        item.title = drillTitle(item);
+        return item;
+      };
+    } else {
+      const title = el("input", { value: same ? ex.title || "" : "", placeholder: "bv. Fill uit les 3" });
+      const type = el("input", { value: same ? ex.type || "" : "", placeholder: "bv. Fill, Liedje, Techniek" });
+      const text = el("textarea", { rows: 5, spellcheck: "false", placeholder: "Uitleg, tab of noten (optioneel)" });
+      text.value = same ? ex.text || "" : "";
+      put(body, field("Titel", title), field("Soort", type), field("Tekst", text));
+      read = () => {
+        if (!title.value.trim()) { toast("Geef de oefening een titel"); return null; }
+        const item = { kind: "oefening", title: title.value.trim() };
+        if (type.value.trim()) item.type = type.value.trim();
+        if (text.value.trim()) item.text = text.value;
+        return item;
+      };
+    }
+  };
+  choose.addEventListener("change", build);
+  build();
+  const save = () => {
+    const item = read();
+    if (!item) return;
+    if (goal.value.trim()) item.goal = goal.value.trim();
+    const fl = lines(focus.value); if (fl.length) item.focus = fl;
+    const tl = numbers(tempos.value); if (tl.length) item.tempos = tl;
+    if (video.value.trim()) item.video = video.value.trim();
+    ov.remove();
+    onDone(item);
+  };
+  const ov = overlay(ex ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
+    field("Doel", goal), field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
+    field("Video", video),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: save }, ex ? "Klaar" : "Toevoegen"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
+// ---- homework: date, title, notes, exercises ----
+function homeworkForm(e, hw) {
+  const exercises = ((hw && hw.exercises) || []).map(x => Object.assign({}, x));
+  const date = el("input", { type: "date", value: (hw && hw.date) || todayKey });
+  const title = el("input", { value: (hw && hw.title) || "", placeholder: "Leeg = ‘Huiswerk’ + de datum" });
+  const notes = el("textarea", { rows: 3, placeholder: "Algemene opmerkingen, één per regel (optioneel)" });
+  notes.value = ((hw && hw.notes) || []).join("\n");
+  const list = el("div", { class: "hw-exlist" });
+  const draw = () => {
+    list.textContent = "";
+    if (!exercises.length) list.append(el("p", { class: "empty" }, "Nog geen oefeningen."));
+    exercises.forEach((x, i) => {
+      const m = moduleOf(x.kind);
+      list.append(el("div", { class: "rrow" },
+        el("span", { class: "grow" },
+          el("div", { class: "kicker" }, m ? m.icon + " " + m.kicker(x) : "📝 " + (x.type || "Oefening")),
+          el("div", { class: "t", "data-notr": "" }, x.title),
+          x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null),
+        i > 0 ? el("button", { class: "small", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); draw(); } }, "↑") : null,
+        el("button", { class: "small", title: "Bewerken", onclick: () => exerciseForm(x, item => { exercises[i] = item; draw(); }) }, "✏️"),
+        el("button", { class: "small", title: "Weg", onclick: () => { exercises.splice(i, 1); draw(); } }, "🗑")));
+    });
+  };
+  draw();
+  const save = async () => {
+    if (!exercises.length) return toast("Voeg minstens één oefening toe");
+    const d = date.value || todayKey;
+    let hid = hw ? hw.id : d;
+    if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
+    // the default title in the student's language (it is shown to them as written)
+    const data = { date: d, title: title.value.trim() || (e.lang === "en" ? "Homework " : "Huiswerk ") + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
+    try { await saveHomework(e.id, hid, data); ov.remove(); toast(hw ? "Opgeslagen" : "Staat bij " + e.name + " ✓"); refresh(); }
+    catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
+  };
+  const del = async () => {
+    if (!confirm("‘" + hw.title + "’ verwijderen, met de vinkjes van " + e.name + " erbij?")) return;
+    try { await deleteHomework(e.id, hw.id); ov.remove(); refresh(); }
+    catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
+  };
+  const ov = overlay((hw ? "Huiswerk bewerken" : "Nieuw huiswerk") + " · " + e.name,
+    field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
+    el("p", { class: "label" }, "Oefeningen"), list,
+    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }) }, "＋ Oefening")),
+    el("div", { class: "row", style: "margin-top:16px" },
+      el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren"),
+      hw ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+}
+
+// ---- screens ----
+function header(title, back) {
+  return el("div", { class: "top" },
+    el("button", { class: "back small", onclick: back || goBack }, "← Terug"),
+    el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, title));
+}
+const goalsLine = (e, hw) => {
+  const p = hw.exercises.map((_, i) => exerciseProgress(e, hw, i));
+  const done = p.filter(x => x.done || (x.of && x.ticks === x.of)).length;
+  return done + "/" + p.length + " doelen";
+};
+function studentCard(e) {
+  const hw = e.homework[0], days = (e.progress.days || {}).days || [];
+  return el("section", { class: "card" },
+    el("div", { class: "row", style: "margin:0;align-items:center;flex-wrap:nowrap" },
+      el("a", { class: "grow", href: "#/leraar/" + encodeURIComponent(e.id), style: "color:inherit;text-decoration:none" },
+        el("div", { style: "font-weight:700", "data-notr": "" }, e.name),
+        el("div", { class: "hint", style: "margin:0" }, e.student
+          ? ["🔥 " + streakOf(days) + " · ", hw ? el("span", { "data-notr": "" }, "‘" + hw.title + "’") : "nog geen huiswerk", hw ? " · " + goalsLine(e, hw) : null]
+          : "Nog niet ingelogd · stuur de link")),
+      el("button", { class: "small", title: "Link sturen", onclick: () => copyLink(e) }, "🔗"),
+      el("button", { class: "small primary", style: "white-space:nowrap", onclick: () => homeworkForm(e) }, "+ Huiswerk")),
+    e.student ? dayDots(days) : null);
+}
+function teacherScreen() {
+  app.className = "";
+  if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
+  put(app, header("👩‍🏫 Leerlingen"),
+    el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling")));
+  if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
+  if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
+  students.forEach(e => app.append(studentCard(e)));
+}
+function studentScreen(sid) {
+  app.className = "";
+  const e = students && students.find(x => x.id === sid);
+  if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
+  const days = (e.progress.days || {}).days || [];
+  put(app, header(e.name, () => { location.hash = "#/leraar"; }),
+    el("section", { class: "card" },
+      el("p", { style: "margin:0 0 6px" }, e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
+      e.student ? dayDots(days, 28) : null,
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
+        el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
+        el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"))));
+  if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
+  e.homework.forEach(hw => app.append(el("section", { class: "card" },
+    el("div", { class: "row", style: "margin:0;align-items:center" },
+      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
+      el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
+      el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
+    (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
+    hw.exercises.map((x, i) => {
+      const p = exerciseProgress(e, hw, i), m = moduleOf(x.kind);
+      return el("div", { class: "hw-exprog" },
+        el("span", { class: "grow", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
+        el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"));
+    }))));
+}
+
+export { refresh as refreshTeaching, studentScreen, teacherScreen };

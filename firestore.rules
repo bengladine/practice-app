@@ -20,15 +20,62 @@ service cloud.firestore {
     match /gitaarAccess/{email} {
       allow get: if request.auth != null && request.auth.token.email.lower() == email;
       // joining with an invite link: only for your own e-mail, and only with a link that still exists
+      // or with a student link from a teacher (students/<sid>, not yet taken by another account)
       allow create: if request.auth != null && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == email
-        && request.resource.data.keys().hasOnly(["added", "invite"])
-        && request.resource.data.invite is string
-        && exists(/databases/$(database)/documents/gitaarInvites/$(request.resource.data.invite));
+        && ((request.resource.data.keys().hasOnly(["added", "invite"])
+             && request.resource.data.invite is string
+             && exists(/databases/$(database)/documents/gitaarInvites/$(request.resource.data.invite)))
+          || (request.resource.data.keys().hasOnly(["added", "student"])
+             && request.resource.data.student is string
+             && exists(/databases/$(database)/documents/students/$(request.resource.data.student))
+             && get(/databases/$(database)/documents/students/$(request.resource.data.student)).data.student in [null, request.auth.uid]));
       allow read, write: if isTeacher();
     }
     match /gitaarInvites/{code} {
       allow read, write: if isTeacher();
+    }
+    // Teacher ↔ student (core/homework.js). students/<sid> is one student of one teacher; <sid> is random and is in the
+    // student's invite link. The teacher manages the entry and the homework; the student joins once (student: null →
+    // their own uid, nothing else) and then writes only their progress. Each side reads both, nobody else anything.
+    function isTeacherUser() {
+      return isTeacher() || (request.auth != null && exists(/databases/$(database)/documents/teachers/$(request.auth.uid)));
+    }
+    function teaches(sid) {
+      return request.auth != null && get(/databases/$(database)/documents/students/$(sid)).data.teacher == request.auth.uid;
+    }
+    function studies(sid) {
+      return request.auth != null && get(/databases/$(database)/documents/students/$(sid)).data.student == request.auth.uid;
+    }
+    // who is a teacher besides the owner: teachers/<uid>, managed by the owner
+    match /teachers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if isTeacher();
+    }
+    match /students/{sid} {
+      // an entry nobody joined yet can be read by whoever opens its link (to join it)
+      allow get: if request.auth != null && (resource.data.teacher == request.auth.uid
+        || resource.data.student == request.auth.uid || resource.data.student == null);
+      allow list: if request.auth != null && (resource.data.teacher == request.auth.uid || resource.data.student == request.auth.uid);
+      allow create: if isTeacherUser() && request.resource.data.teacher == request.auth.uid
+        && request.resource.data.student == null
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update: if (request.auth != null && resource.data.teacher == request.auth.uid
+          && request.resource.data.teacher == request.auth.uid && request.resource.data.student == resource.data.student
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80)
+        || (request.auth != null && request.auth.token.email_verified == true && resource.data.student == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["student", "joined"])
+          && request.resource.data.student == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.teacher == request.auth.uid;
+      match /homework/{hid} {
+        allow read: if teaches(sid) || studies(sid);
+        allow write: if teaches(sid);
+      }
+      match /progress/{pid} {
+        allow read: if teaches(sid) || studies(sid);
+        allow write: if studies(sid);
+        allow delete: if teaches(sid);
+      }
     }
     // Ideas board (screens/ideas.js). Everyone with access reads the approved ideas; the author also sees their own
     // waiting one. Ideas are added by the request agent (admin key, bypasses these rules) or by the owner; only the

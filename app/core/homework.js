@@ -1,0 +1,186 @@
+import { addDays, el, today, todayKey, toast, ymd } from "./dom.js";
+import { lang } from "./i18n.js";
+import { meta } from "./state.js";
+import { OWNER, randomCode, store, user } from "./store.js";
+
+// ================= teacher ↔ student: data =================
+// A teacher has students; each student is an entry students/<sid> with a random id (it is in the invite link):
+//   students/<sid>                 {teacher: uid, teacherName, name, lang, student: uid|null, created, joined}
+//   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated}
+//   students/<sid>/progress/days   {days: [...]}                 the student's practice days (a copy of their streak)
+//   students/<sid>/progress/<hid>  {sections: {"<i>": {ticks, done}}}   per exercise of that homework
+// The teacher writes the entry and the homework, the student writes progress; each can read both (firestore.rules).
+// An exercise is a Practime item: a module item ({kind: "groove", groove, …}) or a free one ({kind: "oefening", text,
+// video}), plus the teacher's {goal, focus: [...], tempos: [...]}.
+// The student joins once: invite link ?leerling=<sid> → sign in → access to the app + student: their uid.
+// On the student's side an exercise is shown with the normal practice screen as a "virtual" item with id
+// hw~<sid>~<hid>~<i>; attach() routes saving its ticks to progress instead of the student's own songs.
+
+const KEY = "pa-leerling";
+const studentCode = (() => {
+  const q = new URLSearchParams(location.search).get("leerling");
+  try { if (q) localStorage.setItem(KEY, q); return q || localStorage.getItem(KEY); } catch (e) { return q; }
+})();
+const forgetCode = () => {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  if (/[?&]leerling=/.test(location.search)) history.replaceState(history.state, "", location.pathname + location.hash);
+};
+
+let mine = [];          // entries where I am the student: {id, ...entry, homework: [...newest first], progress: {hid: {...}}}
+let teacherOk = false;  // may I use the teacher screen
+const hwId = (sid, hid, i) => ["hw", sid, hid, i].join("~");
+const isHwId = id => typeof id === "string" && id.startsWith("hw~");
+const ref = (...p) => store.F.doc(store.db, ...p);
+const col = (...p) => store.F.collection(store.db, ...p);
+const uid = () => user && user.uid;
+
+async function homeworkOf(sid) {
+  const q = await store.F.getDocs(col("students", sid, "homework"));
+  return q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.date || b.id).localeCompare(a.date || a.id) || b.id.localeCompare(a.id));
+}
+async function progressOf(sid) {
+  const q = await store.F.getDocs(col("students", sid, "progress"));
+  const out = {};
+  q.docs.forEach(d => { out[d.id] = d.data(); });
+  return out;
+}
+async function withData(d) {
+  const e = Object.assign({ id: d.id }, d.data());
+  [e.homework, e.progress] = await Promise.all([homeworkOf(e.id), progressOf(e.id)]);
+  return e;
+}
+
+// ---- student side ----
+async function loadMine() {
+  if (!uid()) return (mine = []);
+  try {
+    const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("student", "==", uid())));
+    mine = await Promise.all(q.docs.map(withData));
+  } catch (e) { if (e.code !== "permission-denied") console.warn("huiswerk:", e); mine = []; }
+  return mine;
+}
+// the exercise as an item the practice screen understands; the teacher's tempos unless the student changed them
+function exerciseItem(entry, hw, i) {
+  const ex = hw.exercises[i], prog = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
+  const notes = [ex.text || "", ex.goal ? "🎯 " + ex.goal : "", ...(ex.focus || []).map(f => "• " + f)].filter(Boolean).join("\n");
+  // a free exercise without tempos (a fill, a song) gets no tempo ladder, only ✓ Kan ik
+  const noTempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length);
+  return Object.assign({}, ex, { id: hwId(entry.id, hw.id, i), notes, hw: true, noTempos, artist: ex.type,   // artist: shown as "Oefening · Fill"
+    sections: { main: Object.assign({ tempos: ex.tempos && ex.tempos.length ? ex.tempos : undefined }, prog) } });
+}
+function findExercise(sid, hid, i) {
+  const entry = mine.find(e => e.id === sid), hw = entry && entry.homework.find(h => h.id === hid);
+  return hw && hw.exercises[i] ? { entry, hw, item: exerciseItem(entry, hw, +i) } : null;
+}
+async function saveProgress(id, key, sec) {
+  const [, sid, hid, i] = id.split("~");
+  const entry = mine.find(e => e.id === sid);
+  if (!entry) return;
+  const p = entry.progress[hid] = entry.progress[hid] || { sections: {} };
+  p.sections = Object.assign({}, p.sections, { [i]: sec });
+  const clean = Object.fromEntries(Object.entries(sec).filter(([, v]) => v !== undefined));
+  await store.F.setDoc(ref("students", sid, "progress", hid), { sections: { [i]: clean }, updated: Date.now() }, { merge: true });
+  // working on homework counts as practising today
+  if (!(meta.days || []).includes(todayKey)) {
+    meta.days = (meta.days || []).concat(todayKey);
+    store.saveMeta({ days: meta.days }).catch(() => {});
+  }
+}
+// your streak, copied to every teacher you have (they can't read your own folder)
+async function copyDays(days) {
+  await Promise.all(mine.map(e => store.F.setDoc(ref("students", e.id, "progress", "days"), { days, updated: Date.now() })
+    .catch(err => console.warn("dagen:", err))));
+}
+// joining with the invite link: get access to the app (like an invite) and connect this account to the entry
+async function join(u) {
+  const d = await store.F.getDoc(ref("students", studentCode));
+  if (!d.exists()) throw new Error("gone");
+  const e = d.data();
+  if (e.student && e.student !== u.uid) { toast("Deze leerlingenlink is al gebruikt door een ander account. Vraag je leraar om een nieuwe.", 6000); return forgetCode(); }
+  if (!e.student) await store.F.updateDoc(ref("students", studentCode), { student: u.uid, joined: Date.now() });
+  forgetCode();
+  setTimeout(() => toast("Welkom! Je bent verbonden met " + (e.teacherName || "je leraar") + ". Je huiswerk staat bovenaan.", 5000), 600);
+}
+
+// Hooks into the Firebase store, once (main.js): joining, loading the homework with the rest, saving ticks of an
+// exercise to progress, copying your streak days.
+function attach(st) {
+  if (!st.F || st.hwAttached) return;
+  st.hwAttached = true;
+  const open = st.open.bind(st), load = st.load.bind(st), patch = st.patchSection.bind(st), saveMeta = st.saveMeta.bind(st);
+  st.open = async (u, joined) => {
+    let how = await open(u, joined);
+    if (how === "denied" && studentCode && !joined) {
+      try {
+        await st.F.setDoc(st.F.doc(st.db, "gitaarAccess", (u.email || "").toLowerCase()), { added: Date.now(), student: studentCode });
+        how = await open(u, true);
+      } catch (e) { st.badInvite = true; console.warn("leerlingenlink:", e); }
+    }
+    if (how === "ok" && studentCode) { try { await join(u); } catch (e) { console.warn("leerlingenlink:", e); toast("Deze leerlingenlink werkt niet meer. Vraag je leraar om een nieuwe.", 6000); forgetCode(); } }
+    return how;
+  };
+  st.load = async () => {
+    const [r] = await Promise.all([load(), loadMine(), checkTeacher()]);
+    return r;
+  };
+  st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);
+  st.saveMeta = async m => { await saveMeta(m); if (m.days && mine.length) copyDays(m.days); };
+}
+
+// ---- teacher side ----
+async function checkTeacher() {
+  teacherOk = false;
+  if (!user) return;
+  if ((user.email || "").toLowerCase() === OWNER) return (teacherOk = true);
+  try { teacherOk = (await store.F.getDoc(ref("teachers", user.uid))).exists(); } catch (e) { teacherOk = false; }
+}
+async function loadTeaching() {
+  const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("teacher", "==", uid())));
+  const list = await Promise.all(q.docs.map(withData));
+  return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+}
+async function addStudent(name, lng) {
+  const sid = randomCode();
+  const e = { teacher: uid(), teacherName: (user.displayName || "").split(" ")[0] || "je leraar", name, lang: lng, student: null, created: Date.now() };
+  await store.F.setDoc(ref("students", sid), e);
+  return sid;
+}
+async function updateStudent(sid, patch) { await store.F.updateDoc(ref("students", sid), patch); }
+async function deleteStudent(e) {
+  await Promise.all([...e.homework.map(h => store.F.deleteDoc(ref("students", e.id, "homework", h.id))),
+    ...Object.keys(e.progress).map(p => store.F.deleteDoc(ref("students", e.id, "progress", p)))]);
+  await store.F.deleteDoc(ref("students", e.id));
+}
+async function saveHomework(sid, hid, hw) { await store.F.setDoc(ref("students", sid, "homework", hid), Object.assign({}, hw, { updated: Date.now() })); }
+async function deleteHomework(sid, hid) {
+  await store.F.deleteDoc(ref("students", sid, "homework", hid));
+  await store.F.deleteDoc(ref("students", sid, "progress", hid)).catch(() => {});
+}
+const inviteLink = sid => new URL("./?leerling=" + sid, location.href).href;
+
+// ---- shared helpers ----
+const dateLabel = (iso, lng) => { try { return new Date(iso + "T12:00:00").toLocaleDateString((lng || lang()) === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }); } catch (e) { return iso; } };
+function streakOf(days) {
+  const set = new Set(days || []);
+  let d = set.has(todayKey) ? today : addDays(today, -1), n = 0;
+  while (set.has(ymd(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+// the last n days as dots (green = practised), oldest left
+const dayDots = (days, n = 14) => {
+  const set = new Set(days || []);
+  return el("span", { class: "hw-days", title: "Laatste " + n + " dagen" }, Array.from({ length: n }, (_, k) => {
+    const key = ymd(addDays(today, k - n + 1));
+    return el("i", { class: set.has(key) ? "f" : "", title: key });
+  }));
+};
+// how far a student got with one exercise: "2/3" tempos, ✓ when marked as done
+function exerciseProgress(entry, hw, i) {
+  const ex = hw.exercises[i], p = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
+  const tempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length) ? [] : (p.tempos && p.tempos.length ? p.tempos : ex.tempos) || [];
+  const ticks = (p.ticks || []).filter(t => tempos.includes(t));
+  return { done: !!p.done, ticks: ticks.length, of: tempos.length };
+}
+
+export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
+  isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

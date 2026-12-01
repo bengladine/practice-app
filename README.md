@@ -10,6 +10,11 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
 - `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Runs on its own
   from any folder (`index.html` at the root redirects to it). Still uses the drumhof Firebase project, so the same
   Google account sees the same songs. drumhof.com/gitaar is unchanged and stays the live version for now.
+- **Teachers and students** (`app/core/homework.js`, `app/screens/teacher.js`, `app/screens/homework.js`): a teacher
+  (the owner, or an account in `teachers/`) adds students under 👩‍🏫, sends each one a link with a random id
+  (`?leerling=…`), and gives homework made of Practime items (any module) or free exercises. The student signs in once
+  with the link; the homework shows at the top of their app and their ticks and practice days go back to the teacher.
+  Data in `students/<id>` (+ `homework/`, `progress/`); rules in `firestore.rules`.
 - `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.
 - `agent/`: the request agent ("Mis je iets?" in the app): Claude answers requests with a ready-made item or
