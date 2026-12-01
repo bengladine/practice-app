@@ -262,6 +262,27 @@ test("pedaal: validation; every line stays on the pedal board", async () => {
   assert.match(SYSTEM, /kind "pedaal"/);
 });
 
+test("sheet music: validation, generated pieces always 8 full bars in range, tunes readable", async () => {
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "bladlezen", instrument: "organ", level: 2, keysig: "F", bpm: 60 })).item, { kind: "bladlezen", instrument: "organ", level: "2", keysig: "F", bpm: 60 });
+  assert.ok(validateItem(JSON.stringify({ kind: "bladlezen", level: "2", keysig: "E", bpm: 60 })).error);
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "notenlezen", set: "acc" })).item, { kind: "notenlezen", instrument: "piano", set: "acc" });
+  assert.equal(validateItem(JSON.stringify({ kind: "begeleiding", tune: "grace", chords: false })).item.chords, false);
+  const S = await import("../../app/piano/sheet-data.js");
+  for (const [lv] of S.LEVELS) for (const [key] of S.KEYS) for (let seed = 1; seed < 25; seed++) {
+    const p = S.sightPiece({ level: lv, key, seed }), r = p.events.filter(e => e.hand === "r");
+    assert.equal(r.reduce((a, e) => a + e.d, 0), 32, lv + key + seed);
+    assert.ok(r.every(e => e.midi >= 48 && e.midi <= 84), "range " + lv + key + seed);
+    assert.equal(S.sightPiece({ level: lv, key, seed }).abc, p.abc, "same seed, same piece");
+  }
+  for (const t of S.TUNES) {
+    const r = S.readAbc(t[2], t[4]), beats = +t[3][0];
+    assert.ok(r.notes.length > 10 && r.chords.length > 1, t[0]);
+    r.bars.slice(1).forEach((b, i) => assert.ok(i === 0 ? true : Math.abs(b - r.bars[i] - beats) < 1e-9, t[0] + " bar " + i));
+  }
+  for (let i = 0; i < 50; i++) { const n = S.readingNote("both"); assert.ok(n.midi >= 41 && n.midi <= 79 && /clef=(treble|bass)/.test(n.abc)); }
+  assert.match(SYSTEM, /kind "begeleiding"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);

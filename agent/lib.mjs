@@ -10,6 +10,7 @@ import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
 import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
 import { CHORD_LEVELS as EAR_CHORDS, DIRS as EAR_DIRS, INT_LEVELS as EAR_INTS } from "../app/modules/ear-data.js";
 import { PATTERNS as VOICE_PATTERNS, VOICE_TYPES } from "../app/voice/data.js";
+import { KEYS as SHEET_KEYS, LEVELS as SIGHT_LEVELS, NOTE_SETS, TUNES } from "../app/piano/sheet-data.js";
 import { LEVELS as READ_LEVELS, VOICINGS as READ_VOICINGS } from "../app/modules/reading-data.js";
 import { ANCHORS as POLY_ANCHORS, MODES as POLY_MODES, PRESETS as POLY_PRESETS, VOICES as POLY_VOICES, polyProblem } from "../app/modules/polyrhythm-data.js";
 
@@ -109,6 +110,14 @@ export function catalog() {
    { "kind": "pedaal", "pattern": "steps"|"root5"|"octave"|"walk"|"root", "root": ROOT, "prog": PROG (not for steps), "pedalOn": true|false, "bpm": 30-200 }
    steps = the major scale up and down; root5 = root and fifth per chord; octave = octave leaps; walk = walking bass; root = only the root
    on 1 while the manual plays the chords. pedalOn: the app plays the pedal notes too.
+
+16. kind "notenlezen" (piano/organ: a note on the staff, tap the key; ladder = seconds per note): { "kind": "notenlezen", "instrument": "piano"|"organ",
+   "set": ${NOTE_SETS.map(x => '"' + x[0] + '" (' + x[1] + ")").join(" | ")} }
+17. kind "bladlezen" (piano/organ: sight-reading, a generated 8-bar piece at a level, learn it within half an hour, then listen):
+   { "kind": "bladlezen", "instrument": "piano"|"organ", "level": ${SIGHT_LEVELS.map(l => '"' + l[0] + '"').join("|")}, "keysig": ${SHEET_KEYS.map(k => '"' + k[0] + '"').join("|")}, "bpm": 30-200 }
+   levels: ${SIGHT_LEVELS.map(l => l[1]).join("; ")}.
+18. kind "begeleiding" (piano/organ: accompany a public-domain melody; the app plays the melody, you the chords):
+   { "kind": "begeleiding", "instrument": "piano"|"organ", "tune": ${TUNES.map(t => '"' + t[0] + '" (' + t[1] + ")").join(" | ")}, "chords": true|false (show the chord symbols) }
 
 12. kind "inzingen" (voice warm-up: a pattern sung on every start note from the bottom of the voice range up by a half step,
    the piano plays a cue chord and the notes along): { "kind": "inzingen", "pattern": PATTERN, "voice": VOICE, "dir": "op"|"op-neer",
@@ -295,6 +304,16 @@ export function validateItem(raw) {
     }
     if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
     return { ok: true, item: { kind: k, instrument, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
+  }
+  if (["notenlezen", "bladlezen", "begeleiding"].includes(k)) {
+    const instrument = o.instrument || "piano";
+    if (!["piano", "organ"].includes(instrument)) return fail("instrument");
+    if (k === "notenlezen") return NOTE_SETS.some(x => x[0] === o.set) ? { ok: true, item: { kind: k, instrument, set: o.set } } : fail("set");
+    if (k === "bladlezen") {
+      if (!SIGHT_LEVELS.some(l => l[0] === String(o.level)) || !SHEET_KEYS.some(x => x[0] === o.keysig) || !isInt(o.bpm) || o.bpm < 30 || o.bpm > 200) return fail("bladlezen fields");
+      return { ok: true, item: { kind: k, instrument, level: String(o.level), keysig: o.keysig, bpm: o.bpm } };
+    }
+    return TUNES.some(t => t[0] === o.tune) ? { ok: true, item: { kind: k, instrument, tune: o.tune, chords: o.chords !== false, example: false } } : fail("tune");
   }
   if (k === "pedaal") {
     if (!["steps", "root5", "octave", "walk", "root"].includes(o.pattern) || !ROOTS.includes(o.root) || !isInt(o.bpm) || o.bpm < 30 || o.bpm > 200) return fail("pedaal fields");

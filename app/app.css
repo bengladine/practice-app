@@ -309,6 +309,13 @@
   .kb-w.root { fill: #f6c6b5; } .kb-b.root { fill: var(--pin); }
   .kb-w.l { fill: #cddaf3; } .kb-b.l { fill: #3d5fa8; }
   .kb-w.soft { fill: #eef6f4; } .kb-b.soft { fill: #4f6f6c; }
+  /* sheet music (piano/abc.js) */
+  .sheet-music { background: #fff; border-radius: 10px; padding: 6px 4px; overflow-x: auto; }
+  .sheet-music svg { max-width: 100%; height: auto; }
+  .sheet-music.small { width: max-content; margin: 0 auto; padding: 0 8px; }
+  .nr-staff { min-height: 90px; }
+  .sheet-music .abc-hl { fill: var(--pin); color: var(--pin); }
+  .kb-w.good, .kb-b.good { fill: var(--ok); } .kb-w.bad, .kb-b.bad { fill: var(--pin); }
   .lead-sheet { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
   .lead-chord { font-size: 1.5rem; font-weight: 800; padding: 6px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); }
   .lead-chord.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
@@ -316,7 +323,7 @@
   .kb-w.lit { fill: var(--ok); } .kb-b.lit { fill: var(--ok); }
   .kb-lbl { font: 700 9px system-ui, sans-serif; fill: #222; pointer-events: none; }
   .kb-lbl.on-black { fill: #fff; font-size: 7.5px; }
-  .kb-c { font: 8px system-ui, sans-serif; fill: #999; }
+  .kb-c { font: 8px system-ui, sans-serif; fill: #999; pointer-events: none; }
   .pc-item { padding: 6px; border-radius: 10px; margin-bottom: 6px; }
   .pc-item.on { background: color-mix(in srgb, var(--ok) 14%, transparent); }
   .pc-name { margin: 0 0 4px; }

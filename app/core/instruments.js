@@ -15,8 +15,8 @@ import { store } from "./store.js";
 const INSTRUMENTS = {
   guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
   drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
-  piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden & gehoor" },
-  organ: { name: "Orgel", icon: "⛪", modules: "Toonladders, akkoorden, pedaal & gehoor" },
+  piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
+  organ: { name: "Orgel", icon: "⛪", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },
   voice: { name: "Zang", icon: "🎤", modules: "Inzingen, toon raken & gehoor" }
 };
 function instrumentOf(item) {

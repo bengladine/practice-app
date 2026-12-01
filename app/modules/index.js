@@ -4,12 +4,14 @@ import { practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
+import { accompanyModule } from "./accompany.js";
 import { chordsModule } from "./chords.js";
 import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
 import { improviseModule } from "./improvise.js";
 import { independenceModule } from "./independence.js";
 import { noteFinderModule } from "./note-finder.js";
+import { noteReadingModule } from "./note-reading.js";
 import { pedalModule } from "./pedal.js";
 import { pianoChordsModule } from "./piano-chords.js";
 import { pianoScaleModule } from "./piano-scale.js";
@@ -18,6 +20,7 @@ import { polyrhythmModule } from "./polyrhythm.js";
 import { readingModule } from "./reading.js";
 import { rudimentModule } from "./rudiment.js";
 import { scaleModule } from "./scale.js";
+import { sightReadingModule } from "./sight-reading.js";
 import { warmupModule } from "./warmup.js";
 
 // ================= modules =================
@@ -40,7 +43,7 @@ import { warmupModule } from "./warmup.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, pedalModule, warmupModule, pitchMatchModule];
+const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind || (m.aliases && m.aliases[kind]));
 const instrumentsOf = m => m.instruments || [m.instrument];
 const isDrill = s => !!moduleOf(s.kind);
