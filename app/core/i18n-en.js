@@ -334,6 +334,18 @@ const EN = {
   "i – iv – V – i": "i – iv – V – i",
   "Country": "Country",
   "Dorische vamp": "Dorian vamp",
+  // ---- organ pedal ----
+  "Toonladders, akkoorden, pedaal & gehoor": "Scales, chords, pedal & ear", "🦶 Pedaal": "🦶 Pedal", "Pedaal": "Pedal", "Pedaal · orgel": "Pedal · organ",
+  "Nieuw: pedaal": "New: pedal", "Bewerken: pedaal": "Edit: pedal", "Stappen door de toonladder": "Steps through the scale", "Grondtoon en kwint per akkoord": "Root and fifth per chord",
+  "Octaafsprongen per akkoord": "Octave leaps per chord", "Wandelende bas": "Walking bass", "Alleen de grondtoon, het manuaal speelt mee": "Only the root, the manual plays along",
+  "Alleen de grondtoon": "Only the root", "Akkoordenschema": "Chord progression", "De app speelt het pedaal mee": "The app plays the pedal along",
+  "Eén noot per tel. Begin traag: de trap gaat {#}% → {#}% → {#}%.": "One note per beat. Start slow: the ladder goes {#}% → {#}% → {#}%.",
+  "L / R = linker- of rechtervoet, met de punt van je schoen. Kijk niet naar je voeten: voel de afstand. De zwarte toetsen helpen je oriënteren: de groepjes van twee en drie.":
+    "L / R = left or right foot, with the toe of your shoe. Don't look at your feet: feel the distance. The black keys help you find your way: the groups of two and three.",
+  "Het manuaal speelt de akkoorden, het pedaal speelt mee: zet het uit (✏️) om alleen te spelen.": "The manual plays the chords, the pedal plays along: switch it off (✏️) to play on your own.",
+  "Het manuaal speelt de akkoorden; jij speelt het pedaal alleen.": "The manual plays the chords; you play the pedal on your own.",
+  "🦶 = de baslijn op dat tempo (één noot per tel)": "🦶 = the bass line at that tempo (one note per beat)", "Tempo-trap · 🦶 = de baslijn op dat tempo (één noot per tel)": "Tempo ladder · 🦶 = the bass line at that tempo (one note per beat)",
+  "Links": "Left", "Rechts": "Right",
   // ---- ideas board ----
   "Ideeënbord": "Ideas board", "💡 Ideeënbord": "💡 Ideas board", "Meeste stemmen": "Most votes", "Nieuwste": "Newest", "✨ Nieuw idee": "✨ New idea",
   "Wat moet de app nog kunnen? Stem op de ideeën die jij wil: de populairste komen eerst aan de beurt. Een nieuw idee? Vraag het via ‘Mis je iets?’: kan het al, dan krijg je het meteen. Anders komt het hier op het bord.":
@@ -507,6 +519,7 @@ const EN_RULES = [
   [/^Je zingt (\S+) · (\d+) cent te (hoog|laag)$/, m => "You're singing " + m[1] + " · " + m[2] + " cents too " + (m[3] === "hoog" ? "high" : "low")],
   [/^(\S+) · ([+-]?\d+) cent( \(een octaaf (lager|hoger): telt mee\))?$/, m => m[1] + " · " + m[2] + " cents" + (m[3] ? " (an octave " + (m[4] === "lager" ? "lower" : "higher") + ": counts)" : "")],
   [/^Nog eens\? Elke noot binnen (\d+) seconden\.$/, m => "Again? Every note within " + m[1] + " seconds."],
+  [/^(Links|Rechts) · (\S+)$/, m => (m[1] === "Links" ? "Left" : "Right") + " · " + m[2]],
   [/^Improviseren over ([A-G][#b]?): (.+)$/, m => "Improvise over " + m[1] + ": " + m[2]],
   [/^(Licht|Gekleurd) = de toonladder \((\S+) (.+?)\)(, sterk = de noten van het akkoord dat nu klinkt \(rood = grondtoon\))?(; die past over het hele schema)?\.$/, (m, tr) =>
     (m[1] === "Licht" ? "Light" : "Coloured") + " = the scale (" + m[2] + " " + tr(m[3]) + ")" + (m[4] ? ", strong = the notes of the chord that sounds now (red = root)" : "") + (m[5] ? "; it fits the whole progression" : "") + "."],

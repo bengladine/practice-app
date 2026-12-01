@@ -140,6 +140,11 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   tones (root red), the key's scale (major / natural minor / blues for blues progressions), or both (scale light,
   chord tones strong), plus the next chord. **Lead sheet**: the chords module's third mode "lead": only the chord
   symbols (the current one marked), the app gives the beat (and the bass), 👁 shows a voice-led voicing to compare.
+- **Organ pedal** (`modules/pedal.js`, lines in `piano/pedal-data.js`, kind "pedaal", organ only): a pedal board
+  (C2–D4) with the note that sounds lit and the foot (L / R toes). Patterns: the major scale up and down (alternating),
+  root–fifth per chord in half notes (root left, fifth right), octave leaps, a walking bass (root, third, fifth, a
+  half step to the next root), or only the root on 1. For the chord patterns the manual plays the chords (organ
+  sound) and, if `pedalOn`, the pedal too. To check with an organist: the footing (heel/toe, crossing) is kept simple.
 - **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
   `voice/data.js`: voice types (bass … soprano, a comfortable range each), warm-up patterns, cents off a target.
   Modules: **inzingen** (a pattern sung from the bottom of your range up by a half step and back, the piano gives a

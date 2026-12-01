@@ -105,6 +105,11 @@ export function catalog() {
    { "kind": "improviseren", "instrument": "piano"|"organ", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
      "beats": 2|4, "click": true|false, "bpm": 30-240 }
 
+15. kind "pedaal" (organ pedal: bass lines for the feet on a pedal board, L/R toes):
+   { "kind": "pedaal", "pattern": "steps"|"root5"|"octave"|"walk"|"root", "root": ROOT, "prog": PROG (not for steps), "pedalOn": true|false, "bpm": 30-200 }
+   steps = the major scale up and down; root5 = root and fifth per chord; octave = octave leaps; walk = walking bass; root = only the root
+   on 1 while the manual plays the chords. pedalOn: the app plays the pedal notes too.
+
 12. kind "inzingen" (voice warm-up: a pattern sung on every start note from the bottom of the voice range up by a half step,
    the piano plays a cue chord and the notes along): { "kind": "inzingen", "pattern": PATTERN, "voice": VOICE, "dir": "op"|"op-neer",
    "cue": true|false, "bpm": 40-200 }   PATTERN: ${VOICE_PATTERNS.map(p => p[0] + " = " + p[1]).join("; ")}.
@@ -290,6 +295,12 @@ export function validateItem(raw) {
     }
     if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
     return { ok: true, item: { kind: k, instrument, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
+  }
+  if (k === "pedaal") {
+    if (!["steps", "root5", "octave", "walk", "root"].includes(o.pattern) || !ROOTS.includes(o.root) || !isInt(o.bpm) || o.bpm < 30 || o.bpm > 200) return fail("pedaal fields");
+    if (o.pattern === "steps") return { ok: true, item: { kind: k, pattern: "steps", root: o.root, bpm: o.bpm } };
+    if (!PROGS.some(p => p[1] === o.prog)) return fail("pedaal prog");
+    return { ok: true, item: { kind: k, pattern: o.pattern, root: o.root, prog: o.prog, pedalOn: o.pedalOn !== false, bpm: o.bpm } };
   }
   if (k === "improviseren") {
     if (!ROOTS.includes(o.root) || !PROGS.some(p => p[1] === o.prog) || !["akkoord", "ladder", "beide"].includes(o.show) || ![2, 4].includes(o.beats)) return fail("improviseren fields");
