@@ -14,22 +14,31 @@ done ones move to the bottom. Order within a section = rough priority.
 3. **Before going public**: e-mail-link sign-in, "delete my account and data", a privacy policy, automatic
    Firestore backups, limits on costs (reads, Claude requests), smarter onboarding (pick instrument + level → a
    starter routine instead of an empty screen). Then the Play Store (Trusted Web Activity, needs practime.app).
-4. **Exercise library** (see below), then paid courses for teachers.
+4. **Curated exercise library** (see below, no open uploads), then paid courses for teachers.
 
 ## Open: exercise library
 
-- Shared Practime items per instrument; **"Add to my practice"** copies one into your own list (later edits by the
-  author don't change your copy). A teacher can publish an exercise they gave as homework in one tap.
-- Organised by instrument, module, level (beginner → advanced) and tags (genre, technique).
-- Ratings that say something: "👍 helped me" and "too easy / just right / too hard", plus "practised by n people".
-- **Collections**: ordered sets ("30 days of rudiments", "Funk grooves level 1"); later something teachers can sell.
-- A share link per exercise or collection (practime.app/x/…): also how new users find the app.
-- Start filled: Ben's own drum material plus a basic set per instrument (an empty library feels dead).
-- Moderation: first only teachers (or with Ben's approval, like the ideas board) can publish, plus a report button.
-- Copyright: original exercises only. Transcriptions/tabs of existing songs need a publisher licence (Ultimate Guitar
-  and Songsterr have licence deals and pay royalties); short generic patterns are fine.
-- **Smart progress**: after ticking a tempo, suggest the next one (+5 bpm); best tempo over time as a small chart
-  (also for the teacher before a lesson).
+Decision (2026-12-01): **no open library** where anyone uploads. A rule like "no copying" can't be enforced (people
+tab out existing songs all the time) and checking uploads is too much work. Instead:
+
+- **Curated, not open**: only Ben (later: teachers he trusts) can publish to the public library. Keeps out junk too.
+- **Limited by format, not by rules**: a public exercise can only be what the modules express (a rudiment, a scale,
+  a groove of at most 4–8 bars, a polyrhythm…). No PDFs, tabs or free text. A short pattern is generally not a
+  protected work, so a whole song or solo doesn't fit in.
+- **Private sharing stays free**: teacher → own students, or a share link to specific people (free text and PDFs
+  allowed). Teachers writing out songs for their own students is widely tolerated (legally grey, low risk); it isn't
+  public, and the platform removes anything that is reported.
+- Optional: Claude screens the title/description of a public exercise for song titles and artist names.
+- When it comes: **"Add to my practice"** copies an item into your own list (later edits by the author don't change
+  your copy); organised by instrument, module, level and tags; "👍 helped me" and "too easy / just right / too hard";
+  collections ("30 days of rudiments"), later sellable by teachers (their own material only); a share link per
+  exercise or collection. Start filled with Ben's own drum material plus a basic set per instrument.
+- Background: transcriptions/tabs of existing songs need a publisher licence (Ultimate Guitar and Songsterr have
+  licence deals and pay royalties). EU platforms whose main purpose is sharing user uploads have extra duties;
+  small new ones mainly need a working report-and-remove process. Not legal advice: a copyright lawyer before
+  selling anything.
+- **Smart progress** (not library, but nearby): after ticking a tempo, suggest the next one (+5 bpm); best tempo
+  over time as a small chart (also for the teacher before a lesson).
 
 ## Open: app
 
