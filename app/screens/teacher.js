@@ -1,10 +1,11 @@
 import { app, el, put, todayKey, toast } from "../core/dom.js";
-import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, saveHomework,
-  streakOf, teacherOk, updateStudent } from "../core/homework.js";
+import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
+  streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS } from "../core/instruments.js";
 import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
+import { messageCard } from "./messages.js";
 
 // ================= homework: the teacher's side =================
 // #/leraar = your students (streak, last 14 days, newest homework, invite link), #/leraar/<sid> = one student's homework
@@ -209,6 +210,7 @@ function studentCard(e) {
         el("div", { class: "hint", style: "margin:0" }, e.student
           ? ["🔥 " + streakOf(days) + " · ", hw ? el("span", { "data-notr": "" }, "‘" + hw.title + "’") : "nog geen huiswerk", hw ? " · " + goalsLine(e, hw) : null]
           : "Nog niet ingelogd · stuur de link")),
+      unread(e, "teacher").length ? el("a", { class: "chip msg-new", href: "#/leraar/" + encodeURIComponent(e.id) }, "💬 " + unread(e, "teacher").length) : null,
       el("button", { class: "small", title: "Link sturen", onclick: () => copyLink(e) }, "🔗"),
       el("button", { class: "small primary", style: "white-space:nowrap", onclick: () => homeworkForm(e) }, "+ Huiswerk")),
     e.student ? dayDots(days) : null);
@@ -242,12 +244,20 @@ function studentScreen(sid) {
       el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
       el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
     (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
-    hw.exercises.map((x, i) => {
+    hw.exercises.flatMap((x, i) => {
       const p = exerciseProgress(e, hw, i), m = moduleOf(x.kind);
-      return el("div", { class: "hw-exprog" },
+      const k = e.id + "~" + hw.id + "~" + i;
+      const thread = e.messages.filter(z => z.hw === hw.id && z.ex === i), fresh = unread(e, "teacher", hw.id, i).length;
+      if (fresh) openThreads.add(k);
+      const toggle = () => { if (openThreads.has(k)) openThreads.delete(k); else openThreads.add(k); route(); };
+      return [el("div", { class: "hw-exprog" },
         el("span", { class: "grow", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
-        el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"));
+        el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"),
+        el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
+        openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
     }))));
+  markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
 }
+const openThreads = new Set();
 
 export { refresh as refreshTeaching, studentScreen, teacherScreen };

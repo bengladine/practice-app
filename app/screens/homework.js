@@ -1,5 +1,7 @@
 import { app, el, put } from "../core/dom.js";
-import { dateLabel, findExercise, mine } from "../core/homework.js";
+import { dateLabel, findExercise, markSeen, mine, unread } from "../core/homework.js";
+import { route } from "../router.js";
+import { messageCard } from "./messages.js";
 import { temposOf, kicker, secState } from "../core/state.js";
 import { moduleOf, unitOf } from "../modules/index.js";
 import { practiceScreen } from "./practice.js";
@@ -16,7 +18,8 @@ function exerciseRow(entry, hw, i) {
   return el("a", { class: "prow", href: hwHref(entry.id, hw.id, i) },
     el("span", { class: "grow" },
       el("div", { class: "kicker" }, (m ? m.icon + " " : "📝 ") + (m ? kicker(it) : it.type || "Oefening")),
-      el("div", { class: "t", "data-notr": "" }, it.title + (st.done ? " ✓" : "")),
+      el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title + (st.done ? " ✓" : "")),
+        unread(entry, "student", hw.id, i).length ? el("span", { class: "chip msg-new", style: "margin-left:6px" }, "💬 nieuw antwoord") : null),
       it.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + it.goal) : null,
       tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
@@ -52,6 +55,8 @@ function homeworkScreen(sid, hid, i) {
   if (!r) { app.append(el("p", { class: "error" }, "Deze oefening bestaat niet meer. ", el("a", { href: "#/" }, "Naar de lijst"))); return null; }
   const sec = { key: "main", title: r.item.title, text: "" };   // a free exercise's text is in the notes
   practiceScreen(r.item, sec, { hw: true });
+  app.append(messageCard(r.entry, r.hw, i, "student", () => route(), { teacher: r.entry.teacherName }));
+  markSeen(r.entry, "student", hid, i).catch(() => {});   // the "nieuw" labels stay until you leave this screen
   return r;
 }
 

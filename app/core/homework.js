@@ -9,6 +9,10 @@ import { OWNER, randomCode, store, user } from "./store.js";
 //   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated}
 //   students/<sid>/progress/days   {days: [...]}                 the student's practice days (a copy of their streak)
 //   students/<sid>/progress/<hid>  {sections: {"<i>": {ticks, done}}}   per exercise of that homework
+//   students/<sid>/progress/seen   {"<hid>~<i>": at}            when the student last read the replies, per exercise
+//   students/<sid>/messages/<mid>  {from: "student"|"teacher", text, hw, ex, exTitle, at, clip?, dur?, solved?}
+//   students/<sid>/clips/<cid>     {data: base64, mime, from, at}  an audio recording (≤ 60 s); the message points to it
+// The teacher's "read up to" time for a student's messages is teacherSeen on the entry.
 // The teacher writes the entry and the homework, the student writes progress; each can read both (firestore.rules).
 // An exercise is a Practime item: a module item ({kind: "groove", groove, …}) or a free one ({kind: "oefening", text,
 // video}), plus the teacher's {goal, focus: [...], tempos: [...]}.
@@ -44,10 +48,52 @@ async function progressOf(sid) {
   q.docs.forEach(d => { out[d.id] = d.data(); });
   return out;
 }
+async function messagesOf(sid) {
+  const q = await store.F.getDocs(col("students", sid, "messages"));
+  return q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.at || 0) - (b.at || 0));
+}
 async function withData(d) {
   const e = Object.assign({ id: d.id }, d.data());
-  [e.homework, e.progress] = await Promise.all([homeworkOf(e.id), progressOf(e.id)]);
+  [e.homework, e.progress, e.messages] = await Promise.all([homeworkOf(e.id), progressOf(e.id), messagesOf(e.id)]);
   return e;
+}
+
+// ---- messages and recordings (both sides; `from` is "student" or "teacher") ----
+async function sendMessage(e, from, m) {
+  const msg = Object.assign({ from, text: "", at: Date.now() }, m);
+  const r = await store.F.addDoc(col("students", e.id, "messages"), msg);
+  e.messages.push(Object.assign({ id: r.id }, msg));
+  return msg;
+}
+async function sendClip(e, from, blob, mime, dur, m) {
+  const data = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = bad; fr.readAsDataURL(blob); });
+  if (data.length > 950000) throw new Error("too long");
+  const c = await store.F.addDoc(col("students", e.id, "clips"), { data, mime, from, at: Date.now() });
+  return sendMessage(e, from, Object.assign({ clip: c.id, dur }, m));
+}
+async function clipUrl(sid, cid) {
+  const d = await store.F.getDoc(ref("students", sid, "clips", cid));
+  if (!d.exists()) throw new Error("gone");
+  const c = d.data();
+  return "data:" + String(c.mime || "audio/webm").split(";")[0] + ";base64," + c.data;
+}
+async function markSolved(e, m) {
+  await store.F.updateDoc(ref("students", e.id, "messages", m.id), { solved: true });
+  m.solved = true;
+}
+// unread: the other side's messages after you last looked (the teacher: all of a student at once; the student:
+// per exercise, when opening it)
+const seenAt = (e, role, m) => role === "teacher" ? e.teacherSeen || 0 : ((e.progress || {}).seen || {})[m.hw + "~" + m.ex] || 0;
+const unread = (e, role, hid, i) => (e.messages || []).filter(m => m.from !== role && m.at > seenAt(e, role, m)
+  && (hid == null || (m.hw === hid && m.ex === i)));
+async function markSeen(e, role, hid, i) {
+  if (!unread(e, role, hid, i).length) return;
+  const at = Date.now();
+  if (role === "teacher") { e.teacherSeen = at; await store.F.updateDoc(ref("students", e.id), { teacherSeen: at }); }
+  else {
+    e.progress.seen = Object.assign({}, e.progress.seen, { [hid + "~" + i]: at });
+    await store.F.setDoc(ref("students", e.id, "progress", "seen"), { [hid + "~" + i]: at }, { merge: true });
+  }
 }
 
 // ---- student side ----
@@ -147,8 +193,11 @@ async function addStudent(name, lng) {
 }
 async function updateStudent(sid, patch) { await store.F.updateDoc(ref("students", sid), patch); }
 async function deleteStudent(e) {
+  const clips = await store.F.getDocs(col("students", e.id, "clips"));
   await Promise.all([...e.homework.map(h => store.F.deleteDoc(ref("students", e.id, "homework", h.id))),
-    ...Object.keys(e.progress).map(p => store.F.deleteDoc(ref("students", e.id, "progress", p)))]);
+    ...Object.keys(e.progress).map(p => store.F.deleteDoc(ref("students", e.id, "progress", p))),
+    ...e.messages.map(m => store.F.deleteDoc(ref("students", e.id, "messages", m.id))),
+    ...clips.docs.map(c => store.F.deleteDoc(c.ref))]);
   await store.F.deleteDoc(ref("students", e.id));
 }
 async function saveHomework(sid, hid, hw) { await store.F.setDoc(ref("students", sid, "homework", hid), Object.assign({}, hw, { updated: Date.now() })); }
@@ -182,5 +231,6 @@ function exerciseProgress(entry, hw, i) {
   return { done: !!p.done, ticks: ticks.length, of: tempos.length };
 }
 
+export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, unread };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

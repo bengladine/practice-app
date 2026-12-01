@@ -76,6 +76,26 @@ service cloud.firestore {
         allow write: if studies(sid);
         allow delete: if teaches(sid);
       }
+      // questions and recordings per exercise (screens/messages.js): each side writes as itself; "solved" is the only
+      // change afterwards; you may delete your own (the teacher anything, e.g. when removing the student)
+      match /messages/{mid} {
+        allow read: if teaches(sid) || studies(sid);
+        allow create: if ((studies(sid) && request.resource.data.from == "student")
+            || (teaches(sid) && request.resource.data.from == "teacher"))
+          && request.resource.data.keys().hasOnly(["from", "text", "hw", "ex", "exTitle", "at", "clip", "dur"])
+          && request.resource.data.text is string && request.resource.data.text.size() <= 1000;
+        allow update: if (teaches(sid) || studies(sid))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["solved"]) && request.resource.data.solved == true;
+        allow delete: if teaches(sid) || (studies(sid) && resource.data.from == "student");
+      }
+      match /clips/{cid} {
+        allow read: if teaches(sid) || studies(sid);
+        allow create: if ((studies(sid) && request.resource.data.from == "student")
+            || (teaches(sid) && request.resource.data.from == "teacher"))
+          && request.resource.data.keys().hasOnly(["data", "mime", "from", "at"])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 1000000;
+        allow delete: if teaches(sid) || (studies(sid) && resource.data.from == "student");
+      }
     }
     // Ideas board (screens/ideas.js). Everyone with access reads the approved ideas; the author also sees their own
     // waiting one. Ideas are added by the request agent (admin key, bypasses these rules) or by the owner; only the

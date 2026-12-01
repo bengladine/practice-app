@@ -14,7 +14,9 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   (the owner, or an account in `teachers/`) adds students under 👩‍🏫, sends each one a link with a random id
   (`?leerling=…`), and gives homework made of Practime items (any module) or free exercises. The student signs in once
   with the link; the homework shows at the top of their app and their ticks and practice days go back to the teacher.
-  Data in `students/<id>` (+ `homework/`, `progress/`); rules in `firestore.rules`.
+  Under each exercise the student can ask a question or send an audio recording (≤ 60 s) and the teacher answers
+  (`app/screens/messages.js`); unread ones are marked on both sides.
+  Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
 - `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.
 - `agent/`: the request agent ("Mis je iets?" in the app): Claude answers requests with a ready-made item or
