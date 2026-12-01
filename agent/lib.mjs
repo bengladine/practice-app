@@ -84,15 +84,15 @@ export function catalog() {
    { "kind": "lezen", "level": LEVEL, "voicing": VOICING, "bars": 1|2|4, "bpm": 30-300 }
    LEVEL: ${READ_LEVELS.map(l => l[0] + " = " + l[1]).join("; ")}. VOICING: ${READ_VOICINGS.map(v => v[0] + " = " + v[1]).join("; ")}.
 
-9. kind "gehoor" (guitar; "gehoor-piano" and "gehoor-zang" are the same for piano and voice, with a piano sound) (ear training: hear it, tap what it is; ladder = seconds per question, rounds of 10):
-   { "kind": "gehoor", "what": "int", "level": "1"-"4", "dir": DIR } or { "kind": "gehoor", "what": "akk", "level": "1"-"4" }
+9. kind "gehoor" (for guitar, piano, organ or voice: add "instrument": "guitar"|"piano"|"organ"|"voice"; guitar sound for guitar, organ for organ, else piano) (ear training: hear it, tap what it is; ladder = seconds per question, rounds of 10):
+   { "kind": "gehoor", "instrument": I, "what": "int", "level": "1"-"4", "dir": DIR } or { "kind": "gehoor", "instrument": I, "what": "akk", "level": "1"-"4" }
    interval levels: ${EAR_INTS.map(l => l[0] + " = " + l[1]).join("; ")}. DIR: ${EAR_DIRS.map(x => x[0] + " = " + x[1]).join("; ")}.
    chord levels: ${EAR_CHORDS.map(l => l[0] + " = " + l[1]).join("; ")}.
 
-10. kind "pianoladder" (piano scale on a keyboard, played up and down): { "kind": "pianoladder", "root": ROOT, "type": SCALE,
+10. kind "pianoladder" (piano or organ scale on a keyboard, played up and down; add "instrument": "piano"|"organ"): { "kind": "pianoladder", "root": ROOT, "type": SCALE,
    "octaves": 1|2, "hands": "r"|"l"|"beide", "bpm": 30-300 }   (ROOT and SCALE as for "toonladder")
 
-11. kind "pianoakkoorden" (piano chords), two modes:
+11. kind "pianoakkoorden" (piano or organ chords; add "instrument": "piano"|"organ"), two modes:
    a) { "kind": "pianoakkoorden", "mode": "omk", "root": ROOT, "qual": "maj"|"min"|"7"|"maj7"|"m7"|"dim"|"aug"|"sus2"|"sus4"|"m7b5", "bpm": N }
       (one chord in all its inversions, broken and as a block)
    b) { "kind": "pianoakkoorden", "mode": "prog", "root": ROOT, "prog": PROG (exactly one of the PROG numerals strings above),
@@ -267,16 +267,19 @@ export function validateItem(raw) {
   if (k === "pianoladder") {
     if (!ROOTS.includes(o.root) || !SCALES[o.type] || ![1, 2].includes(o.octaves) || !["r", "l", "beide"].includes(o.hands)) return fail("pianoladder fields");
     if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 300) return fail("bpm");
-    return { ok: true, item: { kind: k, root: o.root, type: o.type, octaves: o.octaves, hands: o.hands, bpm: o.bpm } };
+    if (o.instrument && !["piano", "organ"].includes(o.instrument)) return fail("instrument");
+    return { ok: true, item: { kind: k, instrument: o.instrument || "piano", root: o.root, type: o.type, octaves: o.octaves, hands: o.hands, bpm: o.bpm } };
   }
   if (k === "pianoakkoorden") {
     if (!ROOTS.includes(o.root) || !isInt(o.bpm) || o.bpm < 30 || o.bpm > 300) return fail("pianoakkoorden fields");
+    if (o.instrument && !["piano", "organ"].includes(o.instrument)) return fail("instrument");
+    const instrument = o.instrument || "piano";
     if (o.mode === "omk") {
       if (!["maj", "min", "7", "maj7", "m7", "dim", "aug", "sus2", "sus4", "m7b5"].includes(o.qual)) return fail("qual");
-      return { ok: true, item: { kind: k, mode: "omk", root: o.root, qual: o.qual, bpm: o.bpm } };
+      return { ok: true, item: { kind: k, instrument, mode: "omk", root: o.root, qual: o.qual, bpm: o.bpm } };
     }
     if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
-    return { ok: true, item: { kind: k, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
+    return { ok: true, item: { kind: k, instrument, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
   }
   if (k === "inzingen") {
     if (!VOICE_PATTERNS.some(p => p[0] === o.pattern) || !VOICE_TYPES.some(v => v[0] === o.voice) || !["op", "op-neer"].includes(o.dir)) return fail("inzingen fields");
@@ -288,10 +291,13 @@ export function validateItem(raw) {
     return { ok: true, item: { kind: k, voice: o.voice, pool: o.pool || "stam", strict: !!o.strict, anyOctave: o.anyOctave !== false } };
   }
   if (k === "gehoor" || k === "gehoor-piano" || k === "gehoor-zang") {
+    // one module for four instruments (the old kinds gehoor-piano / gehoor-zang become gehoor + instrument)
+    const instrument = k === "gehoor-piano" ? "piano" : k === "gehoor-zang" ? "voice" : o.instrument || "guitar";
+    if (!["guitar", "piano", "organ", "voice"].includes(instrument)) return fail("gehoor instrument");
     if (!["int", "akk"].includes(o.what) || !["1", "2", "3", "4"].includes(String(o.level))) return fail("gehoor fields");
-    if (o.what === "akk") return { ok: true, item: { kind: k, what: "akk", level: String(o.level) } };
+    if (o.what === "akk") return { ok: true, item: { kind: "gehoor", instrument, what: "akk", level: String(o.level) } };
     if (!EAR_DIRS.some(x => x[0] === (o.dir || "op"))) return fail("gehoor dir");
-    return { ok: true, item: { kind: k, what: "int", level: String(o.level), dir: o.dir || "op" } };
+    return { ok: true, item: { kind: "gehoor", instrument, what: "int", level: String(o.level), dir: o.dir || "op" } };
   }
   if (k === "lezen") {
     if (!READ_LEVELS.some(l => l[0] === String(o.level)) || !READ_VOICINGS.some(v => v[0] === o.voicing) || ![1, 2, 4].includes(o.bars)) return fail("lezen fields");
@@ -362,7 +368,7 @@ export function decide(answer, req, items, now) {
     const body = [
       "## New module (from a user request)",
       "",
-      "Instrument: **" + (["drums", "piano", "voice"].includes(req.instrument) ? req.instrument : "guitar") + "**",
+      "Instrument: **" + (["drums", "piano", "organ", "voice"].includes(req.instrument) ? req.instrument : "guitar") + "**",
       "",
       "## Spec (written by Claude)",
       "",
@@ -381,7 +387,7 @@ export function decide(answer, req, items, now) {
     // the idea on the board (waiting for the owner's approval); the request links to it
     const bt = String(answer.board_title || "").replace(/[\r\n]+/g, " ").trim().slice(0, 80);
     const suggestion = { title: bt.length >= 3 ? bt : title, body: String(answer.board_body || "").trim().slice(0, 600),
-      instrument: ["guitar", "drums", "piano", "voice"].includes(req.instrument) ? req.instrument : null, status: "open", approved: false, votes: 0, reply: "" };
+      instrument: ["guitar", "drums", "piano", "organ", "voice"].includes(req.instrument) ? req.instrument : null, status: "open", approved: false, votes: 0, reply: "" };
     return { patch: Object.assign(base, { status: "waiting" }, v.ok ? { item: v.item } : {}), issue: { title: "Request: " + title, body }, suggestion };
   }
   // question / decline: just the reply

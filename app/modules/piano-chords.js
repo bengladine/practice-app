@@ -3,7 +3,8 @@ import { PROGS, QUAL, chordSym } from "../guitar/chords.js";
 import { click, startSeq } from "../guitar/sound.js";
 import { ROOTS, noteName, pcOf } from "../guitar/theory.js";
 import { keyName, keyboard, rangeFor } from "../piano/keyboard.js";
-import { piano, pianoChord } from "../piano/sound.js";
+import { keysSound } from "../piano/sound.js";
+import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { INV_NAMES, chordMidis, progressionVoicings } from "../piano/voicing.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
@@ -22,12 +23,13 @@ const defaults = s => ({ mode: s.mode === "prog" ? "prog" : "omk", root: ROOTS.i
 const progLabel = prog => (PROGS.find(p => p[1] === prog) || [, prog, prog])[2];
 
 const pianoChordsModule = {
-  id: "pianoChords", kind: "pianoakkoorden", instrument: "piano",
+  id: "pianoChords", kind: "pianoakkoorden", instrument: "piano", instruments: ["piano", "organ"],
   addLabel: "🎹 Akkoorden", formName: "akkoorden (piano)", emptyMessage: "Kies een akkoord of een schema",
-  icon: "🎹", kicker: () => "Akkoorden · piano",
+  icon: "🎹", kicker: s => "Akkoorden · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "pianoakkoorden" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return d.mode === "prog" ? d.root + ": " + d.prog.replace(/ /g, " – ") + " · stemvoering" : chordSym(d.root, d.qual) + " · omkeringen"; },
   defaultTempos: s => { const b = +s.bpm || 70; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
   practice(item) {
+    const { note: piano, chord: pianoChord } = keysSound(instrumentOf(item));
     const d = defaults(item);
     let blocks;                                  // [{ name, sub, rh, lh, kb }]
     if (d.mode === "omk") {

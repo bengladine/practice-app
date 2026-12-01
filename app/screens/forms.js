@@ -179,12 +179,13 @@ function songForm(song) {
       "[Intro]\nHH|x-x-x-x-x-x-x-x-|\nSD|----o-------o---|\nBD|o-------o-o-----|\n\n[Verse]\n…"],
     piano: ["Akkoorden of notities (tekst)", "Plak de akkoorden of schrijf je eigen notities. Kopjes zoals [Intro], [Couplet], [Refrein] worden aparte stukken die je apart oefent. Bladmuziek? Voeg ze toe als PDF of foto en laat dit leeg.",
       "[Intro]\nC   G   Am   F\n\n[Couplet]\n…"],
+    organ: null,
     voice: ["Notities (tekst)", "Schrijf notities per stuk: waar je ademt, de hoge noten, hoe je het wil zingen. Kopjes zoals [Couplet], [Refrein], [Brug] worden aparte stukken die je apart oefent. De songtekst zelf vind je hieronder.",
       "[Couplet 1]\nadem na regel 2\n\n[Refrein]\nhoge noot op ‘…’: steun!"]
   };
   const tabLabel = el("span"), tabHint = el("p", { class: "hint" });
   const setInstr = () => {
-    const [label, hint, ph] = BOX[instr.value] || BOX.guitar;
+    const [label, hint, ph] = BOX[instr.value] || (instr.value === "organ" ? BOX.piano : BOX.guitar);
     tabLabel.textContent = label; tabHint.textContent = hint; f.tab.placeholder = ph;
     if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); }
   };

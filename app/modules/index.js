@@ -1,10 +1,11 @@
 import { el, put, rid, slug, toast } from "../core/dom.js";
+import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
 import { chordsModule } from "./chords.js";
-import { earModule, earPianoModule, earVoiceModule } from "./ear.js";
+import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
 import { independenceModule } from "./independence.js";
 import { noteFinderModule } from "./note-finder.js";
@@ -20,7 +21,10 @@ import { warmupModule } from "./warmup.js";
 // ================= modules =================
 // A module is one kind of practice item. Every module has the same shape:
 //   id            stable name ("scale")
-//   instrument    "guitar", "drums" (core/instruments.js): the list only shows it for that instrument
+//   instrument    "guitar", "drums", … (core/instruments.js): the list only shows it for that instrument
+//   instruments   optional: a module shared by several instruments (["piano", "organ"]); the item then stores
+//                 its own `instrument` (chosen in the form), and the module picks its sound from it
+//   aliases       optional: old kinds that are now this module, with their instrument ({ "gehoor-piano": "piano" })
 //   kind          what is stored in the item ("toonladder"; kept from the guitar app's data)
 //   addLabel      the button on the list that makes a new one
 //   formName      shown in the form title ("Nieuw: toonladder")
@@ -34,8 +38,9 @@ import { warmupModule } from "./warmup.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, earPianoModule, warmupModule, pitchMatchModule, earVoiceModule];
-const moduleOf = kind => MODULES.find(m => m.kind === kind);
+const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, warmupModule, pitchMatchModule];
+const moduleOf = kind => MODULES.find(m => m.kind === kind || (m.aliases && m.aliases[kind]));
+const instrumentsOf = m => m.instruments || [m.instrument];
 const isDrill = s => !!moduleOf(s.kind);
 const drillTitle = d => moduleOf(d.kind).title(d);
 const unitOf = item => (moduleOf(item.kind) || {}).unit || "bpm";
@@ -60,14 +65,25 @@ function drillView(item) {
 
 
 // New / edit a module item
-function drillForm(kind, item) {
+// ins: the instrument a new item is for (the tab you're on); a shared module asks when you play more than one of its
+function drillForm(kind, item, ins) {
   const s = item || {}, m = moduleOf(kind);
   const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
   const { content, read } = m.form(s, preview);
+  const list = instrumentsOf(m), mine = list.filter(k => myInstruments().includes(k));
+  const start = item ? instrumentOf(item) : list.includes(ins) ? ins : (mine[0] || list[0]);
+  let insSel = null;
+  // ask only when it isn't clear: editing, or a new one from "Alles" while you play more than one of its instruments
+  if (m.instruments && (item ? list.length > 1 : mine.length > 1 && !list.includes(ins))) {
+    insSel = el("select");
+    (item ? list : mine).forEach(k => insSel.append(el("option", { value: k, selected: k === start }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
+    content.unshift(el("label", { class: "field" }, "Voor", insSel));
+  }
   const save = async () => {
     const d = read();
     if (!d) return toast(m.emptyMessage);
-    const data = Object.assign({ kind, updated: Date.now() }, d);
+    const data = Object.assign({ kind: m.kind, updated: Date.now() }, d);
+    if (m.instruments) data.instrument = insSel ? insSel.value : start;
     data.title = drillTitle(data);
     const id = s.id || slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
     if (!s.id) { data.created = Date.now(); data.sections = { main: { pin: true } }; }
@@ -87,4 +103,4 @@ function drillForm(kind, item) {
       item ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
-export { MODULES, drillCards, drillForm, drillTitle, drillView, isDrill, moduleOf, sel, unitOf };
+export { MODULES, drillCards, drillForm, drillTitle, drillView, instrumentsOf, isDrill, moduleOf, sel, unitOf };

@@ -1,4 +1,4 @@
-import { moduleOf } from "../modules/index.js";
+import { instrumentsOf, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { el, prefs, savePrefs, toast } from "./dom.js";
@@ -10,14 +10,22 @@ import { store } from "./store.js";
 // What you play (meta.instruments, chosen on the list or with ⚙︎) and which one the list shows now (prefs.tab:
 // an instrument id or "all", remembered on this device). This is a filter, not a wall: routines can mix
 // instruments, and an item without an instrument (older songs) counts as guitar.
-// An item's instrument: its module's instrument (scale → guitar, groove → drums), else item.instrument.
+// An item's instrument: its module's instrument (scale → guitar, groove → drums); for a module shared by several
+// instruments the item's own `instrument` (or an old alias kind's), else the module's first; songs: item.instrument.
 const INSTRUMENTS = {
   guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
   drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
   piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden & gehoor" },
+  organ: { name: "Orgel", icon: "⛪", modules: "Toonladders, akkoorden & gehoor" },
   voice: { name: "Zang", icon: "🎤", modules: "Inzingen, toon raken & gehoor" }
 };
-const instrumentOf = item => (moduleOf(item.kind) || {}).instrument || (INSTRUMENTS[item.instrument] ? item.instrument : "guitar");
+function instrumentOf(item) {
+  const m = moduleOf(item.kind);
+  if (!m) return INSTRUMENTS[item.instrument] ? item.instrument : "guitar";
+  const list = instrumentsOf(m);
+  if (list.includes(item.instrument)) return item.instrument;
+  return (m.aliases && m.aliases[item.kind]) || list[0];
+}
 const instrumentsChosen = () => Array.isArray(meta.instruments) && meta.instruments.some(k => INSTRUMENTS[k]);
 // until you choose: the instruments of the items you have, else guitar
 function myInstruments() {
