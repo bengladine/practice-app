@@ -9,6 +9,9 @@ done ones move to the bottom. Order within a section = rough priority.
   clock, the metronome and an optional YouTube link (no sound from the PDF itself); (2) MusicXML import (MuseScore,
   many score sites): shown and played like the generated pieces, the bar lit; (3) maybe Claude reading a PDF into
   notes: fine for simple melodies, not error-free, a few cents a page.
+- **Score links like Drumsheet**: paste a musescore.com / Noteflight / Flat.io link and the app embeds the score with
+  its own player, plus "Open in MuseScore" (public scores only; some musescore.com scores need a paid account to
+  play). Sibelius and Finale are desktop programs (Finale discontinued in 2024): those come in as MusicXML.
 - **Keys / organ, still open**: more melodies to accompany (and in other keys), sight-reading in 3/4 and with
   accidentals, organ: changing manuals and registration, legato with finger substitution; check the pedal footing
   with an organist.
