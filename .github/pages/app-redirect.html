@@ -5,7 +5,15 @@
 <script>
   // Old address …/app/… (from before practime.app): go to the same page at the root, keeping ?query and #hash.
   // Also used as 404.html: anything under /app/ is sent to the root; any other unknown page to the app's start.
+  // Loop guard: if a stale cached copy of the old start page (which pointed to app/) sends us back here within a
+  // few seconds, ask for a fresh copy of the start page instead (?fresh=… is a different address, so not cached).
   var p = location.pathname, i = p.indexOf("/app/");
-  location.replace(i >= 0 ? p.slice(0, i) + "/" + p.slice(i + 5) + location.search + location.hash : "/");
+  var to = i >= 0 ? p.slice(0, i) + "/" + p.slice(i + 5) : "/", q = location.search;
+  try {
+    var last = +sessionStorage.getItem("app-redirect") || 0;
+    if (Date.now() - last < 8000) q = (q ? q + "&" : "?") + "fresh=" + Date.now();
+    sessionStorage.setItem("app-redirect", String(Date.now()));
+  } catch (e) {}
+  location.replace(to + q + location.hash);
 </script>
 <a href="/">Open Practime</a>
