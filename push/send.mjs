@@ -7,6 +7,12 @@
 // tz, lang, url} (app/core/remind.js). From hour:minute (up to 3 hours later), once a day, it gets
 // "Practised yet today?" if that day isn't ticked yet in gitaar/<uid>.days. lastSent on the doc prevents a second one.
 // Subscriptions that no longer exist (404/410) are removed.
+//
+// Teacher ↔ student (app/core/homework.js), to every device of the other side (also "only messages", hour -1):
+//   - a new message since the last run (pushState/main.lastMsgCheck): from a student → the teacher ("💬 <name>",
+//     opens #/leraar/<sid>); from the teacher → the student ("💬 Je leraar heeft geantwoord", opens the exercise)
+//   - new homework (an id not in pushState/main.hwSeen) → the student, once the teacher stopped editing it for
+//     10 minutes (they may still be adding exercises). A student seen for the first time is only recorded.
 import fs from "node:fs";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
@@ -47,6 +53,22 @@ const TXT = {
 };
 
 let sent = 0, removed = 0, failed = 0;
+const gone = new Set();
+// urgency high: otherwise a sleeping phone holds the notification until the app is opened
+async function send(d, payload) {
+  const v = d.data();
+  if (!v.endpoint || gone.has(d.ref.path)) return false;
+  try {
+    await webpush.sendNotification({ endpoint: v.endpoint, keys: v.keys }, JSON.stringify(payload), { TTL: 6 * 3600, urgency: "high" });
+    sent++;
+    return true;
+  } catch (e) {
+    if (e.statusCode === 404 || e.statusCode === 410) { gone.add(d.ref.path); await d.ref.delete(); removed++; return false; }
+    failed++;
+    console.warn("push failed:", new URL(v.endpoint).host, e.statusCode, e.body || e.message);
+    return false;
+  }
+}
 const all = (await db.collectionGroup("devices").get()).docs
   .filter(d => d.ref.parent.parent && d.ref.parent.parent.parent.id === "gitaar");
 const byUser = new Map();
@@ -68,19 +90,59 @@ for (const [uid, devs] of byUser) {
       let streak = 0;
       for (let x = prevDay(l.date); days.has(x); x = prevDay(x)) streak++;
       const t = TXT[v.lang === "nl" ? "nl" : "en"];
-      try {
-        // urgency high: otherwise a sleeping phone holds the notification until the app is opened
-        await webpush.sendNotification({ endpoint: v.endpoint, keys: v.keys },
-          JSON.stringify({ title: t.title, body: t.body(streak), url: v.url || DEFAULT_URL, tag: "practice" }),
-          { TTL: 6 * 3600, urgency: "high" });
-        sent++;
-      } catch (e) {
-        if (e.statusCode === 404 || e.statusCode === 410) { await d.ref.delete(); removed++; continue; }
-        failed++;
-        console.warn("push failed:", new URL(v.endpoint).host, e.statusCode, e.body || e.message);
-      }
+      await send(d, { title: t.title, body: t.body(streak), url: v.url || DEFAULT_URL, tag: "practice" });
+      if (gone.has(d.ref.path)) continue;
     }
     await d.ref.update({ lastSent: l.date }).catch(() => {});
   }
 }
-console.log(`Done: ${all.length} devices, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);
+// ---- teacher ↔ student ----
+const MSG = {
+  nl: { reply: "💬 Je leraar heeft geantwoord", rec: "🎙️ Opname", hw: "📒 Nieuw huiswerk" },
+  en: { reply: "💬 Your teacher replied", rec: "🎙️ Recording", hw: "📒 New homework" }
+};
+const HW_SETTLE = 10 * 60000, HW_MAX_AGE = 3 * 24 * 3600000;
+const now = Date.now();
+const stateRef = db.doc("pushState/main");
+const state = (await stateRef.get()).data() || {};
+const since = state.lastMsgCheck || now - 20 * 60000;
+let newest = since, messages = 0;
+const hwSeen = state.hwSeen || {};
+const devsOf = uid => (byUser.get(uid) || []).filter(d => !gone.has(d.ref.path));
+const appUrl = d => String(d.data().url || DEFAULT_URL).split("#")[0];
+const txt = d => MSG[d.data().lang === "nl" ? "nl" : "en"];
+for (const st of (await db.collection("students").get()).docs) {
+  const e = st.data(), sid = st.id;
+  const ms = await db.collection(`students/${sid}/messages`).where("at", ">", since).get();
+  for (const m of ms.docs) {
+    const v = m.data();
+    if (v.at > newest) newest = v.at;
+    messages++;
+    const what = d => (v.exTitle ? v.exTitle + ": " : "") + (v.text || (v.clip ? txt(d).rec : ""));
+    if (v.from === "student" && e.teacher) {
+      for (const d of devsOf(e.teacher)) await send(d, { title: "💬 " + (e.name || ""), body: what(d), url: appUrl(d) + "#/leraar/" + sid, tag: "msg-" + sid });
+    } else if (v.from === "teacher" && e.student) {
+      for (const d of devsOf(e.student)) await send(d, { title: txt(d).reply, body: what(d),
+        url: appUrl(d) + "#/huiswerk/" + sid + "/" + encodeURIComponent(v.hw) + "/" + v.ex, tag: "reply-" + sid });
+    }
+  }
+  if (!e.student) continue;   // nobody joined yet: their homework is seen when they join
+  const before = hwSeen[sid] ? new Set(hwSeen[sid]) : null, ids = [], fresh = [];
+  for (const h of (await db.collection(`students/${sid}/homework`).get()).docs) {
+    const upd = h.get("updated") || 0;
+    if (before && !before.has(h.id)) {
+      if (now - upd < HW_SETTLE) continue;           // still being edited: not recorded, picked up by a later run
+      if (now - upd < HW_MAX_AGE) fresh.push(h.data());
+    }
+    ids.push(h.id);
+  }
+  hwSeen[sid] = ids;
+  if (fresh.length) {
+    const exs = fresh.flatMap(h => (h.exercises || []).map(x => x.title).filter(Boolean));
+    const body = [fresh.map(h => h.title || h.date).filter(Boolean).join(", "), exs.join(", ")].filter(Boolean).join(": ").slice(0, 180);
+    for (const d of devsOf(e.student)) await send(d, { title: txt(d).hw, body, url: appUrl(d) + "#/", tag: "homework-" + sid });
+  }
+}
+await stateRef.set({ lastMsgCheck: newest, lastRun: new Date(now).toISOString(), hwSeen });
+
+console.log(`Done: ${all.length} devices, ${messages} new messages, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);

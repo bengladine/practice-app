@@ -5,6 +5,9 @@ Under the streak (🔥) a user picks **🔔 Herinnering: elke dag om [tijd]**. O
 
 - App side: `app/core/remind.js` (the row, subscription, saved as `gitaar/<uid>/devices/<id>`), `app/sw.js` (shows it),
   `app/push-config.js` (public key). iPhone: only from the home-screen app (iOS 16.4+); the app says so.
+- **Teachers and students** choose "🔔 Alleen berichten en huiswerk" (device hour -1) or "Berichten + herinnering om":
+  a student gets new homework (once the teacher stopped editing it for 10 min) and the teacher's replies; the teacher
+  gets the students' questions and recordings. Tapping one opens the exercise or the student. State in `pushState/main`.
 - Sending: `push/send.mjs`, run by `.github/workflows/push.yml`. No rules change needed: devices live in the user's own folder.
 
 ## Setup (once)

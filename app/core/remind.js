@@ -3,13 +3,16 @@ import { DEMO, el, toast } from "./dom.js";
 import { lang } from "./i18n.js";
 import { isIOS, standalone } from "./install.js";
 import { store, user } from "./store.js";
+import { mine, teacherOk } from "./homework.js";
 
 // ================= practice reminder =================
 // A daily push notification ("Practised yet today?") at a time you choose, only on days without a tick.
 // Each phone/browser is one doc in your own folder: gitaar/<uid>/devices/<id> {endpoint, keys, hour, minute, tz, lang, url}
 // (the existing rules already allow it). push/send.mjs, a GitHub Action started every 15 minutes, sends them.
 // See push/README.md.
-const KEY = "pa-remind";            // this device's choice: "" = off, "HH:MM" = on
+const KEY = "pa-remind";            // this device's choice: "" = off, "msg" = only messages, "HH:MM" = messages + daily reminder
+// Messages (new homework, questions, replies: push/send.mjs) go to every device on the list; hour -1 = no daily reminder.
+const hasMessages = () => teacherOk || mine.length > 0;
 const supported = () => !!(VAPID_PUBLIC && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window);
 const getLocal = () => { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
 const setLocal = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
@@ -32,7 +35,7 @@ const deviceRef = async sub => store.F.doc(store.db, ...store.base, "devices", a
 // fresh = a new choice: replaces the doc (so a changed time can remind again today);
 // otherwise merge, keeping lastSent (written by send.mjs)
 async function saveDevice(sub, hhmm, fresh) {
-  const [hour, minute] = hhmm.split(":").map(Number);
+  const [hour, minute] = hhmm === "msg" ? [-1, 0] : hhmm.split(":").map(Number);
   const j = sub.toJSON();
   await store.F.setDoc(await deviceRef(sub), {
     endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, hour, minute,
@@ -64,7 +67,7 @@ async function apply(hhmm, row) {
       if (await Notification.requestPermission() !== "granted") throw new Error("denied");
       await saveDevice(await subscription(true), hhmm, true);
       setLocal(hhmm);
-      toast("🔔 Elke dag om " + hhmm + ", op dagen dat je nog niet geoefend hebt", 4000);
+      toast(hhmm === "msg" ? "🔔 Je krijgt een melding bij nieuw huiswerk en nieuwe berichten" : "🔔 Elke dag om " + hhmm + ", op dagen dat je nog niet geoefend hebt", 4000);
     }
   } catch (e) {
     console.warn("reminder:", e);
@@ -81,15 +84,17 @@ function reminderRow() {
     ? el("p", { class: "hint", style: "margin:10px 0 0" }, "🔔 Een dagelijkse herinnering op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.")
     : null;
   refresh();
-  const cur = getLocal();
+  const cur = getLocal(), msgs = hasMessages(), daily = /^\d/.test(cur);
+  // a teacher or student also gets messages: "only messages" or "messages + reminder"
   const mode = el("select", { "aria-label": "Herinnering" },
-    el("option", { value: "off" }, "🔔 Herinnering: uit"),
-    el("option", { value: "on" }, "🔔 Herinnering: elke dag om"));
-  mode.value = cur ? "on" : "off";
-  const time = el("input", { type: "time", value: cur || "18:00", "aria-label": "Uur van je herinnering", style: "width:auto" + (cur ? "" : ";display:none") });
+    el("option", { value: "off" }, msgs ? "🔔 Meldingen: uit" : "🔔 Herinnering: uit"),
+    msgs || cur === "msg" ? el("option", { value: "msg" }, "🔔 Alleen berichten en huiswerk") : null,
+    el("option", { value: "on" }, msgs ? "🔔 Berichten + herinnering om" : "🔔 Herinnering: elke dag om"));
+  mode.value = !cur ? "off" : daily ? "on" : "msg";
+  const time = el("input", { type: "time", value: daily ? cur : "18:00", "aria-label": "Uur van je herinnering", style: "width:auto" + (daily ? "" : ";display:none") });
   const row = el("div", { class: "row", style: "margin-top:10px;align-items:center;gap:8px" }, mode, time,
-    cur ? el("span", { class: "hint" }, "Alleen op dagen zonder vinkje.") : null);
-  mode.addEventListener("change", () => apply(mode.value === "on" ? (time.value || "18:00") : "", row));
+    daily ? el("span", { class: "hint" }, "Alleen op dagen zonder vinkje.") : null);
+  mode.addEventListener("change", () => apply(mode.value === "on" ? (time.value || "18:00") : mode.value === "msg" ? "msg" : "", row));
   time.addEventListener("change", () => { if (mode.value === "on" && time.value) apply(time.value, row); });
   return row;
 }

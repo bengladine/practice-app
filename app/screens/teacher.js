@@ -12,6 +12,8 @@ import { messageCard } from "./messages.js";
 // with how far they got per exercise. Homework is made of Practime items (any module) or a free exercise (text/video).
 // Data: core/homework.js. Loaded fresh each time the screen opens (it isn't part of your own songs).
 let students = null, loading = false;
+// new messages while this screen is open (core/homework.js): load the students again
+window.addEventListener("pa-refresh", () => { if (students && /^#\/leraar/.test(location.hash)) refresh(); });
 async function refresh() {
   loading = true;
   try { students = await loadTeaching(); }

@@ -202,15 +202,19 @@ async function countTeacherUnread() {
 }
 const teacherUnread = () => Object.values(teacherCounts).reduce((a, b) => a + b, 0);
 const studentUnread = () => mine.reduce((n, e) => n + unread(e, "student").length, 0);
-// coming back to the app (after a while): count again and redraw the list, so new messages show without reloading
+// Coming back to the app (after a while) or a notification while it is open (sw.js): fetch homework and messages
+// again and redraw, so new ones show without reloading. "pa-refresh" lets the teacher screen reload its students.
 let lastCheck = Date.now();
-document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState !== "visible" || Date.now() - lastCheck < 30000 || !store || !store.F || !user) return;
+async function refreshAll(force) {
+  if (!store || !store.F || !user || (!force && Date.now() - lastCheck < 30000)) return;
   lastCheck = Date.now();
   await Promise.all([loadMine(), countTeacherUnread()]);
+  window.dispatchEvent(new Event("pa-refresh"));
   const { route } = await import("../router.js");
-  if (!location.hash || location.hash === "#/" || /^#\/leraar/.test(location.hash)) route();
-});
+  if (!location.hash || location.hash === "#/" || /^#\/(leraar|huiswerk)/.test(location.hash)) route();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAll(false); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "pa-push") refreshAll(true); });
 async function addStudent(name, lng) {
   const sid = randomCode();
   const e = { teacher: uid(), teacherName: (user.displayName || "").split(" ")[0] || "je leraar", name, lang: lng, student: null, created: Date.now() };
