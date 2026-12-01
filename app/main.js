@@ -38,7 +38,7 @@ startI18n();
             el("button", { onclick: () => A.signOut(auth) }, "Ander account"), el("a", { class: "btn", href: "?demo" }, "Demo bekijken"))));
         needsRules = how === "rules";
         await reload();
-        if (store.joined) toast("Welkom! Dit is je eigen gitaar-app. Voeg je eerste liedje toe met + Toevoegen.", 5000);
+        if (store.joined) toast("Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.", 5000);
       }
       catch (e) {
         if (e.code === "permission-denied") screen(el("p", { class: "error" }, "Geen toegang met " + u.email + "."),

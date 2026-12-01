@@ -22,7 +22,7 @@ const EN = {
   "Liedjes": "Songs", "Oefeningen": "Exercises", "Oefening": "Exercise", "Oefening {#}": "Exercise {#}", "Leraar": "Teacher",
   "Nog geen liedjes. Voeg er een toe met + Toevoegen.": "No songs yet. Add one with + Add.",
   "Nog geen liedjes. Voeg er een toe met + Toevoegen, of kies er een met 💡 Liedjes kiezen.": "No songs yet. Add one with + Add, or pick one with 💡 Choose songs.",
-  "Welkom! Dit is je eigen gitaar-app. Voeg je eerste liedje toe met + Toevoegen.": "Welcome! This is your own practice app. Add your first song with + Add.",
+  "Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.": "Welcome! This is your own practice app. Choose which instrument you play at the top, and add your first exercise or song with +.",
   "Open een liedje of oefening hieronder en tik op 📌 Vastzetten bij wat je wil leren.": "Open a song or exercise below and tap 📌 Pin on what you want to learn.",
   "Voeg een liedje of oefening toe met + Toevoegen.": "Add a song or exercise with + Add.",
   "+ Toevoegen": "+ Add", "📌 Vastzetten": "📌 Pin", "📌 Aan het oefenen": "📌 Practising", "📌 Oefenen": "📌 Practise", "▶ Oefen": "▶ Practise",
