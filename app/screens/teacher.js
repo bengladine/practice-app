@@ -19,12 +19,25 @@ async function refresh() {
   if (/^#\/leraar/.test(location.hash)) route();
 }
 
-async function copyLink(e) {
+// The student's link in a small window: copy it, or (on a phone) share it with an app.
+// Sharing is only offered on touch devices: on a computer it opens a system menu of apps you may not have.
+function copyLink(e) {
   const link = inviteLink(e.id);
   const text = "Hoi " + e.name + "! Hier is je oefen-app met je huiswerk. Open de link en log in (eenmalig): " + link;
-  if (navigator.share) { try { await navigator.share({ text }); return; } catch (err) { if (err.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(link); toast("Link gekopieerd: plak hem in een bericht aan " + e.name, 3500); }
-  catch (err) { prompt("Kopieer deze link:", link); }
+  const input = el("input", { value: link, readonly: "", "data-notr": "", onfocus: ev => ev.target.select() });
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); }
+    catch (err) { input.focus(); input.select(); document.execCommand && document.execCommand("copy"); }
+    ov.remove(); toast("Link gekopieerd: plak hem in een bericht aan " + e.name, 3500);
+  };
+  const phone = navigator.share && matchMedia("(pointer: coarse)").matches;
+  const ov = overlay("Link voor " + e.name,
+    el("p", { class: "hint", style: "margin-top:0" }, "Stuur deze link naar " + e.name + ". Na één keer openen en inloggen staat het huiswerk in de app."),
+    input,
+    el("div", { class: "row", style: "margin-top:12px" },
+      el("button", { class: "primary", onclick: copy }, "📋 Kopiëren"),
+      phone ? el("button", { onclick: async () => { try { await navigator.share({ text }); ov.remove(); } catch (err) {} } }, "📤 Delen") : null,
+      el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
 function studentForm(e) {

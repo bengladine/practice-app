@@ -48,6 +48,7 @@ const EN = {
   "bv. {#} {#} {#} (leeg = standaard)": "e.g. {#} {#} {#} (empty = default)",
   "De stappen van de tempo-trap. Leeg: de standaard van deze oefening.": "The steps of the tempo ladder. Empty: this exercise's default.",
   "Video": "Video", "YouTube-link (optioneel)": "YouTube link (optional)",
+  "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- practice reminder (core/remind.js) ----
   "🔔 Herinnering: uit": "🔔 Reminder: off", "🔔 Herinnering: elke dag om": "🔔 Reminder: every day at", "Herinnering": "Reminder",
   "Uur van je herinnering": "Time of your reminder", "Alleen op dagen zonder vinkje.": "Only on days without a tick.",
@@ -582,6 +583,8 @@ const EN_RULES = [
   // homework (core/homework.js, screens/teacher.js): texts with a name in them
   [/^(Nieuw huiswerk|Huiswerk bewerken) · (.+)$/, m => (m[1] === "Nieuw huiswerk" ? "New homework" : "Edit homework") + " · " + m[2]],
   [/^Leerling: (.+)$/, m => "Student: " + m[1]],
+  [/^Link voor (.+)$/, m => "Link for " + m[1]],
+  [/^Stuur deze link naar (.+)\. Na één keer openen en inloggen staat het huiswerk in de app\.$/, m => "Send this link to " + m[1] + ". After opening it and signing in once, the homework is in their app."],
   [/^Staat bij (.+) ✓$/, m => "Sent to " + m[1] + " ✓"],
   [/^Welkom! Je bent verbonden met (.+)\. Je huiswerk staat bovenaan\.$/, m => "Welcome! You're connected with " + m[1] + ". Your homework is at the top."],
   [/^Toegevoegd\. Stuur (.+) de link \(🔗\) en laat hem\/haar één keer inloggen\.$/, m => "Added. Send " + m[1] + " the link (🔗) and have them sign in once."],
