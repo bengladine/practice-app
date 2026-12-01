@@ -15,7 +15,7 @@ import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
-import { teacherOk } from "../core/homework.js";
+import { teacherOk, teacherUnread } from "../core/homework.js";
 import { homeworkSection } from "./homework.js";
 
 // ================= list screen =================
@@ -103,7 +103,8 @@ function listScreen() {
     el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
     installButton(),
     isOwner() && !needsRules ? el("button", { class: "small", title: "Delen", onclick: shareScreen }, "👥") : null,
-    teacherOk ? el("a", { class: "btn small", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫") : null,
+    teacherOk ? el("a", { class: "btn small badge-host", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫",
+      teacherUnread() ? el("span", { class: "badge", "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     el("button", { class: "small", title: "Instellingen", onclick: settingsForm }, "⚙︎"),
     accountButton(),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header

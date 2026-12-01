@@ -89,7 +89,7 @@ const unread = (e, role, hid, i) => (e.messages || []).filter(m => m.from !== ro
 async function markSeen(e, role, hid, i) {
   if (!unread(e, role, hid, i).length) return;
   const at = Date.now();
-  if (role === "teacher") { e.teacherSeen = at; await store.F.updateDoc(ref("students", e.id), { teacherSeen: at }); }
+  if (role === "teacher") { e.teacherSeen = at; teacherCounts[e.id] = 0; await store.F.updateDoc(ref("students", e.id), { teacherSeen: at }); }
   else {
     e.progress.seen = Object.assign({}, e.progress.seen, { [hid + "~" + i]: at });
     await store.F.setDoc(ref("students", e.id, "progress", "seen"), { [hid + "~" + i]: at }, { merge: true });
@@ -166,7 +166,7 @@ function attach(st) {
     return how;
   };
   st.load = async () => {
-    const [r] = await Promise.all([load(), loadMine(), checkTeacher()]);
+    const [r] = await Promise.all([load(), loadMine(), checkTeacher().then(countTeacherUnread)]);
     return r;
   };
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);
@@ -183,8 +183,34 @@ async function checkTeacher() {
 async function loadTeaching() {
   const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("teacher", "==", uid())));
   const list = await Promise.all(q.docs.map(withData));
+  list.forEach(e => { teacherCounts[e.id] = unread(e, "teacher").length; });
   return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 }
+// The red number on 👩‍🏫: unread messages of all your students. Counted cheaply (only messages newer than what you
+// read, per student), when the app loads and when you come back to it; kept up to date by the teacher screen.
+const teacherCounts = {};
+async function countTeacherUnread() {
+  if (!teacherOk) return;
+  try {
+    const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("teacher", "==", uid())));
+    await Promise.all(q.docs.map(async d => {
+      const seen = d.data().teacherSeen || 0;
+      const m = await store.F.getDocs(store.F.query(col("students", d.id, "messages"), store.F.where("at", ">", seen)));
+      teacherCounts[d.id] = m.docs.filter(x => x.data().from === "student").length;
+    }));
+  } catch (e) { console.warn("berichten tellen:", e); }
+}
+const teacherUnread = () => Object.values(teacherCounts).reduce((a, b) => a + b, 0);
+const studentUnread = () => mine.reduce((n, e) => n + unread(e, "student").length, 0);
+// coming back to the app (after a while): count again and redraw the list, so new messages show without reloading
+let lastCheck = Date.now();
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || Date.now() - lastCheck < 30000 || !store || !store.F || !user) return;
+  lastCheck = Date.now();
+  await Promise.all([loadMine(), countTeacherUnread()]);
+  const { route } = await import("../router.js");
+  if (!location.hash || location.hash === "#/" || /^#\/leraar/.test(location.hash)) route();
+});
 async function addStudent(name, lng) {
   const sid = randomCode();
   const e = { teacher: uid(), teacherName: (user.displayName || "").split(" ")[0] || "je leraar", name, lang: lng, student: null, created: Date.now() };
@@ -231,6 +257,6 @@ function exerciseProgress(entry, hw, i) {
   return { done: !!p.done, ticks: ticks.length, of: tempos.length };
 }
 
-export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, unread };
+export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

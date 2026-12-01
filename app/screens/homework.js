@@ -37,7 +37,9 @@ function homeworkSection() {
   const wrap = el("div");
   mine.forEach(entry => {
     const [cur, ...older] = entry.homework;
-    wrap.append(el("p", { class: "label" }, "📚 Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar")));
+    const n = unread(entry, "student").length;
+    wrap.append(el("p", { class: "label" }, "📚 Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
+      n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
     if (!cur) return wrap.append(el("p", { class: "empty" }, "Nog geen huiswerk. Na je volgende les staat het hier."));
     wrap.append(homeworkCard(entry, cur));
     if (older.length) {
