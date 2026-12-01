@@ -14,6 +14,7 @@ import { songForm } from "./forms.js";
 import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
+import { reminderRow } from "../core/remind.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -70,7 +71,7 @@ function streakCard() {
   });
   return el("section", { class: "card" },
     el("div", { class: "streak" }, el("span", { class: "streak-num" }, "🔥 " + n),
-      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")), week);
+      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")), week, reminderRow());
 }
 
 function itemRow(s) {

@@ -1,0 +1,11 @@
+{
+  "name": "practice-app-push",
+  "private": true,
+  "type": "module",
+  "description": "Sends the daily practice reminders (see README.md).",
+  "scripts": { "send": "node send.mjs" },
+  "dependencies": {
+    "firebase-admin": "14.5.1",
+    "web-push": "3.6.7"
+  }
+}

@@ -25,3 +25,22 @@ self.addEventListener("fetch", e => {
     }
   })());
 });
+
+// Practice reminders (push/send.mjs). Payload: { title, body, url, tag }.
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "🔔", {
+    body: d.body || "", icon: "img/icon-192.png", badge: "img/icon-192.png",
+    tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || self.registration.scope }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || self.registration.scope, self.registration.scope).href;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const w of wins) if (w.url.startsWith(self.registration.scope) && "focus" in w) return w.focus();
+    return self.clients.openWindow(url);
+  })());
+});

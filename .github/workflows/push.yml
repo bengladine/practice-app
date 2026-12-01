@@ -1,0 +1,40 @@
+# Daily practice reminders (push notifications), see push/README.md.
+# GitHub runs the schedule only every few hours in practice, so cron-job.org starts it every 15 minutes
+# (workflow_dispatch). The schedule stays as a backup; lastSent on each device prevents duplicates.
+name: Practice reminders
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: practice-reminders
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            push
+            app/push-config.js
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: push/package-lock.json
+      - run: npm ci --omit=dev
+        working-directory: push
+      - name: Send
+        working-directory: push
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: node send.mjs
