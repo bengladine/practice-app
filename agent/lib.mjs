@@ -98,6 +98,12 @@ export function catalog() {
    b) { "kind": "pianoakkoorden", "mode": "prog", "root": ROOT, "prog": PROG (exactly one of the PROG numerals strings above),
       "style": "tel"|"hou" (chord on every beat / held), "beats": 2|4, "bpm": N }
       (the right hand with smooth voice leading, the left hand the root)
+   c) { "kind": "pianoakkoorden", "mode": "lead", "root": ROOT, "prog": PROG, "bass": true|false, "beats": 2|4, "bpm": N }
+      (play it yourself from the chord symbols; the app gives the beat and maybe the bass; a good voicing to compare)
+
+14. kind "improviseren" (piano or organ: a progression loops, the keyboard shows what fits the chord that sounds now):
+   { "kind": "improviseren", "instrument": "piano"|"organ", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
+     "beats": 2|4, "click": true|false, "bpm": 30-240 }
 
 12. kind "inzingen" (voice warm-up: a pattern sung on every start note from the bottom of the voice range up by a half step,
    the piano plays a cue chord and the notes along): { "kind": "inzingen", "pattern": PATTERN, "voice": VOICE, "dir": "op"|"op-neer",
@@ -278,8 +284,18 @@ export function validateItem(raw) {
       if (!["maj", "min", "7", "maj7", "m7", "dim", "aug", "sus2", "sus4", "m7b5"].includes(o.qual)) return fail("qual");
       return { ok: true, item: { kind: k, instrument, mode: "omk", root: o.root, qual: o.qual, bpm: o.bpm } };
     }
+    if (o.mode === "lead") {
+      if (!PROGS.some(p => p[1] === o.prog) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden lead");
+      return { ok: true, item: { kind: k, instrument, mode: "lead", root: o.root, prog: o.prog, bass: o.bass !== false, beats: o.beats, bpm: o.bpm } };
+    }
     if (o.mode !== "prog" || !PROGS.some(p => p[1] === o.prog) || !["tel", "hou"].includes(o.style) || ![2, 4].includes(o.beats)) return fail("pianoakkoorden prog");
     return { ok: true, item: { kind: k, instrument, mode: "prog", root: o.root, prog: o.prog, style: o.style, beats: o.beats, bpm: o.bpm } };
+  }
+  if (k === "improviseren") {
+    if (!ROOTS.includes(o.root) || !PROGS.some(p => p[1] === o.prog) || !["akkoord", "ladder", "beide"].includes(o.show) || ![2, 4].includes(o.beats)) return fail("improviseren fields");
+    if (o.instrument && !["piano", "organ"].includes(o.instrument)) return fail("instrument");
+    if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 240) return fail("bpm");
+    return { ok: true, item: { kind: k, instrument: o.instrument || "piano", root: o.root, prog: o.prog, show: o.show, beats: o.beats, click: o.click !== false, bpm: o.bpm } };
   }
   if (k === "inzingen") {
     if (!VOICE_PATTERNS.some(p => p[0] === o.pattern) || !VOICE_TYPES.some(v => v[0] === o.voice) || !["op", "op-neer"].includes(o.dir)) return fail("inzingen fields");

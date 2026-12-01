@@ -305,9 +305,14 @@
   .kb { width: 100%; min-width: 300px; display: block; }
   .kb-w { fill: #fff; stroke: #333; stroke-width: 1; }
   .kb-b { fill: #222; stroke: #111; }
-  .kb-w.in { fill: #cfe8e4; } .kb-b.in { fill: var(--accent); }
+  .kb-w.in { fill: #9fd3cb; } .kb-b.in { fill: var(--accent); }
   .kb-w.root { fill: #f6c6b5; } .kb-b.root { fill: var(--pin); }
   .kb-w.l { fill: #cddaf3; } .kb-b.l { fill: #3d5fa8; }
+  .kb-w.soft { fill: #eef6f4; } .kb-b.soft { fill: #4f6f6c; }
+  .lead-sheet { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+  .lead-chord { font-size: 1.5rem; font-weight: 800; padding: 6px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); }
+  .lead-chord.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+  .imp-now { font-size: 2rem; font-weight: 800; } .imp-next { font-size: 1.1rem; color: var(--muted); }
   .kb-w.lit { fill: var(--ok); } .kb-b.lit { fill: var(--ok); }
   .kb-lbl { font: 700 9px system-ui, sans-serif; fill: #222; pointer-events: none; }
   .kb-lbl.on-black { fill: #fff; font-size: 7.5px; }

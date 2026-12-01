@@ -306,6 +306,34 @@ const EN = {
   "Account": "Account", "Demo": "Demo", "Je gebruikt de demo: alles blijft in deze browser, zonder account.": "You're using the demo: everything stays in this browser, without an account.",
   "Je liedjes, oefeningen en vinkjes horen bij dit Google-account.": "Your songs, exercises and ticks belong to this Google account.",
   "🔄 Ander account": "🔄 Other account", "Uitloggen": "Sign out", "Sluiten": "Close", " Toevoegen": " Add", " App": " App",
+  // ---- improvise, lead sheet ----
+  "🎷 Improviseren": "🎷 Improvise", "Improviseren": "Improvise", "Nieuw: improviseren": "New: improvise", "Bewerken: improviseren": "Edit: improvise",
+  "Op het klavier": "On the keyboard", "De akkoordtonen": "The chord tones", "De toonladder van het stuk": "The scale of the piece", "Toonladder, akkoordtonen sterker": "Scale, chord tones stronger",
+  "Tik op de tel": "Click on the beat", "De trap gaat {#}% → {#}% → {#}%.": "The ladder goes {#}% → {#}% → {#}%.", "Kies een akkoordenschema": "Choose a chord progression",
+  "Begin eenvoudig: speel alleen de grondtoon of de akkoordtonen, mee in het ritme. Daarna kleine melodietjes met de toonladder, en eindig op een akkoordtoon als het akkoord wisselt.":
+    "Start simple: play only the root or the chord tones, in the rhythm. Then little melodies with the scale, and land on a chord tone when the chord changes.",
+  "Gekleurd = de noten van het akkoord dat nu klinkt (rood = grondtoon).": "Coloured = the notes of the chord that sounds now (red = root).",
+  "🎷 = het schema in een lus op dat tempo": "🎷 = the progression in a loop at that tempo", "Tempo-trap · 🎷 = het schema in een lus op dat tempo": "Tempo ladder · 🎷 = the progression in a loop at that tempo",
+  "Zelf spelen: alleen de akkoordsymbolen": "Play it yourself: only the chord symbols", "De app speelt de bas": "The app plays the bass", "zelf spelen": "play it yourself",
+  "👁 Toon een goede voicing": "👁 Show a good voicing", "🙈 Verberg de voicings": "🙈 Hide the voicings",
+  "🎹 = de tel en de bas: jij speelt de akkoorden": "🎹 = the beat and the bass: you play the chords", "Tempo-trap · 🎹 = de tel en de bas: jij speelt de akkoorden": "Tempo ladder · 🎹 = the beat and the bass: you play the chords",
+  "🎹 = de tel: jij speelt de akkoorden": "🎹 = the beat: you play the chords", "Tempo-trap · 🎹 = de tel: jij speelt de akkoorden": "Tempo ladder · 🎹 = the beat: you play the chords",
+  // ---- short progression names (titles without the examples in brackets) ----
+  "Pop-schema": "Pop progression",
+  "Jaren '{#}": "The '{#}s",
+  "vi – IV – I – V": "vi – IV – I – V",
+  "Canon van Pachelbel": "Pachelbel's Canon",
+  "I – III – IV – iv": "I – III – IV – iv",
+  "I – bVII – IV": "I – bVII – IV",
+  "I – IV – V – IV": "I – IV – V – IV",
+  "I – bVI – bVII – I": "I – bVI – bVII – I",
+  "Mineur blues": "Minor blues",
+  "Kwintencirkel in mineur": "Circle of fifths in minor",
+  "Andalusisch": "Andalusian",
+  "i – bVII – bVI – bVII": "i – bVII – bVI – bVII",
+  "i – iv – V – i": "i – iv – V – i",
+  "Country": "Country",
+  "Dorische vamp": "Dorian vamp",
   // ---- ideas board ----
   "Ideeënbord": "Ideas board", "💡 Ideeënbord": "💡 Ideas board", "Meeste stemmen": "Most votes", "Nieuwste": "Newest", "✨ Nieuw idee": "✨ New idea",
   "Wat moet de app nog kunnen? Stem op de ideeën die jij wil: de populairste komen eerst aan de beurt. Een nieuw idee? Vraag het via ‘Mis je iets?’: kan het al, dan krijg je het meteen. Anders komt het hier op het bord.":
@@ -479,6 +507,11 @@ const EN_RULES = [
   [/^Je zingt (\S+) · (\d+) cent te (hoog|laag)$/, m => "You're singing " + m[1] + " · " + m[2] + " cents too " + (m[3] === "hoog" ? "high" : "low")],
   [/^(\S+) · ([+-]?\d+) cent( \(een octaaf (lager|hoger): telt mee\))?$/, m => m[1] + " · " + m[2] + " cents" + (m[3] ? " (an octave " + (m[4] === "lager" ? "lower" : "higher") + ": counts)" : "")],
   [/^Nog eens\? Elke noot binnen (\d+) seconden\.$/, m => "Again? Every note within " + m[1] + " seconds."],
+  [/^Improviseren over ([A-G][#b]?): (.+)$/, m => "Improvise over " + m[1] + ": " + m[2]],
+  [/^(Licht|Gekleurd) = de toonladder \((\S+) (.+?)\)(, sterk = de noten van het akkoord dat nu klinkt \(rood = grondtoon\))?(; die past over het hele schema)?\.$/, (m, tr) =>
+    (m[1] === "Licht" ? "Light" : "Coloured") + " = the scale (" + m[2] + " " + tr(m[3]) + ")" + (m[4] ? ", strong = the notes of the chord that sounds now (red = root)" : "") + (m[5] ? "; it fits the whole progression" : "") + "."],
+  [/^Speel de akkoorden zelf, (\d+) tellen elk\. Zoek grepen die dicht bij elkaar liggen: zo weinig mogelijk bewegen\. De app speelt de tel( en de bas)?\. Daarna vergelijken:$/, m =>
+    "Play the chords yourself, " + m[1] + " beats each. Find voicings that lie close together: move as little as possible. The app plays the beat" + (m[2] ? " and the bass" : "") + ". Then compare:"],
   [/^(\d)e omkering$/, m => ["", "1st", "2nd", "3rd"][+m[1]] + " inversion"],
   [/^([A-G][#b]?[^ ]*): (.+) · stemvoering$/, m => m[1] + ": " + m[2] + " · voice leading"],
   [/^(Rechterhand: .+\.) (Linkerhand \(blauw\): de grondtoon\.) (.+)\.$/, (m, tr) => tr(m[1]) + " " + tr(m[2]) + " " + tr(m[3]) + "."],

@@ -230,6 +230,12 @@ test("validateItem: piano", () => {
   assert.deepEqual(validateItem(JSON.stringify(pr)).item, pr);
   assert.ok(validateItem(JSON.stringify(Object.assign({}, pr, { prog: "I V vi" }))).error, "only listed progressions");
   assert.deepEqual(validateItem(JSON.stringify({ kind: "pianoakkoorden", mode: "omk", root: "D", qual: "m7", bpm: 60 })).item.qual, "m7");
+  const lead = { kind: "pianoakkoorden", instrument: "organ", mode: "lead", root: "F", prog: "I V vi IV", bass: false, beats: 4, bpm: 70 };
+  assert.deepEqual(validateItem(JSON.stringify(lead)).item, lead);
+  const imp = { kind: "improviseren", instrument: "piano", root: "A", prog: "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", show: "beide", beats: 4, click: true, bpm: 90 };
+  assert.deepEqual(validateItem(JSON.stringify(imp)).item, imp);
+  assert.ok(validateItem(JSON.stringify(Object.assign({}, imp, { show: "alles" }))).error);
+  assert.match(SYSTEM, /kind "improviseren"/);
   assert.match(SYSTEM, /kind "pianoakkoorden"/);
 });
 
