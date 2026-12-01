@@ -2,14 +2,15 @@ import { el } from "../core/dom.js";
 import { audio } from "../core/metronome.js";
 import { QUAL } from "../guitar/chords.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
-import { piano } from "../piano/sound.js";
+import { organ, piano } from "../piano/sound.js";
+import { instrumentOf } from "../core/instruments.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 import { CHORD_LEVELS, DIRS, INTERVALS, INT_LEVELS, WHATS, answersOf, defaults } from "./ear-data.js";
 
 // ================= module: gehoor (guitar, ear training) =================
-// Hear an interval or a chord (guitar sound for guitar, piano sound for piano and voice), tap what it is. One
-// implementation, three modules (kinds gehoor / gehoor-piano / gehoor-zang), so each instrument's list has it. Free practice: ▶ Start, then a new one after
+// Hear an interval or a chord (guitar sound for guitar, organ for organ, piano for piano and voice), tap what it is.
+// One module for four instruments (item.instrument); the old kinds gehoor-piano / gehoor-zang are aliases. Free practice: ▶ Start, then a new one after
 // every answer. The ladder is about speed (like the note finder): a round of 10 with t seconds per question.
 // Item fields: what ("int" / "akk"), level ("1"–"4": each adds to the one before), dir (intervals: op / neer / samen / mix).
 const ROUND = 10;
@@ -17,9 +18,10 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const intName = n => INTERVALS.find(i => i[0] === n)[1];
 const answerName = (d, a) => d.what === "akk" ? QUAL[a].name : intName(a);
 
-function makeEar({ id, kind, instrument, play: note, low }) {
+const SOUND = { guitar: [pluck, 45], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
 const earModule = {
-  id, kind, instrument,
+  id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "piano", "organ", "voice"],
+  aliases: { "gehoor-piano": "piano", "gehoor-zang": "voice" },
   addLabel: "👂 Gehoor", formName: "gehoor", emptyMessage: "Kies wat je wil herkennen",
   icon: "👂", kicker: () => "Gehoortraining", unit: "s",
   title: s => {
@@ -29,6 +31,7 @@ const earModule = {
   },
   defaultTempos: () => [8, 5, 3],
   practice(item) {
+    const [note, low] = SOUND[instrumentOf(item)] || SOUND.guitar;
     const d = defaults(item), answers = answersOf(d);
     let q = null, right = 0, asked = 0, streak = 0, round = null, timer = null, nextT = null;
     const big = el("div", { class: "notebig" }, "👂");
@@ -130,10 +133,5 @@ const earModule = {
   }
 };
 
-return earModule;
-}
-const earModule = makeEar({ id: "ear", kind: "gehoor", instrument: "guitar", play: pluck, low: 45 });
-const earPianoModule = makeEar({ id: "earPiano", kind: "gehoor-piano", instrument: "piano", play: piano, low: 52 });
-const earVoiceModule = makeEar({ id: "earVoice", kind: "gehoor-zang", instrument: "voice", play: piano, low: 50 });
 
-export { earModule, earPianoModule, earVoiceModule };
+export { earModule };

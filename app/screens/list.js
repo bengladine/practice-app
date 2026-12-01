@@ -8,7 +8,7 @@ import { rulesCard, shareScreen, store } from "../core/store.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
 import { partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";
-import { MODULES, drillForm, drillView, isDrill, moduleOf, unitOf } from "../modules/index.js";
+import { MODULES, drillForm, drillView, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { songForm } from "./forms.js";
 import { requestsSection } from "./requests.js";
@@ -131,7 +131,7 @@ function listScreen() {
   const tab = currentTab();
   app.append(el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules));
   app.append(el("div", { class: "row module-btns", style: "margin:0 0 10px" },
-    MODULES.filter(m => showsInstrument(m.instrument)).map(m => el("button", { onclick: () => drillForm(m.kind) }, m.addLabel))));
+    MODULES.filter(m => instrumentsOf(m).some(showsInstrument)).map(m => el("button", { onclick: () => drillForm(m.kind, null, tab) }, m.addLabel))));
   // pinned ones are already under "Nu oefenen"; here only the others (paused or learned), to pick up again
   const resting = drills.filter(s => !secState(s, "main").pin);
   if (resting.length) {

@@ -2,7 +2,8 @@ import { el } from "../core/dom.js";
 import { click, startSeq } from "../guitar/sound.js";
 import { IVNAME, ROOTS, SCALES, noteName, pcOf } from "../guitar/theory.js";
 import { keyboard, rangeFor } from "../piano/keyboard.js";
-import { piano } from "../piano/sound.js";
+import { keysSound } from "../piano/sound.js";
+import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 
@@ -24,12 +25,13 @@ function scaleMidis(d, hand) {
 }
 
 const pianoScaleModule = {
-  id: "pianoScale", kind: "pianoladder", instrument: "piano",
+  id: "pianoScale", kind: "pianoladder", instrument: "piano", instruments: ["piano", "organ"],
   addLabel: "🎼 Toonladder", formName: "toonladder (piano)", emptyMessage: "Kies een toonladder",
-  icon: "🎼", kicker: () => "Toonladder · piano",
+  icon: "🎼", kicker: s => "Toonladder · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "pianoladder" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return d.root + " " + SCALES[d.type].name + " · " + (d.octaves === 2 ? "2 octaven" : "1 octaaf") + " · " + HANDS.find(h => h[0] === d.hands)[1].toLowerCase(); },
   defaultTempos: s => { const b = +s.bpm || 80; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
   practice(item) {
+    const { note: piano, chord: pianoChord } = keysSound(instrumentOf(item));
     const d = defaults(item);
     const hands = d.hands === "beide" ? ["l", "r"] : [d.hands];
     const lines = hands.map(h => scaleMidis(d, h));

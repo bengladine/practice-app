@@ -129,6 +129,12 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   Modules: **pianoladder** (scale on the keyboard, 1–2 octaves, right/left/both hands, played up and down) and
   **pianoakkoorden** (one chord in all inversions, broken then block; or a progression from PROGS with voice leading,
   bass in the left hand, chord on every beat or held).
+- **Organ** (instrument "organ" ⛪): songs like piano; an organ sound in `piano/sound.js` (drawbar-style registers
+  16'–2', no decay: a note sounds as long as it's held); `keysSound(instrument)` gives a module the piano or organ.
+- **Shared modules**: a module can list `instruments` (piano scale and chords: piano + organ; ear training: guitar,
+  piano, organ, voice). The item stores its `instrument` (from the tab you add it on; the form asks on "Alles" when
+  you play more than one of them), `instrumentOf` reads it, and the module picks its sound. Old kinds live on as
+  `aliases` (gehoor-piano / gehoor-zang → ear training for piano / voice).
 - **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
   `voice/data.js`: voice types (bass … soprano, a comfortable range each), warm-up patterns, cents off a target.
   Modules: **inzingen** (a pattern sung from the bottom of your range up by a half step and back, the piano gives a

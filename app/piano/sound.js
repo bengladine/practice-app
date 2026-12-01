@@ -38,4 +38,33 @@ function piano(t, midi, vol, dur) {
 // a chord: all at once (spread 8 ms, like a real hand)
 function pianoChord(t, midis, vol, dur) { midis.forEach((m, i) => piano(t + i * .008, m, (vol || .3) / Math.sqrt(midis.length) * 1.4, dur)); }
 
-export { piano, pianoChord };
+// ---- organ: drawbar-style registers (16', 8', 4', 2 2/3', 2'), no decay: the note sounds as long as it's held ----
+// A soft attack and release (a pipe speaking), a slow tremulant-free sound. Low notes (the pedal, below C3) get
+// more of the 16'; high ones less, so the bass is round and the treble doesn't shriek.
+const STOPS = [[.5, .55], [1, 1], [2, .5], [3, .22], [4, .18]];
+function organ(t, midi, vol, dur) {
+  ensureAudio();
+  vol = (vol || .3) * .55;
+  dur = Math.max(.08, dur || .9);
+  const f0 = 440 * Math.pow(2, (midi - 69) / 12);
+  const out = audio.createGain(), fl = audio.createBiquadFilter();
+  fl.type = "lowpass"; fl.frequency.value = Math.min(9000, 2400 + f0 * 3);
+  out.gain.setValueAtTime(0, t);
+  out.gain.linearRampToValueAtTime(vol, t + .025);
+  out.gain.setValueAtTime(vol, t + dur);
+  out.gain.linearRampToValueAtTime(0, t + dur + .07);
+  fl.connect(out).connect(master);
+  for (const [n, a] of STOPS) {
+    const f = f0 * n;
+    if (f > 12000 || f < 25) continue;
+    const g = audio.createGain(), o = audio.createOscillator();
+    g.gain.value = a * (n === .5 ? (midi < 48 ? 1 : .35) : 1) * (midi > 72 && n > 2 ? .5 : 1);
+    o.type = "sine"; o.frequency.value = f; o.connect(g).connect(fl); o.start(t); o.stop(t + dur + .1);
+  }
+}
+function organChord(t, midis, vol, dur) { midis.forEach(m => organ(t, m, (vol || .3) / Math.sqrt(midis.length) * 1.3, dur)); }
+
+// the sound for a keyboard instrument: { note(t, midi, vol, dur), chord(t, midis, vol, dur) }
+const keysSound = ins => ins === "organ" ? { note: organ, chord: organChord } : { note: piano, chord: pianoChord };
+
+export { keysSound, organ, organChord, piano, pianoChord };

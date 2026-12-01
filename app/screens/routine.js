@@ -159,7 +159,7 @@ function routinesSection() {
     el("span", { class: "label", style: "margin:0" }, "Mijn routines"),
     el("button", { class: "small", onclick: () => routineForm() }, "+ Routine maken")));
   if (!list.length) wrap.append(el("p", { class: "empty" },
-    "Stel je eigen oefensessie samen: bv. " + ({ drums: "5 min rudimenten → 5 min een groove → 10 min meespelen met een liedje", piano: "5 min toonladders → 5 min akkoorden en omkeringen → 10 min een liedje",
+    "Stel je eigen oefensessie samen: bv. " + ({ drums: "5 min rudimenten → 5 min een groove → 10 min meespelen met een liedje", piano: "5 min toonladders → 5 min akkoorden en omkeringen → 10 min een liedje", organ: "5 min toonladders → 5 min akkoorden en omkeringen → 10 min een liedje",
       voice: "5 min inzingen → 5 min toon raken → 10 min een liedje" }[currentTab()] || "5 min toonladder → 5 min akkoorden wisselen → 10 min een liedje") + ". ▶ leidt je er stap voor stap door, met een timer."));
   list.forEach(r => wrap.append(el("div", { class: "rrow" },
     el("span", { class: "grow" },

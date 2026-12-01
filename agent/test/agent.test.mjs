@@ -213,18 +213,20 @@ test("validateItem: lezen; random bars are never all rests", async () => {
 });
 
 test("validateItem: gehoor", () => {
-  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "2", dir: "mix" })).item, { kind: "gehoor", what: "int", level: "2", dir: "mix" });
-  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "akk", level: 3, dir: "op" })).item, { kind: "gehoor", what: "akk", level: "3" });
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "2", dir: "mix" })).item, { kind: "gehoor", instrument: "guitar", what: "int", level: "2", dir: "mix" });
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", what: "akk", level: 3, dir: "op" })).item, { kind: "gehoor", instrument: "guitar", what: "akk", level: "3" });
   assert.ok(validateItem(JSON.stringify({ kind: "gehoor", what: "int", level: "5" })).error);
-  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor-zang", what: "akk", level: "1" })).item, { kind: "gehoor-zang", what: "akk", level: "1" });
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor-zang", what: "akk", level: "1" })).item, { kind: "gehoor", instrument: "voice", what: "akk", level: "1" });
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "gehoor", instrument: "organ", what: "int", level: "2", dir: "op" })).item.instrument, "organ");
+  assert.ok(validateItem(JSON.stringify({ kind: "gehoor", instrument: "drums", what: "akk", level: "1" })).error);
   assert.match(SYSTEM, /kind "gehoor"/);
 });
 
 test("validateItem: piano", () => {
-  const sc = { kind: "pianoladder", root: "Eb", type: "majeur", octaves: 2, hands: "beide", bpm: 80 };
+  const sc = { kind: "pianoladder", instrument: "organ", root: "Eb", type: "majeur", octaves: 2, hands: "beide", bpm: 80 };
   assert.deepEqual(validateItem(JSON.stringify(sc)).item, sc);
   assert.ok(validateItem(JSON.stringify(Object.assign({}, sc, { hands: "both" }))).error);
-  const pr = { kind: "pianoakkoorden", mode: "prog", root: "G", prog: "ii7 V7 Imaj7", style: "hou", beats: 4, bpm: 70 };
+  const pr = { kind: "pianoakkoorden", instrument: "piano", mode: "prog", root: "G", prog: "ii7 V7 Imaj7", style: "hou", beats: 4, bpm: 70 };
   assert.deepEqual(validateItem(JSON.stringify(pr)).item, pr);
   assert.ok(validateItem(JSON.stringify(Object.assign({}, pr, { prog: "I V vi" }))).error, "only listed progressions");
   assert.deepEqual(validateItem(JSON.stringify({ kind: "pianoakkoorden", mode: "omk", root: "D", qual: "m7", bpm: 60 })).item.qual, "m7");
