@@ -8,7 +8,8 @@
 // "Practised yet today?" if that day isn't ticked yet in gitaar/<uid>.days. lastSent on the doc prevents a second one.
 // Subscriptions that no longer exist (404/410) are removed.
 import fs from "node:fs";
-import admin from "firebase-admin";
+import { cert, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import webpush from "web-push";
 
 const DEFAULT_TZ = "Europe/Brussels";
@@ -23,8 +24,8 @@ if (!sa || !vapidPrivate || !vapidPublic) {
   console.log("Push not configured (FIREBASE_SERVICE_ACCOUNT / VAPID_PRIVATE secret missing). Nothing sent.");
   process.exit(0);
 }
-admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
-const db = admin.firestore();
+initializeApp({ credential: cert(JSON.parse(sa)) });
+const db = getFirestore();
 webpush.setVapidDetails("mailto:noreply@drumhof.com", vapidPublic, vapidPrivate);
 
 // local date (YYYY-MM-DD) and minutes since midnight in a time zone
