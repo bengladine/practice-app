@@ -16,6 +16,9 @@ self.addEventListener("fetch", e => {
     try {
       // own files: always ask the server if there is a newer version (fresh Request: a page load can't take options)
       const res = await fetch(own ? new Request(r.url, { cache: "no-cache", credentials: "same-origin" }) : r);
+      // The server forwarded us (e.g. practime.app/app → /app/): a page load may not be answered with a forwarded
+      // response (the browser shows ERR_FAILED), so pass the forward on to the browser instead
+      if (res.redirected) return r.mode === "navigate" ? Response.redirect(res.url, 302) : res;
       if (res.ok) cache.put(r, res.clone());
       return res;
     } catch (err) {
