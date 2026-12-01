@@ -252,6 +252,16 @@ test("validateItem: voice; warm-up start notes stay in the range", async () => {
   assert.match(SYSTEM, /kind "toonraken"/);
 });
 
+test("pedaal: validation; every line stays on the pedal board", async () => {
+  const it = { kind: "pedaal", pattern: "walk", root: "Bb", prog: "I vi IV V", pedalOn: false, bpm: 60 };
+  assert.deepEqual(validateItem(JSON.stringify(it)).item, it);
+  assert.deepEqual(validateItem(JSON.stringify({ kind: "pedaal", pattern: "steps", root: "G", bpm: 50 })).item, { kind: "pedaal", pattern: "steps", root: "G", bpm: 50 });
+  const { pedalLine, PATTERNS } = await import("../../app/piano/pedal-data.js");
+  for (const [p] of PATTERNS) for (const root of ["C", "F#", "Bb", "B"]) for (const prog of ["I V vi IV", "ii7 V7 Imaj7"])
+    pedalLine({ pattern: p, root, prog }).forEach(x => assert.ok(x.midi == null || (x.midi >= 36 && x.midi <= 62), p + " " + root + " " + x.midi));
+  assert.match(SYSTEM, /kind "pedaal"/);
+});
+
 test("status from GitHub: building → ready, never back", async () => {
   const db = fakeDb([{ uid: "u", id: "x", data: { status: "waiting", issue: 7, lang: "en" } }]);
   await setStatus(db, 7, "building", 1);
