@@ -3,6 +3,34 @@
 Everything Claude has proposed for the app (and Drumsheet), so nothing gets lost. Kept up to date: new ideas are added,
 done ones move to the bottom. Order within a section = rough priority.
 
+## Roadmap (Ben, 2026-12-01)
+
+1. **Finish the teacher part, move the drum students**: questions and audio recordings per exercise, notifications
+   for new homework and replies, PDFs with homework, sign-in with an e-mail link (for students without Google),
+   then copy the drum students from drumhof.com/huiswerk (like the guitar users) and send them their links.
+2. **More instruments + research** (before the library: more instruments = more people who can test). Research per
+   instrument what learners practise most and what existing apps miss; ask teachers of those instruments.
+   Candidates: bass (guitar modules with 4 strings, little work), ukulele, violin/strings, wind instruments.
+3. **Before going public**: e-mail-link sign-in, "delete my account and data", a privacy policy, automatic
+   Firestore backups, limits on costs (reads, Claude requests), smarter onboarding (pick instrument + level → a
+   starter routine instead of an empty screen). Then the Play Store (Trusted Web Activity, needs practime.app).
+4. **Exercise library** (see below), then paid courses for teachers.
+
+## Open: exercise library
+
+- Shared Practime items per instrument; **"Add to my practice"** copies one into your own list (later edits by the
+  author don't change your copy). A teacher can publish an exercise they gave as homework in one tap.
+- Organised by instrument, module, level (beginner → advanced) and tags (genre, technique).
+- Ratings that say something: "👍 helped me" and "too easy / just right / too hard", plus "practised by n people".
+- **Collections**: ordered sets ("30 days of rudiments", "Funk grooves level 1"); later something teachers can sell.
+- A share link per exercise or collection (practime.app/x/…): also how new users find the app.
+- Start filled: Ben's own drum material plus a basic set per instrument (an empty library feels dead).
+- Moderation: first only teachers (or with Ben's approval, like the ideas board) can publish, plus a report button.
+- Copyright: original exercises only. Transcriptions/tabs of existing songs need a publisher licence (Ultimate Guitar
+  and Songsterr have licence deals and pay royalties); short generic patterns are fine.
+- **Smart progress**: after ticking a tempo, suggest the next one (+5 bpm); best tempo over time as a small chart
+  (also for the teacher before a lesson).
+
 ## Open: app
 
 - **Sight-reading from your own sheet music**: (1) a PDF or photo as a sight-reading piece, with the 30-minute
@@ -38,9 +66,9 @@ done ones move to the bottom. Order within a section = rough priority.
 
 ## Open: decisions and business
 
-- **Final name** (placeholder "Perfecting Practice").
+- **Name**: Practime (practime.app, since 2026-12-01). The app's own texts still say "Perfecting Practice" (`core/brand.js`, manifest).
 - **Open to everyone** or invite-only (now invite-only); per-user and monthly limits on requests are in place.
-- **Teachers pay, players free**: a teacher → student link (assign items/routines, see progress).
+- **Teachers pay, players free**: the teacher → student link exists (first version); payment not yet.
 
 ## For Ben to do
 
@@ -49,6 +77,8 @@ done ones move to the bottom. Order within a section = rough priority.
 
 ## Done
 
+- Practice reminders (push, `push/`), practime.app (Pages from `app/`), guitar users moved from drumhof.com/gitaar
+  (`migrate/`), teachers and students first version (students, invite link, homework from items, progress).
 - Own Firebase project (practice-app-503d7), rules in `firestore.rules`.
 - Request flow: answers in the app, modules as GitHub issues built in a session; owner without per-user limit;
   stopgap exercise while a module waits; 10 Claude calls a month, 3 per user.
