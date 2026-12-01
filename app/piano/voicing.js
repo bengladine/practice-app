@@ -31,7 +31,7 @@ function progressionVoicings(d) {
     prev = rh;
     const bass = 36 + mod12(pc - 0);                                 // C2 … B2
     const inv = rh.findIndex(x => mod12(x) === pc) === 0 ? 0 : n - rh.findIndex(x => mod12(x) === pc);
-    return { name: names[pc] + QUAL[t.qual].sym, roman: t.roman, rh, lh: [bass], inv };
+    return { name: names[pc] + QUAL[t.qual].sym, roman: t.roman, rh, lh: [bass], inv, pc, qual: t.qual };
   });
 }
 

@@ -135,6 +135,11 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   piano, organ, voice). The item stores its `instrument` (from the tab you add it on; the form asks on "Alles" when
   you play more than one of them), `instrumentOf` reads it, and the module picks its sound. Old kinds live on as
   `aliases` (gehoor-piano / gehoor-zang → ear training for piano / voice).
+- **Improvise** (`modules/improvise.js`, kind "improviseren", piano + organ): a progression from PROGS loops (bass +
+  voice-led chords on 1 and 3, optional click); the keyboard shows what fits the chord that sounds now: its chord
+  tones (root red), the key's scale (major / natural minor / blues for blues progressions), or both (scale light,
+  chord tones strong), plus the next chord. **Lead sheet**: the chords module's third mode "lead": only the chord
+  symbols (the current one marked), the app gives the beat (and the bass), 👁 shows a voice-led voicing to compare.
 - **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
   `voice/data.js`: voice types (bass … soprano, a comfortable range each), warm-up patterns, cents off a target.
   Modules: **inzingen** (a pattern sung from the bottom of your range up by a half step and back, the piano gives a
