@@ -6,7 +6,23 @@ import { OPEN } from "./theory.js";
 // That is how a real string loses its high tones, so it sounds like a plucked guitar string, not a synth.
 // Everything goes through a limiter so six strings at once don't distort.
 let master = null;
+// iPhone/iPad: Web Audio follows the ring/silent switch unless the page says it plays media: the Audio Session API
+// (iOS 17+), and for older versions a silent <audio> loop that puts the page in the "playback" category.
+let unmuted = false;
+function unmute() {
+  if (unmuted) return;
+  unmuted = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!/iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return;
+  try {
+    const a = document.createElement("audio");
+    a.setAttribute("x-webkit-airplay", "deny"); a.preload = "auto"; a.loop = true; a.volume = 0.01;
+    a.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
+    a.play().catch(() => { unmuted = false; });
+  } catch (e) {}
+}
 function ensureAudio() {
+  unmute();
   setAudio(audio || new (window.AudioContext || window.webkitAudioContext)());
   audio.resume();
   if (!master) {

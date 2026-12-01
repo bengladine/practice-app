@@ -2,7 +2,8 @@ import { el } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { QUAL } from "../guitar/chords.js";
 import { NOTES_F, NOTES_S, pcOf } from "../guitar/theory.js";
-import { playSheet, sheet } from "../piano/abc.js";
+import { playSheet, sheet, sheetSwitches } from "../piano/abc.js";
+import { prefs, savePrefs } from "../core/dom.js";
 import { TUNES, readAbc, tuneAbc } from "../piano/sheet-data.js";
 import { keysSound } from "../piano/sound.js";
 import { field } from "../screens/forms.js";
@@ -11,7 +12,8 @@ import { sel } from "./index.js";
 // ================= module: begeleiding (piano / organ: accompany a melody) =================
 // A melody on the staff (public domain), with or without chord symbols. You play an accompaniment to it: the app
 // plays the melody (▶), you add the chords. Without symbols you find the chords yourself; 👁 shows a suggested
-// harmonisation, and "voorbeeld" lets the app play melody + accompaniment. Item fields: tune, chords (show / hide), example.
+// harmonisation. The app accompanies too unless you switch that off (prefs.accExample); 🔊 a click on every beat and 🔁
+// repeat (on by default here) are switches per device. Item fields: tune, chords (show / hide).
 const STYLES = "Begin met blokakkoorden op de eerste tel van elke maat. Dan: bas (grondtoon) op 1 en het akkoord op 2, 3 en 4 (bij een wals: op 2 en 3). Of gebroken: grondtoon, kwint, terts, kwint.";
 const defaults = s => ({ tune: TUNES.some(t => t[0] === s.tune) ? s.tune : TUNES[0][0], chords: s.chords !== false, example: !!s.example });
 const tuneOf = id => TUNES.find(t => t[0] === id);
@@ -38,17 +40,19 @@ const accompanyModule = {
     let show = d.chords, box = el("div");
     const draw = () => { box.textContent = ""; box.append(sheet(tuneAbc(tune, show))); reveal.textContent = show ? "🙈 Verberg de akkoorden" : "👁 Toon een harmonisatie"; };
     const reveal = el("button", { class: "small", onclick: () => { show = !show; draw(); } });
-    const ex = el("input", { type: "checkbox", checked: d.example });
+    // the example accompaniment: on unless you switched it off (per device): then you play the chords yourself
+    const ex = el("input", { type: "checkbox", checked: prefs.accExample !== false, onchange: () => { prefs.accExample = ex.checked; savePrefs(); } });
+    const sw = sheetSwitches("accLoop", true);
     draw();
     const cards = [el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, tune[1]), box,
-      el("div", { class: "row", style: "margin-top:8px" }, reveal), el("label", { class: "check", style: "margin:8px 0 0" }, ex, "Voorbeeld: de app begeleidt zelf"),
+      el("div", { class: "row", style: "margin-top:8px" }, reveal), el("label", { class: "check", style: "margin:8px 0 0" }, ex, "De app begeleidt mee (uit: jij speelt de akkoorden)"), sw.row,
       el("p", { class: "hint" }, d.chords ? "De app speelt de melodie (▶ hieronder), jij de akkoorden erbij. " + STYLES
         : "Zoek zelf de akkoorden: welke noten van de melodie vallen op de tel? Meestal passen I, IV en V (" + primaries(tune[4]) + "). Speel ze bij de melodie, en vergelijk daarna met 👁. " + STYLES))];
     const play = (t, btn) => {
       // the example: the chord symbols as a left hand (the chord on 1, held until the next one)
       const extra = !ex.checked ? [] : parsed.chords.map((c, i) => ({ t: c.t, d: (parsed.chords[i + 1] ? parsed.chords[i + 1].t : parsed.length) - c.t, midis: chordNotes(c.name) }));
       const sh = () => box.firstChild && box.firstChild.bar ? box.firstChild : null;
-      playSheet({ notes: parsed.notes, extra, bpm: t, beats, bars: parsed.bars, note, chord, onBar: n => sh() && sh().bar(n),
+      playSheet({ notes: parsed.notes, extra, bpm: t, beats, bars: parsed.bars, note, chord, tick: sw.tick(), loop: sw.loop(), onBar: n => sh() && sh().bar(n),
         onStop: () => { btn.classList.remove("on"); sh() && sh().bar(null); } });
       btn.classList.add("on");
     };

@@ -1,7 +1,7 @@
 import { el, mmss } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { secState, setSec } from "../core/state.js";
-import { playSheet, sheet } from "../piano/abc.js";
+import { playSheet, sheet, sheetSwitches } from "../piano/abc.js";
 import { KEYS, LEVELS, sightPiece } from "../piano/sheet-data.js";
 import { keysSound } from "../piano/sound.js";
 import { field } from "../screens/forms.js";
@@ -44,14 +44,16 @@ const sightReadingModule = {
     if (start) tick = setInterval(() => drawClock(true), 1000);
     draw(); drawClock();
     const fresh = () => { seed = 1 + Math.floor(Math.random() * 1e6); start = 0; clearInterval(tick); save(); draw(); drawClock(); };
+    const sw = sheetSwitches("sightLoop", false);
     const cards = [el("section", { class: "card" },
       el("p", { class: "label", style: "margin-top:0" }, LEVELS.find(l => l[0] === d.level)[1] + " · " + KEYS.find(k => k[0] === d.keysig)[1]),
       box,
       el("div", { class: "row", style: "align-items:center;gap:10px;margin-top:10px" }, clock, studyBtn, el("button", { class: "small", onclick: fresh }, "🎲 Nieuw stuk")),
+      sw.row,
       el("p", { class: "hint" }, "Bekijk eerst het hele stuk: de toonsoort, de maatsoort, waar het hoog of laag gaat. Studeer het in, alleen, binnen het halfuur. " +
         "Speel het dan in één keer door, ook als er iets misgaat, en luister daarna naar de versie van de app (▶ hieronder)."))];
     const play = (t, btn) => {
-      playSheet({ notes: piece.events, bpm: t, note, chord: () => {}, onBar: n => box.firstChild && box.firstChild.bar && box.firstChild.bar(n),
+      playSheet({ notes: piece.events, bpm: t, note, chord: () => {}, tick: sw.tick(), loop: sw.loop(), onBar: n => box.firstChild && box.firstChild.bar && box.firstChild.bar(n),
         onStop: () => { btn.classList.remove("on"); box.firstChild && box.firstChild.bar && box.firstChild.bar(null); } });
       btn.classList.add("on");
     };
