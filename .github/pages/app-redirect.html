@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Practime</title>
+<meta name="robots" content="noindex">
+<script>
+  // Old address …/app/… (from before practime.app): go to the same page at the root, keeping ?query and #hash.
+  // Also used as 404.html: anything under /app/ is sent to the root; any other unknown page to the app's start.
+  var p = location.pathname, i = p.indexOf("/app/");
+  location.replace(i >= 0 ? p.slice(0, i) + "/" + p.slice(i + 5) + location.search + location.hash : "/");
+</script>
+<a href="/">Open Practime</a>

@@ -5,6 +5,8 @@
 A practice app for any instrument that every user can shape into their own tool: ready-made modules, a builder to
 combine them, and a request flow where a Claude agent builds what's missing (after approval).
 
+- Live at **https://practime.app** (GitHub Pages via `.github/workflows/pages.yml`: the `app/` folder is the site root;
+  old `…github.io/practice-app/app/` links are forwarded).
 - `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Runs on its own
   from any folder (`index.html` at the root redirects to it). Still uses the drumhof Firebase project, so the same
   Google account sees the same songs. drumhof.com/gitaar is unchanged and stays the live version for now.

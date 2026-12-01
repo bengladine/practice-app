@@ -1,0 +1,41 @@
+# Publishes the app on https://practime.app (GitHub Pages, source "GitHub Actions").
+# The site root is the app/ folder, so the app lives at practime.app/ (not /app/).
+# Old links (…github.io/practice-app/app/…, which GitHub forwards to practime.app/app/…) are sent on to the same
+# place at the root by app-redirect/index.html.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build site
+        run: |
+          mkdir _site
+          cp -r app/. _site/
+          mkdir -p _site/app
+          cp .github/pages/app-redirect.html _site/app/index.html
+          cp .github/pages/app-redirect.html _site/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

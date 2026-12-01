@@ -13,7 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import webpush from "web-push";
 
 const DEFAULT_TZ = "Europe/Brussels";
-const DEFAULT_URL = "https://bengladine.github.io/practice-app/app/";
+const DEFAULT_URL = "https://practime.app/";
 const WINDOW_MIN = 180;
 
 const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
