@@ -1,0 +1,9 @@
+{
+  "name": "practice-app-migrate",
+  "private": true,
+  "type": "module",
+  "description": "One-time move of the guitar users from drumhof.com/gitaar (see README.md).",
+  "dependencies": {
+    "firebase-admin": "14.5.1"
+  }
+}
