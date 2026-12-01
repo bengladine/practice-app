@@ -145,6 +145,16 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   root–fifth per chord in half notes (root left, fifth right), octave leaps, a walking bass (root, third, fifth, a
   half step to the next root), or only the root on 1. For the chord patterns the manual plays the chords (organ
   sound) and, if `pedalOn`, the pedal too. To check with an organist: the footing (heel/toe, crossing) is kept simple.
+- **Sheet music** (piano + organ): `piano/abc.js` draws ABC with abcjs 6.4.4 (MIT, vendored in `lib/abcjs/`, loaded
+  only when needed; bars light up while it plays: `.bar(n)` via abcjs' `abcjs-mm<n>` classes) and plays notes with a
+  count-in; `piano/sheet-data.js` (browser-free) generates the pieces, holds the melodies and reads their ABC.
+  **notenlezen**: a note on the staff (treble, bass, both, with accidentals) → tap the key; time ladder.
+  **bladlezen**: an 8-bar piece at a level (1: five notes RH … 4: wider, eighths; left hand from level 2) in C, G, F,
+  D, Bb or A minor; the seed is saved (`sections.main.seed`), so it survives a reload; a 30-minute study clock
+  (`studyStart`), 🎲 new piece, ▶ the app's version. Field `keysig` (not `key`: a song field shown as a chip).
+  **begeleiding**: public-domain melodies (Twinkle, Ode to Joy, Frère Jacques, Jingle Bells, Amazing Grace) with or
+  without chord symbols; ▶ plays the melody (with "voorbeeld": plus a left-hand accompaniment from the symbols);
+  👁 shows the harmonisation; the tip names I, IV, V of the tune's key.
 - **Voice** (instrument "voice" 🎤): songs with notes per part (breathing, high notes) and the lyrics; no tab sites.
   `voice/data.js`: voice types (bass … soprano, a comfortable range each), warm-up patterns, cents off a target.
   Modules: **inzingen** (a pattern sung from the bottom of your range up by a half step and back, the piano gives a

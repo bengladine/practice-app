@@ -9,7 +9,7 @@ const isBlack = m => BLACK.includes(((m % 12) + 12) % 12);
 const NS = "http://www.w3.org/2000/svg";
 const s = (t, a, text) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (text != null) n.textContent = text; return n; };
 
-function keyboard(lo, hi, marks = {}, flats = false) {
+function keyboard(lo, hi, marks = {}, flats = false, onKey = null) {
   const W = 24, H = 110, BW = 15, BH = 68;
   const whites = []; for (let m = lo; m <= hi; m++) if (!isBlack(m)) whites.push(m);
   const svg = s("svg", { viewBox: "0 0 " + (whites.length * W + 2) + " " + (H + 2), class: "kb", role: "img" });
@@ -33,9 +33,16 @@ function keyboard(lo, hi, marks = {}, flats = false) {
     svg.append(r); keys[b] = r;
     label(b, x + BW / 2, BH - 7, mk, true);
   });
-  let lit = [];
+  if (onKey) Object.entries(keys).forEach(([m, r]) => { r.style.cursor = "pointer"; r.addEventListener("click", () => onKey(+m)); });
+  let lit = [], marked = [];
   return {
     svg,
+    // colour keys (cls "good" / "bad"), null clears
+    mark(ms, cls) {
+      marked.forEach(([m, c]) => keys[m] && keys[m].classList.remove(c));
+      marked = ms == null ? [] : [].concat(ms).map(m => [m, cls]);
+      marked.forEach(([m, c]) => keys[m] && keys[m].classList.add(c));
+    },
     light(ms) {
       lit.forEach(m => keys[m] && keys[m].classList.remove("lit"));
       lit = ms == null ? [] : [].concat(ms);

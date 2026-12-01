@@ -5,22 +5,11 @@ done ones move to the bottom. Order within a section = rough priority.
 
 ## Open: app
 
-- **Keys / organ** (feedback from an organist, 1 Dec 2026). One shared building block for most of these: **sheet music
-  on screen** (abcjs, the library Drumsheet already uses), which also gives piano sheet reading below.
-  - **Improvising over a looping progression**: the progression keeps playing (chords + bass, optionally a beat), and
-    the keyboard shows which notes fit the chord that's playing now (chord tones / the scale). Reuses the piano
-    chords and voice leading. Quickest to build.
-  - **Playing progressions yourself**: a lead sheet (only chord symbols, in a key and at a tempo), you voice them;
-    afterwards the app shows a good voicing to compare. Extends the existing piano chords module.
-  - **Sight-reading**: a short piece at your level (key, range, note values, one or two hands), generated, on a
-    staff; ‘learn it within half an hour’ with a timer, then play it and listen to the app's version.
-  - **Accompaniment**: a melody on a staff (public-domain tunes), you play an accompaniment to it: first with chord
-    symbols, later without (find the chords yourself), then compare with a suggested harmonisation.
-  - **Organ-specific**: pedal exercises (bass lines for the feet); maybe the piano instrument becomes "Toetsen"
-    (piano, organ, keyboard).
+- **Keys / organ, still open**: more melodies to accompany (and in other keys), sight-reading in 3/4 and with
+  accidentals, organ: changing manuals and registration, legato with finger substitution; check the pedal footing
+  with an organist.
 - **Piano: fingering** (finger numbers per scale, both hands): needs a correct table per key; better checked by a
   piano teacher than guessed.
-- **Piano: sheet music reading** (notes on the staff → key), like the note finder for guitar.
 - **Voice: range finder** (sing as low and as high as is comfortable; sets your voice type), sirens with a live pitch
   line, and singing intervals (hear one note, sing the third/fifth above).
 - **Ear training for drums**: rhythm dictation (hear a bar, pick or tap the rhythm).
@@ -62,5 +51,7 @@ done ones move to the bottom. Order within a section = rough priority.
 - Piano (keyboard, sound, scales, chords: inversions and voice leading) and voice (warm-ups, pitch matching with
   the microphone); ear training for piano and voice too; a list of all suggestions (this file).
 - Metronome options: speed training and gaps in the click.
+- Keys/organ: organ as an instrument, modules shared by instruments, improvising over a loop, lead sheets, pedal
+  exercises, sheet music (note reading, sight-reading with a 30-minute clock, accompanying melodies).
 - Ideas board in the app (votes, statuses, owner tools), fed by "Mis je iets?".
 - Drumsheet: drag sound fixed, play/stop messages, host bridge.
