@@ -377,3 +377,70 @@
   border-radius: 10px; background: #d93025; color: #fff; font: 700 12px/20px system-ui, sans-serif; text-align: center;
   letter-spacing: 0; text-transform: none; box-shadow: 0 0 0 2px var(--card, #fff); }
 .badge.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 1px; }
+
+/* ================= calmer look (2026-12-02) =================
+   Less rounded, thin borders instead of black outlines, quieter headings; and on a wide screen the list uses the
+   whole width: instruments on the left, today in the middle, adding things on the right (screens/list.js). */
+:root { --radius: 8px; --line-strong: #d6d0c4; }
+button, .btn { border: 1px solid var(--line-strong); border-radius: 6px; font-weight: 600; padding: 9px 14px; }
+.small { border-radius: 6px !important; }
+button.primary, .btn.primary { border-color: var(--accent); }
+button.on { background: var(--ink); border-color: var(--ink); }
+button.ghost { border-color: transparent; }
+.card, a.prow, details.song { box-shadow: none; border: 1px solid var(--line); }
+.label { text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); margin: 28px 0 10px; }
+.kicker { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; }
+.prow .t { font-weight: 700; font-size: 1.05rem; }
+.mark { border-width: 1px; border-color: var(--line-strong); font-weight: 600; }
+.seg { border-width: 1px; border-color: var(--line-strong); border-radius: 6px; }
+.day { border-width: 1px; border-radius: 6px; min-height: 46px; }
+.day.today { border-color: var(--ink); }
+.field input, .field textarea, .field select { border-width: 1px; border-radius: 6px; }
+.sheet { border-radius: var(--radius); }
+.celebrate, .note { border-radius: 6px; }
+.empty { color: var(--muted); }
+
+/* the list: header across the whole width, then three columns (left menu, middle, right panel) */
+main.home { max-width: 1320px; }
+.home-top h1 { font-size: 1.35rem; letter-spacing: -.01em; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.home-left:empty { display: none; }
+.instr-nav { display: flex; gap: 4px; margin: 0 0 14px; }
+.instr-nav button { border: 0; background: transparent; padding: 7px 12px; border-radius: 6px; font-weight: 600; color: var(--muted); }
+.instr-nav button.on { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.addlist { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.addlist > button { justify-content: flex-start; text-align: left; }
+.addlist .label { margin: 16px 0 2px; }
+.addlist .linkbtn { border: 0; background: transparent; padding: 6px 2px; font-weight: 500; color: var(--ink); }
+.addlist .linkbtn:hover { color: var(--accent); }
+.home-right .label:first-child { margin-top: 0; }
+/* a phone or a narrow window: one column; adding things sits behind the + button, so the right panel only
+   shows "Mis je iets?" at the bottom */
+@media (max-width: 1099px) {
+  .home-right > .label:first-child, .home-right > .addlist { display: none; }
+}
+@media (min-width: 1100px) {
+  main.home { padding: 28px 32px 64px; }
+  .home-grid { grid-template-columns: 170px minmax(0, 1fr) 260px; gap: 40px; align-items: start; }
+  .home-left, .home-right { position: sticky; top: 20px; }
+  .home-left:empty { display: block; }
+  .instr-nav { flex-direction: column; margin: 0; }
+  .instr-nav button { justify-content: flex-start; text-align: left; }
+  .home-mid > .card:first-child, .home-mid > section:first-child { margin-top: 0; }
+  /* the streak on one row: number left, the week right */
+  .streak-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center; }
+  .streak-card .streak { margin: 0; flex-direction: column; align-items: flex-start; gap: 0; }
+  .streak-card .streak-txt { font-size: .85rem; color: var(--muted); }
+  .streak-card > .row { grid-column: 1 / -1; margin-top: 4px; }
+  .home-right .row { justify-content: flex-start !important; }
+}
+.streak-card select { font: inherit; font-size: .85rem; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; color: var(--ink); }
+/* homework exercises: rows with a thin line, not a box inside a box */
+.hw-card a.prow { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; padding: 12px 2px; }
+.hw-card a.prow:last-child { padding-bottom: 2px; }
+main.home { max-width: 1600px; }
+@media (min-width: 1100px) {
+  .home-grid { grid-template-columns: 180px minmax(0, 1fr) 280px; gap: 56px; }
+  .home-top .add-btn { display: none; }   /* the right column is the "Toevoegen" */
+}
+a.badge { text-decoration: none; }

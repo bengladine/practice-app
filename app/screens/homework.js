@@ -17,7 +17,7 @@ function exerciseRow(entry, hw, i) {
   const m = moduleOf(it.kind);
   return el("a", { class: "prow", href: hwHref(entry.id, hw.id, i) },
     el("span", { class: "grow" },
-      el("div", { class: "kicker" }, (m ? m.icon + " " : "📝 ") + (m ? kicker(it) : it.type || "Oefening")),
+      el("div", { class: "kicker" }, m ? kicker(it) : it.type || "Oefening"),
       el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title + (st.done ? " ✓" : "")),
         unread(entry, "student", hw.id, i).length ? el("span", { class: "chip msg-new", style: "margin-left:6px" }, "💬 nieuw antwoord") : null),
       it.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + it.goal) : null,
@@ -38,7 +38,7 @@ function homeworkSection() {
   mine.forEach(entry => {
     const [cur, ...older] = entry.homework;
     const n = unread(entry, "student").length;
-    wrap.append(el("p", { class: "label" }, "📚 Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
+    wrap.append(el("p", { class: "label" }, "Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
     if (!cur) return wrap.append(el("p", { class: "empty" }, "Nog geen huiswerk. Na je volgende les staat het hier."));
     wrap.append(homeworkCard(entry, cur));

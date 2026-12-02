@@ -36,8 +36,8 @@ function requestsSection() {
     wrap.textContent = "";
     put(wrap, el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
       el("span", { class: "label", style: "margin:0" }, "Mis je iets?"),
-      el("span", { class: "row", style: "margin:0;gap:6px" }, el("a", { class: "btn small", href: "#/ideeen" }, "💡 Ideeënbord"),
-        el("button", { class: "small", onclick: () => requestForm() }, "✨ Vraag het"))));
+      el("span", { class: "row", style: "margin:0;gap:6px" }, el("a", { class: "btn small", href: "#/ideeen" }, "Ideeënbord"),
+        el("button", { class: "small", onclick: () => requestForm() }, "Vraag het"))));
     if (!list.length) {
       wrap.append(el("p", { class: "empty" }, "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring."));
       return;

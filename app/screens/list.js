@@ -1,7 +1,7 @@
-import { APP_ICON, APP_NAME } from "../core/brand.js";
+import { APP_NAME } from "../core/brand.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
-import { INSTRUMENTS, currentTab, instrumentOf, instrumentTabs, instrumentsCard, myInstruments, settingsForm, shows, showsInstrument } from "../core/instruments.js";
+import { INSTRUMENTS, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
 import { kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
@@ -10,7 +10,7 @@ import { partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
-import { songForm } from "./forms.js";
+import { overlay, songForm } from "./forms.js";
 import { requestsSection } from "./requests.js";
 import { routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
@@ -71,9 +71,9 @@ function streakCard() {
         try { await store.saveMeta({ days: meta.days }); } catch (e) { toast("Opslaan mislukt"); }
       } }, nm, el("b", null, on ? "✓" : String(day.getDate()))));
   });
-  return el("section", { class: "card" },
+  return el("section", { class: "card streak-card" },
     el("div", { class: "streak" }, el("span", { class: "streak-num" }, "🔥 " + n),
-      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")), week, reminderRow());
+      el("span", { class: "streak-txt" }, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")), week, reminderRow());
 }
 
 function itemRow(s) {
@@ -97,32 +97,60 @@ function itemRow(s) {
   return d;
 }
 
+// strip a leading emoji from a label ("🥁 Groove (drums)" → "Groove (drums)"): the list stays calm
+const plain = t => String(t).replace(/^[^\p{L}\d(]+\s*/u, "");
+
+// What you can add: your own song/exercise, every module of the instruments on screen, the song library.
+// The right column on a wide screen; behind "+ Toevoegen" on a phone (addMenu).
+function addList(done) {
+  const tab = currentTab(), go = f => () => { if (done) done(); f(); };
+  const mods = MODULES.filter(m => instrumentsOf(m).some(showsInstrument));
+  return el("div", { class: "addlist" },
+    el("button", { onclick: go(() => songForm(null)) }, "+ Liedje of eigen oefening"),
+    showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "Liedjes kiezen uit de bibliotheek") : null,
+    el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules),
+    mods.map(m => el("button", { class: "linkbtn", onclick: go(() => drillForm(m.kind, null, tab)) }, plain(m.addLabel))));
+}
+function addMenu() {
+  const ov = overlay("Toevoegen", addList(() => ov.remove()), el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+}
+// instruments as a menu: a column on the left on a wide screen, a row of tabs on a phone (CSS)
+function instrumentNav() {
+  const mine = myInstruments();
+  if (mine.length < 2) return null;
+  const tab = currentTab();
+  return el("nav", { class: "instr-nav" },
+    mine.map(k => el("button", { type: "button", class: tab === k ? "on" : "", onclick: () => setTab(k) }, INSTRUMENTS[k].name)),
+    el("button", { type: "button", class: tab === "all" ? "on" : "", onclick: () => setTab("all") }, "Alles"));
+}
+
 function listScreen() {
-  app.className = "";
-  put(app, el("div", { class: "top" },
-    el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
+  app.className = "home";
+  app.append(el("header", { class: "top home-top" },
+    el("h1", { class: "grow app-name" }, APP_NAME),
     installButton(),
-    isOwner() && !needsRules ? el("button", { class: "small", title: "Delen", onclick: shareScreen }, "👥") : null,
-    teacherOk ? el("a", { class: "btn small badge-host", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫",
+    teacherOk ? el("a", { class: "btn small badge-host", title: "Leerlingen", href: "#/leraar" }, "Leerlingen",
       teacherUnread() ? el("span", { class: "badge", "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
-    el("button", { class: "small", title: "Instellingen", onclick: settingsForm }, "⚙︎"),
+    // sharing the app (owner only) is in the settings
+    el("button", { class: "small", title: "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, "⚙︎"),
     accountButton(),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
-    el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: () => songForm(null) }, el("span", { class: "add-plus" }, "+"), el("span", { class: "add-txt" }, " Toevoegen"))));
-  if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
-  if (needsRules && isOwner()) app.append(rulesCard());
-  put(app, instrumentsCard(), instrumentTabs());
-  app.append(streakCard());
-  put(app, homeworkSection());
-  app.append(routinesSection());
+    el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, el("span", { class: "add-plus" }, "+"), el("span", { class: "add-txt" }, " Toevoegen"))));
+  const left = el("aside", { class: "home-left" }), mid = el("div", { class: "home-mid" }), right = el("aside", { class: "home-right" });
+  app.append(el("div", { class: "home-grid" }, left, mid, right));
+  put(left, instrumentNav());
+
+  if (DEMO) mid.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
+  if (needsRules && isOwner()) mid.append(rulesCard());
+  put(mid, instrumentsCard(), streakCard(), homeworkSection());
 
   const pins = pinnedParts().filter(([s]) => shows(s));
-  app.append(el("p", { class: "label" }, "Nu oefenen" + (pins.length ? " · " + pins.length : "")));
-  if (!pins.length) app.append(el("p", { class: "empty" },
-    songs.length ? "Open een liedje of oefening hieronder en tik op 📌 Vastzetten bij wat je wil leren." : "Voeg een liedje of oefening toe met + Toevoegen."));
+  mid.append(el("p", { class: "label" }, "Nu oefenen" + (pins.length ? " · " + pins.length : "")));
+  if (!pins.length) mid.append(el("p", { class: "empty" },
+    songs.length ? "Open een liedje of oefening hieronder en tik op Vastzetten bij wat je wil leren." : "Voeg een liedje of oefening toe met + Toevoegen."));
   pins.forEach(([s, sec]) => {
     const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
-    app.append(el("a", { class: "prow", href: practiceHref(s, sec) },
+    mid.append(el("a", { class: "prow", href: practiceHref(s, sec) },
       el("span", { class: "grow" },
         el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
         el("div", { class: "t", "data-notr": !isDrill(s) }, sec.title),
@@ -130,30 +158,25 @@ function listScreen() {
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
       el("span", { class: "go" }, "›")));
   });
+  mid.append(routinesSection());
 
   const mine = songs.filter(shows);
   const songsL = mine.filter(s => !s.kind || s.kind === "liedje"), exL = mine.filter(s => s.kind === "oefening");
-  const drills = mine.filter(isDrill);
-  const tab = currentTab();
-  app.append(el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules));
-  app.append(el("div", { class: "row module-btns", style: "margin:0 0 10px" },
-    MODULES.filter(m => instrumentsOf(m).some(showsInstrument)).map(m => el("button", { onclick: () => drillForm(m.kind, null, tab) }, m.addLabel))));
   // pinned ones are already under "Nu oefenen"; here only the others (paused or learned), to pick up again
-  const resting = drills.filter(s => !secState(s, "main").pin);
+  const resting = mine.filter(isDrill).filter(s => !secState(s, "main").pin);
   if (resting.length) {
     const box = el("details", { class: "resting", open: openSongs.has("_resting") },
       el("summary", null, "Eerder geoefend · " + resting.length));
     box.addEventListener("toggle", () => { if (box.open) openSongs.add("_resting"); else openSongs.delete("_resting"); });
     resting.forEach(s => box.append(itemRow(s)));
-    app.append(box);
+    mid.append(box);
   }
-  app.append(el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
-    el("span", { class: "label", style: "margin:0" }, "Liedjes"),
-    showsInstrument("guitar") ? el("button", { class: "small", onclick: () => pdLibrary() }, "💡 Liedjes kiezen") : null));
-  if (!songsL.length) app.append(el("p", { class: "empty" }, "Nog geen liedjes. Voeg er een toe met + Toevoegen" + (showsInstrument("guitar") ? ", of kies er een met 💡 Liedjes kiezen." : ".")));
-  songsL.forEach(s => app.append(itemRow(s)));
-  if (exL.length) { app.append(el("p", { class: "label" }, "Oefeningen")); exL.forEach(s => app.append(itemRow(s))); }
-  app.append(requestsSection());
+  mid.append(el("p", { class: "label" }, "Liedjes"));
+  if (!songsL.length) mid.append(el("p", { class: "empty" }, "Nog geen liedjes. Voeg er een toe met + Toevoegen."));
+  songsL.forEach(s => mid.append(itemRow(s)));
+  if (exL.length) { mid.append(el("p", { class: "label" }, "Oefeningen")); exL.forEach(s => mid.append(itemRow(s))); }
+
+  right.append(el("p", { class: "label", style: "margin-top:0" }, "Toevoegen"), addList(), requestsSection());
 }
 
 export { itemRow, listScreen, songView, streakCard };

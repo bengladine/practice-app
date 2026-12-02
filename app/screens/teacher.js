@@ -54,7 +54,7 @@ function studentForm(e) {
       if (e) await updateStudent(e.id, { name: n, lang: lng.value });
       else await addStudent(n, lng.value);
       ov.remove(); refresh();
-      if (!e) toast("Toegevoegd. Stuur " + n + " de link (🔗) en laat hem/haar één keer inloggen.", 4500);
+      if (!e) toast("Toegevoegd. Stuur " + n + " de link (knop Link) en laat hem/haar één keer inloggen.", 4500);
     } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
@@ -210,20 +210,20 @@ function studentCard(e) {
       el("a", { class: "grow", href: "#/leraar/" + encodeURIComponent(e.id), style: "color:inherit;text-decoration:none" },
         el("div", { style: "font-weight:700", "data-notr": "" }, e.name),
         el("div", { class: "hint", style: "margin:0" }, e.student
-          ? ["🔥 " + streakOf(days) + " · ", hw ? el("span", { "data-notr": "" }, "‘" + hw.title + "’") : "nog geen huiswerk", hw ? " · " + goalsLine(e, hw) : null]
+          ? ["🔥 " + streakOf(days) + " · ", hw ? el("span", { "data-notr": "" }, "‘" + hw.title + "’") : "nog geen huiswerk", hw ? " · " : null, hw ? el("span", null, goalsLine(e, hw)) : null]
           : "Nog niet ingelogd · stuur de link")),
-      unread(e, "teacher").length ? el("a", { class: "chip msg-new", href: "#/leraar/" + encodeURIComponent(e.id) }, "💬 " + unread(e, "teacher").length) : null,
-      el("button", { class: "small", title: "Link sturen", onclick: () => copyLink(e) }, "🔗"),
+      unread(e, "teacher").length ? el("a", { class: "badge inline", style: "margin:0 4px", title: "Nieuwe berichten", href: "#/leraar/" + encodeURIComponent(e.id) }, String(unread(e, "teacher").length)) : null,
+      el("button", { class: "small", title: "Link sturen", onclick: () => copyLink(e) }, "Link"),
       el("button", { class: "small primary", style: "white-space:nowrap", onclick: () => homeworkForm(e) }, "+ Huiswerk")),
     e.student ? dayDots(days) : null);
 }
 function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
-  put(app, header("👩‍🏫 Leerlingen"),
+  put(app, header("Leerlingen"),
     el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling")));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
-  if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
+  if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (knop Link). Na één keer inloggen ziet je leerling het huiswerk in de app."));
   students.forEach(e => app.append(studentCard(e)));
 }
 function studentScreen(sid) {
@@ -237,8 +237,8 @@ function studentScreen(sid) {
       e.student ? dayDots(days, 28) : null,
       el("div", { class: "row" },
         el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
-        el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
-        el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"))));
+        el("button", { onclick: () => copyLink(e) }, "Link"),
+        el("button", { onclick: () => studentForm(e) }, "Leerling bewerken"))));
   if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
   e.homework.forEach(hw => app.append(el("section", { class: "card" },
     el("div", { class: "row", style: "margin:0;align-items:center" },

@@ -30,8 +30,8 @@ const EN = {
   "🔥 {#} dag op rij · {#} geoefend deze maand": "🔥 {#}-day streak · {#} practised this month",
   "🔥 {#} dagen op rij · {#} geoefend deze maand": "🔥 {#}-day streak · {#} practised this month",
   "Dit is voor leraren.": "This is for teachers.",
-  "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app.":
-    "No students yet. Add one and send the link (🔗). After signing in once, your student sees the homework in the app.",
+  "Nog geen leerlingen. Voeg er een toe, en stuur de link (knop Link). Na één keer inloggen ziet je leerling het huiswerk in de app.":
+    "No students yet. Add one and send the link (Link button). After signing in once, your student sees the homework in the app.",
   "Deze leerling bestaat niet meer.": "This student no longer exists.",
   "Nieuwe leerling": "New student", "Voornaam": "First name", "Taal van de app": "App language",
   "Alleen als voorstel; de leerling kan het zelf wijzigen.": "Only a suggestion; the student can change it.", "Toevoegen": "Add",
@@ -49,6 +49,12 @@ const EN = {
   "De stappen van de tempo-trap. Leeg: de standaard van deze oefening.": "The steps of the tempo ladder. Empty: this exercise's default.",
   "Video": "Video", "YouTube-link (optioneel)": "YouTube link (optional)",
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
+  // ---- calmer list (screens/list.js, 2026-12-02) ----
+  "{#} nieuwe berichten": "{#} new messages", "Huiswerk van": "Homework from", "+ Liedje of eigen oefening": "+ Song or your own exercise",
+  "Liedjes kiezen uit de bibliotheek": "Pick songs from the library", "Groove (drums)": "Groove (drums)", "Toonladder oefenen": "Practise a scale",
+  "Vraag het": "Ask", "Link": "Link", "Leerling bewerken": "Edit student", "Nieuwe berichten": "New messages", "Wie mag de app gebruiken": "Who may use the app", "Delen…": "Share…",
+  "Open een liedje of oefening hieronder en tik op Vastzetten bij wat je wil leren.": "Open a song or exercise below and tap Pin on what you want to learn.",
+  "Nog geen liedjes. Voeg er een toe met + Toevoegen.": "No songs yet. Add one with + Add.",
   "💬 Vraag of opmerking voor je leraar": "💬 Question or note for your teacher", "💬 Gesprek": "💬 Conversation", "Gesprek": "Conversation",
   "Jij": "You", "nieuw": "new", "💬 nieuw antwoord": "💬 new reply", "Opgelost · {#} bericht": "Solved · {#} message",
   "Opgelost · {#} berichten": "Solved · {#} messages", "💬 Vraag stellen": "💬 Ask a question", "↩︎ Antwoorden": "↩︎ Reply",
@@ -603,7 +609,7 @@ const EN_RULES = [
   [/^Stuur deze link naar (.+)\. Na één keer openen en inloggen staat het huiswerk in de app\.$/, m => "Send this link to " + m[1] + ". After opening it and signing in once, the homework is in their app."],
   [/^Staat bij (.+) ✓$/, m => "Sent to " + m[1] + " ✓"],
   [/^Welkom! Je bent verbonden met (.+)\. Je huiswerk staat bovenaan\.$/, m => "Welcome! You're connected with " + m[1] + ". Your homework is at the top."],
-  [/^Toegevoegd\. Stuur (.+) de link \(🔗\) en laat hem\/haar één keer inloggen\.$/, m => "Added. Send " + m[1] + " the link (🔗) and have them sign in once."],
+  [/^Toegevoegd\. Stuur (.+) de link \(knop Link\) en laat hem\/haar één keer inloggen\.$/, m => "Added. Send " + m[1] + " the link (Link button) and have them sign in once."],
   [/^Link gekopieerd: plak hem in een bericht aan (.+)$/, m => "Link copied: paste it in a message to " + m[1]],
   // polyrhythm: voice names inside a sentence
   [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " against " + tr(m[2])],
