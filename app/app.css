@@ -400,3 +400,14 @@ details.hw-old > summary { font-weight: 700; }
 .pday.today { box-shadow: 0 0 0 2px var(--ink); }
 .chip.ok { background: #dcefe3; color: #1f6e40; font-weight: 700; }
 .st-card .row { margin-top: 10px; }
+/* bookkeeping (screens/teacher.js) */
+.chip.owe { background: #fde3e0; color: #b3261e; font-weight: 700; }
+.owe-txt { color: #b3261e; font-weight: 700; }
+.money-box { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.money-box .check { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+.ledger { margin-top: 8px; }
+.ledger-row { display: flex; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .95rem; }
+.money-card summary { cursor: pointer; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.stat { display: flex; flex-direction: column; }
+.stat b { font-size: 1.2rem; }

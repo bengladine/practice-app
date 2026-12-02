@@ -88,6 +88,13 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["solved"]) && request.resource.data.solved == true;
         allow delete: if teaches(sid) || (studies(sid) && resource.data.from == "student");
       }
+      // bookkeeping (core/ledger.js): rate and lessons/payments, only the teacher (the student never reads it)
+      match /teacher/{doc} {
+        allow read, write: if teaches(sid);
+      }
+      match /ledger/{id} {
+        allow read, write: if teaches(sid);
+      }
       // PDFs and photos with homework (core/homework.js putHwFile): the teacher adds them, both read them
       match /files/{fid} {
         allow read: if teaches(sid) || studies(sid);

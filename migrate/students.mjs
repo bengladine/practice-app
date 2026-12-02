@@ -16,6 +16,7 @@
 //   progress/<code> {days, tempos: {"<hid>/<i>": [60, 80, "done"]}}  →  progress/days + progress/<hid> sections
 //   progress/<code>/messages/<id> {from, text, ex: "<hid>/<i>", exTitle, at (ISO), clip, dur, solved}  →  messages/<id>
 //   progress/<code>/clips/<id>  →  clips/<id> (same id)
+//   private/<code> {price, duration, opening} + private/<code>/lessen/<id>  →  teacher/info + ledger/<id> (teacher only)
 // Old messages count as read on both sides (no wall of red badges).
 import crypto from "node:crypto";
 import { cert, initializeApp } from "firebase-admin/app";
@@ -161,10 +162,23 @@ for (const code of CODES) {
   }
   if (Object.keys(seen).length && write) await newDb.doc(`students/${sid}/progress/seen`).set(seen, { merge: true });
 
+  // bookkeeping (only the teacher reads it in Practime too): rate + opening balance, lessons and payments
+  const priv = (await oldDb.doc(`private/${code}`).get()).data();
+  if (priv) {
+    const info = { price: priv.price ?? null, duration: priv.duration || 60, opening: priv.opening || 0 };
+    await setIfNew(newDb.doc(`students/${sid}/teacher/info`), info, stats, "rate");
+  }
+  for (const l of (await oldDb.collection(`private/${code}/lessen`).get()).docs) {
+    const v = l.data(), entry = { date: v.date || "", duration: v.duration ?? null, price: v.price || 0, paid: v.paid || 0,
+      method: v.method || null, note: v.note || "", updated: ms(v.updated) || now };
+    if (v.hw) entry.hw = v.hw;
+    await setIfNew(newDb.doc(`students/${sid}/ledger/${l.id}`), entry, stats, "ledger");
+  }
+
   const n = k => (stats[k] || 0) + (stats[k + "Kept"] ? ` (+${stats[k + "Kept"]} already there)` : "");
   console.log(`- ${name} (${code}): entry ${stats.entry}; homework ${n("homework")} with ${stats.exercises || 0} exercises ` +
     `(${stats.grooves || 0} grooves, ${stats.pdfs || 0} with a PDF); ${stats.dayCount} practice days; ticks on ${n("ticks")} homework; ` +
-    `messages ${n("messages")}; recordings ${n("recordings")}`);
+    `messages ${n("messages")}; recordings ${n("recordings")}; bookkeeping: rate ${stats.rate ? "yes" : stats.rateKept ? "already there" : "none"}, ${n("ledger")} lessons/payments`);
   warn.forEach(w => console.log("    note: " + w));
   console.log("");
 }

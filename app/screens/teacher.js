@@ -8,6 +8,7 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
+import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney, eur, loadMoney, num, saveEntry, saveRate, totals } from "../core/ledger.js";
 
 // ================= homework: the teacher's side =================
 // #/leraar = your students (streak, last 14 days, newest homework, invite link), #/leraar/<sid> = one student's homework
@@ -18,7 +19,7 @@ let students = null, loading = false;
 window.addEventListener("pa-refresh", () => { if (students && /^#\/leraar/.test(location.hash)) refresh(); });
 async function refresh() {
   loading = true;
-  try { students = await loadTeaching(); }
+  try { students = await loadTeaching(); await Promise.all(students.map(loadMoney)); }
   catch (e) { toast("Laden mislukt: " + (e.code || e.message), 5000); students = students || []; }
   loading = false;
   if (/^#\/leraar/.test(location.hash)) route();
@@ -52,29 +53,149 @@ function studentForm(e) {
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.icon + " " + v.name)));
   ins.value = (e && e.instrument) || (myInstruments().includes("drums") ? "drums" : myInstruments()[0]);
+  // the rate (only for you): price per lesson, length, opening balance from before
+  const pv = (e && e.money) || {};
+  const price = el("input", { inputmode: "decimal", value: pv.price ?? "", placeholder: "bv. 35" });
+  const dur = durationSelect(pv.duration || 60);
+  const opening = el("input", { inputmode: "decimal", value: pv.opening ?? "", placeholder: "0" });
   const save = async () => {
     const n = name.value.trim();
     if (!n) return toast("Vul een naam in");
     try {
+      const sid = e ? e.id : await addStudent(n, lng.value, ins.value);
       if (e) await updateStudent(e.id, { name: n, lang: lng.value, instrument: ins.value });
-      else await addStudent(n, lng.value, ins.value);
+      if (!e || e.money) await saveRate(e || { id: sid }, { price: price.value.trim() === "" ? null : num(price.value), duration: +dur.value, opening: num(opening.value) })
+        .catch(err => toast("Tarief niet bewaard: publiceer de nieuwe database-regels (" + (err.code || err.message) + ")", 6000));
       ov.remove(); refresh();
       if (!e) toast("Toegevoegd. Stuur " + n + " de link (🔗) en laat hem/haar één keer inloggen.", 4500);
     } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
     if (!confirm(e.name + " en al het huiswerk en de vinkjes verwijderen? Dit kan je niet ongedaan maken.")) return;
-    try { await deleteStudent(e); ov.remove(); location.hash = "#/leraar"; refresh(); }
+    try { await deleteMoney(e).catch(() => {}); await deleteStudent(e); ov.remove(); location.hash = "#/leraar"; refresh(); }
     catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
   const ov = overlay(e ? "Leerling: " + e.name : "Nieuwe leerling",
     field("Naam", name), field("Instrument", ins, "Het huiswerk staat bij dat instrument in de app van je leerling."),
     field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
+    el("p", { class: "label" }, "Tarief · alleen voor jou"),
+    el("div", { class: "grid2" }, field("Prijs per les (€)", price), field("Duur", dur)),
+    field("Startsaldo (€)", opening, "Van vroeger: + = tegoed (vooraf betaald), − = moet nog betalen."),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
       e ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
   name.focus();
+}
+
+// ---- bookkeeping (core/ledger.js): only for you ----
+function durationSelect(value) {
+  const opts = DURATIONS.includes(+value) ? DURATIONS : DURATIONS.concat(+value).sort((a, b) => a - b);
+  const sel = el("select", null, opts.map(m => el("option", { value: m }, m + " min")));
+  sel.value = String(value || 60);
+  return sel;
+}
+const balanceChip = e => {
+  if (!e.money) return null;
+  const b = balance(e);
+  return Math.abs(b) < 0.005 ? el("span", { class: "chip" }, "Saldo €0")
+    : b > 0 ? el("span", { class: "chip ok" }, "Tegoed " + eur(b)) : el("span", { class: "chip owe" }, "Te betalen " + eur(-b));
+};
+// a lesson and/or a payment. mode "hw": one checkbox for the whole block (in the homework form);
+// mode "entry": the checkbox says whether there was a lesson, the payment always shows
+function lessonFields(e, entry, lessonOn, mode) {
+  const pv = e.money || {};
+  const had = entry ? num(entry.price) > 0 || !!entry.duration : lessonOn;
+  const on = el("input", { type: "checkbox" }); on.checked = mode === "hw" ? lessonOn : had;
+  const dur = durationSelect((entry && entry.duration) || pv.duration || 60);
+  const price = el("input", { inputmode: "decimal", value: entry && num(entry.price) ? entry.price : (pv.price ?? ""), placeholder: "€" });
+  const paid = el("input", { inputmode: "decimal", value: entry && num(entry.paid) ? entry.paid : "", placeholder: "0" });
+  const method = el("select", null, METHODS.map(m => el("option", { value: m }, m)));
+  method.value = (entry && entry.method) || "Cash";
+  const before = balance(e) + (entry ? num(entry.price) - num(entry.paid) : 0);
+  const hint = el("p", { class: "hint", style: "margin:6px 0 0" });
+  const lessonRow = el("div", { class: "grid2" }, field("Duur", dur), field("Lesprijs (€)", price));
+  const full = el("button", { type: "button", class: "small ghost", onclick: () => { paid.value = price.value; sync(); } }, "= lesprijs");
+  const payRow = el("div", { class: "grid2" }, field("Betaald (€)", el("div", null, paid, full)), field("Hoe", method));
+  const inner = el("div", null, mode === "hw" ? lessonRow : null, payRow, hint);
+  const sync = () => {
+    if (mode === "hw") inner.style.display = on.checked ? "" : "none"; else lessonRow.style.display = on.checked ? "" : "none";
+    hint.textContent = "Saldo nu " + balanceText(before) + " → daarna " + balanceText(before + num(paid.value) - (mode === "entry" && !on.checked ? 0 : num(price.value)));
+  };
+  [on, price, paid].forEach(x => x.addEventListener("input", sync)); on.addEventListener("change", sync);
+  sync();
+  const box = el("div", { class: "money-box" },
+    el("label", { class: "check" }, on, mode === "hw" ? " Les loggen in de boekhouding" : " Er was een les"),
+    mode === "entry" ? lessonRow : null, inner);
+  return { box, on, values: () => {
+    const lesson = mode === "hw" || on.checked;
+    return { duration: lesson ? +dur.value : null, price: lesson ? num(price.value) : 0, paid: num(paid.value), method: num(paid.value) ? method.value : null };
+  } };
+}
+// "+ Les" / "+ Betaling" or editing a line
+function entryForm(e, existing, kind) {
+  const isLesson = existing ? num(existing.price) > 0 || !!existing.duration : kind === "les";
+  const date = el("input", { type: "date", value: existing ? existing.date : todayKey });
+  const f = lessonFields(e, existing, isLesson, "entry");
+  const note = el("input", { value: existing ? existing.note || "" : "", placeholder: isLesson ? "bv. inhaalles" : "bv. 4 lessen vooraf" });
+  const save = async () => {
+    const v = f.values();
+    if (!v.price && !v.paid) return toast("Vul een lesprijs of een betaald bedrag in");
+    const data = Object.assign(v, { date: date.value || todayKey, note: note.value.trim() });
+    if (existing && existing.hw) data.hw = existing.hw;
+    try { await saveEntry(e, existing && existing.id, data); ov.remove(); toast("Opgeslagen ✓"); refresh(); }
+    catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
+  };
+  const del = async () => {
+    if (!confirm("Deze regel van " + dateLabel(existing.date) + " verwijderen?")) return;
+    try { await deleteEntry(e, existing.id); ov.remove(); refresh(); } catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
+  };
+  const ov = overlay((existing ? "Wijzigen" : kind === "betaling" ? "Betaling" : "Les") + " · " + e.name,
+    field("Datum", date), f.box, field("Notitie", note),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, existing ? "Opslaan" : "Toevoegen"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren"),
+      existing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+}
+// a student's lessons and payments with the balance after each line (newest first, 6 unless you ask for all)
+const showAll = new Set();
+function ledgerSection(e) {
+  if (!e.money) return el("p", { class: "hint" }, "Boekhouding: publiceer de nieuwe database-regels om ze hier te zien.");
+  let run = num(e.money.opening);
+  const after = new Map();
+  e.ledger.slice().reverse().forEach(x => { run += num(x.paid) - num(x.price); after.set(x.id, run); });
+  const shown = showAll.has(e.id) ? e.ledger : e.ledger.slice(0, 6);
+  const rate = e.money.price ? eur(num(e.money.price)) + " / " + (e.money.duration || 60) + " min" : "nog geen tarief";
+  return el("section", { class: "card" },
+    el("div", { class: "row", style: "margin:0;justify-content:space-between" },
+      el("span", null, el("b", null, "Lessen & betalingen"), el("span", { class: "hint" }, " · " + rate)), balanceChip(e)),
+    el("div", { class: "row" }, el("button", { class: "small", onclick: () => entryForm(e, null, "les") }, "+ Les"),
+      el("button", { class: "small", onclick: () => entryForm(e, null, "betaling") }, "+ Betaling")),
+    shown.length ? el("div", { class: "ledger" }, shown.map(x => {
+      const parts = [];
+      if (num(x.price)) parts.push("Les" + (x.duration ? " " + x.duration + " min" : "") + " " + eur(num(x.price)));
+      if (num(x.paid)) parts.push("betaald " + eur(num(x.paid)) + (x.method ? " (" + x.method.toLowerCase() + ")" : ""));
+      return el("a", { class: "ledger-row", href: "#", onclick: ev => { ev.preventDefault(); entryForm(e, x); } },
+        el("span", { class: "grow" }, el("b", null, dateLabel(x.date)), " · " + (parts.join(" · ") || "—"), x.note ? el("span", { class: "hint", "data-notr": "" }, " · " + x.note) : null),
+        el("span", { class: after.get(x.id) < -0.005 ? "owe-txt" : "hint" }, balanceText(after.get(x.id))));
+    })) : el("p", { class: "hint" }, "Nog niets gelogd." + (num(e.money.opening) ? " Startsaldo: " + balanceText(num(e.money.opening)) + "." : "")),
+    e.ledger.length > 6 ? el("button", { class: "small ghost", onclick: () => { if (showAll.has(e.id)) showAll.delete(e.id); else showAll.add(e.id); route(); } },
+      showAll.has(e.id) ? "Minder tonen" : "Alles tonen (" + e.ledger.length + ")") : null);
+}
+// all students: still owed, credit, received this month / this school year, CSV
+function overviewCard() {
+  if (!students.some(e => e.money && (e.ledger.length || num(e.money.opening) || e.money.price))) return null;
+  const t = totals(students);
+  const stat = (label, value, sub, red) => el("div", { class: "stat" }, el("span", { class: "hint", style: "margin:0" }, label),
+    el("b", { style: red ? "color:#b3261e" : null }, value), sub ? el("span", { class: "hint", style: "margin:0" }, sub) : null);
+  const download = () => { const a = el("a", { href: URL.createObjectURL(new Blob([csv(students)], { type: "text/csv" })), download: "boekhouding-" + todayKey + ".csv" }); document.body.append(a); a.click(); a.remove(); };
+  return el("details", { class: "card money-card" },
+    el("summary", null, el("b", null, "Boekhouding"), " · ", t.owed > 0.005 ? el("span", { class: "owe-txt" }, "te innen " + eur(t.owed)) : "niets te innen"),
+    el("div", { class: "stats" },
+      stat("Te innen", eur(t.owed), t.nOwe ? t.nOwe + (t.nOwe === 1 ? " leerling" : " leerlingen") : "niemand", t.owed > 0.005),
+      stat("Tegoed (vooraf betaald)", eur(t.credit)),
+      stat("Ontvangen deze maand", eur(t.paidMonth), t.lessonsMonth + (t.lessonsMonth === 1 ? " les" : " lessen")),
+      stat("Ontvangen dit schooljaar", eur(t.paidYear))),
+    el("div", { class: "row" }, el("button", { class: "small", onclick: download }, "⬇︎ CSV")));
 }
 
 // ---- one exercise: a module item or a free exercise, plus goal, focus points and tempos ----
@@ -203,6 +324,9 @@ function homeworkForm(e, hw) {
     });
   };
   draw();
+  // the lesson of this homework in the bookkeeping (entry "hw-<homework id>"), like the old teacher page
+  const linked = hw && e.ledger ? e.ledger.find(x => x.id === "hw-" + hw.id) : null;
+  const money = e.money ? lessonFields(e, linked, !hw || !!linked, "hw") : null;
   const save = async () => {
     if (!exercises.length) return toast("Voeg minstens één oefening toe");
     const d = date.value || todayKey;
@@ -210,7 +334,15 @@ function homeworkForm(e, hw) {
     if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
     // the default title in the student's language (it is shown to them as written)
     const data = { date: d, title: title.value.trim() || (e.lang === "en" ? "Homework " : "Huiswerk ") + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
-    try { await saveHomework(e.id, hid, data); ov.remove(); toast(hw ? "Opgeslagen" : "Staat bij " + e.name + " ✓"); refresh(); }
+    try {
+      await saveHomework(e.id, hid, data);
+      if (money) {
+        const v = money.values();
+        if (money.on.checked && (v.price || v.paid)) await saveEntry(e, "hw-" + hid, Object.assign(v, { date: d, hw: hid, note: exercises.map(x => x.title).join(", ").slice(0, 120) }));
+        else if (linked) await deleteEntry(e, linked.id);
+      }
+      ov.remove(); toast(hw ? "Opgeslagen" : "Staat bij " + e.name + " ✓"); refresh();
+    }
     catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
@@ -222,6 +354,7 @@ function homeworkForm(e, hw) {
     field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
     el("p", { class: "label" }, "Oefeningen"), list,
     el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }, e) }, "＋ Oefening")),
+    money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,
     el("div", { class: "row", style: "margin-top:16px" },
       el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
@@ -268,7 +401,7 @@ function studentCard(e) {
   const hw = e.homework[0], fresh = unread(e, "teacher").length, open = "#/leraar/" + encodeURIComponent(e.id);
   return el("section", { class: "card st-card" },
     el("a", { class: "st-head", href: open },
-      el("span", { class: "st-name", "data-notr": "" }, e.name),
+      el("span", { class: "st-name", "data-notr": "" }, e.name), balanceChip(e),
       fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
     el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
     e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
@@ -284,6 +417,7 @@ function teacherScreen() {
     el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling")));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
   if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
+  put(app, overviewCard());
   students.forEach(e => app.append(studentCard(e)));
 }
 function studentScreen(sid) {
@@ -318,6 +452,7 @@ function studentScreen(sid) {
         el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
         openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
     }))));
+  app.append(ledgerSection(e));
   markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
 }
 const openThreads = new Set();
