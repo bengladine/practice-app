@@ -123,7 +123,14 @@ for (const code of CODES) {
   // ticks and practice days
   const prog = (await oldDb.doc(`progress/${code}`).get()).data() || {};
   const days = list(prog.days).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-  await setIfNew(newDb.doc(`students/${sid}/progress/days`), { days, updated: now }, stats, "days");
+  const opened = list(prog.opened).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-120);
+  await setIfNew(newDb.doc(`students/${sid}/progress/days`), { days, opened, updated: now }, stats, "days");
+  // moved before "opened" was copied: add it (the app keeps adding today's)
+  const daysDoc = await newDb.doc(`students/${sid}/progress/days`).get();
+  if (write && daysDoc.exists && opened.length) {
+    const have = (daysDoc.data() || {}).opened || [];
+    await newDb.doc(`students/${sid}/progress/days`).set({ opened: [...new Set([...opened, ...have])].sort().slice(-120) }, { merge: true });
+  }
   stats.dayCount = days.length;
   const sections = {};
   let unknownTicks = 0;

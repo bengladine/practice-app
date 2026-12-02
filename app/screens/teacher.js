@@ -1,4 +1,4 @@
-import { app, el, put, todayKey, toast } from "../core/dom.js";
+import { addDays, app, el, put, today, todayKey, toast, ymd } from "../core/dom.js";
 import { putHwFile } from "../core/homework.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -239,19 +239,43 @@ const goalsLine = (e, hw) => {
   const done = p.filter(x => x.done || (x.of && x.ticks === x.of)).length;
   return done + "/" + p.length + " doelen";
 };
+// One student, like the old teacher page: name (+ unread), the last homework, what they did since the last lesson,
+// and the last 14 days (green = practised, light = only opened the app, outlined = today) with streak and x/7.
+// The "Sinds les" day is the newest homework's date (bookkeeping and calendar lessons join later).
+function practiceLine(e) {
+  const d = e.progress.days || {}, days = new Set(d.days || []), opened = new Set(d.opened || []);
+  const dots = [];
+  let week = 0;
+  for (let n = 13; n >= 0; n--) {
+    const day = addDays(today, -n), k = ymd(day), did = days.has(k), saw = opened.has(k);
+    if (n < 7 && did) week++;
+    dots.push(el("span", { class: "pday" + (did ? " on" : saw ? " seen" : "") + (n === 0 ? " today" : ""),
+      title: dateLabel(k) + (did ? " · geoefend" : saw ? " · app geopend" : "") }));
+  }
+  const last = [...days].sort().pop(), streak = streakOf([...days]);
+  const chip = days.has(todayKey) ? el("span", { class: "chip ok" }, "✓ vandaag geoefend") : opened.has(todayKey) ? el("span", { class: "chip" }, "👀 vandaag geopend") : null;
+  return el("div", { class: "practice" }, chip, el("span", { class: "pdots" }, dots),
+    el("span", { class: "hint", style: "margin:0" }, (streak ? "🔥 " + streak + " · " : "") + week + "/7 dagen" + (last ? " · laatst " + dateLabel(last) : "")));
+}
+function sinceLine(e) {
+  const hw = e.homework[0];
+  if (!hw) return null;
+  const L = hw.date || hw.id.slice(0, 10), d = e.progress.days || {};
+  const practised = (d.days || []).filter(x => x > L).length, opened = (d.opened || []).filter(x => x > L).length;
+  return el("div", { class: "since" }, el("b", null, "Sinds les " + dateLabel(L) + ": "), practised + "× geoefend · " + opened + "× geopend");
+}
 function studentCard(e) {
-  const hw = e.homework[0], days = (e.progress.days || {}).days || [];
-  return el("section", { class: "card" },
-    el("div", { class: "row", style: "margin:0;align-items:center;flex-wrap:nowrap" },
-      el("a", { class: "grow", href: "#/leraar/" + encodeURIComponent(e.id), style: "color:inherit;text-decoration:none" },
-        el("div", { style: "font-weight:700", "data-notr": "" }, e.name),
-        el("div", { class: "hint", style: "margin:0" }, e.student
-          ? ["🔥 " + streakOf(days) + " · ", hw ? el("span", { "data-notr": "" }, "‘" + hw.title + "’") : "nog geen huiswerk", hw ? " · " + goalsLine(e, hw) : null]
-          : "Nog niet ingelogd · stuur de link")),
-      unread(e, "teacher").length ? el("a", { class: "chip msg-new", href: "#/leraar/" + encodeURIComponent(e.id) }, "💬 " + unread(e, "teacher").length) : null,
-      el("button", { class: "small", title: "Link sturen", onclick: () => copyLink(e) }, "🔗"),
-      el("button", { class: "small primary", style: "white-space:nowrap", onclick: () => homeworkForm(e) }, "+ Huiswerk")),
-    e.student ? dayDots(days) : null);
+  const hw = e.homework[0], fresh = unread(e, "teacher").length, open = "#/leraar/" + encodeURIComponent(e.id);
+  return el("section", { class: "card st-card" },
+    el("a", { class: "st-head", href: open },
+      el("span", { class: "st-name", "data-notr": "" }, e.name),
+      fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
+    el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
+    e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
+      el("button", { onclick: () => copyLink(e) }, "Link"),
+      el("a", { class: "btn", href: open }, "Openen")));
 }
 function teacherScreen() {
   app.className = "";

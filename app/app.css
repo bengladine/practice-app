@@ -388,3 +388,15 @@ details.hw-old > summary { font-weight: 700; }
 /* the streak card: ‹ week › above the days */
 .weeknav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
 .weeknav button { font-size: 1.3rem; padding: 2px 12px !important; }
+/* teacher: a student's card (screens/teacher.js), like the old teacher page */
+.st-head { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.st-name { font-weight: 800; font-size: 1.15rem; }
+.since { font-size: .92rem; margin-top: 4px; }
+.practice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.pdots { display: inline-flex; gap: 3px; }
+.pday { width: 11px; height: 11px; border-radius: 3px; background: var(--line); display: inline-block; }
+.pday.seen { background: #b9dcc4; }
+.pday.on { background: var(--ok); }
+.pday.today { box-shadow: 0 0 0 2px var(--ink); }
+.chip.ok { background: #dcefe3; color: #1f6e40; font-weight: 700; }
+.st-card .row { margin-top: 10px; }

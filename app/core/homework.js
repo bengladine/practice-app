@@ -7,7 +7,8 @@ import { OWNER, randomCode, store, user } from "./store.js";
 // A teacher has students; each student is an entry students/<sid> with a random id (it is in the invite link):
 //   students/<sid>                 {teacher: uid, teacherName, name, lang, student: uid|null, created, joined}
 //   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated}
-//   students/<sid>/progress/days   {days: [...]}                 the student's practice days (a copy of their streak)
+//   students/<sid>/progress/days   {days: [...], opened: [...]}  the student's practice days (a copy of their streak) and
+//                                  the days they opened the app (the teacher's light dots, "6× geopend")
 //   students/<sid>/progress/<hid>  {sections: {"<i>": {ticks, done}}}   per exercise of that homework
 //   students/<sid>/progress/seen   {"<hid>~<i>": at}            when the student last read the replies, per exercise
 //   students/<sid>/messages/<mid>  {from: "student"|"teacher", text, hw, ex, exTitle, at, clip?, dur?, solved?}
@@ -141,7 +142,7 @@ async function saveProgress(id, key, sec) {
 }
 // your streak, copied to every teacher you have (they can't read your own folder)
 async function copyDays(days) {
-  await Promise.all(mine.map(e => store.F.setDoc(ref("students", e.id, "progress", "days"), { days, updated: Date.now() })
+  await Promise.all(mine.map(e => store.F.setDoc(ref("students", e.id, "progress", "days"), { days, updated: Date.now() }, { merge: true })
     .catch(err => console.warn("dagen:", err))));
 }
 // joining with the invite link: get access to the app (like an invite) and connect this account to the entry
@@ -195,6 +196,13 @@ function attach(st) {
       r.meta = Object.assign({}, r.meta, { days: [...own].sort() });
       saveMeta({ days: r.meta.days }).catch(err => console.warn("dagen:", err));
     }
+    // "opened the app today", once a day, for your teacher(s) (only the date; the last 120 days are kept)
+    mine.forEach(e => {
+      const d = (e.progress.days = e.progress.days || {}), opened = d.opened || [];
+      if (opened.includes(todayKey)) return;
+      d.opened = opened.concat(todayKey).slice(-120);
+      store.F.setDoc(ref("students", e.id, "progress", "days"), { opened: d.opened }, { merge: true }).catch(err => console.warn("geopend:", err));
+    });
     return r;
   };
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);

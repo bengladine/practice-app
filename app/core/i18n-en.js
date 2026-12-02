@@ -51,7 +51,8 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
-  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "＋ Nog een": "＋ Another one", "📝 Vrije oefening (tekst, PDF, video)": "📝 Free exercise (text, PDF, video)", "Berichten": "Messages", "Nog geen berichten. Onder elke huiswerkoefening kan je je leraar een vraag stellen of een opname sturen.": "No messages yet. Under every homework exercise you can ask your teacher a question or send a recording.", "Het huiswerk staat bij dat instrument in de app van je leerling.": "The homework shows under that instrument in your student's app.", "📌 Blijven oefenen": "📌 Keep practising", "📌 Blijft in Nu oefenen": "📌 Stays in Practising now",
+  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "＋ Nog een": "＋ Another one", "Openen": "Open", "Link": "Link", "Nieuwe berichten": "New messages", "✓ vandaag geoefend": "✓ practised today", "👀 vandaag geopend": "👀 opened today",
+  "{#}/{#} dagen": "{#}/{#} days", "{#}× geoefend · {#}× geopend": "{#}× practised · {#}× opened", "Nog geen huiswerk": "No homework yet", "📝 Vrije oefening (tekst, PDF, video)": "📝 Free exercise (text, PDF, video)", "Berichten": "Messages", "Nog geen berichten. Onder elke huiswerkoefening kan je je leraar een vraag stellen of een opname sturen.": "No messages yet. Under every homework exercise you can ask your teacher a question or send a recording.", "Het huiswerk staat bij dat instrument in de app van je leerling.": "The homework shows under that instrument in your student's app.", "📌 Blijven oefenen": "📌 Keep practising", "📌 Blijft in Nu oefenen": "📌 Stays in Practising now",
   "Nog niet klaar met een oefening? Open ze en tik op 📌 Blijven oefenen: dan blijft ze bij Nu oefenen.": "Not done with an exercise yet? Open it and tap 📌 Keep practising: it then stays under Practising now.", "Vorige week": "Last week", "Volgende week": "Next week", "PDF of foto": "PDF or photo",
   "Inloggen met e-mail": "Sign in with e-mail", "Stuur me een link": "Send me a link", "Vul je e-mailadres in.": "Fill in your e-mail address.",
   "Geen Google-account? Vul je e-mailadres in. Je krijgt een link om in te loggen, zonder wachtwoord.": "No Google account? Fill in your e-mail address. You'll get a link to sign in, without a password.",
@@ -616,6 +617,10 @@ const EN_RULES = [
   // homework (core/homework.js, screens/teacher.js): texts with a name in them
   [/^(Nieuw huiswerk|Huiswerk bewerken) · (.+)$/, m => (m[1] === "Nieuw huiswerk" ? "New homework" : "Edit homework") + " · " + m[2]],
   [/^Leerling: (.+)$/, m => "Student: " + m[1]],
+  [/^Laatste: (.+) · (\d+) (opdracht|opdrachten)$/, m => "Last: " + m[1] + " · " + m[2] + (m[2] === "1" ? " assignment" : " assignments")],
+  [/^Sinds les (.+):$/, m => "Since lesson " + m[1] + ":"],
+  [/^(.+) · (geoefend|app geopend)$/, m => m[1] + " · " + (m[2] === "geoefend" ? "practised" : "opened the app")],
+  [/^(🔥 \d+ · )?(\d+)\/7 dagen( · laatst (.+))?$/, m => (m[1] || "") + m[2] + "/7 days" + (m[3] ? " · last " + m[4] : "")],
   [/^Link voor (.+)$/, m => "Link for " + m[1]],
   [/^Stuur deze link naar (.+)\. Na één keer openen en inloggen staat het huiswerk in de app\.$/, m => "Send this link to " + m[1] + ". After opening it and signing in once, the homework is in their app."],
   [/^Staat bij (.+) ✓$/, m => "Sent to " + m[1] + " ✓"],
