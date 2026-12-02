@@ -51,7 +51,7 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
-  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "PDF of foto": "PDF or photo",
+  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "Vorige week": "Last week", "Volgende week": "Next week", "PDF of foto": "PDF or photo",
   "Inloggen met e-mail": "Sign in with e-mail", "Stuur me een link": "Send me a link", "Vul je e-mailadres in.": "Fill in your e-mail address.",
   "Geen Google-account? Vul je e-mailadres in. Je krijgt een link om in te loggen, zonder wachtwoord.": "No Google account? Fill in your e-mail address. You'll get a link to sign in, without a password.",
   "E-mailadres": "E-mail address", "Kijk in je mailbox": "Check your mailbox", "We stuurden een link naar": "We sent a link to",

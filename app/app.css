@@ -385,3 +385,6 @@ details.hw-old > summary { font-weight: 700; }
 /* "Oefenen": the line above your homework rows */
 .hw-line { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
 .hw-row.done .t { color: var(--ok); }
+/* the streak card: ‹ week › above the days */
+.weeknav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.weeknav button { font-size: 1.3rem; padding: 2px 12px !important; }

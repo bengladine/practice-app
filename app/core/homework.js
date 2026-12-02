@@ -180,6 +180,17 @@ function attach(st) {
   };
   st.load = async () => {
     const [r] = await Promise.all([load(), loadMine(), checkTeacher().then(countTeacherUnread)]);
+    // Practice days from before you joined a teacher (e.g. moved from the drum homework) belong to your own streak:
+    // add any that are missing, every time the app loads (joining does it too, this repairs it if that failed)
+    const own = new Set((r.meta && r.meta.days) || []), before = own.size;
+    mine.forEach(e => {
+      const cut = e.joined ? ymd(new Date(e.joined)) : null;
+      (((e.progress || {}).days || {}).days || []).forEach(d => { if (!cut || d < cut) own.add(d); });
+    });
+    if (own.size > before) {
+      r.meta = Object.assign({}, r.meta, { days: [...own].sort() });
+      saveMeta({ days: r.meta.days }).catch(err => console.warn("dagen:", err));
+    }
     return r;
   };
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);

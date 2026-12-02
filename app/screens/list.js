@@ -1,4 +1,5 @@
 import { APP_ICON, APP_NAME } from "../core/brand.js";
+import { lang } from "../core/i18n.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
@@ -55,11 +56,13 @@ function songView(song) {
   return body;
 }
 
+// the week the streak card shows: 0 = this week, -1 = last week, … (‹ › on the card)
+let weekOffset = 0;
 function streakCard() {
   const days = new Set(meta.days || []);
   let d = days.has(todayKey) ? today : addDays(today, -1), n = 0;
   while (days.has(ymd(d))) { n++; d = addDays(d, -1); }
-  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  const monday = addDays(today, -((today.getDay() + 6) % 7) + 7 * weekOffset);
   const week = el("div", { class: "week" });
   ["ma", "di", "wo", "do", "vr", "za", "zo"].forEach((nm, i) => {
     const day = addDays(monday, i), key = ymd(day), on = days.has(key);
@@ -73,7 +76,15 @@ function streakCard() {
   });
   return el("section", { class: "card" },
     el("div", { class: "streak" }, el("span", { class: "streak-num" }, "🔥 " + n),
-      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")), week);
+      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")),
+    // older weeks: ‹ ›, and which week you're looking at (a past day can still be ticked)
+    el("div", { class: "weeknav" },
+      el("button", { class: "small ghost", "aria-label": "Vorige week", onclick: () => { weekOffset--; route(); } }, "‹"),
+      el("span", { class: "hint", style: "margin:0" }, weekOffset === 0 ? "Deze week" : weekOffset === -1 ? "Vorige week" :
+        el("span", { "data-notr": "" }, monday.toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }) + " – " +
+          addDays(monday, 6).toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }))),
+      el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, "›")),
+    week);
 }
 
 function itemRow(s) {
