@@ -126,11 +126,15 @@ async function saveProgress(id, key, sec) {
   const entry = mine.find(e => e.id === sid);
   if (!entry) return;
   const p = entry.progress[hid] = entry.progress[hid] || { sections: {} };
+  const prev = (p.sections || {})[i] || {};
   p.sections = Object.assign({}, p.sections, { [i]: sec });
+  // the screen was drawn before this change arrived here (core/state.js setSec): draw it again for pin / Kan ik
+  if (!!prev.pin !== !!sec.pin || !!prev.done !== !!sec.done) import("../router.js").then(m => m.route());
   const clean = Object.fromEntries(Object.entries(sec).filter(([, v]) => v !== undefined));
   await store.F.setDoc(ref("students", sid, "progress", hid), { sections: { [i]: clean }, updated: Date.now() }, { merge: true });
-  // working on homework counts as practising today
-  if (!(meta.days || []).includes(todayKey)) {
+  // working on homework counts as practising today (ticking a tempo or "Kan ik", not just pinning it)
+  const practised = JSON.stringify(prev.ticks || []) !== JSON.stringify(sec.ticks || []) || !!prev.done !== !!sec.done;
+  if (practised && !(meta.days || []).includes(todayKey)) {
     meta.days = (meta.days || []).concat(todayKey);
     store.saveMeta({ days: meta.days }).catch(() => {});
   }

@@ -39,8 +39,9 @@ function practiceScreen(song, sec, opts = {}) {
     song.notes && !st.note ? el("p", { class: "note", style: opts.hw ? "white-space:pre-line" : null, "data-notr": !!opts.hw }, song.notes) : null,
     st.done ? el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!") : null,
     el("div", { class: "row" },
-      opts.hw ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
-        st.pin ? "📌 Aan het oefenen" : "📌 Oefenen"),
+      // homework: only an exercise from earlier homework can be pinned, to keep it under "Nu oefenen" (opts.keep)
+      opts.hw && !opts.keep ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
+        opts.keep ? (st.pin ? "📌 Blijft in Nu oefenen" : "📌 Blijven oefenen") : st.pin ? "📌 Aan het oefenen" : "📌 Oefenen"),
       st.done
         ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
         : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, "✓ Kan ik"),
