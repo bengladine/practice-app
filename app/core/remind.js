@@ -89,7 +89,7 @@ function reminderRow() {
   const mode = el("select", { "aria-label": "Herinnering" },
     el("option", { value: "off" }, msgs ? "🔔 Meldingen: uit" : "🔔 Herinnering: uit"),
     msgs || cur === "msg" ? el("option", { value: "msg" }, "🔔 Alleen berichten en huiswerk") : null,
-    el("option", { value: "on" }, msgs ? "🔔 Berichten + herinnering om" : "🔔 Herinnering: elke dag om"));
+    el("option", { value: "on" }, msgs ? "🔔 Berichten, huiswerk + herinnering om" : "🔔 Herinnering: elke dag om"));
   mode.value = !cur ? "off" : daily ? "on" : "msg";
   const time = el("input", { type: "time", value: daily ? cur : "18:00", "aria-label": "Uur van je herinnering", style: "width:auto" + (daily ? "" : ";display:none") });
   const row = el("div", { class: "row", style: "margin-top:10px;align-items:center;gap:8px" }, mode, time,

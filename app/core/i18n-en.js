@@ -67,7 +67,7 @@ const EN = {
   "Uur van je herinnering": "Time of your reminder", "Alleen op dagen zonder vinkje.": "Only on days without a tick.",
   "Herinnering uitgezet": "Reminder turned off",
   "🔔 Meldingen: uit": "🔔 Notifications: off", "🔔 Alleen berichten en huiswerk": "🔔 Only messages and homework",
-  "🔔 Berichten + herinnering om": "🔔 Messages + reminder at",
+  "🔔 Berichten, huiswerk + herinnering om": "🔔 Messages, homework + reminder at",
   "🔔 Je krijgt een melding bij nieuw huiswerk en nieuwe berichten": "🔔 You'll get a notification for new homework and new messages",
   "🔔 Elke dag om {#}:{#}, op dagen dat je nog niet geoefend hebt": "🔔 Every day at {#}:{#}, on days you haven't practised yet",
   "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm.": "Notifications are blocked for this app. Turn them on in your browser or phone settings.",
