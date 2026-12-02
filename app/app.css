@@ -377,3 +377,8 @@
   border-radius: 10px; background: #d93025; color: #fff; font: 700 12px/20px system-ui, sans-serif; text-align: center;
   letter-spacing: 0; text-transform: none; box-shadow: 0 0 0 2px var(--card, #fff); }
 .badge.inline { position: static; display: inline-block; margin-left: 8px; vertical-align: 1px; }
+/* homework rows like the drum homework: a numbered circle, the kind, the title */
+.hw-row .mark { flex: 0 0 34px; height: 34px; }
+.hw-row .mark.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.hw-card .hw-row { box-shadow: none; border: 1px solid var(--line); margin-bottom: 8px; }
+details.hw-old > summary { font-weight: 700; }

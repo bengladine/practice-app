@@ -2,7 +2,7 @@
 // manifest.webmanifest (name, short_name): those can't read this file.
 // Not the name: storage keys ("gitaar-…" in localStorage, the cache), the Firestore folders (gitaar/<uid>) and
 // the invite links stay as they are, or existing data and installs would be lost.
-const APP_NAME = "Perfecting Practice";   // placeholder until the real name is chosen
+const APP_NAME = "Practime";   // practime.app
 const APP_ICON = "🎵";
 const APP_TITLE = APP_NAME;   // browser tab on the list
 

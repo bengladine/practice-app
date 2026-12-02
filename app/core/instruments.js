@@ -5,6 +5,7 @@ import { el, prefs, savePrefs, toast } from "./dom.js";
 import { LANGS, lang, setLang } from "./i18n.js";
 import { meta, songs } from "./state.js";
 import { store } from "./store.js";
+import { reminderRow } from "./remind.js";
 
 // ================= instruments =================
 // What you play (meta.instruments, chosen on the list or with ⚙︎) and which one the list shows now (prefs.tab:
@@ -85,7 +86,8 @@ function instrumentTabs() {
     el("button", { type: "button", class: tab === "all" ? "on" : "", onclick: () => setTab("all") }, "Alles"));
 }
 
-function settingsForm() {
+// share: the owner's "Delen" (who may use the app), shown as a button here
+function settingsForm(share) {
   let picked = myInstruments();
   const langSel = el("select", { "data-notr": "" });
   Object.entries(LANGS).forEach(([k, v]) => langSel.append(el("option", { value: k, selected: k === lang() }, v)));
@@ -93,6 +95,9 @@ function settingsForm() {
     el("label", { class: "field" }, "Wat speel je?", instrumentPicker(picked, x => { picked = x; })),
     el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
     el("label", { class: "field" }, "Taal", langSel),
+    el("div", { class: "field" }, "Meldingen", reminderRow() || el("p", { class: "hint" }, "Meldingen werken niet in deze browser.")),
+    typeof share === "function" ? el("div", { class: "field" }, "Wie mag de app gebruiken",
+      el("div", { class: "row", style: "margin-top:4px" }, el("button", { type: "button", onclick: () => { ov.remove(); share(); } }, "👥 Delen"))) : null,
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: () => { ov.remove(); if (langSel.value !== lang()) { setLang(langSel.value); return; } setInstruments(picked); } }, "Opslaan"),
       el("button", { onclick: () => ov.remove() }, "Annuleren")));

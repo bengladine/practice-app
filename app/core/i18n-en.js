@@ -49,6 +49,13 @@ const EN = {
   "De stappen van de tempo-trap. Leeg: de standaard van deze oefening.": "The steps of the tempo ladder. Empty: this exercise's default.",
   "Video": "Video", "YouTube-link (optioneel)": "YouTube link (optional)",
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
+  // ---- simpler start screen (screens/list.js, 2026-12-02) ----
+  "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
+  "Mijn oefeningen": "My exercises", "🎵 Liedje of oefening": "🎵 Song or exercise", "⏱ Routine maken": "⏱ Make a routine",
+  "💡 Liedjes kiezen": "💡 Pick songs", "✨ Vraag het": "✨ Ask for it", "Wat oefen je nu?": "What are you practising now?",
+  "Meldingen": "Notifications", "Meldingen werken niet in deze browser.": "Notifications don't work in this browser.",
+  "Wie mag de app gebruiken": "Who may use the app", "👥 Delen": "👥 Share",
+  "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen.": "Nothing to practise yet. Tap + to add an exercise or song.",
   "💬 Vraag of opmerking voor je leraar": "💬 Question or note for your teacher", "💬 Gesprek": "💬 Conversation", "Gesprek": "Conversation",
   "Jij": "You", "nieuw": "new", "💬 nieuw antwoord": "💬 new reply", "Opgelost · {#} bericht": "Solved · {#} message",
   "Opgelost · {#} berichten": "Solved · {#} messages", "💬 Vraag stellen": "💬 Ask a question", "↩︎ Antwoorden": "↩︎ Reply",

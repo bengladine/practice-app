@@ -155,12 +155,9 @@ function routinesSection() {
   const running = session && routineById(session.id);
   if (running) wrap.append(el("a", { class: "rt-resume", href: routineHref(running, session.n) },
     "▶ Verder met " + running.title + " · stap " + (session.n + 1) + " van " + running.steps.length));
-  wrap.append(el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
-    el("span", { class: "label", style: "margin:0" }, "Mijn routines"),
-    el("button", { class: "small", onclick: () => routineForm() }, "+ Routine maken")));
-  if (!list.length) wrap.append(el("p", { class: "empty" },
-    "Stel je eigen oefensessie samen: bv. " + ({ drums: "5 min rudimenten → 5 min een groove → 10 min meespelen met een liedje", piano: "5 min toonladders → 5 min akkoorden en omkeringen → 10 min een liedje", organ: "5 min toonladders → 5 min akkoorden en omkeringen → 10 min een liedje",
-      voice: "5 min inzingen → 5 min toon raken → 10 min een liedje" }[currentTab()] || "5 min toonladder → 5 min akkoorden wisselen → 10 min een liedje") + ". ▶ leidt je er stap voor stap door, met een timer."));
+  // nothing on the start screen until you have a routine: "Routine maken" is behind + (screens/list.js)
+  if (!list.length) return wrap;
+  wrap.append(el("p", { class: "label" }, "Mijn routines"));
   list.forEach(r => wrap.append(el("div", { class: "rrow" },
     el("span", { class: "grow" },
       el("div", { class: "kicker" }, r.steps.length + (r.steps.length === 1 ? " stap" : " stappen") + " · " + totalMin(r) + " min"),

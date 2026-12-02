@@ -34,6 +34,7 @@ function requestsSection() {
   const wrap = el("div");
   const draw = list => {
     wrap.textContent = "";
+    if (!list.length) return;   // nothing asked yet: "Mis je iets?" is behind + (screens/list.js)
     put(wrap, el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
       el("span", { class: "label", style: "margin:0" }, "Mis je iets?"),
       el("span", { class: "row", style: "margin:0;gap:6px" }, el("a", { class: "btn small", href: "#/ideeen" }, "💡 Ideeënbord"),

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Perfecting Practice",
-  "short_name": "Practice",
+  "name": "Practime",
+  "short_name": "Practime",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
