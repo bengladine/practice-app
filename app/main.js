@@ -4,7 +4,7 @@ import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { signIn } from "./screens/account.js";
+import { completeEmailLink, emailSignIn, signIn } from "./screens/account.js";
 import { attach as attachHomework } from "./core/homework.js";
 
 // ================= sign-in / boot =================
@@ -24,12 +24,15 @@ startI18n();
     const { auth, A } = store;
     window.__step = "inloggen";
     A.getRedirectResult(auth).catch(() => {});
+    await completeEmailLink();
     A.onAuthStateChanged(auth, async u => {
       setUser(u);
       window.__step = "je liedjes ophalen";
       if (!u) return screen(el("section", { class: "card" },
-        el("p", { style: "margin-top:0" }, "Log in met je Google-account. Je liedjes en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
-        el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google")));
+        el("p", { style: "margin-top:0" }, "Log in met Google of met je e-mailadres. Je oefeningen en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
+        el("div", { class: "row" },
+          el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google"),
+          el("button", { onclick: () => emailSignIn() }, "Inloggen met e-mail"))));
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },
