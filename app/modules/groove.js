@@ -34,15 +34,37 @@ function sizeGroove(f) {
   f.style.height = Math.round(85 + (0.14 * (f.offsetWidth || 340) + extra) * lines) + "px";
 }
 window.addEventListener("resize", () => document.querySelectorAll("iframe.groove-frame").forEach(sizeGroove));
-function grooveFrame(q, bpm, title) {
-  const f = el("iframe", { class: "groove-frame", title: title || "Groove", "data-q": q, allow: "autoplay",
-    src: DRUMSHEET + "/GrooveEmbed.html?" + withTempo(q, bpm) });
+// the bars you chose per groove (key: the item), kept while the app is open
+const barPick = {};
+function grooveFrame(q, bpm, title, key) {
+  // Select=1: bar numbers above the bars, tap a bar to play (loop) only that one, a second bar for the stretch in
+  // between (Drumsheet js/barSelect.js); Play=2-4 = the bars chosen before (kept when the tempo changes)
+  const sel = key && barPick[key];
+  const f = el("iframe", { class: "groove-frame", title: title || "Groove", "data-q": q, "data-key": key || "", allow: "autoplay",
+    src: DRUMSHEET + "/GrooveEmbed.html?" + withTempo(q, bpm) + (key ? "&Select=1" + (sel ? "&Play=" + sel.from + "-" + sel.to : "") : "") });
   f.addEventListener("load", () => sizeGroove(f));
   requestAnimationFrame(() => sizeGroove(f));
   return f;
 }
 const drumsheetLink = q => el("a", { class: "ext", href: DRUMSHEET + "/?" + q, target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗");
 
+// the line under a groove on its practice screen: how to choose bars, or "▶ Alleen maat 1–3 · ✕ Alle maten"
+function barsLine(key) {
+  const line = el("p", { class: "hint bars", "data-key": key, style: "margin:6px 0 0" });
+  const show = () => {
+    const sel = barPick[key];
+    line.textContent = "";
+    if (!sel) return line.append("Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. 1–3).");
+    line.append(el("b", null, "▶ Alleen maat " + (sel.from === sel.to ? sel.from : sel.from + "–" + sel.to)), " ",
+      el("button", { class: "small ghost", onclick: () => {
+        delete barPick[key]; show();
+        document.querySelectorAll("iframe.groove-frame").forEach(f => { if (f.dataset.key === key && f.contentWindow) f.contentWindow.postMessage({ type: "drumsheet-play", from: null }, DRUMSHEET); });
+      } }, "✕ Alle maten"));
+  };
+  line._show = show;
+  show();
+  return line;
+}
 // the tempo each groove was last set to on its practice screen (kept while the app is open)
 const grooveTempo = {};
 // messages from Drumsheet (js/hostMessages.js there), only from drumsheet.app:
@@ -53,9 +75,16 @@ let onDrumsheet = null;
 window.addEventListener("message", e => {
   if (e.origin !== DRUMSHEET || !e.data) return;
   if (e.data.type === "drumsheet-groove" && onDrumsheet) return onDrumsheet(e.data.url);
-  if (e.data.type !== "drumsheet-play") return;
   const frame = [...document.querySelectorAll("iframe.groove-frame")].find(f => f.contentWindow === e.source);
   if (!frame) return;
+  // "drumsheet-bars" = the bars tapped in the player ({from, to}, from null = all)
+  if (e.data.type === "drumsheet-bars" && frame.dataset.key) {
+    const key = frame.dataset.key;
+    if (e.data.from) barPick[key] = { from: +e.data.from, to: +(e.data.to || e.data.from) }; else delete barPick[key];
+    document.querySelectorAll(".bars").forEach(l => { if (l.dataset.key === key && l._show) l._show(); });
+    return;
+  }
+  if (e.data.type !== "drumsheet-play") return;
   const playing = !!e.data.playing;
   frame.classList.toggle("playing", playing);
   const card = frame.closest(".card"), now = card && card.querySelector(".groove-now");
@@ -80,11 +109,12 @@ const grooveModule = {
     const show = t => {
       grooveTempo[item.id] = t;
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
-      box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title));
+      box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title, item.id));
     };
     show(bpm);
     const cards = [el("section", { class: "card" },
-      el("p", { class: "label" }, "Groove · " + grooveInfo(item.groove)), now, box, drumsheetLink(item.groove))];
+      el("p", { class: "label" }, "Groove · " + grooveInfo(item.groove)), now, box,
+      (+grooveParam(item.groove, "Measures") || 1) > 1 ? barsLine(item.id) : null, drumsheetLink(item.groove))];
     // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
     const play = (t, btn) => {
       show(t);

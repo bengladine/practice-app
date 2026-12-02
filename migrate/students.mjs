@@ -103,10 +103,12 @@ for (const code of CODES) {
   const now = Date.now();
   if (!mineFound.length) {
     stats.entry = "new";
-    if (write) await entry.set({ teacher: teacher.uid, teacherName, name, lang, instrument: "drums", student: null, created: now, migratedFrom: code, teacherSeen: now });
+    if (write) await entry.set({ teacher: teacher.uid, teacherName, name, lang, instrument: "drums", always: list(st.get("always")).map(String),
+      student: null, created: now, migratedFrom: code, teacherSeen: now });
   } else {
     stats.entry = mineFound[0].get("student") ? "exists, already joined" : "exists, not joined yet";
     if (write && !mineFound[0].get("instrument")) await entry.set({ instrument: "drums" }, { merge: true });
+    if (write && !mineFound[0].get("always") && list(st.get("always")).length) await entry.set({ always: list(st.get("always")).map(String) }, { merge: true });
   }
 
   // homework

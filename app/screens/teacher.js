@@ -152,12 +152,15 @@ function studentForm(e) {
   const price = el("input", { inputmode: "decimal", value: pv.price ?? "", placeholder: "bv. 35" });
   const dur = durationSelect(pv.duration || 60);
   const opening = el("input", { inputmode: "decimal", value: pv.opening ?? "", placeholder: "0" });
+  // points that stay at the top of the student's homework every week (like the old page's "Altijd op letten")
+  const always = el("textarea", { rows: 3, placeholder: "Eén per regel, bv. Rechte rug\nPolsen los" });
+  always.value = ((e && e.always) || []).join("\n");
   const save = async () => {
     const n = name.value.trim();
     if (!n) return toast("Vul een naam in");
     try {
       const sid = e ? e.id : await addStudent(n, lng.value, ins.value);
-      if (e) await updateStudent(e.id, { name: n, lang: lng.value, instrument: ins.value });
+      await updateStudent(sid, { name: n, lang: lng.value, instrument: ins.value, always: lines(always.value) });
       if (!e || e.money) await saveRate(e || { id: sid }, { price: price.value.trim() === "" ? null : num(price.value), duration: +dur.value, opening: num(opening.value) })
         .catch(err => toast("Tarief niet bewaard: publiceer de nieuwe database-regels (" + (err.code || err.message) + ")", 6000));
       ov.remove(); refresh();
@@ -172,6 +175,7 @@ function studentForm(e) {
   const ov = overlay(e ? "Leerling: " + e.name : "Nieuwe leerling",
     field("Naam", name), field("Instrument", ins, "Het huiswerk staat bij dat instrument in de app van je leerling."),
     field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
+    field("📌 Altijd op letten", always, "Staat elke week bovenaan het huiswerk van je leerling."),
     el("p", { class: "label" }, "Tarief · alleen voor jou"),
     el("div", { class: "grid2" }, field("Prijs per les (€)", price), field("Duur", dur)),
     field("Startsaldo (€)", opening, "Van vroeger: + = tegoed (vooraf betaald), − = moet nog betalen."),

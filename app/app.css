@@ -434,3 +434,4 @@ details.hw-old > summary { font-weight: 700; }
   .wday { display: flex; gap: 8px; align-items: baseline; min-height: 0; }
   .wday-head { min-width: 82px; }
 }
+.hw-always { margin: 0 0 8px; font-size: .92rem; background: #fff6d8; border-radius: 8px; padding: 6px 10px; }

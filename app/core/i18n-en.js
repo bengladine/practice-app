@@ -52,6 +52,9 @@ const EN = {
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
   "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "＋ Nog een": "＋ Another one", "Openen": "Open",
+  "📌 Altijd op letten": "📌 Always watch out for", "Staat elke week bovenaan het huiswerk van je leerling.": "Shows at the top of your student's homework every week.",
+  "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Tap a bar number to play only that bar, and a second one for a stretch (e.g. {#}–{#}).",
+  "✕ Alle maten": "✕ All bars", "▶ Alleen maat {#}": "▶ Only bar {#}", "▶ Alleen maat {#}–{#}": "▶ Only bars {#}–{#}",
   "📅 Lessen uit je Google Agenda": "📅 Lessons from your Google Calendar", "Agenda verbinden": "Connect calendar", "Opnieuw verbinden": "Reconnect",
   "📅 Deze week": "📅 This week", "📅 Volgende week": "📅 Next week", "📅 Vorige week": "📅 Last week", "Vandaag": "Today", "afzeggen": "cancel",
   "📅 Volgende les:": "📅 Next lesson:", "📅 Geen volgende les gepland": "📅 No next lesson planned", "📅 Les plannen": "📅 Plan lesson",

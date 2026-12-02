@@ -55,6 +55,8 @@ function homeworkNow() {
       el("span", { "data-notr": "" }, " · " + dateLabel(cur.date || cur.id) + " · "),
       el("span", null, goalsDone(entry, cur) + " van " + cur.exercises.length + " gehaald"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
+    // the teacher's points for every week, then this week's notes
+    if ((entry.always || []).length) out.push(el("p", { class: "hw-always" }, "📌 ", el("span", { "data-notr": "" }, entry.always.join(" · "))));
     if ((cur.notes || []).length) out.push(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
     cur.exercises.forEach((_, i) => out.push(exerciseRow(entry, cur, i)));
     // exercises from earlier homework you chose to keep practising (📌), until you can do them
