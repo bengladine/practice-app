@@ -1,4 +1,5 @@
-import { APP_ICON, APP_NAME } from "../core/brand.js";
+import { APP_NAME } from "../core/brand.js";
+import { icon } from "../core/icons.js";
 import { lang } from "../core/i18n.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
@@ -72,18 +73,18 @@ function streakCard() {
         if (!on) list.push(key);
         meta.days = list.filter(x => x >= ymd(addDays(today, -400))); route();
         try { await store.saveMeta({ days: meta.days }); } catch (e) { toast("Opslaan mislukt"); }
-      } }, nm, el("b", null, on ? "✓" : String(day.getDate()))));
+      } }, nm, el("b", null, on ? icon("check", 16) : String(day.getDate()))));
   });
-  return el("section", { class: "card" },
-    el("div", { class: "streak" }, el("span", { class: "streak-num" }, "🔥 " + n),
-      el("span", null, n === 1 ? "dag op rij geoefend" : "dagen op rij geoefend")),
+  return el("section", { class: "streak-card", "aria-label": "Deze week" },
+    el("div", { class: "streak" }, el("span", { class: "streak-num" }, String(n)),
+      el("span", { class: "streak-txt" }, n === 1 ? "dag op rij" : "dagen op rij")),
     // older weeks: ‹ ›, and which week you're looking at (a past day can still be ticked)
     el("div", { class: "weeknav" },
-      el("button", { class: "small ghost", "aria-label": "Vorige week", onclick: () => { weekOffset--; route(); } }, "‹"),
+      el("button", { class: "small ghost", "aria-label": "Vorige week", onclick: () => { weekOffset--; route(); } }, icon("left", 18)),
       el("span", { class: "hint", style: "margin:0" }, weekOffset === 0 ? "Deze week" : weekOffset === -1 ? "Vorige week" :
         el("span", { "data-notr": "" }, monday.toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }) + " – " +
           addDays(monday, 6).toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }))),
-      el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, "›")),
+      el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, icon("right", 18))),
     week);
 }
 
@@ -130,7 +131,7 @@ function addMenu() {
 function instrumentButton() {
   const mine = myInstruments();
   if (mine.length < 2) return null;
-  const tab = currentTab(), cur = tab === "all" ? "Alles" : INSTRUMENTS[tab].icon + " " + INSTRUMENTS[tab].name;
+  const tab = currentTab(), cur = tab === "all" ? "Alles" : INSTRUMENTS[tab].name;
   return el("button", { class: "small instr-btn", title: "Instrument", onclick: () => {
     const pick = k => () => { ov.remove(); setTab(k); };
     const ov = overlay("Wat oefen je nu?",
@@ -138,25 +139,25 @@ function instrumentButton() {
         mine.map(k => el("button", { class: tab === k ? "on" : "", onclick: pick(k) }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)),
         el("button", { class: tab === "all" ? "on" : "", onclick: pick("all") }, "Alles")),
       el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
-  } }, cur, " ▾");
+  } }, cur, icon("down", 14));
 }
 
 function listScreen() {
   app.className = "";
   put(app, el("div", { class: "top" },
-    el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
+    el("h1", { class: "grow app-name" }, APP_NAME),
     instrumentButton(),
     installButton(),
     // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
-    myTeachers.length ? el("a", { class: "btn small badge-host", title: "Berichten", href: "#/berichten" }, "💬",
+    myTeachers.length ? el("a", { class: "btn icon-btn badge-host", title: "Berichten", "aria-label": "Berichten", href: "#/berichten" }, icon("chat", 22),
       studentUnread() ? el("span", { class: "badge", "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
-    teacherOk ? el("a", { class: "btn small badge-host", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫",
+    teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge", "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
-    el("button", { class: "small", title: "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, "⚙︎"),
+    el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
     accountButton(),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
-    el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, el("span", { class: "add-plus" }, "+"), el("span", { class: "add-txt" }, " Toevoegen"))));
+    el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, icon("plus", 20), el("span", { class: "add-txt" }, " Toevoegen"))));
   if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
   put(app, instrumentsCard(), streakCard());
@@ -174,12 +175,13 @@ function listScreen() {
   pins.forEach(([s, sec]) => {
     const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
     app.append(el("a", { class: "prow", href: practiceHref(s, sec) },
+      el("span", { class: "tile" }, icon(isDrill(s) ? "drill" : "note", 22)),
       el("span", { class: "grow" },
         el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
         el("div", { class: "t", "data-notr": !isDrill(s) }, sec.title),
         el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
-      el("span", { class: "go" }, "›")));
+      el("span", { class: "go" }, icon("play", 16))));
   });
   app.append(routinesSection());
   if (rest.length) {

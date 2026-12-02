@@ -6,6 +6,7 @@ import { temposOf, kicker, secState } from "../core/state.js";
 import { moduleOf, unitOf, instrumentsOf } from "../modules/index.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { practiceScreen } from "./practice.js";
+import { icon } from "../core/icons.js";
 
 // ================= homework: the student's side =================
 // On the list: "📚 Huiswerk van <teacher>" with the newest homework (older ones folded), each exercise a row that
@@ -14,20 +15,21 @@ const hwHref = (sid, hid, i) => "#/huiswerk/" + encodeURIComponent(sid) + "/" + 
 
 // one homework exercise, as a row like your own exercises under "Oefenen", with 🏠 in front
 // old: an exercise from earlier homework (its date in front, 📌 when you keep practising it)
-function exerciseRow(entry, hw, i, old) {
+function exerciseRow(entry, hw, i, old, main) {
   const r = findExercise(entry.id, hw.id, i), it = r.item, st = secState(it, "main");
   const tempos = it.noTempos ? [] : temposOf(it, "main"), ticks = st.ticks || [];
   const m = moduleOf(it.kind), done = st.done || (tempos.length && tempos.every(t => ticks.includes(t)));
   const fresh = unread(entry, "student", hw.id, i).length;
   return el("a", { class: "prow hw-row" + (done ? " done" : ""), href: hwHref(entry.id, hw.id, i) },
+    el("span", { class: "tile hw" }, icon("home", 22)),
     el("span", { class: "grow" },
-      el("div", { class: "kicker" }, "🏠 ", old ? el("span", { "data-notr": "" }, dateLabel(hw.date || hw.id) + " · ") : null,
-        el("span", { "data-notr": !m && it.type ? "" : null }, m ? kicker(it) : it.type || "Huiswerk"), old && st.pin ? " · 📌" : null),
-      el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title), done ? " ✓" : "",
-        fresh ? el("span", { class: "chip msg-new", style: "margin-left:6px" }, "💬 nieuw antwoord") : null),
+      el("div", { class: "kicker" }, old ? el("span", { "data-notr": "" }, dateLabel(hw.date || hw.id) + " · ") : null,
+        el("span", { "data-notr": !m && it.type ? "" : null }, m ? kicker(it) : it.type || "Huiswerk"), old && st.pin ? [" · ", icon("pin", 12)] : null),
+      el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title), done ? " ✓" : ""),
+      fresh ? el("div", { class: "p", style: "color:var(--accent-ink);font-weight:600" }, "Nieuw antwoord") : null,
       tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
-    el("span", { class: "go" }, "›"));
+    el("span", { class: "go" + (main ? " main" : "") }, icon("play", 16)));
 }
 const goalsDone = (entry, hw) => hw.exercises.filter((_, i) => { const p = exerciseProgress(entry, hw, i); return p.done || (p.of && p.ticks === p.of); }).length;
 
@@ -51,14 +53,14 @@ function homeworkNow() {
     const [cur] = entry.homework, n = unread(entry, "student").length;
     if (!cur) return;
     out.push(el("div", { class: "hw-line" },
-      "🏠 Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
+      "Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
       el("span", { "data-notr": "" }, " · " + dateLabel(cur.date || cur.id) + " · "),
       el("span", null, goalsDone(entry, cur) + " van " + cur.exercises.length + " gehaald"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
     // the teacher's points for every week, then this week's notes
-    if ((entry.always || []).length) out.push(el("p", { class: "hw-always" }, "📌 ", el("span", { "data-notr": "" }, entry.always.join(" · "))));
+    if ((entry.always || []).length) out.push(el("p", { class: "hw-always" }, icon("pin", 16), el("span", { "data-notr": "" }, entry.always.join(" · "))));
     if ((cur.notes || []).length) out.push(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
-    cur.exercises.forEach((_, i) => out.push(exerciseRow(entry, cur, i)));
+    cur.exercises.forEach((_, i) => out.push(exerciseRow(entry, cur, i, false, !out.some(x => x.classList && x.classList.contains("prow")))));
     // exercises from earlier homework you chose to keep practising (📌), until you can do them
     entry.homework.slice(1).forEach(h => h.exercises.forEach((_, i) => {
       const st = ((entry.progress[h.id] || {}).sections || {})[i] || {};
@@ -84,7 +86,7 @@ function homeworkOlder() {
 }
 // a student without homework yet: one line, so they know it will come here
 const homeworkEmpty = () => visible().filter(e => !e.homework.length).map(e => el("p", { class: "hint" },
-  "🏠 Nog geen huiswerk van ", el("span", { "data-notr": "" }, e.teacherName || "je leraar"), ". Na je volgende les staat het hier."));
+  "Nog geen huiswerk van ", el("span", { "data-notr": "" }, e.teacherName || "je leraar"), ". Na je volgende les staat het hier."));
 
 // #/berichten: every conversation with your teacher(s), newest first, unread ones marked (💬 at the top of the list).
 // One row per exercise: its title, the homework date, who wrote last and how it starts. Tap → that exercise.
@@ -114,7 +116,7 @@ function inboxScreen() {
           fresh ? el("span", { class: "badge inline", "aria-label": fresh + " nieuwe berichten" }, String(fresh)) : null),
         el("div", { class: "p" }, el("b", { "data-notr": last.from === "teacher" ? "" : null }, who), ": ",
           el("span", { "data-notr": "" }, what.length > 80 ? what.slice(0, 80) + "…" : what))),
-      hw ? el("span", { class: "go" }, "›") : null));
+      hw ? el("span", { class: "go" }, icon("right", 16)) : null));
   });
 }
 

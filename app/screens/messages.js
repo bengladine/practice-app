@@ -1,4 +1,5 @@
 import { el, toast } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { clipUrl, markSolved, seenAt, sendClip, sendMessage } from "../core/homework.js";
 
 // ================= questions and recordings per homework exercise =================
@@ -81,7 +82,7 @@ function messageCard(e, hw, i, role, redraw, names = {}) {
     m.text ? el("div", { class: "msg-text", "data-notr": "" }, m.text) : null,
     m.clip ? clipPlayer(e, m) : null);
   const card = el("section", { class: "card msgs" },
-    el("p", { class: "label", style: "margin-top:0" }, role === "student" ? "💬 Vraag of opmerking voor je leraar" : "💬 Gesprek"));
+    el("p", { class: "label", style: "margin-top:0" }, role === "student" ? "Vraag of opmerking voor je leraar" : "Gesprek"));
   rounds.forEach(r => card.append(el("details", { class: "msg-old" }, el("summary", null, "Opgelost · " + r.length + (r.length === 1 ? " bericht" : " berichten")), r.map(bubble))));
   current.forEach(m => card.append(bubble(m)));
   const exTitle = ex.title || "";
@@ -117,11 +118,11 @@ function messageCard(e, hw, i, role, redraw, names = {}) {
   if (drafts[k] == null) {
     const last = current[current.length - 1];
     card.append(el("div", { class: "row" },
-      el("button", { class: "small", onclick: () => { drafts[k] = ""; redraw(); } }, role === "student" ? "💬 Vraag stellen" : current.length ? "↩︎ Antwoorden" : "✉️ Iets sturen"),
-      el("button", { class: "small", onclick: () => startRec(k, redraw) }, "🎙️ Opname"),
+      el("button", { class: "small", onclick: () => { drafts[k] = ""; redraw(); } }, icon("chat", 16), role === "student" ? "Vraag stellen" : current.length ? "Antwoorden" : "Iets sturen"),
+      el("button", { class: "small", onclick: () => startRec(k, redraw) }, icon("mic", 16), "Opname"),
       last ? el("button", { class: "small ghost", onclick: async () => {
         try { await markSolved(e, last); redraw(); } catch (err) { toast("Opslaan mislukt"); }
-      } }, "✓ Opgelost") : null));
+      } }, icon("check", 16), "Opgelost") : null));
     return card;
   }
   const ta = el("textarea", { rows: 3, maxlength: "1000", placeholder: role === "student" ? "Bv. de fill in maat 4 lukt nog niet…" : "Je antwoord…" });

@@ -6,6 +6,7 @@ import { LANGS, lang, setLang } from "./i18n.js";
 import { meta, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderRow } from "./remind.js";
+import { icon, setTheme, theme } from "./icons.js";
 
 // ================= instruments =================
 // What you play (meta.instruments, chosen on the list or with ⚙︎) and which one the list shows now (prefs.tab:
@@ -87,6 +88,14 @@ function instrumentTabs() {
 }
 
 // share: the owner's "Delen" (who may use the app), shown as a button here
+// light / dark / follow the phone (core/icons.js); changes right away, this device only
+function themePicker() {
+  const box = el("div", { class: "theme-pick" });
+  const draw = () => { box.textContent = ""; [["auto", "Automatisch"], ["light", "Licht", "sun"], ["dark", "Donker", "moon"]].forEach(([k, label, ic]) =>
+    box.append(el("button", { type: "button", class: "small" + (theme() === k ? " on" : ""), onclick: () => { setTheme(k); draw(); } }, ic ? icon(ic, 16) : null, label))); };
+  draw();
+  return box;
+}
 function settingsForm(share) {
   let picked = myInstruments();
   const langSel = el("select", { "data-notr": "" });
@@ -95,6 +104,7 @@ function settingsForm(share) {
     el("label", { class: "field" }, "Wat speel je?", instrumentPicker(picked, x => { picked = x; })),
     el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
     el("label", { class: "field" }, "Taal", langSel),
+    el("div", { class: "field" }, "Weergave", themePicker()),
     el("div", { class: "field" }, "Meldingen", reminderRow() || el("p", { class: "hint" }, "Meldingen werken niet in deze browser.")),
     typeof share === "function" ? el("div", { class: "field" }, "Wie mag de app gebruiken",
       el("div", { class: "row", style: "margin-top:4px" }, el("button", { type: "button", onclick: () => { ov.remove(); share(); } }, "👥 Delen"))) : null,

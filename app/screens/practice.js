@@ -1,4 +1,5 @@
 import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
@@ -28,9 +29,9 @@ function practiceScreen(song, sec, opts = {}) {
   app.className = "wide";
 
   const head = el("div", { class: "top" },
-    el("button", { class: "back small", onclick: goBack }, "← Terug"),
+    el("button", { class: "back small icon-btn", "aria-label": "Terug", title: "Terug", onclick: goBack }, icon("left", 20)),
     el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", "data-notr": !isDrill(song) }, sec.title)),
-    drill && !opts.hw ? el("button", { class: "small", onclick: () => drillForm(song.kind, song) }, "✏️") : null);
+    drill && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drillForm(song.kind, song) }, icon("edit", 20)) : null);
 
   const intro = el("section", { class: "card" });
   put(intro,
@@ -41,11 +42,11 @@ function practiceScreen(song, sec, opts = {}) {
     el("div", { class: "row" },
       // homework: only an exercise from earlier homework can be pinned, to keep it under "Nu oefenen" (opts.keep)
       opts.hw && !opts.keep ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
-        opts.keep ? (st.pin ? "📌 Blijft in Nu oefenen" : "📌 Blijven oefenen") : st.pin ? "📌 Aan het oefenen" : "📌 Oefenen"),
+        icon("pin", 16), opts.keep ? (st.pin ? "Blijft in Nu oefenen" : "Blijven oefenen") : st.pin ? "Aan het oefenen" : "Oefenen"),
       st.done
         ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
-        : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, "✓ Kan ik"),
-      opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, "⚙︎ Instellen")));
+        : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, icon("check", 16), "Kan ik"),
+      opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, icon("settings", 16), "Instellen")));
   if (!intro.childNodes.length) intro.remove();
 
   // tab text, with a size switch (remembered on this device)
