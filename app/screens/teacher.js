@@ -8,6 +8,7 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
+import { writeScreen } from "./write.js";
 import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney, eur, loadMoney, num, saveEntry, saveRate, totals } from "../core/ledger.js";
 
 // ================= homework: the teacher's side =================
@@ -16,14 +17,23 @@ import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney
 // Data: core/homework.js. Loaded fresh each time the screen opens (it isn't part of your own songs).
 let students = null, loading = false;
 // new messages while this screen is open (core/homework.js): load the students again
-window.addEventListener("pa-refresh", () => { if (students && /^#\/leraar/.test(location.hash)) refresh(); });
+window.addEventListener("pa-refresh", () => { if (students && /^#\/leraar/.test(location.hash) && !isWriting()) refresh(); });
+// the Drumsheet screen is never redrawn by a refresh: that would reload Drumsheet and lose what you're writing
+const isWriting = () => /^#\/leraar\/drumsheet/.test(location.hash);
 async function refresh() {
   loading = true;
   try { students = await loadTeaching(); await Promise.all(students.map(loadMoney)); }
   catch (e) { toast("Laden mislukt: " + (e.code || e.message), 5000); students = students || []; }
   loading = false;
-  if (/^#\/leraar/.test(location.hash)) route();
+  if (/^#\/leraar/.test(location.hash) && (!isWriting() || !drawnWriting)) route();
 }
+let drawnWriting = false;
+function drumsheetScreen(sid) {
+  if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); drawnWriting = false; if (!loading) refresh(); return; }
+  drawnWriting = true;
+  writeScreen(students, sid, homeworkForm);
+}
+const writesDrums = e => !e.instrument || e.instrument === "drums";
 
 // The student's link in a small window: copy it, or (on a phone) share it with an app.
 // Sharing is only offered on touch devices: on a computer it opens a system menu of apps you may not have.
@@ -407,6 +417,7 @@ function studentCard(e) {
     e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
+      writesDrums(e) ? el("a", { class: "btn", href: "#/leraar/drumsheet/" + encodeURIComponent(e.id) }, "Drumsheet") : null,
       el("button", { onclick: () => copyLink(e) }, "Link"),
       el("a", { class: "btn", href: open }, "Openen")));
 }
@@ -457,4 +468,4 @@ function studentScreen(sid) {
 }
 const openThreads = new Set();
 
-export { refresh as refreshTeaching, studentScreen, teacherScreen };
+export { drumsheetScreen, refresh as refreshTeaching, studentScreen, teacherScreen };

@@ -272,7 +272,7 @@ async function refreshAll(force) {
   await Promise.all([loadMine(), countTeacherUnread()]);
   window.dispatchEvent(new Event("pa-refresh"));
   const { route } = await import("../router.js");
-  if (!location.hash || location.hash === "#/" || /^#\/(leraar|huiswerk|berichten)/.test(location.hash)) route();
+  if (!location.hash || location.hash === "#/" || (/^#\/(leraar|huiswerk|berichten)/.test(location.hash) && !/drumsheet/.test(location.hash))) route();
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAll(false); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "pa-push") refreshAll(true); });

@@ -11,7 +11,7 @@ import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
 import { homeworkScreen, inboxScreen } from "./screens/homework.js";
-import { refreshTeaching, studentScreen, teacherScreen } from "./screens/teacher.js";
+import { drumsheetScreen, refreshTeaching, studentScreen, teacherScreen } from "./screens/teacher.js";
 
 // ================= routing =================
 // #/ = list, #/oefen/<id>/<part> = practice screen, #/routine/<id>/<step> = a step of a routine, #/ideeen = ideas board. Phone/browser back goes back to the list,
@@ -62,6 +62,13 @@ function route() {
     current = { screen: "berichten" };
     document.title = "Berichten";
     return inboxScreen();
+  }
+  const dm = location.hash.match(/^#\/leraar\/drumsheet(?:\/([^/]+))?$/);
+  if (dm) {
+    if (prev !== "drumsheet") window.scrollTo(0, 0);
+    current = { screen: "drumsheet" };
+    document.title = "Drumsheet";
+    return drumsheetScreen(dm[1] ? decodeURIComponent(dm[1]) : null);
   }
   const lm = location.hash.match(/^#\/leraar(?:\/([^/]+))?$/);
   if (lm) {

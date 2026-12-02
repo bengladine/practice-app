@@ -411,3 +411,9 @@ details.hw-old > summary { font-weight: 700; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .stat { display: flex; flex-direction: column; }
 .stat b { font-size: 1.2rem; }
+/* teacher: writing in Drumsheet (screens/write.js) */
+.ds-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 4px 0 8px; }
+.ds-bar input, .ds-bar select { font: inherit; padding: 7px 9px; border: 2px solid var(--line); border-radius: 10px; background: #fff; min-width: 0; }
+.ds-bar input[placeholder^="Titel"] { flex: 1 1 220px; }
+.ds-bar input[type=url] { flex: 1 1 200px; }
+.ds-frame { width: 100%; height: calc(100vh - 190px); min-height: 480px; border: 0; border-radius: 12px; background: #fff; }
