@@ -543,3 +543,11 @@ details.resting[open] > summary { margin-bottom: 10px; }
 button.pin-on { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-ink); }
 .card .label { font-size: 1.05rem; }
 .hw-line { display: block; }
+/* icons that replaced a leading emoji (core/dom.js): sized to the text */
+.ic-text svg { width: 1.15em; height: 1.15em; }
+.ic-text { margin-right: .05em; vertical-align: -.18em; }
+.mark .ic-text svg, .tile .ic-text svg { width: 20px; height: 20px; }
+.mark { color: var(--ink); }
+.ic-text { margin-right: .3em; }
+button .ic-text, .btn .ic-text, .chip .ic-text { margin-right: 0; }
+.chip .ic-text { margin-right: .25em; }

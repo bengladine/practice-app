@@ -21,10 +21,21 @@ const miss = t => (window.__i18nMissing = window.__i18nMissing || new Set()).add
 // one piece of text: the dictionary (numbers as {#}), then the rules for texts with your own content in them,
 // then a leading note name ("A pentatonisch mineur", "F#-snaar") or emoji ("🎸 Toonladders…") kept as it is
 // and the rest translated; null if unknown
+// Leading emoji on buttons become line icons (core/dom.js), so "✏️ Bewerken" shows as [icon] "Bewerken": the
+// dictionary's "✏️ Bewerken" → "✏️ Edit" also answers for "Bewerken" → "Edit"
+let bare = null;
+function bareDict() {
+  if (bare) return bare;
+  bare = new Map();
+  const re = /^[^\p{L}\d{]+\s+(.+)$/u;
+  for (const [k, v] of Object.entries(EN)) { const m = k.match(re), w = String(v).match(re); if (m && w && EN[m[1]] == null && !bare.has(m[1])) bare.set(m[1], w[1]); }
+  return bare;
+}
+const dict = k => EN[k] != null ? EN[k] : bareDict().get(k);
 function lookup(core) {
-  if (EN[core] != null) return EN[core];
+  if (dict(core) != null) return dict(core);
   const nums = core.match(NUM);
-  const t = nums && EN[core.replace(NUM, "{#}")];
+  const t = nums && dict(core.replace(NUM, "{#}"));
   if (t != null) { let i = 0; return t.replace(/\{#\}/g, () => nums[i++]); }
   for (const [re, fn] of EN_RULES) { const m = core.match(re); if (m) return fn(m, x => translate(x) ?? x); }
   const n = core.match(/^([A-G][#b]?)( |-)(.+)$/);

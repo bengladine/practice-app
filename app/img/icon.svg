@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Perfecting Practice: a metronome (practice, for every instrument). Source of the PNG icons. -->
-  <rect width="512" height="512" fill="#2b7a78"/>
+  <rect width="512" height="512" fill="#1e1b18"/>
   <g id="m">
     <!-- body -->
-    <path d="M214 104 H298 L382 392 H130 Z" fill="#e4572e" stroke="#e4572e" stroke-width="28" stroke-linejoin="round"/>
+    <path d="M214 104 H298 L382 392 H130 Z" fill="#e8622c" stroke="#e8622c" stroke-width="28" stroke-linejoin="round"/>
     <!-- face -->
-    <path d="M230 150 H282 L340 352 H172 Z" fill="#f4f2ee" stroke="#f4f2ee" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M230 150 H282 L340 352 H172 Z" fill="#f6f1ea" stroke="#f6f1ea" stroke-width="10" stroke-linejoin="round"/>
     <!-- tempo marks -->
-    <g stroke="#e4572e" stroke-width="6" stroke-linecap="round" opacity=".55">
+    <g stroke="#e8622c" stroke-width="6" stroke-linecap="round" opacity=".55">
       <line x1="236" y1="190" x2="250" y2="190"/><line x1="232" y1="226" x2="250" y2="226"/>
       <line x1="228" y1="262" x2="250" y2="262"/><line x1="224" y1="298" x2="250" y2="298"/>
     </g>
@@ -16,6 +16,6 @@
     <rect x="281" y="206" width="40" height="28" rx="6" fill="#1d1d1b" transform="rotate(18 301 220)"/>
     <circle cx="256" cy="336" r="13" fill="#1d1d1b"/>
     <!-- base -->
-    <rect x="112" y="386" width="288" height="34" rx="12" fill="#b8401e"/>
+    <rect x="112" y="386" width="288" height="34" rx="12" fill="#b8461a"/>
   </g>
 </svg>

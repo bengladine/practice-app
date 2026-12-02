@@ -1,3 +1,5 @@
+import { emojiIcon } from "./icons.js";
+const NO_ICON = new Set(["option", "select", "textarea", "input", "pre", "title"]);
 const app = document.getElementById("app");
 const DEMO = new URLSearchParams(location.search).has("demo");
 // ================= helpers =================
@@ -11,7 +13,13 @@ function el(tag, attrs, ...kids) {
     else if (k === "value") n.value = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+  const list = kids.flat();
+  // "✏️ Bewerken" on a button, link, heading…: the emoji becomes a line icon (core/icons.js)
+  if (typeof list[0] === "string" && !NO_ICON.has(tag) && !(attrs && attrs["data-notr"] != null && attrs["data-notr"] !== false)) {
+    const swap = emojiIcon(list[0]);
+    if (swap) list.splice(0, 1, ...swap);
+  }
+  for (const c of list) if (c != null && c !== false) n.append(c);
   return n;
 }
 // append that skips null/false (native append would print "null")
