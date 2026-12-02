@@ -84,6 +84,38 @@ function homeworkOlder() {
 const homeworkEmpty = () => visible().filter(e => !e.homework.length).map(e => el("p", { class: "hint" },
   "🏠 Nog geen huiswerk van ", el("span", { "data-notr": "" }, e.teacherName || "je leraar"), ". Na je volgende les staat het hier."));
 
+// #/berichten: every conversation with your teacher(s), newest first, unread ones marked (💬 at the top of the list).
+// One row per exercise: its title, the homework date, who wrote last and how it starts. Tap → that exercise.
+function inboxScreen() {
+  app.className = "";
+  app.append(el("div", { class: "top" },
+    el("button", { class: "back small", onclick: () => { if (history.length > 1) history.back(); else location.hash = "#/"; } }, "← Terug"),
+    el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, "Berichten")));
+  const threads = [];
+  mine.forEach(entry => {
+    const by = {};
+    (entry.messages || []).forEach(m => { (by[m.hw + "~" + m.ex] = by[m.hw + "~" + m.ex] || []).push(m); });
+    Object.values(by).forEach(list => {
+      const last = list[list.length - 1], hw = entry.homework.find(h => h.id === last.hw);
+      threads.push({ entry, hw, last, fresh: unread(entry, "student", last.hw, last.ex).length });
+    });
+  });
+  if (!threads.length) { app.append(el("p", { class: "empty" }, "Nog geen berichten. Onder elke huiswerkoefening kan je je leraar een vraag stellen of een opname sturen.")); return; }
+  threads.sort((a, b) => (b.fresh > 0) - (a.fresh > 0) || b.last.at - a.last.at);
+  threads.forEach(({ entry, hw, last, fresh }) => {
+    const who = last.from === "teacher" ? entry.teacherName || "Leraar" : "Jij";
+    const what = last.text || (last.clip ? "🎙️ Opname" : "");
+    app.append(el(hw ? "a" : "div", { class: "prow", href: hw ? hwHref(entry.id, hw.id, last.ex) : null },
+      el("span", { class: "grow" },
+        el("div", { class: "kicker", "data-notr": "" }, (hw ? dateLabel(hw.date || hw.id) + " · " : "") + (entry.teacherName || "")),
+        el("div", { class: "t" }, el("span", { "data-notr": "" }, last.exTitle || "Oefening"),
+          fresh ? el("span", { class: "badge inline", "aria-label": fresh + " nieuwe berichten" }, String(fresh)) : null),
+        el("div", { class: "p" }, el("b", { "data-notr": last.from === "teacher" ? "" : null }, who), ": ",
+          el("span", { "data-notr": "" }, what.length > 80 ? what.slice(0, 80) + "…" : what))),
+      hw ? el("span", { class: "go" }, "›") : null));
+  });
+}
+
 // #/huiswerk/<sid>/<hid>/<i>: the normal practice screen, without editing, pinning or settings
 function homeworkScreen(sid, hid, i) {
   const r = findExercise(sid, hid, i);
@@ -95,4 +127,4 @@ function homeworkScreen(sid, hid, i) {
   return r;
 }
 
-export { homeworkEmpty, homeworkNow, homeworkOlder, homeworkScreen };
+export { homeworkEmpty, homeworkNow, homeworkOlder, homeworkScreen, inboxScreen };

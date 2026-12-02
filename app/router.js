@@ -10,7 +10,7 @@ import { ideasScreen } from "./screens/ideas.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
-import { homeworkScreen } from "./screens/homework.js";
+import { homeworkScreen, inboxScreen } from "./screens/homework.js";
 import { refreshTeaching, studentScreen, teacherScreen } from "./screens/teacher.js";
 
 // ================= routing =================
@@ -56,6 +56,12 @@ function route() {
     const r = homeworkScreen(decodeURIComponent(hm[1]), decodeURIComponent(hm[2]), +hm[3]);
     if (r) setRawTitle(r.item.title);
     return;
+  }
+  if (location.hash === "#/berichten") {
+    if (prev !== "berichten") window.scrollTo(0, 0);
+    current = { screen: "berichten" };
+    document.title = "Berichten";
+    return inboxScreen();
   }
   const lm = location.hash.match(/^#\/leraar(?:\/([^/]+))?$/);
   if (lm) {

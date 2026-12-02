@@ -16,7 +16,7 @@ import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
-import { teacherOk, teacherUnread } from "../core/homework.js";
+import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../core/homework.js";
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 
 // ================= list screen =================
@@ -147,6 +147,9 @@ function listScreen() {
     el("h1", { class: "grow app-name" }, APP_ICON + " " + APP_NAME),
     instrumentButton(),
     installButton(),
+    // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
+    myTeachers.length ? el("a", { class: "btn small badge-host", title: "Berichten", href: "#/berichten" }, "💬",
+      studentUnread() ? el("span", { class: "badge", "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
     teacherOk ? el("a", { class: "btn small badge-host", title: "Leerlingen", href: "#/leraar" }, "👩‍🏫",
       teacherUnread() ? el("span", { class: "badge", "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
