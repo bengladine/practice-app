@@ -57,7 +57,7 @@ const EN = {
   "📅 Volgende les:": "📅 Next lesson:", "📅 Geen volgende les gepland": "📅 No next lesson planned", "📅 Les plannen": "📅 Plan lesson",
   "Uur": "Time", "Herhalen": "Repeat", "Eén keer": "Once", "4 weken (wekelijks)": "4 weeks (weekly)", "8 weken (wekelijks)": "8 weeks (weekly)",
   "Titel in je agenda": "Title in your calendar", "In agenda zetten": "Put in calendar", "{#} les": "{#} lesson", "{#} lessen": "{#} lessons",
-  "Drumsheet": "Drumsheet", "Kies leerling…": "Choose student…", "Titel, bv. Rockbeat met fill": "Title, e.g. Rock beat with fill",
+  "Drumsheet": "Drumsheet", "✏️ Drumsheet": "✏️ Drumsheet", "Groove schrijven en aan het huiswerk van een leerling toevoegen": "Write a groove and add it to a student's homework", "Kies leerling…": "Choose student…", "Titel, bv. Rockbeat met fill": "Title, e.g. Rock beat with fill",
   "of plak een Drumsheet-link": "or paste a Drumsheet link", "Aan huiswerk toevoegen": "Add to homework", "Afronden": "Finish",
   "Schrijf een groove in Drumsheet hieronder…": "Write a groove in Drumsheet below…", "Groove klaar ✓": "Groove ready ✓", "Groove klaar ✓ · {#} bpm": "Groove ready ✓ · {#} bpm",
   "als nieuw huiswerk (vandaag)": "as new homework (today)", "maat … t/m …": "bars … to …", "maat": "bar", "t/m": "to",

@@ -509,7 +509,8 @@ function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
   put(app, header("👩‍🏫 Leerlingen"),
-    el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling")));
+    el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling"),
+      el("a", { class: "btn", href: "#/leraar/drumsheet", title: "Groove schrijven en aan het huiswerk van een leerling toevoegen" }, "✏️ Drumsheet")));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
   if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
   put(app, calendarCard(), overviewCard());
