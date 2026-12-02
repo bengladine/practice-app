@@ -12,6 +12,9 @@ import { OWNER, randomCode, store, user } from "./store.js";
 //   students/<sid>/progress/seen   {"<hid>~<i>": at}            when the student last read the replies, per exercise
 //   students/<sid>/messages/<mid>  {from: "student"|"teacher", text, hw, ex, exTitle, at, clip?, dur?, solved?}
 //   students/<sid>/clips/<cid>     {data: base64, mime, from, at}  an audio recording (≤ 60 s); the message points to it
+//   students/<sid>/files/<fid>     {name, mime, size, chunks, at} + chunks/<n> {d}   a PDF or photo with homework (teacher)
+// An exercise's files: [{id, name, mime}] with id "hw~<sid>~<fid>" (in the student's entry) or "url~<address>" (a PDF on
+// the web, e.g. the old drum homework's drumhof.com/huiswerk/pdf/…); attach() makes the normal viewer read both.
 // The teacher's "read up to" time for a student's messages is teacherSeen on the entry.
 // The teacher writes the entry and the homework, the student writes progress; each can read both (firestore.rules).
 // An exercise is a Practime item: a module item ({kind: "groove", groove, …}) or a free one ({kind: "oefening", text,
@@ -170,6 +173,8 @@ function attach(st) {
     return r;
   };
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);
+  const getFile = st.getFile.bind(st);
+  st.getFile = fid => String(fid).startsWith("hw~") ? hwFile(fid) : String(fid).startsWith("url~") ? urlFile(fid.slice(4)) : getFile(fid);
   st.saveMeta = async m => { await saveMeta(m); if (m.days && mine.length) copyDays(m.days); };
 }
 
@@ -200,6 +205,29 @@ async function countTeacherUnread() {
     }));
   } catch (e) { console.warn("berichten tellen:", e); }
 }
+// ---- files with homework (PDF / photo), read by core/media.js through st.getFile ----
+const CHUNK = 900000;
+async function hwFile(fid) {
+  const [, sid, id] = fid.split("~");
+  const m = await store.F.getDoc(ref("students", sid, "files", id));
+  if (!m.exists()) return null;
+  const cs = await store.F.getDocs(col("students", sid, "files", id, "chunks"));
+  return Object.assign({ data: cs.docs.sort((a, b) => +a.id - +b.id).map(c => c.data().d).join("") }, m.data());
+}
+async function urlFile(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("niet gevonden (" + r.status + ")");
+  const blob = await r.blob();
+  const data = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = bad; fr.readAsDataURL(blob); });
+  return { data, mime: /\.pdf($|\?)/i.test(url) ? "application/pdf" : blob.type || "application/octet-stream", name: url.split("/").pop() };
+}
+// the teacher adds a file to a student's homework: chunks first, the file doc last (only complete files count)
+async function putHwFile(sid, name, mime, b64) {
+  const id = randomCode(), n = Math.ceil(b64.length / CHUNK);
+  for (let i = 0; i < n; i++) await store.F.setDoc(ref("students", sid, "files", id, "chunks", String(i)), { d: b64.slice(i * CHUNK, (i + 1) * CHUNK) });
+  await store.F.setDoc(ref("students", sid, "files", id), { name, mime, size: Math.round(b64.length * .75), chunks: n, at: Date.now() });
+  return { id: "hw~" + sid + "~" + id, name, mime };
+}
 const teacherUnread = () => Object.values(teacherCounts).reduce((a, b) => a + b, 0);
 const studentUnread = () => mine.reduce((n, e) => n + unread(e, "student").length, 0);
 // Coming back to the app (after a while) or a notification while it is open (sw.js): fetch homework and messages
@@ -224,6 +252,12 @@ async function addStudent(name, lng) {
 async function updateStudent(sid, patch) { await store.F.updateDoc(ref("students", sid), patch); }
 async function deleteStudent(e) {
   const clips = await store.F.getDocs(col("students", e.id, "clips"));
+  const files = await store.F.getDocs(col("students", e.id, "files"));
+  for (const f of files.docs) {
+    const cs = await store.F.getDocs(col("students", e.id, "files", f.id, "chunks"));
+    await Promise.all(cs.docs.map(c => store.F.deleteDoc(c.ref)));
+    await store.F.deleteDoc(f.ref);
+  }
   await Promise.all([...e.homework.map(h => store.F.deleteDoc(ref("students", e.id, "homework", h.id))),
     ...Object.keys(e.progress).map(p => store.F.deleteDoc(ref("students", e.id, "progress", p))),
     ...e.messages.map(m => store.F.deleteDoc(ref("students", e.id, "messages", m.id))),
@@ -261,6 +295,7 @@ function exerciseProgress(entry, hw, i) {
   return { done: !!p.done, ticks: ticks.length, of: tempos.length };
 }
 
+export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

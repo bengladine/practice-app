@@ -1,4 +1,6 @@
 import { app, el, put, todayKey, toast } from "../core/dom.js";
+import { putHwFile } from "../core/homework.js";
+import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS } from "../core/instruments.js";
@@ -74,7 +76,8 @@ function studentForm(e) {
 // ---- one exercise: a module item or a free exercise, plus goal, focus points and tempos ----
 const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
 const numbers = v => [...new Set(String(v || "").split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
-function exerciseForm(ex, onDone) {
+// e: the student (files are stored in their entry)
+function exerciseForm(ex, onDone, e) {
   const choose = el("select");
   choose.append(el("option", { value: "oefening" }, "📝 Vrije oefening (tekst, video)"));
   Object.entries(INSTRUMENTS).forEach(([k, ins]) => {
@@ -90,7 +93,7 @@ function exerciseForm(ex, onDone) {
   focus.value = ((ex && ex.focus) || []).join("\n");
   const tempos = el("input", { value: ((ex && ex.tempos) || []).join(" "), inputmode: "numeric", placeholder: "bv. 70 85 100 (leeg = standaard)" });
   const video = el("input", { value: (ex && ex.video) || "", type: "url", placeholder: "YouTube-link (optioneel)" });
-  let read = null;
+  let read = null, files = [];
   const build = () => {
     body.textContent = "";
     const [kind, insKey] = choose.value.split("|");
@@ -113,12 +116,32 @@ function exerciseForm(ex, onDone) {
       const type = el("input", { value: same ? ex.type || "" : "", placeholder: "bv. Fill, Liedje, Techniek" });
       const text = el("textarea", { rows: 5, spellcheck: "false", placeholder: "Uitleg, tab of noten (optioneel)" });
       text.value = same ? ex.text || "" : "";
-      put(body, field("Titel", title), field("Soort", type), field("Tekst", text));
+      // a PDF or a photo of the sheet: uploaded to the student's entry right away (photos made smaller)
+      files = same ? (ex.files || []).slice() : [];
+      const list = el("div", { class: "filelist" });
+      const drawFiles = () => { list.textContent = ""; files.forEach((f, k) => list.append(el("div", { class: "row", style: "margin:4px 0" },
+        el("span", { class: "grow", "data-notr": "" }, "📄 " + f.name), el("button", { type: "button", class: "small", onclick: () => { files.splice(k, 1); drawFiles(); } }, "Weg")))); };
+      drawFiles();
+      const pick = el("input", { type: "file", accept: "application/pdf,image/*", multiple: "" });
+      pick.addEventListener("change", async () => {
+        for (const f of pick.files) {
+          const status = el("p", { class: "hint" }, f.name + " uploaden…"); list.append(status);
+          try {
+            const blob = f.type.startsWith("image/") ? await shrinkImage(f) : f;
+            if (blob.size > 15e6) throw new Error("groter dan 15 MB");
+            files.push(await putHwFile(e.id, f.name, f.type.startsWith("image/") ? "image/jpeg" : f.type || "application/pdf", await readB64(blob)));
+          } catch (err) { toast("Uploaden mislukt: " + (err.code || err.message), 5000); }
+          status.remove(); drawFiles();
+        }
+        pick.value = "";
+      });
+      put(body, field("Titel", title), field("Soort", type), field("Tekst", text), field("PDF of foto", el("div", null, list, pick)));
       read = () => {
         if (!title.value.trim()) { toast("Geef de oefening een titel"); return null; }
         const item = { kind: "oefening", title: title.value.trim() };
         if (type.value.trim()) item.type = type.value.trim();
         if (text.value.trim()) item.text = text.value;
+        if (files.length) item.files = files;
         return item;
       };
     }
@@ -162,7 +185,7 @@ function homeworkForm(e, hw) {
           el("div", { class: "t", "data-notr": "" }, x.title),
           x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null),
         i > 0 ? el("button", { class: "small", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); draw(); } }, "↑") : null,
-        el("button", { class: "small", title: "Bewerken", onclick: () => exerciseForm(x, item => { exercises[i] = item; draw(); }) }, "✏️"),
+        el("button", { class: "small", title: "Bewerken", onclick: () => exerciseForm(x, item => { exercises[i] = item; draw(); }, e) }, "✏️"),
         el("button", { class: "small", title: "Weg", onclick: () => { exercises.splice(i, 1); draw(); } }, "🗑")));
     });
   };
@@ -185,7 +208,7 @@ function homeworkForm(e, hw) {
   const ov = overlay((hw ? "Huiswerk bewerken" : "Nieuw huiswerk") + " · " + e.name,
     field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
     el("p", { class: "label" }, "Oefeningen"), list,
-    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }) }, "＋ Oefening")),
+    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }, e) }, "＋ Oefening")),
     el("div", { class: "row", style: "margin-top:16px" },
       el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),

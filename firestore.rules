@@ -88,6 +88,15 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["solved"]) && request.resource.data.solved == true;
         allow delete: if teaches(sid) || (studies(sid) && resource.data.from == "student");
       }
+      // PDFs and photos with homework (core/homework.js putHwFile): the teacher adds them, both read them
+      match /files/{fid} {
+        allow read: if teaches(sid) || studies(sid);
+        allow write: if teaches(sid);
+        match /chunks/{n} {
+          allow read: if teaches(sid) || studies(sid);
+          allow write: if teaches(sid);
+        }
+      }
       match /clips/{cid} {
         allow read: if teaches(sid) || studies(sid);
         allow create: if ((studies(sid) && request.resource.data.from == "student")
