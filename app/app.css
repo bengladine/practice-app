@@ -382,3 +382,6 @@
 .hw-row .mark.done { background: var(--ok); border-color: var(--ok); color: #fff; }
 .hw-card .hw-row { box-shadow: none; border: 1px solid var(--line); margin-bottom: 8px; }
 details.hw-old > summary { font-weight: 700; }
+/* "Oefenen": the line above your homework rows */
+.hw-line { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
+.hw-row.done .t { color: var(--ok); }

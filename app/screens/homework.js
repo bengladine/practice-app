@@ -11,54 +11,57 @@ import { practiceScreen } from "./practice.js";
 // opens the normal practice screen (#/huiswerk/<sid>/<hid>/<i>). Data and saving: core/homework.js.
 const hwHref = (sid, hid, i) => "#/huiswerk/" + encodeURIComponent(sid) + "/" + encodeURIComponent(hid) + "/" + i;
 
-// one exercise: its number, what kind it is, the title (like the drum homework); the rest is on its practice screen
+// one homework exercise, as a row like your own exercises under "Oefenen", with 🏠 in front
 function exerciseRow(entry, hw, i) {
   const r = findExercise(entry.id, hw.id, i), it = r.item, st = secState(it, "main");
   const tempos = it.noTempos ? [] : temposOf(it, "main"), ticks = st.ticks || [];
   const m = moduleOf(it.kind), done = st.done || (tempos.length && tempos.every(t => ticks.includes(t)));
   const fresh = unread(entry, "student", hw.id, i).length;
-  return el("a", { class: "prow hw-row", href: hwHref(entry.id, hw.id, i) },
-    el("span", { class: "mark" + (done ? " done" : "") }, done ? "✓" : String(i + 1)),
+  return el("a", { class: "prow hw-row" + (done ? " done" : ""), href: hwHref(entry.id, hw.id, i) },
     el("span", { class: "grow" },
-      el("div", { class: "kicker", "data-notr": !m && it.type ? "" : null }, m ? kicker(it) : it.type || "Oefening"),
-      el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title)),
-      fresh ? el("span", { class: "chip msg-new" }, "💬 nieuw antwoord") : null),
+      el("div", { class: "kicker" }, "🏠 ", el("span", { "data-notr": !m && it.type ? "" : null }, m ? kicker(it) : it.type || "Huiswerk")),
+      el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title), done ? " ✓" : "",
+        fresh ? el("span", { class: "chip msg-new", style: "margin-left:6px" }, "💬 nieuw antwoord") : null),
+      tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
+        el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
     el("span", { class: "go" }, "›"));
 }
 const goalsDone = (entry, hw) => hw.exercises.filter((_, i) => { const p = exerciseProgress(entry, hw, i); return p.done || (p.of && p.ticks === p.of); }).length;
-function homeworkCard(entry, hw) {
-  return put(el("section", { class: "card hw-card" }),
-    el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)),
-    el("h3", { style: "margin:2px 0 2px", "data-notr": "" }, hw.title || "Huiswerk"),
-    el("p", { class: "hint", style: "margin:0 0 10px" }, goalsDone(entry, hw) + " van " + hw.exercises.length + " doelen gehaald"),
-    (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
-    hw.exercises.map((_, i) => exerciseRow(entry, hw, i)));
-}
-function homeworkSection() {
-  if (!mine.length) return null;
-  const wrap = el("div");
+
+// For the start screen (screens/list.js), per teacher:
+//   current: a small line "🏠 Huiswerk van X · 2 dec · 1 van 3 gehaald" (+ the teacher's notes) and the rows
+//   older:   "Vorige opdrachten", folded, at the bottom
+function homeworkNow() {
+  const out = [];
   mine.forEach(entry => {
-    const [cur, ...older] = entry.homework;
-    const n = unread(entry, "student").length;
-    wrap.append(el("p", { class: "label" }, "Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
+    const [cur] = entry.homework, n = unread(entry, "student").length;
+    if (!cur) return;
+    out.push(el("div", { class: "hw-line" },
+      "🏠 Huiswerk van ", el("span", { "data-notr": "" }, entry.teacherName || "je leraar"),
+      el("span", { "data-notr": "" }, " · " + dateLabel(cur.date || cur.id) + " · "),
+      el("span", null, goalsDone(entry, cur) + " van " + cur.exercises.length + " gehaald"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
-    if (!cur) return wrap.append(el("p", { class: "empty" }, "Nog geen huiswerk. Na je volgende les staat het hier."));
-    wrap.append(homeworkCard(entry, cur));
-    // older homework: one folded line each, open it to see the exercises
-    if (older.length) {
-      const box = el("details", { class: "resting" }, el("summary", null, "Vorige opdrachten · " + older.length));
-      older.forEach(h => {
-        const d = el("details", { class: "song hw-old" }, el("summary", null,
-          el("span", { "data-notr": "" }, dateLabel(h.date || h.id) + " · " + (h.title || "Huiswerk"))));
-        let built = false;
-        d.addEventListener("toggle", () => { if (d.open && !built) { built = true; d.append(el("div", { class: "song-body" }, h.exercises.map((_, i) => exerciseRow(entry, h, i)))); } });
-        box.append(d);
-      });
-      wrap.append(box);
-    }
+    if ((cur.notes || []).length) out.push(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
+    cur.exercises.forEach((_, i) => out.push(exerciseRow(entry, cur, i)));
   });
-  return wrap;
+  return out;
 }
+function homeworkOlder() {
+  const older = mine.flatMap(entry => entry.homework.slice(1).map(h => [entry, h]));
+  if (!older.length) return null;
+  const box = el("details", { class: "resting" }, el("summary", null, "Vorige opdrachten · " + older.length));
+  older.forEach(([entry, h]) => {
+    const d = el("details", { class: "song hw-old" }, el("summary", null,
+      el("span", { "data-notr": "" }, dateLabel(h.date || h.id) + " · " + (h.title || "Huiswerk"))));
+    let built = false;
+    d.addEventListener("toggle", () => { if (d.open && !built) { built = true; d.append(el("div", { class: "song-body" }, h.exercises.map((_, i) => exerciseRow(entry, h, i)))); } });
+    box.append(d);
+  });
+  return box;
+}
+// a student without homework yet: one line, so they know it will come here
+const homeworkEmpty = () => mine.filter(e => !e.homework.length).map(e => el("p", { class: "hint" },
+  "🏠 Nog geen huiswerk van ", el("span", { "data-notr": "" }, e.teacherName || "je leraar"), ". Na je volgende les staat het hier."));
 
 // #/huiswerk/<sid>/<hid>/<i>: the normal practice screen, without editing, pinning or settings
 function homeworkScreen(sid, hid, i) {
@@ -71,4 +74,4 @@ function homeworkScreen(sid, hid, i) {
   return r;
 }
 
-export { homeworkScreen, homeworkSection };
+export { homeworkEmpty, homeworkNow, homeworkOlder, homeworkScreen };

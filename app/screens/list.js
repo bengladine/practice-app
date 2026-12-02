@@ -16,7 +16,7 @@ import { routineForm, routinesSection } from "./routine.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
 import { teacherOk, teacherUnread } from "../core/homework.js";
-import { homeworkSection } from "./homework.js";
+import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -145,13 +145,16 @@ function listScreen() {
     el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, el("span", { class: "add-plus" }, "+"), el("span", { class: "add-txt" }, " Toevoegen"))));
   if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
-  put(app, instrumentsCard(), streakCard(), homeworkSection());
+  put(app, instrumentsCard(), streakCard());
 
   const pins = pinnedParts().filter(([s]) => shows(s));
   const mine = songs.filter(shows);
   // everything else, folded: songs, your own exercises, and module exercises you're not practising right now
   const rest = mine.filter(s => !isDrill(s) || !secState(s, "main").pin);
-  if (pins.length) app.append(el("p", { class: "label" }, "Nu oefenen"));
+  // "Oefenen": your homework (🏠) first, then what you pinned yourself
+  const hw = homeworkNow();
+  if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Oefenen"));
+  put(app, hw, homeworkEmpty());
   pins.forEach(([s, sec]) => {
     const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
     app.append(el("a", { class: "prow", href: practiceHref(s, sec) },
@@ -167,7 +170,8 @@ function listScreen() {
     app.append(el("p", { class: "label" }, "Mijn oefeningen"));
     rest.forEach(s => app.append(itemRow(s)));
   }
-  if (!pins.length && !rest.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
+  put(app, homeworkOlder());
+  if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
   app.append(requestsSection());
 }
 
