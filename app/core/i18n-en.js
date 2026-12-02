@@ -51,7 +51,7 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
-  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Oefenen": "Practise", "🏠 Huiswerk van": "🏠 Homework from", "{#} van {#} gehaald": "{#} of {#} done", "🏠 Nog geen huiswerk van": "🏠 No homework yet from",
+  "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Oefenen": "Practise", "Nog te leren": "Still to learn", "Kan ik · {#}": "Mastered · {#}", "🏠 Huiswerk van": "🏠 Homework from", "{#} van {#} gehaald": "{#} of {#} done", "🏠 Nog geen huiswerk van": "🏠 No homework yet from",
   ". Na je volgende les staat het hier.": ". After your next lesson it shows up here.", "🎵 Liedje of oefening": "🎵 Song or exercise", "⏱ Routine maken": "⏱ Make a routine",
   "💡 Liedjes kiezen": "💡 Pick songs", "✨ Vraag het": "✨ Ask for it", "Wat oefen je nu?": "What are you practising now?",
   "Meldingen": "Notifications", "Meldingen werken niet in deze browser.": "Notifications don't work in this browser.",

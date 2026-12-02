@@ -149,11 +149,13 @@ function listScreen() {
 
   const pins = pinnedParts().filter(([s]) => shows(s));
   const mine = songs.filter(shows);
-  // everything else, folded: songs, your own exercises, and module exercises you're not practising right now
-  const rest = mine.filter(s => !isDrill(s) || !secState(s, "main").pin);
-  // "Oefenen": your homework (🏠) first, then what you pinned yourself
+  // three lists: Nu oefenen (homework + what you pinned), Nog te leren (the rest), Kan ik (done, folded)
+  const parts = s => partsOf(s), pinnedAny = s => parts(s).some(p => secState(s, p.key).pin);
+  const mastered = s => parts(s).length > 0 && parts(s).every(p => secState(s, p.key).done);
+  const learned = mine.filter(mastered), rest = mine.filter(s => !mastered(s) && !pinnedAny(s));
+  // "Nu oefenen": your homework (🏠) first, then what you pinned yourself
   const hw = homeworkNow();
-  if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Oefenen"));
+  if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Nu oefenen"));
   put(app, hw, homeworkEmpty());
   pins.forEach(([s, sec]) => {
     const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
@@ -167,8 +169,14 @@ function listScreen() {
   });
   app.append(routinesSection());
   if (rest.length) {
-    app.append(el("p", { class: "label" }, "Mijn oefeningen"));
+    app.append(el("p", { class: "label" }, "Nog te leren"));
     rest.forEach(s => app.append(itemRow(s)));
+  }
+  if (learned.length) {
+    const box = el("details", { class: "resting", open: openSongs.has("_learned") }, el("summary", null, "Kan ik · " + learned.length));
+    box.addEventListener("toggle", () => { if (box.open) openSongs.add("_learned"); else openSongs.delete("_learned"); });
+    learned.forEach(s => box.append(itemRow(s)));
+    app.append(box);
   }
   put(app, homeworkOlder());
   if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
