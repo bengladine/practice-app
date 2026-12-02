@@ -268,9 +268,9 @@ async function refreshAll(force) {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAll(false); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "pa-push") refreshAll(true); });
-async function addStudent(name, lng) {
+async function addStudent(name, lng, instrument) {
   const sid = randomCode();
-  const e = { teacher: uid(), teacherName: (user.displayName || "").split(" ")[0] || "je leraar", name, lang: lng, student: null, created: Date.now() };
+  const e = { teacher: uid(), teacherName: (user.displayName || "").split(" ")[0] || "je leraar", name, lang: lng, instrument, student: null, created: Date.now() };
   await store.F.setDoc(ref("students", sid), e);
   return sid;
 }

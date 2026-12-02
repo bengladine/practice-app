@@ -3,7 +3,7 @@ import { putHwFile } from "../core/homework.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
-import { INSTRUMENTS } from "../core/instruments.js";
+import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
 import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
@@ -49,12 +49,15 @@ function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
   const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"));
   lng.value = (e && e.lang) || "nl";
+  // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
+  const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.icon + " " + v.name)));
+  ins.value = (e && e.instrument) || (myInstruments().includes("drums") ? "drums" : myInstruments()[0]);
   const save = async () => {
     const n = name.value.trim();
     if (!n) return toast("Vul een naam in");
     try {
-      if (e) await updateStudent(e.id, { name: n, lang: lng.value });
-      else await addStudent(n, lng.value);
+      if (e) await updateStudent(e.id, { name: n, lang: lng.value, instrument: ins.value });
+      else await addStudent(n, lng.value, ins.value);
       ov.remove(); refresh();
       if (!e) toast("Toegevoegd. Stuur " + n + " de link (🔗) en laat hem/haar één keer inloggen.", 4500);
     } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
@@ -65,7 +68,8 @@ function studentForm(e) {
     catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
   const ov = overlay(e ? "Leerling: " + e.name : "Nieuwe leerling",
-    field("Naam", name), field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
+    field("Naam", name), field("Instrument", ins, "Het huiswerk staat bij dat instrument in de app van je leerling."),
+    field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),

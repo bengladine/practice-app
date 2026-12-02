@@ -3,7 +3,8 @@ import { dateLabel, exerciseProgress, findExercise, markSeen, mine, unread } fro
 import { route } from "../router.js";
 import { messageCard } from "./messages.js";
 import { temposOf, kicker, secState } from "../core/state.js";
-import { moduleOf, unitOf } from "../modules/index.js";
+import { moduleOf, unitOf, instrumentsOf } from "../modules/index.js";
+import { currentTab, myInstruments } from "../core/instruments.js";
 import { practiceScreen } from "./practice.js";
 
 // ================= homework: the student's side =================
@@ -33,9 +34,20 @@ const goalsDone = (entry, hw) => hw.exercises.filter((_, i) => { const p = exerc
 // For the start screen (screens/list.js), per teacher:
 //   current: a small line "🏠 Huiswerk van X · 2 dec · 1 van 3 gehaald" (+ the teacher's notes) and the rows
 //   older:   "Vorige opdrachten", folded, at the bottom
+// Which instrument a teacher's homework is for: set on the student (teacher screen), or else what its exercises are
+// for (a groove → drums). It shows under that instrument and under "Alles"; also always when you don't have that
+// instrument in your own list (so homework can never disappear) or when nothing tells.
+function entryInstrument(e) {
+  if (e.instrument) return e.instrument;
+  const count = {};
+  (e.homework[0] ? e.homework[0].exercises : []).forEach(x => { const m = moduleOf(x.kind); if (m) { const k = x.instrument || instrumentsOf(m)[0]; count[k] = (count[k] || 0) + 1; } });
+  return Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null;
+}
+const showsEntry = e => { const k = entryInstrument(e), tab = currentTab(); return !k || tab === "all" || tab === k || !myInstruments().includes(k); };
+const visible = () => mine.filter(showsEntry);
 function homeworkNow() {
   const out = [];
-  mine.forEach(entry => {
+  visible().forEach(entry => {
     const [cur] = entry.homework, n = unread(entry, "student").length;
     if (!cur) return;
     out.push(el("div", { class: "hw-line" },
@@ -54,7 +66,7 @@ function homeworkNow() {
   return out;
 }
 function homeworkOlder() {
-  const older = mine.flatMap(entry => entry.homework.slice(1).map(h => [entry, h]));
+  const older = visible().flatMap(entry => entry.homework.slice(1).map(h => [entry, h]));
   if (!older.length) return null;
   const box = el("details", { class: "resting" }, el("summary", null, "Vorige opdrachten · " + older.length));
   older.forEach(([entry, h]) => {
@@ -69,7 +81,7 @@ function homeworkOlder() {
   return box;
 }
 // a student without homework yet: one line, so they know it will come here
-const homeworkEmpty = () => mine.filter(e => !e.homework.length).map(e => el("p", { class: "hint" },
+const homeworkEmpty = () => visible().filter(e => !e.homework.length).map(e => el("p", { class: "hint" },
   "🏠 Nog geen huiswerk van ", el("span", { "data-notr": "" }, e.teacherName || "je leraar"), ". Na je volgende les staat het hier."));
 
 // #/huiswerk/<sid>/<hid>/<i>: the normal practice screen, without editing, pinning or settings

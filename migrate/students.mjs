@@ -102,8 +102,11 @@ for (const code of CODES) {
   const now = Date.now();
   if (!mineFound.length) {
     stats.entry = "new";
-    if (write) await entry.set({ teacher: teacher.uid, teacherName, name, lang, student: null, created: now, migratedFrom: code, teacherSeen: now });
-  } else stats.entry = mineFound[0].get("student") ? "exists, already joined" : "exists, not joined yet";
+    if (write) await entry.set({ teacher: teacher.uid, teacherName, name, lang, instrument: "drums", student: null, created: now, migratedFrom: code, teacherSeen: now });
+  } else {
+    stats.entry = mineFound[0].get("student") ? "exists, already joined" : "exists, not joined yet";
+    if (write && !mineFound[0].get("instrument")) await entry.set({ instrument: "drums" }, { merge: true });
+  }
 
   // homework
   const exIndex = {};   // old exercise id "<hid>/<i>" → [hid, new indexes]
