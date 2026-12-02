@@ -1,0 +1,40 @@
+# Move drum homework students (drumhof.com/huiswerk) to Practime, a few at a time. Start it by hand:
+# Actions → "Move drum students" → Run workflow → their old codes + mode. Always "dry-run" first. See migrate/README.md.
+# Only reads the drum homework: the old page keeps working.
+name: Move drum students
+
+on:
+  workflow_dispatch:
+    inputs:
+      students:
+        description: "Old codes (the ?s=… of their link), comma-separated, e.g. ben"
+        required: true
+      mode:
+        description: "dry-run (report only) or copy"
+        type: choice
+        options: [dry-run, copy]
+        default: dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: migrate
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: migrate
+      - run: node students.mjs
+        working-directory: migrate
+        env:
+          MODE: ${{ inputs.mode }}
+          STUDENTS: ${{ inputs.students }}
+          OLD_SERVICE_ACCOUNT: ${{ secrets.DRUMHOF_SERVICE_ACCOUNT }}
+          NEW_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

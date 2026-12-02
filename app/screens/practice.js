@@ -91,7 +91,8 @@ function practiceScreen(song, sec, opts = {}) {
     idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
 
   const ladder = opts.hw && song.noTempos ? null : steps;   // homework without tempos: only ✓ Kan ik
-  if (drill) put(app, head, intro, drill.cards, ladder, drill.after || [], nav);
+  // a module exercise can carry a sheet too (homework from the teacher, e.g. a groove with its PDF)
+  if (drill) put(app, head, intro, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], nav);
   else put(app, head, intro, tabCard, filesBlock(song, st.pages), ladder, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);
   keepAwake(true);

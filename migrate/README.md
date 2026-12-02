@@ -12,3 +12,17 @@ stays as a backup and running it twice is harmless.
 3. **Copy**: the same with mode `copy`.
 4. Check on practime.app, then drumhof.com/gitaar is switched to a forwarding page (in the drumhof-site repo).
 5. Afterwards the secret `DRUMHOF_SERVICE_ACCOUNT` can be deleted again.
+
+# Moving drum homework students (drumhof.com/huiswerk) to Practime
+
+`students.mjs`, workflow "Move drum students". Moves one or a few students at a time; it only **reads** the drum
+homework, so the old page keeps working (a student can keep using it until they switch).
+
+1. Secret `DRUMHOF_SERVICE_ACCOUNT` (see above; add it again if it was deleted after the guitar move).
+2. Actions → **Move drum students** → Run workflow → students: their old codes (e.g. `ben`, or `casper, clea`) →
+   mode **dry-run**. The log shows per student what would be copied and notes on anything that didn't fit.
+3. The same with **copy**. Running it again adds only what is missing.
+4. In Practime → 👩‍🏫 the student is there (with their homework, ticks, messages). Send them their link (Link); they
+   sign in once (Google or e-mail) and their old practice days join their streak.
+5. Tell them to use Practime from now on; ticks they make in the old page afterwards are not copied (run it again
+   to pick up new messages or homework from the old page).

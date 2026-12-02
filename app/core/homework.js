@@ -146,7 +146,17 @@ async function join(u) {
   if (!d.exists()) throw new Error("gone");
   const e = d.data();
   if (e.student && e.student !== u.uid) { toast("Deze leerlingenlink is al gebruikt door een ander account. Vraag je leraar om een nieuwe.", 6000); return forgetCode(); }
-  if (!e.student) await store.F.updateDoc(ref("students", studentCode), { student: u.uid, joined: Date.now() });
+  if (!e.student) {
+    await store.F.updateDoc(ref("students", studentCode), { student: u.uid, joined: Date.now() });
+    // a student moved from the drum homework brings their practice days: add them to their own streak
+    try {
+      const old = ((await store.F.getDoc(ref("students", studentCode, "progress", "days"))).data() || {}).days || [];
+      if (old.length) {   // read your own days first: the app hasn't loaded them yet at this point
+        const own = ((await store.F.getDoc(ref(...store.base))).data() || {}).days || [];
+        await store.saveMeta({ days: [...new Set([...own, ...old])].sort() });
+      }
+    } catch (err) { console.warn("dagen:", err); }
+  }
   forgetCode();
   setTimeout(() => toast("Welkom! Je bent verbonden met " + (e.teacherName || "je leraar") + ". Je huiswerk staat bovenaan.", 5000), 600);
 }
