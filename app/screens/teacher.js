@@ -81,15 +81,21 @@ function studentForm(e) {
 const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
 const numbers = v => [...new Set(String(v || "").split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
 // e: the student (files are stored in their entry)
+// the type a new exercise starts with: the one you added last (adding several of the same kind in a row)
+let lastType = null;
 function exerciseForm(ex, onDone, e) {
   const choose = el("select");
-  choose.append(el("option", { value: "oefening" }, "📝 Vrije oefening (tekst, video)"));
-  Object.entries(INSTRUMENTS).forEach(([k, ins]) => {
-    const ms = MODULES.filter(m => instrumentsOf(m).includes(k));
-    if (ms.length) choose.append(put(el("optgroup", { label: ins.icon + " " + ins.name }), ms.map(m => el("option", { value: m.kind + "|" + k }, m.addLabel))));
+  choose.append(el("option", { value: "oefening" }, "📝 Vrije oefening (tekst, PDF, video)"));
+  // only the student's instrument (a drum student: grooves, rudiments, …); all of them when none is set
+  const only = e && e.instrument && INSTRUMENTS[e.instrument] ? [e.instrument] : Object.keys(INSTRUMENTS);
+  only.forEach(k => {
+    const ins = INSTRUMENTS[k], ms = MODULES.filter(m => instrumentsOf(m).includes(k));
+    if (!ms.length) return;
+    const opts = ms.map(m => el("option", { value: m.kind + "|" + k }, m.addLabel));
+    if (only.length === 1) choose.append(...opts); else choose.append(put(el("optgroup", { label: ins.icon + " " + ins.name }), opts));
   });
   const ins0 = ex && moduleOf(ex.kind) ? (ex.instrument || instrumentsOf(moduleOf(ex.kind))[0]) : null;
-  choose.value = ex ? (moduleOf(ex.kind) ? moduleOf(ex.kind).kind + "|" + ins0 : "oefening") : "oefening";
+  choose.value = ex ? (moduleOf(ex.kind) ? moduleOf(ex.kind).kind + "|" + ins0 : "oefening") : lastType || "oefening";
   if (!choose.value) choose.selectedIndex = 0;
   const body = el("div");
   const goal = el("input", { value: (ex && ex.goal) || "", placeholder: "bv. Vlot spelen op 100 bpm" });
@@ -152,21 +158,24 @@ function exerciseForm(ex, onDone, e) {
   };
   choose.addEventListener("change", build);
   build();
-  const save = () => {
+  const save = again => {
     const item = read();
     if (!item) return;
+    lastType = choose.value;
     if (goal.value.trim()) item.goal = goal.value.trim();
     const fl = lines(focus.value); if (fl.length) item.focus = fl;
     const tl = numbers(tempos.value); if (tl.length) item.tempos = tl;
     if (video.value.trim()) item.video = video.value.trim();
     ov.remove();
     onDone(item);
+    if (again === true) exerciseForm(null, onDone, e);   // "＋ Nog een": the next exercise right away
   };
   const ov = overlay(ex ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
     field("Doel", goal), field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
     field("Video", video),
     el("div", { class: "row" },
-      el("button", { class: "primary", onclick: save }, ex ? "Klaar" : "Toevoegen"),
+      el("button", { class: "primary", onclick: () => save() }, ex ? "Klaar" : "Toevoegen"),
+      ex ? null : el("button", { onclick: () => save(true) }, "＋ Nog een"),
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
