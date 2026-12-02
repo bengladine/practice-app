@@ -17,6 +17,8 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   Teacher: student cards (since last lesson, 14 days), bookkeeping (rate, lessons, payments, overview, CSV: teacher
   only, `app/core/ledger.js`) and writing homework in Drumsheet (`app/screens/write.js`, needs practime.app in
   Drumsheet's `js/hostMessages.js`).
+  Lessons from Google Calendar (`app/core/calendar.js`): week overview, next lesson per student, plan / cancel;
+  needs the Google Calendar API switched on in the Google Cloud project practice-app-503d7.
   Under each exercise the student can ask a question or send an audio recording (≤ 60 s) and the teacher answers
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.

@@ -52,6 +52,11 @@ const EN = {
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
   "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "＋ Nog een": "＋ Another one", "Openen": "Open",
+  "📅 Lessen uit je Google Agenda": "📅 Lessons from your Google Calendar", "Agenda verbinden": "Connect calendar", "Opnieuw verbinden": "Reconnect",
+  "📅 Deze week": "📅 This week", "📅 Volgende week": "📅 Next week", "📅 Vorige week": "📅 Last week", "Vandaag": "Today", "afzeggen": "cancel",
+  "📅 Volgende les:": "📅 Next lesson:", "📅 Geen volgende les gepland": "📅 No next lesson planned", "📅 Les plannen": "📅 Plan lesson",
+  "Uur": "Time", "Herhalen": "Repeat", "Eén keer": "Once", "4 weken (wekelijks)": "4 weeks (weekly)", "8 weken (wekelijks)": "8 weeks (weekly)",
+  "Titel in je agenda": "Title in your calendar", "In agenda zetten": "Put in calendar", "{#} les": "{#} lesson", "{#} lessen": "{#} lessons",
   "Drumsheet": "Drumsheet", "Kies leerling…": "Choose student…", "Titel, bv. Rockbeat met fill": "Title, e.g. Rock beat with fill",
   "of plak een Drumsheet-link": "or paste a Drumsheet link", "Aan huiswerk toevoegen": "Add to homework", "Afronden": "Finish",
   "Schrijf een groove in Drumsheet hieronder…": "Write a groove in Drumsheet below…", "Groove klaar ✓": "Groove ready ✓", "Groove klaar ✓ · {#} bpm": "Groove ready ✓ · {#} bpm",
