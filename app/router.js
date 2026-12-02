@@ -1,5 +1,6 @@
 import { APP_TITLE } from "./core/brand.js";
 import { app, el } from "./core/dom.js";
+import { reduced } from "./core/fx.js";
 import { setRawTitle } from "./core/i18n.js";
 import { keepAwake, stopMetronome } from "./core/metronome.js";
 import { songs } from "./core/state.js";
@@ -22,7 +23,22 @@ function goBack() {
   if (history.state && history.state.fromList) history.back();
   else location.hash = "#/";
 }
-window.addEventListener("hashchange", () => route());
+// moving to another screen: a soft cross-fade, and the title of the row you tapped flies to the top of the next
+// screen (View Transitions; browsers without it, or with less motion asked for, just switch)
+function nav() {
+  if (!document.startViewTransition || reduced()) return route();
+  try {
+    const vt = document.startViewTransition(() => route());
+    // a second tap while one runs skips the first: not an error
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(pr => pr && pr.catch(() => {}));
+  } catch (e) { route(); }
+}
+document.addEventListener("click", e => {
+  const row = e.target.closest && e.target.closest("a.prow");
+  const t = row && row.querySelector(".t");
+  if (t) t.style.viewTransitionName = "hero-title";
+}, true);
+window.addEventListener("hashchange", () => nav());
 document.addEventListener("click", e => {
   // remember that this practice screen was opened from the list, so ← Terug can use history.back()
   const a = e.target.closest && e.target.closest('a[href^="#/oefen/"]');
@@ -31,7 +47,7 @@ document.addEventListener("click", e => {
   e.preventDefault();
   listScroll.y = window.scrollY;
   history.pushState({ fromList: true }, "", a.getAttribute("href"));
-  route();
+  nav();
 });
 function route() {
   if (!songs) return;

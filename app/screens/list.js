@@ -1,4 +1,5 @@
 import { APP_NAME } from "../core/brand.js";
+import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { lang } from "../core/i18n.js";
 import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
@@ -58,7 +59,7 @@ function songView(song) {
 }
 
 // the week the streak card shows: 0 = this week, -1 = last week, … (‹ › on the card)
-let weekOffset = 0;
+let weekOffset = 0, lastStreak = null;
 function streakCard() {
   const days = new Set(meta.days || []);
   let d = days.has(todayKey) ? today : addDays(today, -1), n = 0;
@@ -67,16 +68,23 @@ function streakCard() {
   const week = el("div", { class: "week" });
   ["ma", "di", "wo", "do", "vr", "za", "zo"].forEach((nm, i) => {
     const day = addDays(monday, i), key = ymd(day), on = days.has(key);
-    week.append(el("button", { class: "day" + (on ? " on" : "") + (key === todayKey ? " today" : ""),
+    const b = el("button", { class: "day" + (on ? " on" : "") + (key === todayKey ? " today" : ""),
       disabled: day > today, onclick: async () => {
         const list = (meta.days || []).filter(x => x !== key);
-        if (!on) list.push(key);
+        if (!on) { list.push(key); mark("day:" + key); }
         meta.days = list.filter(x => x >= ymd(addDays(today, -400))); route();
         try { await store.saveMeta({ days: meta.days }); } catch (e) { toast("Opslaan mislukt"); }
-      } }, nm, el("b", null, on ? icon("check", 16) : String(day.getDate()))));
+      } }, nm, el("b", null, on ? icon("check", 16) : String(day.getDate())));
+    // just ticked: the circle springs in and the tick draws itself
+    if (on && take("day:" + key)) { b.classList.add("just"); after(() => pop(b.querySelector("b"))); }
+    week.append(b);
   });
+  // the streak went up: count up to it; a milestone (7, 30, 100…) gets confetti
+  const num = el("span", { class: "streak-num" }, String(n));
+  if (lastStreak != null && n > lastStreak) { const from = lastStreak; after(() => { countUp(num, from, n); if (MILESTONES.includes(n)) confetti(num, true); }); }
+  lastStreak = n;
   return el("section", { class: "streak-card", "aria-label": "Deze week" },
-    el("div", { class: "streak" }, el("span", { class: "streak-num" }, String(n)),
+    el("div", { class: "streak" }, num,
       el("span", { class: "streak-txt" }, n === 1 ? "dag op rij" : "dagen op rij")),
     // older weeks: ‹ ›, and which week you're looking at (a past day can still be ticked)
     el("div", { class: "weeknav" },
@@ -150,9 +158,9 @@ function listScreen() {
     installButton(),
     // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
     myTeachers.length ? el("a", { class: "btn icon-btn badge-host", title: "Berichten", "aria-label": "Berichten", href: "#/berichten" }, icon("chat", 22),
-      studentUnread() ? el("span", { class: "badge", "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
+      studentUnread() ? el("span", { class: "badge" + (went("stu", studentUnread()) ? " pop-in" : ""), "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
-      teacherUnread() ? el("span", { class: "badge", "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
+      teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
     el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
     accountButton(),

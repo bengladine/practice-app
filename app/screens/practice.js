@@ -1,4 +1,5 @@
 import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
+import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
@@ -13,6 +14,8 @@ import { partSettings } from "./forms.js";
 // ================= practice screen (one part) =================
 // opts.inRoutine: shown as a step of a routine (the routine bar does next/previous, so no ← / → between pinned parts)
 // opts.hw: an exercise from your teacher (screens/homework.js): no editing, pinning or settings
+// "Kan ik" just tapped: the green line pops in with confetti (once; core/fx.js)
+function celebrate(node, key) { if (take("done:" + key)) after(() => { pop(node, 0.7); confetti(node); }); return node; }
 function practiceScreen(song, sec, opts = {}) {
   const st = secState(song, sec.key);
   const tempos = temposOf(song, sec.key);
@@ -30,7 +33,7 @@ function practiceScreen(song, sec, opts = {}) {
 
   const head = el("div", { class: "top" },
     el("button", { class: "back small icon-btn", "aria-label": "Terug", title: "Terug", onclick: goBack }, icon("left", 20)),
-    el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", "data-notr": !isDrill(song) }, sec.title)),
+    el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", style: "view-transition-name:hero-title", "data-notr": !isDrill(song) }, sec.title)),
     drill && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drillForm(song.kind, song) }, icon("edit", 20)) : null);
 
   const intro = el("section", { class: "card" });
@@ -38,14 +41,14 @@ function practiceScreen(song, sec, opts = {}) {
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     st.note ? el("p", { class: "note" }, st.note) : null,
     song.notes && !st.note ? el("p", { class: "note", style: opts.hw ? "white-space:pre-line" : null, "data-notr": !!opts.hw }, song.notes) : null,
-    st.done ? el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!") : null,
+    st.done ? celebrate(el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!"), song.id + "/" + sec.key) : null,
     el("div", { class: "row" },
       // homework: only an exercise from earlier homework can be pinned, to keep it under "Nu oefenen" (opts.keep)
       opts.hw && !opts.keep ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
         icon("pin", 16), opts.keep ? (st.pin ? "Blijft in Nu oefenen" : "Blijven oefenen") : st.pin ? "Aan het oefenen" : "Oefenen"),
       st.done
         ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
-        : el("button", { class: "small primary", onclick: () => setSec(song, sec.key, { done: true, pin: false }) }, icon("check", 16), "Kan ik"),
+        : el("button", { class: "small primary", onclick: () => { mark("done:" + song.id + "/" + sec.key); setSec(song, sec.key, { done: true, pin: false }); } }, icon("check", 16), "Kan ik"),
       opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, icon("settings", 16), "Instellen")));
   if (!intro.childNodes.length) intro.remove();
 
@@ -74,6 +77,8 @@ function practiceScreen(song, sec, opts = {}) {
       if (box.checked) cur.push(t);
       txt.textContent = box.checked ? tickTxt + " ✓" : tickTxt;
       setSec(song, sec.key, { ticks: cur }, true);
+      if (box.checked) { pop(box, 0.5); const row = box.closest(".step"); row.classList.remove("glow"); void row.offsetWidth; row.classList.add("glow"); }
+      if (box.checked && tempos.every(x => cur.includes(x))) confetti(box);
       if (tempos.every(x => cur.includes(x)) && !secState(song, sec.key).done) toast("🎉 Alle tempo's gelukt! Tik op ‘✓ Kan ik’ als het erin zit.", 3500);
     };
     const btn = el("button", { onclick: () => {
