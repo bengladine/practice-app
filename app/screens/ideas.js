@@ -1,7 +1,7 @@
 import { DEMO, app, el, toast } from "../core/dom.js";
 import { INSTRUMENTS } from "../core/instruments.js";
 import { store } from "../core/store.js";
-import { requestForm } from "./requests.js";
+import { requestForm, requestsSection } from "./requests.js";
 
 // ================= ideas board (#/ideeen) =================
 // What should the app do next? Everyone sees the approved ideas, votes for the ones they want (one vote each) and
@@ -115,6 +115,7 @@ function ideasScreen() {
   app.append(el("div", { class: "row", style: "justify-content:space-between;margin:0 0 10px" }, sortBar, el("button", { class: "small primary", onclick: () => requestForm() }, "✨ Nieuw idee")));
   if (DEMO) app.append(el("p", { class: "hint" }, "Demo: deze ideeën zijn voorbeelden, en je stemmen blijven in deze browser."));
   if (admin) app.append(adminAdd());
+  app.append(requestsSection(true));
   app.append(list);
   draw();
   loadIdeas().then(() => { if (list.isConnected) draw(); });

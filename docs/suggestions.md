@@ -14,25 +14,34 @@ done ones move to the bottom. Order within a section = rough priority.
 3. **Before going public**: e-mail-link sign-in, "delete my account and data", a privacy policy, automatic
    Firestore backups, limits on costs (reads, Claude requests), smarter onboarding (pick instrument + level → a
    starter routine instead of an empty screen). Then the Play Store (Trusted Web Activity, needs practime.app).
-4. **Curated exercise library** (see below, no open uploads), then paid courses for teachers.
+4. **Shared exercise library** (see below: anyone shares what the app can build, votes, levels), then paid courses for teachers.
 
 ## Open: exercise library
 
-Decision (2026-12-01): **no open library** where anyone uploads. A rule like "no copying" can't be enforced (people
-tab out existing songs all the time) and checking uploads is too much work. Instead:
+Decision (2026-12-03, replaces 2026-12-01's "curated only"): **everyone can share, but only what the app can build**,
+and the community sorts it. Exercises, routines and theory are shared; people vote on what helped; every item has a
+level (easy / intermediate / hard).
 
-- **Curated, not open**: only Ben (later: teachers he trusts) can publish to the public library. Keeps out junk too.
-- **Limited by format, not by rules**: a public exercise can only be what the modules express (a rudiment, a scale,
-  a groove of at most 4–8 bars, a polyrhythm…). No PDFs, tabs or free text. A short pattern is generally not a
-  protected work, so a whole song or solo doesn't fit in.
+- **Limited by format, not by rules**: a shared item can only be what the modules express (a rudiment, a scale, a
+  groove of at most 4–8 bars, a polyrhythm, a routine of those) or a short theory card (title, a few paragraphs,
+  maybe a small notation example). No PDFs, photos, tabs or songs. A paradiddle or the circle of fifths belongs to
+  nobody; a whole song does, and the format keeps songs out without checking each post.
+- **Two shelves, "New" and "Proven"**: a new item starts in New and moves to Proven after enough "helped me" votes.
+  Ben (later: teachers he trusts) can move items to Proven straight away. Most people browse Proven, so junk stays
+  out of sight.
+- **Voting kept warm**: only "👍 helped me", no downvotes. One vote per user (`library/<id>/votes/<uid>`, counter
+  and vote in one batch, like the ideas board).
+- **Level, corrected by users**: the author picks easy / intermediate / hard; after practising, people tap "too easy /
+  just right / too hard". When most say otherwise, the item moves a level.
+- **Report button**: an item is hidden after a few reports until Ben looks at it (the report-and-remove process a
+  small platform needs). Optional: Claude screens titles/descriptions for song titles and artist names.
+- **"Add to my practice"** copies an item into your own list (later edits by the author don't change your copy);
+  organised by instrument, module, level and tags; a share link per item; later collections ("30 days of
+  rudiments"), sellable by teachers (their own material only).
 - **Private sharing stays free**: teacher → own students, or a share link to specific people (free text and PDFs
-  allowed). Teachers writing out songs for their own students is widely tolerated (legally grey, low risk); it isn't
-  public, and the platform removes anything that is reported.
-- Optional: Claude screens the title/description of a public exercise for song titles and artist names.
-- When it comes: **"Add to my practice"** copies an item into your own list (later edits by the author don't change
-  your copy); organised by instrument, module, level and tags; "👍 helped me" and "too easy / just right / too hard";
-  collections ("30 days of rudiments"), later sellable by teachers (their own material only); a share link per
-  exercise or collection. Start filled with Ben's own drum material plus a basic set per instrument.
+  allowed). Not public; anything reported is removed.
+- **Timing**: after more instruments and the before-going-public list. An empty library feels dead: start it filled
+  with Ben's own drum and guitar material and the routines his students already use.
 - Background: transcriptions/tabs of existing songs need a publisher licence (Ultimate Guitar and Songsterr have
   licence deals and pay royalties). EU platforms whose main purpose is sharing user uploads have extra duties;
   small new ones mainly need a working report-and-remove process. Not legal advice: a copyright lawyer before

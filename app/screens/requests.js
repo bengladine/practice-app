@@ -30,25 +30,29 @@ async function loadRequests() {
   return requestsCache;
 }
 
-function requestsSection() {
+// a request that wants your attention: an answer to add, or news (ready, not built, a problem) from the last 7 days.
+// Only those show on the start screen; open ones just wait, and the whole list lives on the ideas board.
+function needsLook(r) {
+  if ((r.status === "answered" && (r.item || r.routine)) || (r.status === "waiting" && r.item && !r.itemAdded)) return true;
+  return ["ready", "declined", "error", "limit"].includes(r.status) && (r.updated || r.created || 0) > Date.now() - 7 * 864e5;
+}
+
+// full = every request (ideas board); otherwise only the ones in needsLook, small, at the bottom of the start screen
+function requestsSection(full) {
   const wrap = el("div");
-  const draw = list => {
+  const draw = all => {
     wrap.textContent = "";
-    if (!list.length) return;   // nothing asked yet: "Mis je iets?" is behind + (screens/list.js)
+    const list = full ? all : all.filter(needsLook);
+    if (!list.length) return;   // nothing to see: "Mis je iets?" is behind + (screens/list.js)
+    if (full) {
+      const box = el("details", { class: "resting" }, el("summary", null, "Jouw vragen · " + list.length));
+      list.forEach(r => box.append(requestCard(r)));
+      return wrap.append(box);
+    }
     put(wrap, el("div", { class: "row", style: "margin:24px 0 8px;justify-content:space-between" },
-      el("span", { class: "label", style: "margin:0" }, "Mis je iets?"),
-      el("span", { class: "row", style: "margin:0;gap:6px" }, el("a", { class: "btn small", href: "#/ideeen" }, "💡 Ideeënbord"),
-        el("button", { class: "small", onclick: () => requestForm() }, "✨ Vraag het"))));
-    if (!list.length) {
-      wrap.append(el("p", { class: "empty" }, "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring."));
-      return;
-    }
-    list.slice(0, 5).forEach(r => wrap.append(requestCard(r)));
-    if (list.length > 5) {
-      const more = el("details", { class: "resting" }, el("summary", null, "Eerdere vragen · " + (list.length - 5)));
-      list.slice(5).forEach(r => more.append(requestCard(r)));
-      wrap.append(more);
-    }
+      el("span", { class: "hint", style: "margin:0" }, "Antwoord op je vraag"),
+      el("a", { class: "hint", style: "margin:0", href: "#/ideeen" }, "Alle vragen")));
+    list.slice(0, 3).forEach(r => wrap.append(requestCard(r)));
   };
   draw(requestsCache || []);
   // refresh in the background: answers arrive while the app is open

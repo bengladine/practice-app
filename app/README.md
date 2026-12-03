@@ -174,10 +174,11 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   author sees it), and the request shows the board's status. The owner (OWNER in core/store.js) approves, sets the
   status, replies, edits, hides, deletes, posts directly, and can put Claude's list of ideas on it at once. Rules:
   `firestore.rules` (`suggestions`). Demo: four example ideas, votes in the browser (`d.admin` = owner tools).
-- **Requests** (`screens/requests.js`, "Mis je iets?" at the bottom of the list): a request is stored in your own
+- **Requests** (`screens/requests.js`, "Mis je iets?" behind +): a request is stored in your own
   folder (`gitaar/<uid>/requests/<id>`, covered by the existing rules); the agent in `agent/` answers it (status,
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
-  browser code, so the agent can check answers against it.
+  browser code, so the agent can check answers against it. The start screen only shows requests that want a look
+  (an answer to add, or news from the last 7 days), small at the bottom; all of them are folded on the ideas board.
 - **Language** (`core/i18n.js`, `core/i18n-en.js`): the app is written in Dutch; English is a layer on top that
   translates what's on screen with one dictionary (Dutch → English). Numbers don't need their own entries ("Lukt op
   80" = "Lukt op {#}"); `EN_RULES` handle texts with your own content in them ("Hierna: <step> · 5 min"); texts made
