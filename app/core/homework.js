@@ -302,6 +302,22 @@ async function deleteHomework(sid, hid) {
   await store.F.deleteDoc(ref("students", sid, "homework", hid));
   await store.F.deleteDoc(ref("students", sid, "progress", hid)).catch(() => {});
 }
+// Take one exercise out of a homework, from the student's own list. Only when you are your own teacher (entry.teacher
+// is you): you may write the homework (as teacher) and the progress (as student). The ticks of the exercises after it
+// move up with them; messages about later exercises keep their old number (the rules only let "solved" change).
+// The last exercise: the whole homework goes.
+async function removeExercise(entry, hw, i) {
+  const exercises = hw.exercises.filter((_, j) => j !== i);
+  if (!exercises.length) await deleteHomework(entry.id, hw.id);
+  else {
+    const { id, ...data } = hw;
+    await saveHomework(entry.id, hw.id, Object.assign(data, { exercises }));
+    const old = (entry.progress[hw.id] || {}).sections || {}, sections = {};
+    Object.entries(old).forEach(([k, v]) => { if (+k < i) sections[k] = v; else if (+k > i) sections[+k - 1] = v; });
+    await store.F.setDoc(ref("students", entry.id, "progress", hw.id), { sections, updated: Date.now() }).catch(() => {});
+  }
+  await refreshAll(true);
+}
 const inviteLink = sid => new URL("./?leerling=" + sid, location.href).href;
 
 // ---- shared helpers ----
@@ -330,5 +346,6 @@ function exerciseProgress(entry, hw, i) {
 
 export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
+export { removeExercise };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

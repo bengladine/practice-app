@@ -1,8 +1,10 @@
-import { app, el, put } from "../core/dom.js";
-import { dateLabel, exerciseProgress, findExercise, markSeen, mine, unread } from "../core/homework.js";
+import { app, el, put, toast } from "../core/dom.js";
+import { dateLabel, exerciseProgress, findExercise, markSeen, mine, removeExercise, unread } from "../core/homework.js";
+import { user } from "../core/store.js";
+import { overlay } from "./forms.js";
 import { route } from "../router.js";
 import { messageCard } from "./messages.js";
-import { temposOf, kicker, secState } from "../core/state.js";
+import { temposOf, kicker, secState, setSec } from "../core/state.js";
 import { moduleOf, unitOf, instrumentsOf } from "../modules/index.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { practiceScreen } from "./practice.js";
@@ -29,7 +31,28 @@ function exerciseRow(entry, hw, i, old, main) {
       fresh ? el("div", { class: "p", style: "color:var(--accent-ink);font-weight:600" }, "Nieuw antwoord") : null,
       tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
+    hwMenuButton(entry, hw, i, old, it, st),
     el("span", { class: "go" + (main ? " main" : "") }, icon("play", 16)));
+}
+// ⋯ on a homework row, only when there is something to do: stop practising an older exercise you kept (📌), and
+// when you are your own teacher, edit the homework or take the exercise out. Another teacher's homework stays theirs.
+function hwMenuButton(entry, hw, i, old, it, st) {
+  const kept = old && st.pin, own = !!user && entry.teacher === user.uid;
+  if (!kept && !own) return null;
+  return el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const go = f => () => { ov.remove(); f(); };
+    const ov = overlay(it.title,
+      el("div", { class: "row", style: "margin:0" },
+        kept ? el("button", { onclick: go(() => setSec(it, "main", Object.assign({}, st, { pin: false }))) }, "📌 Niet meer oefenen") : null,
+        own ? el("button", { onclick: go(() => { location.hash = "#/leraar/" + encodeURIComponent(entry.id); }) }, "✏️ Huiswerk bewerken") : null,
+        own ? el("button", { class: "ghost danger", onclick: go(async () => {
+          if (!confirm("‘" + it.title + "’ uit het huiswerk halen?" + (hw.exercises.length === 1 ? " Het is de enige oefening: het hele huiswerk gaat dan weg." : ""))) return;
+          try { await removeExercise(entry, hw, i); toast("Verwijderd"); }
+          catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
+        }) }, "🗑 Verwijderen") : null),
+      el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+  } }, icon("more", 20));
 }
 const goalsDone = (entry, hw) => hw.exercises.filter((_, i) => { const p = exerciseProgress(entry, hw, i); return p.done || (p.of && p.ticks === p.of); }).length;
 

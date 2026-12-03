@@ -596,3 +596,4 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
 .del-btn { margin-left: auto; color: var(--muted); }
 .del-btn:hover, button.danger { color: var(--danger); }
 .prow .more-btn { width: 36px; height: 36px; padding: 0; border: 0; justify-content: center; flex: none; color: var(--muted); }
+.hw-row .more-btn, a.prow .more-btn { width: 36px; height: 36px; padding: 0; border: 0; justify-content: center; flex: none; color: var(--muted); }
