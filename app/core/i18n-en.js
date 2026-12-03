@@ -607,7 +607,7 @@ const EN = {
   "Groove": "Groove", "Tab": "Tab",
   "de demo": "the demo",
   // requests
-  "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
+  "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "⤢ Groter": "⤢ Bigger", "✕ Sluiten": "✕ Close", "🏠 Huiswerk": "🏠 Homework", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
   "Beschrijf wat je zou willen oefenen of wat de app zou moeten kunnen. Claude leest je vraag. Kan het al met wat er is, dan krijg je meteen iets om toe te voegen. Zo niet, dan wordt het gebouwd als de eigenaar het goedkeurt. Je kan {#} vragen per maand stellen.":

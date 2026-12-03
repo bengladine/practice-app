@@ -1,6 +1,7 @@
 import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
 import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, shows } from "../core/instruments.js";
 import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
+import { findExercise, isHwId, mine as myTeachers } from "../core/homework.js";
 import { meta, pinnedParts, songs } from "../core/state.js";
 import { store } from "../core/store.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
@@ -19,16 +20,34 @@ import { practiceScreen } from "./practice.js";
 
 const routinesOf = () => meta.routines || [];
 const routineById = id => routinesOf().find(r => r.id === id);
+// a homework exercise as a step: { song: "hw~<sid>~<hid>~<i>", part: "main" } (core/homework.js), like homeworkScreen
+const hwPart = item => ({ key: "main", title: item.title, text: "" });
 const stepTarget = st => {
   if (!st || !st.song) return null;
+  if (isHwId(st.song)) { const [, sid, hid, i] = st.song.split("~"), r = findExercise(sid, hid, i); return r ? [r.item, hwPart(r.item)] : null; }
   const s = songs.find(x => x.id === st.song), sec = s && partsOf(s).find(x => x.key === st.part);
   return s && sec ? [s, sec] : null;
 };
+// "Song · Main Riff"; just the title for an exercise, a drill, homework or a song's only part
+const partTitle = (it, sec) => sec.title === it.title || isDrill(it) || it.hw || sec.key === "geheel" ? (sec.key === "geheel" && it.kind === "oefening" ? it.title : sec.key === "geheel" ? it.title : sec.title) : it.title + " · " + sec.title;
 const stepTitle = st => {
   const t = stepTarget(st);
-  if (t) return t[1].title === t[0].title || isDrill(t[0]) ? t[1].title : t[0].title + " · " + t[1].title;
+  if (t) return partTitle(t[0], t[1]);
   return st.song ? "(verwijderd)" : st.label || "Vrij oefenen";
 };
+// homework you can put in a routine: this week's, and older exercises you keep practising (📌), as on the list
+function homeworkParts() {
+  const out = [];
+  myTeachers.forEach(entry => entry.homework.forEach((h, n) => h.exercises.forEach((_, i) => {
+    const r = findExercise(entry.id, h.id, i);
+    if (!r) return;
+    const st = (r.item.sections || {}).main || {};
+    if (n === 0 || (st.pin && !st.done)) out.push([r.item, hwPart(r.item)]);
+  })));
+  return out;
+}
+// what's under "Nu oefenen" for the instrument on screen: homework first, then what you pinned
+const nowParts = () => homeworkParts().concat(pinnedParts()).filter(([it]) => shows(it));
 const totalMin = r => r.steps.reduce((a, s) => a + (+s.min || 0), 0);
 const routineHref = (r, n) => "#/routine/" + encodeURIComponent(r.id) + "/" + n;
 
@@ -112,7 +131,7 @@ function routineScreen(r, n) {
   if (n >= r.steps.length) return finishScreen(r);
   const st = r.steps[n], t = stepTarget(st);
   document.title = stepTitle(st) + " – " + r.title;
-  if (t) practiceScreen(t[0], t[1], { inRoutine: true });
+  if (t) practiceScreen(t[0], t[1], { inRoutine: true, hw: !!t[0].hw });
   else {
     app.className = "wide";
     const bpms = [60, 80, 100, 120];
@@ -179,19 +198,27 @@ function routineForm(r) {
   const partSelect = st => {
     const x = el("select");
     x.append(el("option", { value: "", selected: !st.song }, "✍︎ Eigen stap (bv. opwarmen)"));
-    const opt = (it, sec, label) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, label);
-    // your instruments only; with more than one, the instrument's icon in front of each group
-    const many = myInstruments().length > 1;
-    const mine = songs.filter(it => myInstruments().includes(instrumentOf(it)));
+    const opt = (it, sec) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, partTitle(it, sec));
+    // only the instrument on screen (all of yours under "Alles"); with more than one, its icon in front of each group
+    const many = currentTab() === "all" && myInstruments().length > 1;
+    const icon = it => many ? INSTRUMENTS[instrumentOf(it)].icon + " " : "";
+    const hw = homeworkParts().filter(([it]) => shows(it));
+    if (hw.length) { const g = el("optgroup", { label: "🏠 Huiswerk" }); hw.forEach(([it, sec]) => g.append(opt(it, sec))); x.append(g); }
+    const mine = songs.filter(shows);
     myInstruments().forEach(k => {
       const drills = mine.filter(it => isDrill(it) && instrumentOf(it) === k);
-      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].icon + " " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0], d.title))); x.append(g); }
+      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].icon + " " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0]))); x.append(g); }
     });
     mine.filter(it => !isDrill(it)).forEach(it => {
-      const g = el("optgroup", { label: (many ? INSTRUMENTS[instrumentOf(it)].icon + " " : "") + (it.kind === "oefening" ? "Oefening · " : "") + it.title });
-      partsOf(it).forEach(sec => g.append(opt(it, sec, sec.title)));
+      const g = el("optgroup", { label: icon(it) + (it.kind === "oefening" ? "Oefening · " : "") + it.title });
+      partsOf(it).forEach(sec => g.append(opt(it, sec)));
       x.append(g);
     });
+    // a step for another instrument (made under "Alles" or another tab) stays as it is
+    if (st.song && !x.querySelector("option[selected]")) {
+      const t = stepTarget(st);
+      x.append(el("option", { value: value(st), selected: true }, t ? partTitle(t[0], t[1]) : "(verwijderd)"));
+    }
     return x;
   };
   const draw = () => {
@@ -223,13 +250,13 @@ function routineForm(r) {
   const addStep = () => {
     // the first pinned part that isn't in the routine yet, else a free step
     const used = new Set(steps.map(value));
-    const p = pinnedParts().find(([it, sec]) => !used.has(it.id + "|" + sec.key));
+    const p = nowParts().find(([it, sec]) => !used.has(it.id + "|" + sec.key));
     steps.push(p ? { song: p[0].id, part: p[1].key, min: 5 } : { label: "", min: 5 });
     draw();
   };
   const addPinned = () => {
     const used = new Set(steps.map(value));
-    const add = pinnedParts().filter(([it, sec]) => !used.has(it.id + "|" + sec.key));
+    const add = nowParts().filter(([it, sec]) => !used.has(it.id + "|" + sec.key));
     if (!add.length) return toast("Alles uit ‘Nu oefenen’ zit er al in");
     add.forEach(([it, sec]) => steps.push({ song: it.id, part: sec.key, min: 5 }));
     draw();

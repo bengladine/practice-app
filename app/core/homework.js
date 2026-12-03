@@ -115,7 +115,8 @@ function exerciseItem(entry, hw, i) {
   const notes = [ex.text || "", ex.goal ? "🎯 " + ex.goal : "", ...(ex.focus || []).map(f => "• " + f)].filter(Boolean).join("\n");
   // a free exercise without tempos (a fill, a song) gets no tempo ladder, only ✓ Kan ik
   const noTempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length);
-  return Object.assign({}, ex, { id: hwId(entry.id, hw.id, i), notes, hw: true, noTempos, artist: ex.type,   // artist: shown as "Oefening · Fill"
+  // instrument: a free exercise has none of its own, so the one set on the student (drum homework shows under Drums)
+  return Object.assign({ instrument: entry.instrument }, ex, { id: hwId(entry.id, hw.id, i), notes, hw: true, noTempos, artist: ex.type,   // artist: shown as "Oefening · Fill"
     sections: { main: Object.assign({ tempos: ex.tempos && ex.tempos.length ? ex.tempos : undefined }, prog) } });
 }
 function findExercise(sid, hid, i) {

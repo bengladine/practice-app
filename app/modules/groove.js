@@ -40,11 +40,24 @@ function grooveFrame(q, bpm, title, key) {
   // Select=1: bar numbers above the bars, tap a bar to play (loop) only that one, a second bar for the stretch in
   // between (Drumsheet js/barSelect.js); Play=2-4 = the bars chosen before (kept when the tempo changes)
   const sel = key && barPick[key];
-  const f = el("iframe", { class: "groove-frame", title: title || "Groove", "data-q": q, "data-key": key || "", allow: "autoplay",
+  const f = el("iframe", { class: "groove-frame", title: title || "Groove", "data-q": q, "data-key": key || "", allow: "autoplay; fullscreen", allowfullscreen: true,
     src: DRUMSHEET + "/GrooveEmbed.html?" + withTempo(q, bpm) + (key ? "&Select=1" + (sel ? "&Play=" + sel.from + "-" + sel.to : "") : "") });
   f.addEventListener("load", () => sizeGroove(f));
   requestAnimationFrame(() => sizeGroove(f));
   return f;
+}
+// "⤢ Groter": the groove fills the screen (also on an iPhone, where a frame can't go fullscreen itself); the same
+// frame is enlarged, so it keeps playing and keeps its chosen bars. ✕ or Esc makes it small again.
+function bigButton(box) {
+  const close = el("button", { class: "small groove-close", onclick: () => toggle(false) }, "✕ Sluiten");
+  const esc = e => { if (e.key === "Escape") toggle(false); };
+  const toggle = on => {
+    box.classList.toggle("groove-big", on);
+    document.body.classList.toggle("no-scroll", on);
+    if (on) { box.prepend(close); document.addEventListener("keydown", esc); }
+    else { close.remove(); document.removeEventListener("keydown", esc); }
+  };
+  return el("button", { class: "small ghost", onclick: () => toggle(true) }, "⤢ Groter");
 }
 const drumsheetLink = q => el("a", { class: "ext", href: DRUMSHEET + "/?" + q, target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗");
 
@@ -114,7 +127,8 @@ const grooveModule = {
     show(bpm);
     const cards = [el("section", { class: "card" },
       el("p", { class: "label" }, "Groove · " + grooveInfo(item.groove)), now, box,
-      (+grooveParam(item.groove, "Measures") || 1) > 1 ? barsLine(item.id) : null, drumsheetLink(item.groove))];
+      (+grooveParam(item.groove, "Measures") || 1) > 1 ? barsLine(item.id) : null,
+      el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), drumsheetLink(item.groove)))];
     // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
     const play = (t, btn) => {
       show(t);

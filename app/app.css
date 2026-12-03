@@ -597,3 +597,9 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
 .del-btn:hover, button.danger { color: var(--danger); }
 .prow .more-btn { width: 36px; height: 36px; padding: 0; border: 0; justify-content: center; flex: none; color: var(--muted); }
 .hw-row .more-btn, a.prow .more-btn { width: 36px; height: 36px; padding: 0; border: 0; justify-content: center; flex: none; color: var(--muted); }
+
+/* a groove made big (modules/groove.js bigButton): the whole screen, white like the notation */
+.groove-big { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; flex-direction: column; padding: 8px; }
+.groove-big iframe.groove-frame { flex: 1; height: auto !important; border-radius: 0; box-shadow: none; }
+.groove-big .groove-close { align-self: flex-end; margin-bottom: 6px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+body.no-scroll { overflow: hidden; }
