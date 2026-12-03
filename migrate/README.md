@@ -26,3 +26,15 @@ homework, so the old page keeps working (a student can keep using it until they 
    sign in once (Google or e-mail) and their old practice days join their streak.
 5. Tell them to use Practime from now on; ticks they make in the old page afterwards are not copied (run it again
    to pick up new messages or homework from the old page).
+
+# Copying your practice data to another Practime account
+
+`account.mjs`, workflow "Copy practice data to another account". Copies one person's own practice list (songs,
+exercises, routines, files, streak days, instruments) from one Practime account to another, e.g. from the teacher
+account to a personal one. The old account isn't changed. Teacher things (students, homework, ledger) aren't copied.
+Neither are reminders (turn them on again in the new account) and "Mis je iets?" requests.
+
+1. Sign in once on practime.app with the new account (the workflow needs it to exist; it gives it app access).
+2. Actions → "Copy practice data to another account" → Run workflow → both e-mail addresses, mode `dry-run`.
+   The log says what would be copied (addresses masked).
+3. The same with mode `copy`, then reload the app in the new account.

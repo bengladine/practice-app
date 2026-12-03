@@ -1,0 +1,42 @@
+# Copy your own practice data (songs, exercises, routines, files, streak days) from one Practime account to another.
+# Actions → "Copy practice data to another account" → Run workflow. Always run "dry-run" first. See migrate/README.md.
+name: Copy practice data to another account
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "From (e-mail of the old account)"
+        required: true
+      to:
+        description: "To (e-mail of the new account; sign in once on practime.app with it first)"
+        required: true
+      mode:
+        description: "dry-run (report only) or copy"
+        type: choice
+        options: [dry-run, copy]
+        default: dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: migrate
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: migrate
+      - run: node account.mjs
+        working-directory: migrate
+        env:
+          MODE: ${{ inputs.mode }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+          NEW_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
