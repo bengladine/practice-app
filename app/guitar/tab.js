@@ -68,7 +68,9 @@ function parseSections(tab) {
 function partsOf(item) {
   if (isDrill(item)) return [{ key: "main", title: item.title, text: "" }];
   const p = parseSections(item.tab);
-  if (!p.length && (item.files || []).length) {
+  // only files, or nothing at all yet (a free exercise like "Solo maken"): one part for the whole thing, so it can
+  // still be pinned to "Nu oefenen" and practised with the metronome
+  if (!p.length) {
     return [{ key: "geheel", title: item.kind === "oefening" ? "Heel de oefening" : "Heel het liedje", text: "" }];
   }
   if (p.length === 1 && p[0].title === "Heel het liedje" && item.kind === "oefening") p[0].title = "Heel de oefening";

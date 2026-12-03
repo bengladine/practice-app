@@ -9,7 +9,7 @@ import { videoBlock } from "../core/media.js";
 import { deleteItem, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
-import { partsOf } from "../guitar/tab.js";
+import { parseSections, partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
@@ -38,14 +38,14 @@ function songView(song) {
       !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => gtr ? !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent)) : !x.classList.contains("gtr-only")) : null,
       !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
       videoBlock(song, 0, "Video"),
-      !song.lyrics && !song.pd && song.title ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,
+      !song.lyrics && !song.pd && song.title && song.kind !== "oefening" ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,
       el("button", { class: "small", onclick: () => songForm(song) }, "✏️ Bewerken"),
       el("button", { class: "small ghost del-btn", title: "Verwijderen", "aria-label": "Verwijderen", onclick: () => deleteItem(song) }, "🗑")),
     gtr ? sheetTools(song, song.tab, () => route()) : null,
     lyricsCard(song));
 
   const parts = partsOf(song);
-  if (!parts.length) body.append(el("p", { class: "empty" }, "Nog geen tab of blad. Tik op ✏️ Bewerken om er een toe te voegen."));
+  if (!parseSections(song.tab).length && !(song.files || []).length) body.append(el("p", { class: "empty" }, "Nog geen tab of blad. Tik op ✏️ Bewerken om er een toe te voegen."));
   parts.forEach(sec => {
     const st = secState(song, sec.key);
     body.append(put(el("div", { class: "sec" + (st.pin ? " pinned" : "") + (st.done ? " done" : "") }),
@@ -197,7 +197,8 @@ function listScreen() {
       el("span", { class: "tile" }, icon(isDrill(s) ? "drill" : "note", 22)),
       el("span", { class: "grow" },
         el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
-        el("div", { class: "t", "data-notr": !isDrill(s) }, sec.title),
+        // a whole exercise ("Solo maken" without tab): its own title, not "Heel de oefening"
+        el("div", { class: "t", "data-notr": !isDrill(s) && (sec.key !== "geheel" || s.kind === "oefening") }, sec.key === "geheel" && s.kind === "oefening" ? s.title : sec.title),
         el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
       el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
