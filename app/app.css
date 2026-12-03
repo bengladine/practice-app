@@ -591,3 +591,8 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* delete next to Bewerken (right-aligned, quiet until you look), and ⋯ on a "Nu oefenen" row */
+.del-btn { margin-left: auto; color: var(--muted); }
+.del-btn:hover, button.danger { color: var(--danger); }
+.prow .more-btn { width: 36px; height: 36px; padding: 0; border: 0; justify-content: center; flex: none; color: var(--muted); }

@@ -42,4 +42,16 @@ function pinnedParts() {
 export function setSongs(v) { return (songs = v); }
 export function setMeta(v) { return (meta = v); }
 
-export { defaultTempos, kicker, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };
+// Delete a song or exercise (with its files) after asking; back to the list if you were practising it. true = deleted.
+async function deleteItem(s) {
+  if (!confirm("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.")) return false;
+  try {
+    for (const x of s.files || []) await store.deleteFile(x.id).catch(e => console.warn(e));
+    await store.deleteSong(s.id);
+    if (location.hash.startsWith("#/oefen/")) location.hash = "#/";
+    await reload(); toast("Verwijderd");
+    return true;
+  } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); return false; }
+}
+
+export { deleteItem, defaultTempos, kicker, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };

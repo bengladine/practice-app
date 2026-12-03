@@ -1,6 +1,6 @@
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
-import { practiceHref, reload, secState, setSec } from "../core/state.js";
+import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
@@ -64,7 +64,8 @@ function drillView(item) {
       el("a", { class: "btn small primary", href: practiceHref(item, sec) }, "▶ Oefen"),
       el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(item, sec.key, { pin: !st.pin, done: st.pin ? st.done : false }) },
         st.pin ? "📌 Aan het oefenen" : "📌 Vastzetten"),
-      el("button", { class: "small", onclick: () => drillForm(item.kind, item) }, "✏️ Bewerken")));
+      el("button", { class: "small", onclick: () => drillForm(item.kind, item) }, "✏️ Bewerken"),
+      el("button", { class: "small ghost del-btn", title: "Verwijderen", "aria-label": "Verwijderen", onclick: () => deleteItem(item) }, "🗑")));
   return body;
 }
 
@@ -96,11 +97,8 @@ function drillForm(kind, item, ins) {
     try { await store.saveSong(id, data); ov.remove(); await reload(); toast(s.id ? "Opgeslagen" : "Toegevoegd aan ‘Nu oefenen’"); }
     catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
   };
-  const del = async () => {
-    if (!confirm("‘" + s.title + "’ verwijderen?")) return;
-    try { await store.deleteSong(s.id); ov.remove(); if (location.hash.startsWith("#/oefen/")) location.hash = "#/"; await reload(); }
-    catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
-  };
+  const del = async () => { if (await deleteItem(s)) ov.remove(); };
+
   const ov = overlay((item ? "Bewerken: " : "Nieuw: ") + m.formName, ...content,
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, item ? "Opslaan" : "📌 Oefenen"),

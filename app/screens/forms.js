@@ -2,7 +2,7 @@ import { el, put, rid, slug, toast } from "../core/dom.js";
 import { tr } from "../core/i18n.js";
 import { INSTRUMENTS, instrumentOf, myInstruments, newItemInstrument } from "../core/instruments.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
-import { meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
+import { deleteItem, meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
 import { fileCache, readB64, shrinkImage, store } from "../core/store.js";
 import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, findSongsterr, guessKey, lookupLyrics, searchArtists, searchSongs, songbookMatch, songbookTab, suggestBox, tabChords, tabFacts, tabLinks, year, ytSearch } from "../guitar/sheets.js";
 import { cleanTab, partsOf } from "../guitar/tab.js";
@@ -238,15 +238,7 @@ function songForm(song) {
     }
   };
   saveBtn.onclick = save;
-  const del = async () => {
-    if (!confirm("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.")) return;
-    try {
-      for (const x of s.files || []) await store.deleteFile(x.id).catch(e => console.warn(e));
-      await store.deleteSong(s.id); ov.remove();
-      if (location.hash.startsWith("#/oefen/")) location.hash = "#/";
-      await reload(); toast("Verwijderd");
-    } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
-  };
+  const del = async () => { if (await deleteItem(s)) ov.remove(); };
   const close = () => { if (added.length && !confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?")) return; ov.remove(); };
   const ov = overlay(song ? "Bewerken" : "Nieuw",
     el("div", { class: "seg" }, segL, segO),

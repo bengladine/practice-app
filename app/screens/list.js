@@ -6,7 +6,7 @@ import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../cor
 import { installButton } from "../core/install.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
-import { kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
+import { deleteItem, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
 import { partsOf } from "../guitar/tab.js";
@@ -39,7 +39,8 @@ function songView(song) {
       !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
       videoBlock(song, 0, "Video"),
       !song.lyrics && !song.pd && song.title ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,
-      el("button", { class: "small", onclick: () => songForm(song) }, "✏️ Bewerken")),
+      el("button", { class: "small", onclick: () => songForm(song) }, "✏️ Bewerken"),
+      el("button", { class: "small ghost del-btn", title: "Verwijderen", "aria-label": "Verwijderen", onclick: () => deleteItem(song) }, "🗑")),
     gtr ? sheetTools(song, song.tab, () => route()) : null,
     lyricsCard(song));
 
@@ -135,6 +136,16 @@ function addMenu() {
       el("a", { class: "btn", href: "#/ideeen", onclick: () => ov.remove() }, "💡 Ideeënbord")),
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
+// ⋯ on a "Nu oefenen" row: edit, take it off the list, or delete it, without opening it in the list below
+function pinMenu(s, sec) {
+  const go = f => () => { ov.remove(); f(); };
+  const ov = overlay(sec.title,
+    el("div", { class: "row", style: "margin:0" },
+      el("button", { onclick: go(() => isDrill(s) ? drillForm(s.kind, s) : songForm(s)) }, "✏️ Bewerken"),
+      el("button", { onclick: go(() => setSec(s, sec.key, { pin: false })) }, "📌 Niet meer vastzetten"),
+      el("button", { class: "ghost danger", onclick: go(() => deleteItem(s)) }, "🗑 Verwijderen")),
+    el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+}
 // which instrument the list shows: a small button at the top ("🥁 Drums ▾"), only when you play more than one
 function instrumentButton() {
   const mine = myInstruments();
@@ -189,6 +200,7 @@ function listScreen() {
         el("div", { class: "t", "data-notr": !isDrill(s) }, sec.title),
         el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
           el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
+      el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
       el("span", { class: "go" }, icon("play", 16))));
   });
   app.append(routinesSection());
