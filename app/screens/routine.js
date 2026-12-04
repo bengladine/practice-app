@@ -201,13 +201,13 @@ function routineForm(r) {
     const opt = (it, sec) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, partTitle(it, sec));
     // only the instrument on screen (all of yours under "Alles"); with more than one, its icon in front of each group
     const many = currentTab() === "all" && myInstruments().length > 1;
-    const icon = it => many ? INSTRUMENTS[instrumentOf(it)].icon + " " : "";
+    const icon = it => many ? INSTRUMENTS[instrumentOf(it)].name + " · " : "";
     const hw = homeworkParts().filter(([it]) => shows(it));
     if (hw.length) { const g = el("optgroup", { label: "🏠 Huiswerk" }); hw.forEach(([it, sec]) => g.append(opt(it, sec))); x.append(g); }
     const mine = songs.filter(shows);
     myInstruments().forEach(k => {
       const drills = mine.filter(it => isDrill(it) && instrumentOf(it) === k);
-      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].icon + " " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0]))); x.append(g); }
+      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].name + " · " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0]))); x.append(g); }
     });
     mine.filter(it => !isDrill(it)).forEach(it => {
       const g = el("optgroup", { label: icon(it) + (it.kind === "oefening" ? "Oefening · " : "") + it.title });

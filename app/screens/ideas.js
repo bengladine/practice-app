@@ -1,5 +1,5 @@
 import { DEMO, app, el, toast } from "../core/dom.js";
-import { INSTRUMENTS } from "../core/instruments.js";
+import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
 import { store } from "../core/store.js";
 import { requestForm, requestsSection } from "./requests.js";
 
@@ -56,7 +56,7 @@ function ideasScreen() {
     return el("div", { class: "idea" + (CLOSED.includes(x.status) ? " closed" : "") }, voteBtn,
       el("div", { class: "idea-body" },
         el("div", { class: "req-head" }, el("span", { class: "chip" + (x.status === "done" ? " ok" : "") }, icon + " " + label),
-          ins ? el("span", { class: "hint", style: "margin:0" }, ins.icon + " " + ins.name) : null),
+          ins ? el("span", { class: "hint ins-label", style: "margin:0" }, instrumentLabel(x.instrument)) : null),
         el("p", { class: "idea-title", "data-notr": "" }, x.title),
         x.body ? el("p", { class: "hint", style: "margin:2px 0 0", "data-notr": "" }, x.body) : null,
         x.reply ? el("p", { class: "note" }, el("b", null, "Antwoord: "), el("span", { "data-notr": "" }, x.reply)) : null,
@@ -88,7 +88,7 @@ function ideasScreen() {
   const adminAdd = () => {
     const title = el("input", { maxlength: 120, placeholder: "bv. Ritmedictee voor drums" }), body = el("textarea", { rows: 2, maxlength: 1000 });
     const ins = el("select"); ins.append(el("option", { value: "" }, "Alle instrumenten"));
-    Object.entries(INSTRUMENTS).forEach(([k, v]) => ins.append(el("option", { value: k }, v.icon + " " + v.name)));
+    Object.entries(INSTRUMENTS).forEach(([k, v]) => ins.append(el("option", { value: k }, v.name)));
     const add = async x => { const id = await store.addSuggestion(x); ideasCache.push(Object.assign({ id, votes: 0, reply: "", created: Date.now(), voted: false }, x)); };
     return el("details", { class: "card", style: "padding:10px 14px" }, el("summary", { class: "hint", style: "cursor:pointer" }, "⚙︎ Zelf een idee toevoegen"),
       el("label", { class: "field" }, "Titel", title), el("label", { class: "field" }, "Uitleg", body), el("label", { class: "field" }, "Instrument", ins),

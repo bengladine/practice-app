@@ -96,7 +96,7 @@ function requestForm() {
   if (recent.length >= 3 && !owner) return toast("Je kan 3 vragen per maand stellen. Je volgende kan vanaf " + new Date(recent[recent.length - 3] + 30 * 864e5).toLocaleDateString() + ".", 5000);
   const text = el("textarea", { maxlength: 1000, rows: 5, placeholder: "bv. Een oefening waarbij de tempo-trap elke 2 minuten 5 bpm sneller gaat. Of: shuffle-grooves voor drums." });
   const instr = el("select");
-  myInstruments().forEach(k => instr.append(el("option", { value: k, selected: k === newItemInstrument() }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
+  myInstruments().forEach(k => instr.append(el("option", { value: k, selected: k === newItemInstrument() }, INSTRUMENTS[k].name)));
   const send = async () => {
     const t = text.value.trim();
     if (t.length < 10) return toast("Beschrijf het in een paar woorden meer");

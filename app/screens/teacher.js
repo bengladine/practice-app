@@ -145,7 +145,7 @@ function studentForm(e) {
   const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"));
   lng.value = (e && e.lang) || "nl";
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
-  const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.icon + " " + v.name)));
+  const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));
   ins.value = (e && e.instrument) || (myInstruments().includes("drums") ? "drums" : myInstruments()[0]);
   // the rate (only for you): price per lesson, length, opening balance from before
   const pv = (e && e.money) || {};
@@ -311,7 +311,7 @@ function exerciseForm(ex, onDone, e) {
     const ins = INSTRUMENTS[k], ms = MODULES.filter(m => instrumentsOf(m).includes(k));
     if (!ms.length) return;
     const opts = ms.map(m => el("option", { value: m.kind + "|" + k }, m.addLabel));
-    if (only.length === 1) choose.append(...opts); else choose.append(put(el("optgroup", { label: ins.icon + " " + ins.name }), opts));
+    if (only.length === 1) choose.append(...opts); else choose.append(put(el("optgroup", { label: ins.name }), opts));
   });
   const ins0 = ex && moduleOf(ex.kind) ? (ex.instrument || instrumentsOf(moduleOf(ex.kind))[0]) : null;
   choose.value = ex ? (moduleOf(ex.kind) ? moduleOf(ex.kind).kind + "|" + ins0 : "oefening") : lastType || "oefening";

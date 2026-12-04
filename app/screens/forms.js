@@ -167,7 +167,7 @@ function songForm(song) {
   // the instrument (only asked when you play more than one; a new item gets the tab you're on)
   const instr = el("select");
   Object.entries(INSTRUMENTS).filter(([k]) => myInstruments().includes(k) || k === s.instrument)
-    .forEach(([k, v]) => instr.append(el("option", { value: k, selected: k === (song ? instrumentOf(song) : newItemInstrument()) }, v.icon + " " + v.name)));
+    .forEach(([k, v]) => instr.append(el("option", { value: k, selected: k === (song ? instrumentOf(song) : newItemInstrument()) }, v.name)));
   // guitar-only parts of the form (tuning, capo, UG) hide for other instruments, the key for drums; the tab box
   // explains itself per instrument
   const gtr = n => { n.classList.add("gtr-only"); return n; };

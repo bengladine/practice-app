@@ -15,13 +15,15 @@ import { icon, setTheme, theme } from "./icons.js";
 // An item's instrument: its module's instrument (scale → guitar, groove → drums); for a module shared by several
 // instruments the item's own `instrument` (or an old alias kind's), else the module's first; songs: item.instrument.
 const INSTRUMENTS = {
-  guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
-  bass: { name: "Bas", icon: "🎸", modules: "Baslijnen, toonladders, noten & gehoor" },
-  drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
-  piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
-  organ: { name: "Orgel", icon: "⛪", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },
-  voice: { name: "Zang", icon: "🎤", modules: "Inzingen, toon raken & gehoor" }
+  guitar: { name: "Gitaar", icon: "🎸", ic: "i-guitar", modules: "Toonladders, akkoorden, noten & gehoor" },
+  bass: { name: "Bas", icon: "🎸", ic: "i-bass", modules: "Baslijnen, toonladders, noten & gehoor" },
+  drums: { name: "Drums", icon: "🥁", ic: "i-drums", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
+  piano: { name: "Piano", icon: "🎹", ic: "i-piano", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
+  organ: { name: "Orgel", icon: "⛪", ic: "i-organ", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },
+  voice: { name: "Zang", icon: "🎤", ic: "i-voice", modules: "Inzingen, toon raken & gehoor" }
 };
+// an instrument on a button or label: its icon + name (selects can't hold icons: they show the name only)
+const instrumentLabel = k => [icon(INSTRUMENTS[k].ic, 21), " " + INSTRUMENTS[k].name];
 function instrumentOf(item) {
   const m = moduleOf(item.kind);
   if (!m) return INSTRUMENTS[item.instrument] ? item.instrument : "guitar";
@@ -61,7 +63,7 @@ function instrumentPicker(selected, onChange) {
     box.textContent = "";
     Object.entries(INSTRUMENTS).forEach(([k, v]) => box.append(el("button", { type: "button", class: picked.includes(k) ? "on" : "",
       onclick: () => { picked = picked.includes(k) ? picked.filter(x => x !== k) : picked.concat(k); if (!picked.length) picked = [k]; draw(); onChange(picked); } },
-      v.icon + " " + v.name)));
+      instrumentLabel(k))));
   };
   draw();
   return box;
@@ -84,7 +86,7 @@ function instrumentTabs() {
   if (mine.length < 2) return null;
   const tab = currentTab();
   return el("div", { class: "seg instr-tabs" },
-    mine.map(k => el("button", { type: "button", class: tab === k ? "on" : "", onclick: () => setTab(k) }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)),
+    mine.map(k => el("button", { type: "button", class: tab === k ? "on" : "", onclick: () => setTab(k) }, instrumentLabel(k))),
     el("button", { type: "button", class: tab === "all" ? "on" : "", onclick: () => setTab("all") }, "Alles"));
 }
 
@@ -114,4 +116,4 @@ function settingsForm(share) {
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
-export { INSTRUMENTS, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };
+export { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };

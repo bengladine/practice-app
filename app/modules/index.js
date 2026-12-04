@@ -87,7 +87,7 @@ function drillForm(kind, item, ins) {
   const choices = item && !item._new ? list.filter(k => mine.includes(k) || k === start) : mine;
   if (m.instruments && choices.length > 1 && (asked || (item && !item._new) || !list.includes(ins))) {
     insSel = el("select");
-    choices.forEach(k => insSel.append(el("option", { value: k, selected: k === start }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
+    choices.forEach(k => insSel.append(el("option", { value: k, selected: k === start }, INSTRUMENTS[k].name)));
     content.unshift(el("label", { class: "field" }, "Voor", insSel));
     // guitar ↔ bass changes what the form offers (tunings, strings): open it again for the other instrument
     if (m.byInstrument) insSel.onchange = () => {
