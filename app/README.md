@@ -12,6 +12,11 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   practice screen `#/oefen/<id>/<part>`: tab (A−/A+ size), PDF pages (🔍 Groter), tempo ladder (metronome + ticks),
   video from the part's start time, **✓ Kan ik**, ← / → to the other pinned parts. Phone/browser back returns to the
   list at the same scroll position; long-press / ctrl-click opens a part in a new tab. The screen stays on (wake lock).
+- **Tuner** (`screens/tuner.js`, `#/stemmen`, the tuning fork in the header for guitar and bass players): guitar or
+  bass, popular tunings (standard, drop D/C/B/A, double drop D, DADGAD, open G/D/Dm/E/A/C, 7-string; bass 4/5/6-string,
+  drop D/C) or your own (each string ± a half step), and "Toonhoogte" (the whole tuning ½–2 steps down or ½ up).
+  The microphone (`guitar/mic.js`, here down to 30 Hz) → the nearest string (or the one you tapped, which also plays
+  it); the needle shows cents, green within ±5, ✓ on a string after half a second in tune. Choices: `prefs.tuner`.
 - **Bass** (instrument `bass`, since 2026-12-04): the guitar's scale (`toonladder`) and notes-on-the-neck (`noten`)
   modules are shared with bass (`instruments: ["guitar", "bass"]`, `byInstrument`: the form gets the instrument and
   offers its tunings; switching guitar ↔ bass reopens the form). Bass tunings in `guitar/theory.js` (`bas`, `bas5`,

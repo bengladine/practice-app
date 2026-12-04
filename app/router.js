@@ -8,6 +8,7 @@ import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
 import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
+import { tunerScreen } from "./screens/tuner.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
@@ -57,6 +58,12 @@ function route() {
   stopMetronome();
   stopMic();
   app.textContent = "";
+  if (location.hash === "#/stemmen") {
+    if (prev !== "stemmen") window.scrollTo(0, 0);
+    current = { screen: "stemmen" };
+    document.title = "Stemmen";
+    return tunerScreen();
+  }
   if (location.hash === "#/ideeen") {
     if (prev !== "ideeen") window.scrollTo(0, 0);
     current = { screen: "ideeen" };

@@ -614,3 +614,27 @@ body.no-scroll { overflow: hidden; }
 .pgroup > details.song > summary .t { font-weight: 600; font-size: 1.05rem; }
 .pgroup a.prow.part { box-shadow: none; background: none; margin: 0 0 0 72px; padding: 8px 14px 8px 0; border-top: 1px solid var(--line); border-radius: 0; }
 .pgroup a.prow.part .t { font-size: 1rem; }
+
+/* tuner (screens/tuner.js) */
+.tuner-note { font-family: var(--head); font-size: 4.2rem; font-weight: 700; text-align: center; line-height: 1; margin: 18px 0 4px; }
+.tuner-sub { text-align: center; color: var(--muted); min-height: 1.4em; margin-bottom: 14px; }
+.tuner-meter { position: relative; height: 54px; margin: 0 6px 18px; border-bottom: 2px solid var(--line);
+  background: repeating-linear-gradient(90deg, var(--line) 0 1.5px, transparent 1.5px 10%) bottom / 100% 12px no-repeat; }
+.tuner-zone { position: absolute; left: 45%; width: 10%; top: 0; bottom: 0; background: var(--ok); opacity: .14; border-radius: 6px; }
+.tuner-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .35; }
+.tuner-lbl { position: absolute; bottom: -20px; font-size: .75rem; color: var(--muted); }
+.tuner-lbl.l { left: 0; } .tuner-lbl.r { right: 0; }
+.tuner-needle { position: absolute; left: 50%; top: 4px; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--accent); transition: left .12s linear, background .2s; }
+.tuner-meter.good .tuner-needle { background: var(--ok); }
+.tuner-meter.good .tuner-zone { opacity: .3; }
+.tuner-meter.idle .tuner-needle { opacity: .25; left: 50% !important; }
+.tuner-strings { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+.tuner-str { width: 50px; height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; gap: 0; }
+.tuner-str b { font-size: 1.15rem; } .tuner-str small { font-size: .7rem; color: var(--muted); }
+.tuner-str.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.tuner-str.on { background: var(--accent-soft); }
+.tuner-str.ok { border-color: var(--ok); color: var(--ok); }
+.tuner-str.ok small { color: var(--ok); }
+.tuner-custom-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tuner-cs { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tuner-cs b { font-size: 1rem; } .tuner-cs button { width: 36px; padding: 2px 0; justify-content: center; }

@@ -2,13 +2,14 @@ import { audio } from "../core/metronome.js";
 import { ensureAudio } from "./sound.js";
 import { mod12 } from "./theory.js";
 
-// YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar and voices: 70–1100 Hz
-function detectPitch(x, sr) {
+// YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar and voices: 70–1100 Hz (lo: lower, e.g. the
+// tuner goes down to a bass's low B)
+function detectPitch(x, sr, lo = 70) {
   const n = x.length;
   let rms = 0; for (let i = 0; i < n; i++) rms += x[i] * x[i];
   rms = Math.sqrt(rms / n);
   if (rms < 0.006) return null;
-  const maxLag = Math.min(Math.floor(sr / 70), Math.floor(n / 2)), minLag = Math.floor(sr / 1100);
+  const maxLag = Math.min(Math.floor(sr / lo), Math.floor(n / 2)), minLag = Math.floor(sr / 1100);
   const W = n - maxLag;
   const d = new Float32Array(maxLag + 1);
   for (let tau = 1; tau <= maxLag; tau++) {
@@ -34,7 +35,7 @@ function detectPitch(x, sr) {
 // onNote(pitch class, freq): only near a note (within 40 cents); onRaw(freq): every clear pitch, also out of tune
 // (singing: how far off you are)
 let mic = null;
-async function startMic(onNote, onLevel, onRaw) {
+async function startMic(onNote, onLevel, onRaw, opts = {}) {
   stopMic();
   try {
     ensureAudio();
@@ -44,7 +45,7 @@ async function startMic(onNote, onLevel, onRaw) {
     const buf = new Float32Array(3072);
     const timer = setInterval(() => {
       an.getFloatTimeDomainData(buf);
-      const r = detectPitch(buf, audio.sampleRate);
+      const r = detectPitch(buf, audio.sampleRate, opts.lo || 70);
       onLevel && onLevel(r ? r.rms : 0);
       if (!r || r.clarity < .8) return;
       onRaw && onRaw(r.freq);

@@ -621,6 +621,13 @@ const EN = {
   "Begin met de grondtoon in kwarten. Zit dat goed, kies dan kwint, octaaf of arpeggio; de naderingsnoot is de stap naar walking bass.":
     "Start with the root in quarter notes. Once that sits, choose fifth, octave or arpeggio; the approach note is the step towards walking bass.",
   "arpeggio majeur": "major arpeggio", "arpeggio mineur": "minor arpeggio", "arpeggio dominant 7": "dominant 7 arpeggio", "arpeggio mineur 7": "minor 7 arpeggio", "arpeggio majeur 7": "major 7 arpeggio",
+  "Stemmen": "Tuner", "Tik op 🎤 Start en speel een snaar.": "Tap 🎤 Start and play a string.", "Speel een snaar, één tegelijk, en laat hem uitklinken.": "Play one string at a time and let it ring.",
+  "✓ Automatisch": "✓ Automatic", "Toonhoogte": "Pitch", "Normaal": "Normal", "½ toon lager": "½ step down", "1 toon lager": "1 step down", "1½ toon lager": "1½ steps down", "2 tonen lager": "2 steps down", "½ toon hoger": "½ step up",
+  "Eigen stemming": "Custom tuning", "Dubbel drop D": "Double drop D", "Open D mineur": "Open D minor", "7 snaren": "7 strings", "5 snaren": "5 strings", "6 snaren": "6 strings", "5 snaren hoog (E A D G C)": "5 strings high (E A D G C)",
+  "Zet elke snaar zelf een halve toon hoger of lager (laag → hoog).": "Set each string a half step up or down yourself (low → high).", "Hoger": "Higher", "Lager": "Lower",
+  "✓ Gestemd": "✓ In tune", "Tik: deze snaar stemmen en hem horen": "Tap: tune this string and hear it",
+  "Geen toegang tot de microfoon. Sta die toe in je browser en probeer opnieuw.": "No access to the microphone. Allow it in your browser and try again.",
+  "Tik op een snaar om zijn toon te horen en alleen die snaar te stemmen. Groen = juist (binnen {#} cent).": "Tap a string to hear its note and tune only that string. Green = right (within {#} cents).",
   "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "⤢ Groter": "⤢ Bigger", "✕ Sluiten": "✕ Close", "🏠 Huiswerk": "🏠 Homework", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
@@ -704,6 +711,8 @@ const EN_RULES = [
   [/^(.+) gedaan!$/, m => m[1] + " done!"],
   [/^snaren (.+)$/, m => "strings " + m[1]],
   [/^([A-Ga-g][#b]?)-snaar$/, m => m[1] + " string"],
+  [/^Te (laag|hoog): draai (hoger|lager) · ([+-]?\d+) cent$/, m => (m[1] === "laag" ? "Too low: tune up" : "Too high: tune down") + " · " + m[3] + " cents"],
+  [/^Je speelt (.+): een andere snaar\?$/, m => "You're playing " + m[1] + ": another string?"],
   [/^op de ([A-Ga-g][#b]?)-snaar\.?$/, m => "on the " + m[1] + " string"],
   [/^Toonsoort (.+?)( \(klinkt als (.+)\))?$/, m => "Key " + m[1] + (m[2] ? " (sounds like " + m[3] + ")" : "")],
   [/^Positie (\d+) begint op de grondtoon op de lage (.+)-snaar; de andere posities schuiven telkens één noot op\. Pentatonisch en arpeggio's = (\d+) noten per snaar, (\d+)-tonig = (\d+) noten per snaar\.$/,

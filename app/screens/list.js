@@ -205,6 +205,8 @@ function listScreen() {
       studentUnread() ? el("span", { class: "badge" + (went("stu", studentUnread()) ? " pop-in" : ""), "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
+    // the tuner, for guitar and bass
+    myInstruments().some(k => k === "guitar" || k === "bass") ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
     el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
     accountButton(),
