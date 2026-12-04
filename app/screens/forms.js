@@ -11,7 +11,9 @@ import { route } from "../router.js";
 
 // ================= forms =================
 function overlay(title, ...content) {
-  const ov = el("div", { class: "overlay" }, put(el("div", { class: "sheet" }, el("h2", null, title)), content));
+  // the same window can't open twice (a second tap on + or ✏️ before the first one shows): the new one replaces it
+  document.querySelectorAll(".overlay").forEach(o => { if (o.dataset.title === String(title)) o.remove(); });
+  const ov = el("div", { class: "overlay", "data-title": String(title) }, put(el("div", { class: "sheet" }, el("h2", null, title)), content));
   document.body.append(ov);
   return ov;
 }
