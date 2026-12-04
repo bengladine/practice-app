@@ -5,6 +5,7 @@ import { store } from "../core/store.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
 import { accompanyModule } from "./accompany.js";
+import { basslineModule } from "./bassline.js";
 import { chordsModule } from "./chords.js";
 import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
@@ -43,7 +44,7 @@ import { warmupModule } from "./warmup.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, noteFinderModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule];
+const MODULES = [scaleModule, chordsModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind || (m.aliases && m.aliases[kind]));
 const instrumentsOf = m => m.instruments || [m.instrument];
 const isDrill = s => !!moduleOf(s.kind);
@@ -75,20 +76,30 @@ function drillView(item) {
 function drillForm(kind, item, ins) {
   const s = item || {}, m = moduleOf(kind);
   const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
-  const { content, read } = m.form(s, preview);
   const list = instrumentsOf(m), mine = list.filter(k => myInstruments().includes(k));
-  const start = item ? instrumentOf(item) : list.includes(ins) ? ins : (mine[0] || list[0]);
+  // ask: the instrument picker is already showing (the form was opened again for another instrument, below)
+  const asked = item && item._ask, start = item && !item._new ? instrumentOf(item) : list.includes(ins) ? ins : (mine[0] || list[0]);
+  // the form gets the instrument: a module like the scale offers the tunings of that instrument (guitar / bass)
+  const { content, read } = m.form(s, preview, start);
   let insSel = null;
   // ask only when it isn't clear: editing, or a new one from "Alles" while you play more than one of its instruments
-  if (m.instruments && (item ? list.length > 1 : mine.length > 1 && !list.includes(ins))) {
+  // editing: the instruments you play (and the item's own), so a guitarist isn't asked "guitar or bass?"
+  const choices = item && !item._new ? list.filter(k => mine.includes(k) || k === start) : mine;
+  if (m.instruments && choices.length > 1 && (asked || (item && !item._new) || !list.includes(ins))) {
     insSel = el("select");
-    (item ? list : mine).forEach(k => insSel.append(el("option", { value: k, selected: k === start }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
+    choices.forEach(k => insSel.append(el("option", { value: k, selected: k === start }, INSTRUMENTS[k].icon + " " + INSTRUMENTS[k].name)));
     content.unshift(el("label", { class: "field" }, "Voor", insSel));
+    // guitar ↔ bass changes what the form offers (tunings, strings): open it again for the other instrument
+    if (m.byInstrument) insSel.onchange = () => {
+      const now = Object.assign({}, s, read() || {}, { instrument: insSel.value, tuning: undefined, _ask: true, _new: !item || !!item._new });
+      ov.remove(); drillForm(kind, now, insSel.value);
+    };
   }
   const save = async () => {
     const d = read();
     if (!d) return toast(m.emptyMessage);
     const data = Object.assign({ kind: m.kind, updated: Date.now() }, d);
+    delete data._ask; delete data._new;
     if (m.instruments) data.instrument = insSel ? insSel.value : start;
     data.title = drillTitle(data);
     const id = s.id || slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
@@ -99,11 +110,12 @@ function drillForm(kind, item, ins) {
   };
   const del = async () => { if (await deleteItem(s)) ov.remove(); };
 
-  const ov = overlay((item ? "Bewerken: " : "Nieuw: ") + m.formName, ...content,
+  const editing = !!(item && !item._new);
+  const ov = overlay((editing ? "Bewerken: " : "Nieuw: ") + m.formName, ...content,
     el("div", { class: "row" },
-      el("button", { class: "primary", onclick: save }, item ? "Opslaan" : "📌 Oefenen"),
+      el("button", { class: "primary", onclick: save }, editing ? "Opslaan" : "📌 Oefenen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      item ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      editing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
 export { MODULES, drillCards, drillForm, drillTitle, drillView, instrumentsOf, isDrill, moduleOf, sel, unitOf };

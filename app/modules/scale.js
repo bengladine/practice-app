@@ -2,7 +2,7 @@ import { el, prefs, savePrefs } from "../core/dom.js";
 import { startMetronome } from "../core/metronome.js";
 import { fretboard } from "../guitar/neck.js";
 import { click, pluck, startSeq } from "../guitar/sound.js";
-import { IVNAME, OPEN, ROOTS, SCALES, STR, TUNINGS, mod12, noteName, pcOf, tuningKey, tuningOf, tuningSuffix } from "../guitar/theory.js";
+import { IVNAME, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 
@@ -21,7 +21,7 @@ function scaleNotes(root, type, pos, open = OPEN) {
   for (const shift of [0, 12]) {
     let p = open[0] + mod12(r + iv[start] - open[0]) + shift, ok = true;
     const out = [];
-    for (let s = 0; s < 6 && ok; s++) for (let j = 0; j < k; j++) {
+    for (let s = 0; s < open.length && ok; s++) for (let j = 0; j < k; j++) {
       const f = p - open[s];
       if (f < 0) { ok = false; break; }
       out.push({ s, f, p, d: deg(p) });
@@ -62,14 +62,14 @@ function scaleTab(notes, names = STR) {
   const rows = [];
   for (let i = 0; i < seq.length; i += 16) {
     const part = seq.slice(i, i + 16);
-    rows.push([5, 4, 3, 2, 1, 0].map(s => names[s] + "|-" + part.map(n => (n.s === s ? String(n.f) : "").padEnd(2, "-") + "-").join("") + "|").join("\n"));
+    rows.push(names.map((_, s) => s).reverse().map(s => names[s] + "|-" + part.map(n => (n.s === s ? String(n.f) : "").padEnd(2, "-") + "-").join("") + "|").join("\n"));
   }
   return rows.join("\n\n");
 }
 
 // ================= module: scale =================
 const scaleModule = {
-  id: "scale", kind: "toonladder", instrument: "guitar",
+  id: "scale", kind: "toonladder", instrument: "guitar", instruments: ["guitar", "bass"], byInstrument: true,
   addLabel: "🎼 Toonladder oefenen", formName: "toonladder", emptyMessage: "Kies een toonladder",
   icon: "🎼", kicker: () => "Toonladder",
   title: d => scaleTitle(d),
@@ -112,13 +112,14 @@ const scaleModule = {
            hint: item.pos === "hals" ? "🥁 = metronoom" : "▶ = speelt de toonladder op en neer (achtsten)" };
   },
   preview: item => fretboard(item, scaleNotes(item.root, item.type, item.pos, tuningOf(item).open), "noot").svg,
-  form(s, preview) {
+  // ins: guitar or bass (modules/index.js drillForm): which tunings you can pick
+  form(s, preview, ins) {
     let read;
     const content = [];
     const root = sel(ROOTS.map(r => [r, r]), s.root || "A");
     const type = sel(Object.entries(SCALES).map(([k, v]) => [k, v.name]), s.type || "pentmin");
     const pos = el("select");
-    const tun = sel(Object.entries(TUNINGS).map(([k, v]) => [k, v.name]), tuningKey(s.tuning));
+    const tun = sel(tuningsFor(ins).map(([k, v]) => [k, v.name]), tuningKeyOf(Object.assign({}, s, { instrument: ins })));
     const hint = el("p", { class: "hint" });
     const fillPos = keep => {
       const v = keep ? pos.value : (pos.value || s.pos || "1");
@@ -127,10 +128,10 @@ const scaleModule = {
       if (!pos.value) pos.value = "1";
     };
     const draw = () => {
-      const d = { root: root.value, type: type.value, pos: pos.value, tuning: tun.value };
+      const d = { root: root.value, type: type.value, pos: pos.value, tuning: tun.value, instrument: ins };
       preview.textContent = ""; preview.append(fretboard(d, scaleNotes(d.root, d.type, d.pos, tuningOf(d).open), "noot").svg);
       hint.textContent = "Positie 1 begint op de grondtoon op de lage " + tuningOf(d).names[0] + "-snaar; de andere posities schuiven telkens één noot op. " +
-        "Pentatonisch = 2 noten per snaar (de 5 bekende ‘boxen’), 7-tonig = 3 noten per snaar.";
+        "Pentatonisch en arpeggio's = 2 noten per snaar, 7-tonig = 3 noten per snaar.";
     };
     root.onchange = type.onchange = tun.onchange = () => { fillPos(true); draw(); };
     pos.onchange = draw;

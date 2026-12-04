@@ -12,6 +12,15 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   practice screen `#/oefen/<id>/<part>`: tab (A−/A+ size), PDF pages (🔍 Groter), tempo ladder (metronome + ticks),
   video from the part's start time, **✓ Kan ik**, ← / → to the other pinned parts. Phone/browser back returns to the
   list at the same scroll position; long-press / ctrl-click opens a part in a new tab. The screen stays on (wake lock).
+- **Bass** (instrument `bass`, since 2026-12-04): the guitar's scale (`toonladder`) and notes-on-the-neck (`noten`)
+  modules are shared with bass (`instruments: ["guitar", "bass"]`, `byInstrument`: the form gets the instrument and
+  offers its tunings; switching guitar ↔ bass reopens the form). Bass tunings in `guitar/theory.js` (`bas`, `bas5`,
+  `basdropd`, `bass: true`); `tuningOf(item)` gives an item that says its instrument a tuning of that instrument. The
+  fretboard (`guitar/neck.js`) draws as many strings as the tuning has. Ear training (`gehoor`) has a bass sound.
+  Bass only: 🎶 Baslijn (`modules/bassline.js`, `kind` "baslijn"): a key, a chord progression (pop, rock, '50s, minor,
+  12-bar blues, ii–V–I) and a pattern (root, rock eighths, root–fifth, 1-5-8, arpeggio, approach note), written as tab
+  with the chord above each bar and shown on the neck; ▶ plays it with a click and (switch) the chords softly under it.
+  Scales also have arpeggio types (major, minor, 7, m7, maj7), for every instrument.
 - **Toonladders & akkoorden** (generated, nothing to paste; stored as items with `kind` "toonladder" / "akkoorden", one part `main`):
   - 🎼 Toonladder: root + scale (majeur, mineur, pentatonisch mineur/majeur, blues, harmonisch mineur, dorisch, mixolydisch)
     + position. Position n = start on scale degree n on the low E string, 2 notes per string for 5-note scales (the 5 boxes;

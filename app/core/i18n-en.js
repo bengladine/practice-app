@@ -254,8 +254,8 @@ const EN = {
   "Hoe krijg je de noot?": "How do you get the note?", "Ik zie de naam (bv. F#)": "I see the name (e.g. F#)", "Ik zie én hoor de noot": "I see and hear the note",
   "Ik hoor hem alleen (op gehoor)": "I only hear it (by ear)", "Zeg ook op welke snaar (bv. ‘F# op de A-snaar’)": "Also say which string (e.g. ‘F# on the A string’)",
   "Ook noten met # en b (anders alleen C D E F G A B)": "Also notes with # and b (otherwise only C D E F G A B)",
-  "Elke paar seconden krijg je een noot. Speel hem op je gitaar; pas daarna zie je waar hij ligt. In het oefenscherm kan je 🎤 aanzetten: dan hoort je gsm of je de juiste noot speelt.":
-    "Every few seconds you get a note. Play it on your guitar; only then you see where it is. On the practice screen you can switch on 🎤: then your phone hears whether you play the right note.",
+  "Elke paar seconden krijg je een noot. Speel hem; pas daarna zie je waar hij ligt. In het oefenscherm kan je 🎤 aanzetten: dan hoort je gsm of je de juiste noot speelt.":
+    "Every few seconds you get a note. Play it; only then you see where it is. On the practice screen you can switch on 🎤: then your phone hears whether you play the right note.",
   "Elke paar seconden een noot, jij speelt hem.": "A note every few seconds, you play it.", "Tik zo snel mogelijk alle plaatsen aan.": "Tap all the places as fast as you can.",
   "Elke tik laat de noot horen. Fout? Je ziet even welke noot het wel was. Tip: draai je gsm, dan past de hele hals op je scherm.":
     "Every tap plays the note. Wrong? You briefly see which note it was. Tip: turn your phone, then the whole neck fits on your screen.",
@@ -594,8 +594,8 @@ const EN = {
   // sentences of the note game's hint (translated one by one)
   "Je ziet de naam van de noot.": "You see the name of the note.", "Je ziet en hoort de noot.": "You see and hear the note.",
   "Je hoort alleen de noot (op gehoor).": "You only hear the note (by ear).",
-  "Speel hem op je gitaar; de microfoon hoort of hij juist is.": "Play it on your guitar; the microphone hears whether it's right.",
-  "Speel hem op je gitaar; daarna zie en hoor je waar hij ligt.": "Play it on your guitar; then you see and hear where it is.",
+  "Speel hem; de microfoon hoort of hij juist is.": "Play it; the microphone hears whether it's right.",
+  "Speel hem; daarna zie en hoor je waar hij ligt.": "Play it; then you see and hear where it is.",
   "Alle {#} noten, met # en b door elkaar.": "All {#} notes, with # and b mixed.", "Alleen stamtonen (zonder # of b).": "Only natural notes (no # or b).",
   "Tot fret {#}.": "Up to fret {#}.", "🎤 = laat de gsm meeluisteren: juist = groen en meteen de volgende.": "🎤 = let the phone listen: right = green and straight to the next one.",
   "Tip: draai je gsm voor de hele hals.": "Tip: turn your phone for the whole neck.",
@@ -607,6 +607,20 @@ const EN = {
   "Groove": "Groove", "Tab": "Tab",
   "de demo": "the demo",
   // requests
+  "Bas": "Bass", "Baslijnen, toonladders, noten & gehoor": "Basslines, scales, notes & ear", "🎶 Baslijn over akkoorden": "🎶 Bassline over chords",
+  "Baslijn": "Bassline", "baslijn": "bassline", "Kies een akkoordenschema": "Choose a chord progression", "Akkoorden": "Chords", "Patroon": "Pattern", "Toonsoort": "Key",
+  "Standaard (E A D G)": "Standard (E A D G)", "5 snaren (B E A D G)": "5 strings (B E A D G)", "Drop D (D A D G)": "Drop D (D A D G)",
+  "I – V – vi – IV (pop)": "I – V – vi – IV (pop)", "I – vi – IV – V (jaren ’50)": "I – vi – IV – V (’50s)", "i – VI – III – VII (mineur)": "i – VI – III – VII (minor)",
+  "12-maten blues": "12-bar blues", "ii – V – I (jazz)": "ii – V – I (jazz)",
+  "Grondtoon (kwarten)": "Root (quarter notes)", "Grondtoon in achtsten (rock)": "Root in eighths (rock)", "Grondtoon en kwint": "Root and fifth",
+  "Grondtoon, kwint, octaaf": "Root, fifth, octave", "Arpeggio (1 3 5 en terug)": "Arpeggio (1 3 5 and back)", "Met naderingsnoot naar het volgende akkoord": "With an approach note to the next chord",
+  "Tab": "Tab", "De akkoorden zacht laten meespelen": "Play the chords softly along", "▶ = speelt de baslijn met een tik op elke tel": "▶ = plays the bassline with a click on every beat",
+  "Eén maat per akkoord, 4 tellen. De laatste noot van elke maat ligt een halve toon onder de volgende grondtoon: zo ‘loop’ je naar het volgende akkoord. Speel eerst traag en hou de tel vast; de grondtoon valt altijd op tel 1.":
+    "One bar per chord, 4 beats. The last note of each bar is a half step below the next root: that's how you ‘walk’ to the next chord. Play slowly first and keep the beat; the root always falls on beat 1.",
+  "Eén maat per akkoord, 4 tellen. Speel eerst traag en hou de tel vast; de grondtoon valt altijd op tel 1.": "One bar per chord, 4 beats. Play slowly first and keep the beat; the root always falls on beat 1.",
+  "Begin met de grondtoon in kwarten. Zit dat goed, kies dan kwint, octaaf of arpeggio; de naderingsnoot is de stap naar walking bass.":
+    "Start with the root in quarter notes. Once that sits, choose fifth, octave or arpeggio; the approach note is the step towards walking bass.",
+  "arpeggio majeur": "major arpeggio", "arpeggio mineur": "minor arpeggio", "arpeggio dominant 7": "dominant 7 arpeggio", "arpeggio mineur 7": "minor 7 arpeggio", "arpeggio majeur 7": "major 7 arpeggio",
   "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "⤢ Groter": "⤢ Bigger", "✕ Sluiten": "✕ Close", "🏠 Huiswerk": "🏠 Homework", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
@@ -692,8 +706,8 @@ const EN_RULES = [
   [/^([A-Ga-g][#b]?)-snaar$/, m => m[1] + " string"],
   [/^op de ([A-Ga-g][#b]?)-snaar\.?$/, m => "on the " + m[1] + " string"],
   [/^Toonsoort (.+?)( \(klinkt als (.+)\))?$/, m => "Key " + m[1] + (m[2] ? " (sounds like " + m[3] + ")" : "")],
-  [/^Positie (\d+) begint op de grondtoon op de lage (.+)-snaar; de andere posities schuiven telkens één noot op\. Pentatonisch = (\d+) noten per snaar \(de (\d+) bekende ‘boxen’\), (\d+)-tonig = (\d+) noten per snaar\.$/,
-    m => "Position " + m[1] + " starts on the root on the low " + m[2] + " string; the other positions move up one note each. Pentatonic = " + m[3] + " notes per string (the " + m[4] + " well-known ‘boxes’), " + m[5] + "-note = " + m[6] + " notes per string."],
+  [/^Positie (\d+) begint op de grondtoon op de lage (.+)-snaar; de andere posities schuiven telkens één noot op\. Pentatonisch en arpeggio's = (\d+) noten per snaar, (\d+)-tonig = (\d+) noten per snaar\.$/,
+    m => "Position " + m[1] + " starts on the root on the low " + m[2] + " string; the other positions move up one note each. Pentatonic and arpeggios = " + m[3] + " notes per string, " + m[4] + "-note = " + m[5] + " notes per string."],
   [/^Noten: (.+)\. Rood = grondtoon(, groen = blue note)?\.$/, m => "Notes: " + m[1] + ". Red = root" + (m[2] ? ", green = blue note" : "") + "."],
   [/^(.+) = (.+)\. Rood = grondtoon, geel = de vorm die nu speelt\.$/, m => m[1] + " = " + m[2] + ". Red = root, yellow = the shape playing now."],
   [/^Wissel zo vaak je kan tussen (.+) in (\d+) seconden\. Tik bij elke goede wissel op \+1\.$/, m => "Change as often as you can between " + m[1].replace(/ en /g, " and ") + " in " + m[2] + " seconds. Tap +1 for every clean change."],

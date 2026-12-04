@@ -14,7 +14,13 @@ const SCALES = {
   blues:   { name: "blues", iv: [0, 3, 5, 7, 10], blue: 6, minor: true },
   harmmin: { name: "harmonisch mineur", iv: [0, 2, 3, 5, 7, 8, 11], minor: true },
   dorisch: { name: "dorisch", iv: [0, 2, 3, 5, 7, 9, 10], minor: true },
-  mixo:    { name: "mixolydisch", iv: [0, 2, 4, 5, 7, 9, 10] }
+  mixo:    { name: "mixolydisch", iv: [0, 2, 4, 5, 7, 9, 10] },
+  // arpeggios: the chord's notes (bass lines, solos)
+  arpmaj:  { name: "arpeggio majeur", iv: [0, 4, 7] },
+  arpmin:  { name: "arpeggio mineur", iv: [0, 3, 7], minor: true },
+  arp7:    { name: "arpeggio dominant 7", iv: [0, 4, 7, 10] },
+  arpm7:   { name: "arpeggio mineur 7", iv: [0, 3, 7, 10], minor: true },
+  arpmaj7: { name: "arpeggio majeur 7", iv: [0, 4, 7, 11] }
 };
 const IVNAME = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"];
 const OPEN = [40, 45, 50, 55, 59, 64];
@@ -29,7 +35,11 @@ const TUNINGS = {
   dropc:     { name: "Drop C", open: [36, 43, 48, 53, 57, 62], names: ["C", "G", "C", "F", "A", "d"] },
   openg:     { name: "Open G", open: [38, 43, 50, 55, 59, 62], names: ["D", "G", "D", "G", "B", "d"] },
   opend:     { name: "Open D", open: [38, 45, 50, 54, 57, 62], names: ["D", "A", "D", "F#", "A", "d"] },
-  dadgad:    { name: "DADGAD", open: [38, 45, 50, 55, 57, 62], names: ["D", "A", "D", "G", "A", "d"] }
+  dadgad:    { name: "DADGAD", open: [38, 45, 50, 55, 57, 62], names: ["D", "A", "D", "G", "A", "d"] },
+  // bass (an octave below the guitar's lowest four strings); bass: true = only offered for bass items
+  bas:       { name: "Standaard (E A D G)", open: [28, 33, 38, 43], names: ["E", "A", "D", "G"], bass: true },
+  bas5:      { name: "5 snaren (B E A D G)", open: [23, 28, 33, 38, 43], names: ["B", "E", "A", "D", "G"], bass: true },
+  basdropd:  { name: "Drop D (D A D G)", open: [26, 33, 38, 43], names: ["D", "A", "D", "G"], bass: true }
 };
 const tuningKey = t => {
   const k = String(t || "").toLowerCase().replace(/[^a-z0-9#]/g, "");
@@ -37,12 +47,23 @@ const tuningKey = t => {
   const alias = { standard: "standaard", eb: "halfdown", halfstepdown: "halfdown", halflager: "halfdown", eadgbe: "standaard" }[k];
   return alias || Object.keys(TUNINGS).find(x => TUNINGS[x].name.toLowerCase().replace(/[^a-z0-9#]/g, "") === k) || "standaard";
 };
-const tuningOf = item => TUNINGS[tuningKey(item && item.tuning)];
+// An item that says its instrument gets a tuning of that instrument (a bass item without one: standard bass);
+// one that doesn't (a preview, an older guitar item) gets what its tuning says.
+const tuningKeyOf = item => {
+  const k = tuningKey(item && item.tuning);
+  if (!item || !item.instrument) return k;
+  const bass = item.instrument === "bass";
+  return bass === !!TUNINGS[k].bass ? k : bass ? "bas" : "standaard";
+};
+const tuningOf = item => TUNINGS[tuningKeyOf(item)];
+// the tunings to choose from for an instrument
+const tuningsFor = ins => Object.entries(TUNINGS).filter(([, v]) => !!v.bass === (ins === "bass"));
+const defaultTuning = ins => ins === "bass" ? "bas" : "standaard";
 // " · Drop D" after a title, nothing for standard
-const tuningSuffix = item => tuningKey(item && item.tuning) === "standaard" ? "" : " · " + tuningOf(item).name;
+const tuningSuffix = item => ["standaard", "bas"].includes(tuningKeyOf(item)) ? "" : " · " + tuningOf(item).name;
 const noteName = (root, type, pc) => {
   const flat = /b/.test(root) || ((SCALES[type] || QUAL[type] || {}).minor ? ["D", "G", "C", "F"] : ["F"]).includes(root);
   return (flat ? NOTES_F : NOTES_S)[mod12(pc)];
 };
 
-export { IVNAME, NOTES_F, NOTES_S, OPEN, ROOTS, SCALES, STR, TUNINGS, mod12, noteName, pcOf, tuningKey, tuningOf, tuningSuffix };
+export { IVNAME, NOTES_F, NOTES_S, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, mod12, noteName, pcOf, tuningKey, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor };

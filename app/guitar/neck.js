@@ -13,20 +13,21 @@ function sv(tag, attrs, ...kids) {
 // Fretboard: high e on top (like tab). Returns { svg, hit(note) } to light up the note being played.
 function fretboard(d, notes, label) {
   const hals = d.pos === "hals";
+  const T0 = tuningOf(d), n = T0.open.length, top = n - 1;   // strings: 6 on a guitar, 4 or 5 on a bass
   const minF = Math.min(...notes.map(n => n.f)), maxF = Math.max(...notes.map(n => n.f));
   const lo = hals || minF === 0 ? 0 : minF - 1, hi = hals ? (d.hi || 15) : Math.max(maxF, lo + 4);
   const W = hals ? 46 : 58, G = 26, L = 34, T = 14;
-  const width = L + (hi - lo) * W + 12, height = T + 5 * G + 34;
+  const width = L + (hi - lo) * W + 12, height = T + top * G + 34;
   const s = sv("svg", { viewBox: "0 0 " + width + " " + height, class: "fb" + (hals ? " hals" : ""), role: "img", "aria-label": d.title || "hals" });
-  const x = f => L + (f - lo) * W, xc = f => f === 0 ? L - 16 : L + (f - lo - .5) * W, y = st => T + (5 - st) * G;
-  [3, 5, 7, 9, 15].forEach(f => { if (f > lo && f <= hi) s.append(sv("circle", { cx: xc(f), cy: T + 2.5 * G, r: 5, class: "fb-mark" })); });
-  if (12 > lo && 12 <= hi) [1.5, 3.5].forEach(k => s.append(sv("circle", { cx: xc(12), cy: T + k * G, r: 5, class: "fb-mark" })));
-  for (let f = lo; f <= hi; f++) s.append(sv("line", { x1: x(f), x2: x(f), y1: T, y2: T + 5 * G, class: f === 0 ? "fb-nut" : "fb-fret" }));
-  for (let st = 0; st < 6; st++) {
-    s.append(sv("line", { x1: L - (lo === 0 ? 26 : 0), x2: x(hi), y1: y(st), y2: y(st), class: "fb-string", "stroke-width": 1 + (5 - st) * .35 }));
-    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, tuningOf(d).names[st]));
+  const x = f => L + (f - lo) * W, xc = f => f === 0 ? L - 16 : L + (f - lo - .5) * W, y = st => T + (top - st) * G;
+  [3, 5, 7, 9, 15].forEach(f => { if (f > lo && f <= hi) s.append(sv("circle", { cx: xc(f), cy: T + top / 2 * G, r: 5, class: "fb-mark" })); });
+  if (12 > lo && 12 <= hi) [top / 2 - 1, top / 2 + 1].forEach(k => s.append(sv("circle", { cx: xc(12), cy: T + k * G, r: 5, class: "fb-mark" })));
+  for (let f = lo; f <= hi; f++) s.append(sv("line", { x1: x(f), x2: x(f), y1: T, y2: T + top * G, class: f === 0 ? "fb-nut" : "fb-fret" }));
+  for (let st = 0; st < n; st++) {
+    s.append(sv("line", { x1: L - (lo === 0 ? 26 : 0), x2: x(hi), y1: y(st), y2: y(st), class: "fb-string", "stroke-width": 1 + (top - st) * .35 + (T0.bass ? .6 : 0) }));
+    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, T0.names[st]));
   }
-  for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + 5 * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
+  for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + top * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
   const dots = {};
   notes.forEach(n => {
     const txt = label === "interval" ? IVNAME[n.d] : label === "noot" ? noteName(d.root, d.type, n.p) : "";
@@ -50,7 +51,7 @@ function fretboard(d, notes, label) {
   };
   const clear = () => { extra.forEach(g => g.remove()); extra.length = 0; };
   const zones = cb => {
-    for (let st = 0; st < 6; st++) for (let f = lo; f <= hi; f++) {
+    for (let st = 0; st < n; st++) for (let f = lo; f <= hi; f++) {
       const x0 = f === 0 ? L - 30 : x(f - 1), x1 = f === 0 ? L : x(f);
       const r = sv("rect", { x: x0, y: y(st) - G / 2, width: x1 - x0, height: G, class: "fb-zone" });
       r.addEventListener("click", () => cb({ s: st, f }));

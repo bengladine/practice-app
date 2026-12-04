@@ -4,7 +4,7 @@ import { secState, setSec, temposOf } from "../core/state.js";
 import { startMic, stopMic } from "../guitar/mic.js";
 import { fretboard } from "../guitar/neck.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
-import { TUNINGS, mod12, noteName, pcOf, tuningKey, tuningOf, tuningSuffix } from "../guitar/theory.js";
+import { TUNINGS, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 
@@ -16,10 +16,11 @@ function notenCards(item, sec) {
   const st = secState(item, sec.key);
   const T = tuningOf(item);
   const hi = +item.frets || 12;
-  const strings = (item.strings && item.strings.length ? item.strings : [0, 1, 2, 3, 4, 5]).slice().sort();
+  const every = T.open.map((_, i) => i);   // all strings: 6 on a guitar, 4 or 5 on a bass
+  const strings = (item.strings && item.strings.length ? item.strings.filter(i => i < every.length) : every).slice().sort();
   const board = el("div", { class: "fb-wrap" });
   const newBoard = () => {
-    const fb = fretboard({ root: "C", type: "majeur", pos: "hals", hi, title: "hals", tuning: item.tuning }, [], "geen");
+    const fb = fretboard({ root: "C", type: "majeur", pos: "hals", hi, title: "hals", tuning: item.tuning, instrument: item.instrument }, [], "geen");
     board.textContent = ""; board.append(fb.svg); return fb;
   };
   let fb = newBoard();
@@ -28,7 +29,7 @@ function notenCards(item, sec) {
   const status = el("div", { class: "row", style: "margin:6px 0 0" });
   const where = (pc, onStr) => {
     const out = [];
-    (onStr || [0, 1, 2, 3, 4, 5]).forEach(s => { for (let f = 0; f <= hi; f++) if (mod12(T.open[s] + f) === pc) out.push({ s, f, p: T.open[s] + f }); });
+    (onStr || every).forEach(s => { for (let f = 0; f <= hi; f++) if (mod12(T.open[s] + f) === pc) out.push({ s, f, p: T.open[s] + f }); });
     return out;
   };
 
@@ -79,7 +80,7 @@ function notenCards(item, sec) {
       game.revealed = false; game.n++; game.t0 = performance.now(); hold = { pc: -1, n: 0 };
       big.textContent = prompt === "geluid" ? "🔊 ?" : name;
       sub.textContent = (prompt === "geluid" ? "Welke noot is dit? Speel hem na" : "Speel deze noot") +
-        (s != null ? " op de " + T.names[s] + "-snaar" : strings.length < 6 ? " op " + strings.map(x => T.names[x]).join(", ") : "") + ".";
+        (s != null ? " op de " + T.names[s] + "-snaar" : strings.length < every.length ? " op " + strings.map(x => T.names[x]).join(", ") : "") + ".";
       again.style.display = prompt === "naam" ? "none" : "";
       game.ignoreUntil = performance.now() + 250;
       if (prompt !== "naam") { ensureAudio(); pluck(audio.currentTime + .05, spot.p, .45, 1.2); game.ignoreUntil = performance.now() + 1400; }
@@ -121,7 +122,7 @@ function notenCards(item, sec) {
       el("div", { class: "row", style: "margin:0;justify-content:space-between" }, el("span", { class: "label", style: "margin:0" }, "Flitsnoot"),
         el("span", { class: "row", style: "margin:0" }, micLvl, micBtn)),
       big, sub, el("div", { class: "row", style: "margin:4px 0 0" }, again), score, board,
-      el("p", { class: "hint", style: "margin-top:8px" }, how + " Speel hem op je gitaar; " +
+      el("p", { class: "hint", style: "margin-top:8px" }, how + " Speel hem; " +
         (prefs.mic ? "de microfoon hoort of hij juist is." : "daarna zie en hoor je waar hij ligt.") + " " +
         (item.all ? "Alle 12 noten, met # en b door elkaar." : "Alleen stamtonen (zonder # of b).") + " Tot fret " + hi + ". " +
         "🎤 = laat de gsm meeluisteren: juist = groen en meteen de volgende. Tip: draai je gsm voor de hele hals."))];
@@ -210,15 +211,15 @@ function notenCards(item, sec) {
 
 // ================= module: note finder =================
 const noteFinderModule = {
-  id: "note-finder", kind: "noten", instrument: "guitar",
+  id: "note-finder", kind: "noten", instrument: "guitar", instruments: ["guitar", "bass"], byInstrument: true,
   addLabel: "🎯 Noten op de hals", formName: "noten op de hals", emptyMessage: "Kies een toonladder",
   icon: "🎯", kicker: () => "Noten op de hals", unit: "s",
   defaultTempos: s => s.mode === "flits" ? [5, 3, 2] : [60, 40, 25],
-  title: d => (d.mode === "flits" ? (d.prompt === "geluid" ? "Noten op gehoor · " : "Flitsnoot · ") + ((d.strings || []).length && d.strings.length < 6 ? (d.strings.length === 1 ? tuningOf(d).names[d.strings[0]] + "-snaar" : "snaren " + d.strings.slice().sort().map(x => tuningOf(d).names[x]).join(" ")) : "alle snaren")
+  title: d => (d.mode === "flits" ? (d.prompt === "geluid" ? "Noten op gehoor · " : "Flitsnoot · ") + ((d.strings || []).length && d.strings.length < tuningOf(d).open.length ? (d.strings.length === 1 ? tuningOf(d).names[d.strings[0]] + "-snaar" : "snaren " + d.strings.slice().sort().map(x => tuningOf(d).names[x]).join(" ")) : "alle snaren")
       : (d.note && d.note !== "random" ? "Alle " + d.note + "'s vinden" : "Willekeurige noot vinden")) + tuningSuffix(d),
   practice: (item, sec) => notenCards(item, sec),
   preview: item => el("p", { class: "hint", style: "margin:0" }, item.mode === "flits" ? "Elke paar seconden een noot, jij speelt hem." : "Tik zo snel mogelijk alle plaatsen aan."),
-  form(s, preview) {
+  form(s, preview, ins) {
     let read;
     const content = [];
     let mode = s.mode || "zoeken";
@@ -226,10 +227,11 @@ const noteFinderModule = {
     const frets = sel([["5", "tot fret 5"], ["12", "tot fret 12"], ["15", "tot fret 15"]], String(s.frets || 12));
     const all = el("input", { type: "checkbox", checked: !!s.all });
     const withStr = el("input", { type: "checkbox", checked: s.withString !== false });
-    let strs = (s.strings && s.strings.length ? s.strings : [0, 1, 2, 3, 4, 5]).slice();
+    const T = tuningOf(Object.assign({}, s, { instrument: ins }));
+    let strs = (s.strings && s.strings.length ? s.strings.filter(i => i < T.open.length) : T.open.map((_, i) => i)).slice();
     const strBox = el("div", { class: "chips", style: "margin:4px 0 0" });
-    const tun = sel(Object.entries(TUNINGS).map(([k, v]) => [k, v.name]), tuningKey(s.tuning));
-    const drawStr = () => { strBox.textContent = ""; [0, 1, 2, 3, 4, 5].forEach(i => strBox.append(el("button", { type: "button", class: "small" + (strs.includes(i) ? " on" : ""),
+    const tun = sel(tuningsFor(ins).map(([k, v]) => [k, v.name]), tuningKeyOf(Object.assign({}, s, { instrument: ins })));
+    const drawStr = () => { strBox.textContent = ""; const n = TUNINGS[tun.value].names.length; strs = strs.filter(i => i < n); if (!strs.length) strs = TUNINGS[tun.value].names.map((_, i) => i); TUNINGS[tun.value].names.forEach((_, i) => strBox.append(el("button", { type: "button", class: "small" + (strs.includes(i) ? " on" : ""),
       onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, TUNINGS[tun.value].names[i]))); };
     tun.onchange = drawStr;
     drawStr();
@@ -243,7 +245,7 @@ const noteFinderModule = {
       el("label", { class: "check", style: "margin:6px 0" }, withStr, "Zeg ook op welke snaar (bv. ‘F# op de A-snaar’)"),
       el("label", { class: "check", style: "margin:6px 0 12px" }, all, "Ook noten met # en b (anders alleen C D E F G A B)"),
       field("Hals", frets2),
-      el("p", { class: "hint" }, "Elke paar seconden krijg je een noot. Speel hem op je gitaar; pas daarna zie je waar hij ligt. In het oefenscherm kan je 🎤 aanzetten: dan hoort je gsm of je de juiste noot speelt."));
+      el("p", { class: "hint" }, "Elke paar seconden krijg je een noot. Speel hem; pas daarna zie je waar hij ligt. In het oefenscherm kan je 🎤 aanzetten: dan hoort je gsm of je de juiste noot speelt."));
     const segZ = el("button", { type: "button" }, "🔍 Zoek ze allemaal"), segF = el("button", { type: "button" }, "⚡ Flitsnoot");
     const setMode = m => { mode = m; segZ.classList.toggle("on", m === "zoeken"); segF.classList.toggle("on", m === "flits");
       zoekPanel.style.display = m === "zoeken" ? "" : "none"; flitsPanel.style.display = m === "flits" ? "" : "none"; };

@@ -10,7 +10,9 @@ done ones move to the bottom. Order within a section = rough priority.
    then copy the drum students from drumhof.com/huiswerk (like the guitar users) and send them their links.
 2. **More instruments + research** (before the library: more instruments = more people who can test). Research per
    instrument what learners practise most and what existing apps miss; ask teachers of those instruments.
-   Candidates: bass (guitar modules with 4 strings, little work), ukulele, violin/strings, wind instruments.
+   Candidates: ~~bass~~ (done 2026-12-04: scales, notes on the neck, ear, basslines over chords), ukulele, violin/strings, wind instruments.
+   Bass next: the request agent (agent/lib.mjs) still treats bass as guitar; slap/muting, walking bass over a whole
+   standard, groove-lock with a Drumsheet drum groove, ask a bass teacher what learners practise most.
 3. **Before going public**: e-mail-link sign-in, "delete my account and data", a privacy policy, automatic
    Firestore backups, limits on costs (reads, Claude requests), smarter onboarding (pick instrument + level → a
    starter routine instead of an empty screen). Then the Play Store (Trusted Web Activity, needs practime.app).

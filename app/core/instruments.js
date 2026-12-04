@@ -16,6 +16,7 @@ import { icon, setTheme, theme } from "./icons.js";
 // instruments the item's own `instrument` (or an old alias kind's), else the module's first; songs: item.instrument.
 const INSTRUMENTS = {
   guitar: { name: "Gitaar", icon: "🎸", modules: "Toonladders, akkoorden, noten & gehoor" },
+  bass: { name: "Bas", icon: "🎸", modules: "Baslijnen, toonladders, noten & gehoor" },
   drums: { name: "Drums", icon: "🥁", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
   piano: { name: "Piano", icon: "🎹", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
   organ: { name: "Orgel", icon: "⛪", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },

@@ -18,9 +18,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const intName = n => INTERVALS.find(i => i[0] === n)[1];
 const answerName = (d, a) => d.what === "akk" ? QUAL[a].name : intName(a);
 
-const SOUND = { guitar: [pluck, 45], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
+const SOUND = { guitar: [pluck, 45], bass: [pluck, 36], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
 const earModule = {
-  id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "piano", "organ", "voice"],
+  id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "bass", "piano", "organ", "voice"],
   aliases: { "gehoor-piano": "piano", "gehoor-zang": "voice" },
   addLabel: "👂 Gehoor", formName: "gehoor", emptyMessage: "Kies wat je wil herkennen",
   icon: "👂", kicker: () => "Gehoortraining", unit: "s",
