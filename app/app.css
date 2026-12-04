@@ -605,3 +605,12 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
 body.no-scroll { overflow: hidden; }
 .overlay.noug .ug-only { display: none !important; }
 .overlay.notbass .bass-only { display: none !important; }
+
+/* a song under "Nu oefenen": the song on top, the parts you practise under it (screens/list.js songGroup) */
+.pgroup { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 10px; padding: 4px 0 6px; }
+.pgroup > details.song { background: none; box-shadow: none; margin: 0; }
+.pgroup > details.song > summary { display: flex; align-items: center; gap: 14px; }
+.pgroup > details.song > summary .grow { flex: 1; min-width: 0; }
+.pgroup > details.song > summary .t { font-weight: 600; font-size: 1.05rem; }
+.pgroup a.prow.part { box-shadow: none; background: none; margin: 0 0 0 72px; padding: 8px 14px 8px 0; border-top: 1px solid var(--line); border-radius: 0; }
+.pgroup a.prow.part .t { font-size: 1rem; }

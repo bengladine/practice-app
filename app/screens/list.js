@@ -140,6 +140,35 @@ function addMenu() {
       el("a", { class: "btn", href: "#/ideeen", onclick: () => ov.remove() }, "💡 Ideeënbord")),
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
+// one row under "Nu oefenen": a pinned part (in a song card: inPart = without the tile and the song's name)
+function pinRow(s, sec, inPart) {
+  const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
+  return el("a", { class: "prow" + (inPart ? " part" : ""), href: practiceHref(s, sec) },
+    inPart ? null : el("span", { class: "tile" }, icon(isDrill(s) ? "drill" : "note", 22)),
+    el("span", { class: "grow" },
+      inPart ? null : el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
+      // a whole exercise ("Solo maken" without tab): its own title, not "Heel de oefening"
+      el("div", { class: "t", "data-notr": !isDrill(s) && (sec.key !== "geheel" || s.kind === "oefening") }, sec.key === "geheel" && s.kind === "oefening" ? s.title : sec.title),
+      el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
+        el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
+    el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
+    el("span", { class: "go" }, icon("play", 16)));
+}
+// a song under "Nu oefenen": its name (opens the whole song, every part with 📌 Vastzetten) and the parts you practise
+function songGroup(s, secs) {
+  const all = partsOf(s).length;
+  const head = el("details", { class: "song pgroup-head", open: openSongs.has(s.id) },
+    el("summary", null,
+      el("span", { class: "tile" }, icon("note", 22)),
+      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, s.artist || (s.kind === "oefening" ? "Oefening" : "")),
+        el("div", { class: "t", "data-notr": "" }, s.title)),
+      el("span", { class: "sum-right hint", style: "margin:0" }, secs.length + " van " + all + " stukken")));
+  let built = false;
+  const build = () => { if (!built) { head.append(songView(s)); built = true; } };
+  head.addEventListener("toggle", () => { if (head.open) { openSongs.add(s.id); build(); } else openSongs.delete(s.id); });
+  if (head.open) build();
+  return el("div", { class: "pgroup" }, head, secs.map(sec => pinRow(s, sec, true)));
+}
 // ⋯ on a "Nu oefenen" row: edit, take it off the list, or delete it, without opening it in the list below
 function pinMenu(s, sec) {
   const go = f => () => { ov.remove(); f(); };
@@ -195,19 +224,11 @@ function listScreen() {
   const hw = homeworkNow();
   if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Nu oefenen"));
   put(app, hw, homeworkEmpty());
-  pins.forEach(([s, sec]) => {
-    const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
-    app.append(el("a", { class: "prow", href: practiceHref(s, sec) },
-      el("span", { class: "tile" }, icon(isDrill(s) ? "drill" : "note", 22)),
-      el("span", { class: "grow" },
-        el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
-        // a whole exercise ("Solo maken" without tab): its own title, not "Heel de oefening"
-        el("div", { class: "t", "data-notr": !isDrill(s) && (sec.key !== "geheel" || s.kind === "oefening") }, sec.key === "geheel" && s.kind === "oefening" ? s.title : sec.title),
-        el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
-          el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
-      el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
-      el("span", { class: "go" }, icon("play", 16))));
-  });
+  // a song with several parts: one card with the song on top (tap it: all its parts, to pin more) and the parts you
+  // pinned under it; an item with one part (a drill, a whole exercise) is one row, as before
+  const groups = [];
+  pins.forEach(([s, sec]) => { const g = groups.find(x => x[0] === s); if (g) g[1].push(sec); else groups.push([s, [sec]]); });
+  groups.forEach(([s, secs]) => app.append(isDrill(s) || partsOf(s).length < 2 ? pinRow(s, secs[0]) : songGroup(s, secs)));
   app.append(routinesSection());
   if (rest.length) {
     app.append(el("p", { class: "label" }, "Nog te leren"));
