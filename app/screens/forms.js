@@ -171,6 +171,7 @@ function songForm(song) {
   // guitar-only parts of the form (tuning, capo, UG) hide for other instruments, the key for drums; the tab box
   // explains itself per instrument
   const gtr = n => { n.classList.add("gtr-only"); return n; };
+  const ugField = n => { n.classList.add("ug-only"); return n; };   // guitar and bass (UG has bass tabs)
   const tonal = n => { n.classList.add("tonal-only"); return n; };
   const BOX = {
     guitar: ["Tab (tekst)", "Plak de tab, bv. van Ultimate Guitar. Kopjes zoals [Intro], [Riff 1], [Chorus] worden aparte stukken. Ontbreekt er een? Typ zelf een regel als [Riff 2] boven dat stuk. Alleen een PDF? Laat dit leeg.",
@@ -187,7 +188,7 @@ function songForm(song) {
   const setInstr = () => {
     const [label, hint, ph] = BOX[instr.value] || (instr.value === "organ" ? BOX.piano : BOX.guitar);
     tabLabel.textContent = label; tabHint.textContent = hint; f.tab.placeholder = ph;
-    if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); }
+    if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); ov.classList.toggle("noug", !["guitar", "bass"].includes(instr.value)); ov.classList.toggle("notbass", instr.value !== "bass"); }
   };
   instr.onchange = setInstr;   // first call: at the end, once the form (ov) exists
   const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");
@@ -267,7 +268,7 @@ function songForm(song) {
     } }, "📋 Plak tab uit klembord")),
     el("label", { class: "field" }, tabLabel, f.tab, tabHint),
     found,
-    gtr(field("Link Ultimate Guitar", f.ug)),
+    ugField(field("Link Ultimate Guitar", f.ug)),
     field("Video", f.video),
     field("Notitie", f.notes),
     el("label", { class: "field" }, "Songtekst", f.lyrics,

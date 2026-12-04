@@ -603,3 +603,5 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
 .groove-big iframe.groove-frame { flex: 1; height: auto !important; border-radius: 0; box-shadow: none; }
 .groove-big .groove-close { align-self: flex-end; margin-bottom: 6px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
 body.no-scroll { overflow: hidden; }
+.overlay.noug .ug-only { display: none !important; }
+.overlay.notbass .bass-only { display: none !important; }

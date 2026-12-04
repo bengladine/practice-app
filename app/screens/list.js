@@ -34,8 +34,12 @@ function songView(song) {
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     song.notes ? el("p", { class: "note" }, song.notes) : null,
     el("div", { class: "row", style: "margin-bottom:8px" },
-      gtr && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
-      !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => gtr ? !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent)) : !x.classList.contains("gtr-only")) : null,
+      (gtr || ins === "bass") && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
+      !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => {
+        // guitar: UG chords + tabs, bass: UG bass tabs, others: Songsterr only; your own UG link replaces the UG search
+        if (x.classList.contains(gtr ? "bass-only" : "gtr-only") || (!gtr && ins !== "bass" && x.classList.contains("bass-only"))) return false;
+        return !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent));
+      }) : null,
       !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
       videoBlock(song, 0, "Video"),
       !song.lyrics && !song.pd && song.title && song.kind !== "oefening" ? el("button", { class: "small", onclick: async () => { if (await findLyricsFor(song)) route(); } }, "🔎 Tekst zoeken") : null,

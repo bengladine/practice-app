@@ -375,11 +375,13 @@ async function findSongsterr(artist, title) {
 // the UG buttons get class "gtr-only" (chords and guitar tabs); Songsterr has every instrument, drums too
 function tabLinks(get) {
   const a = (label, url, cls) => el("a", { class: "btn small" + (cls ? " " + cls : ""), target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = url(get()); } }, label);
+  // UG's search types: 300 = chords, 200 = (guitar) tabs, 400 = bass tabs
   return [a("📖 Akkoorden (UG) ↗", g => ugSearch(g.artist, g.title, 300), "gtr-only"), a("🎼 Tab (UG) ↗", g => ugSearch(g.artist, g.title, 200), "gtr-only"),
+          a("🎼 Bastab (UG) ↗", g => ugSearch(g.artist, g.title, 400), "bass-only"),
           a("🎸 Songsterr ↗", g => g.songsterr || songsterrSearch(g.artist, g.title))];
 }
 const ytSearch = (artist, title, instrument) => "https://www.youtube.com/results?search_query=" +
-  encodeURIComponent(((artist || "") + " " + (title || "") + ({ drums: " drum cover", piano: " piano tutorial", organ: " organ", voice: " karaoke" }[instrument] || " guitar")).trim());
+  encodeURIComponent(((artist || "") + " " + (title || "") + ({ drums: " drum cover", bass: " bass cover", piano: " piano tutorial", organ: " organ", voice: " karaoke" }[instrument] || " guitar")).trim());
 // "Everlong (Remastered 2011)" → "Everlong"
 const cleanTrack = t => String(t || "").replace(/\s*[\(\[]\s*(\d{4}\s*)?(remaster(ed)?|mono|stereo|single version|album version)[^\)\]]*[\)\]]/ig, "")
   .replace(/\s+-\s+(\d{4}\s+)?remaster(ed)?.*$/i, "").trim();

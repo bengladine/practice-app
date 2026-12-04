@@ -180,7 +180,7 @@ const EN = {
   "Let op": "Watch out for", "bv. alleen downstrokes, palm mute": "e.g. only downstrokes, palm mute", "Maatsoort van dit stuk": "Time signature of this part",
   "alle pagina's": "all pages", "bv. {#}": "e.g. {#}",
   // ---- song links / sheets ----
-  "📖 Akkoorden (UG) ↗": "📖 Chords (UG) ↗", "🎼 Tab (UG) ↗": "🎼 Tab (UG) ↗", "🎸 Songsterr ↗": "🎸 Songsterr ↗", "🔎 YouTube ↗": "🔎 YouTube ↗",
+  "📖 Akkoorden (UG) ↗": "📖 Chords (UG) ↗", "🎼 Tab (UG) ↗": "🎼 Tab (UG) ↗", "🎼 Bastab (UG) ↗": "🎼 Bass tab (UG) ↗", "🎸 Songsterr ↗": "🎸 Songsterr ↗", "🔎 YouTube ↗": "🔎 YouTube ↗",
   "📖 Ultimate Guitar ↗": "📖 Ultimate Guitar ↗", "Akkoorden & tekst": "Chords & lyrics", "Tab": "Tab", "📝 Alleen akkoorden": "📝 Chords only",
   "in G (origineel)": "in G (original)", "Tik om te horen": "Tap to hear", "Video": "Video", "✕ Video sluiten": "✕ Close video", "🔍 Groter": "🔍 Larger",
   "Nog geen tab of bestand.": "No tab or file yet.", "Nog geen tab of blad. Tik op ✏️ Bewerken om er een toe te voegen.": "No tab or sheet yet. Tap ✏️ Edit to add one.",
