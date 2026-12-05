@@ -12,6 +12,13 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   practice screen `#/oefen/<id>/<part>`: tab (A−/A+ size), PDF pages (🔍 Groter), tempo ladder (metronome + ticks),
   video from the part's start time, **✓ Kan ik**, ← / → to the other pinned parts. Phone/browser back returns to the
   list at the same scroll position; long-press / ctrl-click opens a part in a new tab. The screen stays on (wake lock).
+- **Ukulele** (instrument `ukulele`, since 2026-12-05): tunings in `guitar/theory.js` (`uke` G C E A, `ukelowg`,
+  `uked`, `ukebari`; `uke: true`). Standard is re-entrant (the G is higher than the C): scale positions use the C, E
+  and A strings (`scaleNotes`), the whole neck shows all four. Shared: scale, notes on the neck, ear training, the tuner.
+  Own module ♯ Akkoorden (ukulele) (`modules/uke-chords.js`, `kind` "ukeakkoorden"): "wisselen" (chords you pick) or
+  "schema" (the guitar's progressions in a key); the shapes every chart has for G C E A / low G (`STD`), otherwise
+  found (`findShape`: all chord tones, at most 4 frets apart, low on the neck). Chord diagrams (`guitar/neck.js`) and
+  `strum` take any number of strings. Songs: UG ukulele chords search (type 800), YouTube "ukulele tutorial".
 - **Tuner** (`screens/tuner.js`, `#/stemmen`, the tuning fork in the header for guitar and bass players): guitar or
   bass, popular tunings (standard, drop D/C/B/A, double drop D, DADGAD, open G/D/Dm/E/A/C, 7-string; bass 4/5/6-string,
   drop D/C) or your own (each string ± a half step), and "Toonhoogte" (the whole tuning ½–2 steps down or ½ up).

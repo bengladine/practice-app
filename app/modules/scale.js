@@ -2,13 +2,20 @@ import { el, prefs, savePrefs } from "../core/dom.js";
 import { startMetronome } from "../core/metronome.js";
 import { fretboard } from "../guitar/neck.js";
 import { click, pluck, startSeq } from "../guitar/sound.js";
-import { IVNAME, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
+import { IVNAME, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, linearOpen, reentrant, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 
 // One position = 2 notes per string (pentatonic/blues: the 5 standard boxes) or 3 per string (7-note scales),
 // starting on scale degree <pos> on the lowest string. <open> = the open strings (tuning). "oct" = one octave from the root, "hals" = all notes, frets 0-15.
+// Re-entrant (ukulele G C E A): the G string is higher than the C, so a position starting on it would jump an
+// octave. Positions use the C, E and A strings (as ukulele players do); the whole neck shows the G too.
 function scaleNotes(root, type, pos, open = OPEN) {
+  if (!reentrant(open)) return linearScale(root, type, pos, open);
+  if (pos !== "hals") return linearScale(root, type, pos, open.slice(1)).map(n => Object.assign({}, n, { s: n.s + 1 }));
+  return linearScale(root, type, pos, linearOpen(open)).map(n => n.s === 0 ? Object.assign({}, n, { p: n.p + 12 }) : n);
+}
+function linearScale(root, type, pos, open) {
   const sc = SCALES[type], r = pcOf(root), iv = sc.iv;
   const deg = p => mod12(p - r);
   if (pos === "hals") {
@@ -69,7 +76,7 @@ function scaleTab(notes, names = STR) {
 
 // ================= module: scale =================
 const scaleModule = {
-  id: "scale", kind: "toonladder", instrument: "guitar", instruments: ["guitar", "bass"], byInstrument: true,
+  id: "scale", kind: "toonladder", instrument: "guitar", instruments: ["guitar", "bass", "ukulele"], byInstrument: true,
   addLabel: "🎼 Toonladder oefenen", formName: "toonladder", emptyMessage: "Kies een toonladder",
   icon: "🎼", kicker: () => "Toonladder",
   title: d => scaleTitle(d),
@@ -130,7 +137,7 @@ const scaleModule = {
     const draw = () => {
       const d = { root: root.value, type: type.value, pos: pos.value, tuning: tun.value, instrument: ins };
       preview.textContent = ""; preview.append(fretboard(d, scaleNotes(d.root, d.type, d.pos, tuningOf(d).open), "noot").svg);
-      hint.textContent = "Positie 1 begint op de grondtoon op de lage " + tuningOf(d).names[0] + "-snaar; de andere posities schuiven telkens één noot op. " +
+      hint.textContent = "Positie 1 begint op de grondtoon op de lage " + tuningOf(d).names[reentrant(tuningOf(d).open) ? 1 : 0] + "-snaar; de andere posities schuiven telkens één noot op. " +
         "Pentatonisch en arpeggio's = 2 noten per snaar, 7-tonig = 3 noten per snaar.";
     };
     root.onchange = type.onchange = tun.onchange = () => { fillPos(true); draw(); };

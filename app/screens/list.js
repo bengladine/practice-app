@@ -34,10 +34,11 @@ function songView(song) {
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     song.notes ? el("p", { class: "note" }, song.notes) : null,
     el("div", { class: "row", style: "margin-bottom:8px" },
-      (gtr || ins === "bass") && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
+      (gtr || ins === "bass" || ins === "ukulele") && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
       !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => {
         // guitar: UG chords + tabs, bass: UG bass tabs, others: Songsterr only; your own UG link replaces the UG search
-        if (x.classList.contains(gtr ? "bass-only" : "gtr-only") || (!gtr && ins !== "bass" && x.classList.contains("bass-only"))) return false;
+        const only = ["gtr-only", "bass-only", "uke-only"].find(c => x.classList.contains(c));
+        if (only && only !== { guitar: "gtr-only", bass: "bass-only", ukulele: "uke-only" }[ins]) return false;
         return !(song.ug && !/search\.php/.test(song.ug) && /UG/.test(x.textContent));
       }) : null,
       !song.video && !song.pd && song.title && song.kind !== "oefening" ? el("a", { class: "btn small", href: ytSearch(song.artist, song.title, instrumentOf(song)), target: "_blank", rel: "noopener" }, "🔎 YouTube ↗") : null,
@@ -206,7 +207,7 @@ function listScreen() {
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the tuner, for guitar and bass
-    myInstruments().some(k => k === "guitar" || k === "bass") ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
+    myInstruments().some(k => ["guitar", "bass", "ukulele"].includes(k)) ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
     el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
     accountButton(),

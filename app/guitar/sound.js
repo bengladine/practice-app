@@ -65,11 +65,12 @@ function pluck(t, midi, vol, dur) {
   src.start(t); src.stop(t + Math.min(2.5, dur + .3));
 }
 // strum a chord shape (low to high, like a downstroke)
-function strum(frets, t, vol, dur) {
+// open: the open strings (another tuning or instrument, e.g. a ukulele); default a guitar in standard tuning
+function strum(frets, t, vol, dur, open) {
   ensureAudio();
   t = t || audio.currentTime + .03;
   let k = 0;
-  frets.forEach((f, s) => { if (f !== "x") pluck(t + (k++) * .028, OPEN[s] + f, vol || .3, dur || 2.2); });
+  frets.forEach((f, s) => { if (f !== "x") pluck(t + (k++) * .028, (open || OPEN)[s] + f, vol || .3, dur || 2.2); });
 }
 function click(t, accent) {
   const o = audio.createOscillator(), g = audio.createGain();

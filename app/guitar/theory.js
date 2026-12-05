@@ -39,8 +39,16 @@ const TUNINGS = {
   // bass (an octave below the guitar's lowest four strings); bass: true = only offered for bass items
   bas:       { name: "Standaard (E A D G)", open: [28, 33, 38, 43], names: ["E", "A", "D", "G"], bass: true },
   bas5:      { name: "5 snaren (B E A D G)", open: [23, 28, 33, 38, 43], names: ["B", "E", "A", "D", "G"], bass: true },
-  basdropd:  { name: "Drop D (D A D G)", open: [26, 33, 38, 43], names: ["D", "A", "D", "G"], bass: true }
+  basdropd:  { name: "Drop D (D A D G)", open: [26, 33, 38, 43], names: ["D", "A", "D", "G"], bass: true },
+  // ukulele (string 1 = the G nearest your chin; standard is re-entrant: that G is higher than the C next to it)
+  uke:       { name: "Standaard (G C E A)", open: [67, 60, 64, 69], names: ["G", "C", "E", "A"], uke: true },
+  ukelowg:   { name: "Lage G (G C E A)", open: [55, 60, 64, 69], names: ["G", "C", "E", "A"], uke: true },
+  uked:      { name: "D-stemming (A D F# B)", open: [69, 62, 66, 71], names: ["A", "D", "F#", "B"], uke: true },
+  ukebari:   { name: "Bariton (D G B E)", open: [50, 55, 59, 64], names: ["D", "G", "B", "E"], uke: true }
 };
+// which instruments a tuning is for: guitar (no flag), bass, ukulele
+const famOf = ins => ins === "bass" ? "bass" : ins === "ukulele" ? "uke" : "guitar";
+const famOfTuning = k => TUNINGS[k].bass ? "bass" : TUNINGS[k].uke ? "uke" : "guitar";
 const tuningKey = t => {
   const k = String(t || "").toLowerCase().replace(/[^a-z0-9#]/g, "");
   if (TUNINGS[k]) return k;
@@ -52,18 +60,22 @@ const tuningKey = t => {
 const tuningKeyOf = item => {
   const k = tuningKey(item && item.tuning);
   if (!item || !item.instrument) return k;
-  const bass = item.instrument === "bass";
-  return bass === !!TUNINGS[k].bass ? k : bass ? "bas" : "standaard";
+  const fam = famOf(item.instrument);
+  return famOfTuning(k) === fam ? k : defaultTuning(item.instrument);
 };
 const tuningOf = item => TUNINGS[tuningKeyOf(item)];
 // the tunings to choose from for an instrument
-const tuningsFor = ins => Object.entries(TUNINGS).filter(([, v]) => !!v.bass === (ins === "bass"));
-const defaultTuning = ins => ins === "bass" ? "bas" : "standaard";
+const tuningsFor = ins => Object.entries(TUNINGS).filter(([k]) => famOfTuning(k) === famOf(ins));
+function defaultTuning(ins) { return ins === "bass" ? "bas" : ins === "ukulele" ? "uke" : "standaard"; }
 // " · Drop D" after a title, nothing for standard
-const tuningSuffix = item => ["standaard", "bas"].includes(tuningKeyOf(item)) ? "" : " · " + tuningOf(item).name;
+const tuningSuffix = item => ["standaard", "bas", "uke"].includes(tuningKeyOf(item)) ? "" : " · " + tuningOf(item).name;
+// Re-entrant tunings (ukulele G C E A): a string lower in the list sounds higher than the next. For positions and
+// shapes, work as if that string were an octave lower (frets stay the same), then give its notes their real pitch.
+const reentrant = open => open.length > 1 && open[0] > open[1];
+const linearOpen = open => reentrant(open) ? [open[0] - 12].concat(open.slice(1)) : open;
 const noteName = (root, type, pc) => {
   const flat = /b/.test(root) || ((SCALES[type] || QUAL[type] || {}).minor ? ["D", "G", "C", "F"] : ["F"]).includes(root);
   return (flat ? NOTES_F : NOTES_S)[mod12(pc)];
 };
 
-export { IVNAME, NOTES_F, NOTES_S, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, mod12, noteName, pcOf, tuningKey, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor };
+export { IVNAME, NOTES_F, NOTES_S, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, famOf, linearOpen, reentrant, mod12, noteName, pcOf, tuningKey, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor };

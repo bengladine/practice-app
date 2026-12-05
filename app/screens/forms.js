@@ -190,7 +190,7 @@ function songForm(song) {
   const setInstr = () => {
     const [label, hint, ph] = BOX[instr.value] || (instr.value === "organ" ? BOX.piano : BOX.guitar);
     tabLabel.textContent = label; tabHint.textContent = hint; f.tab.placeholder = ph;
-    if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); ov.classList.toggle("noug", !["guitar", "bass"].includes(instr.value)); ov.classList.toggle("notbass", instr.value !== "bass"); }
+    if (typeof ov !== "undefined") { ov.classList.toggle("drums", instr.value === "drums"); ov.classList.toggle("notgtr", instr.value !== "guitar"); ov.classList.toggle("noug", !["guitar", "bass", "ukulele"].includes(instr.value)); ov.classList.toggle("notbass", instr.value !== "bass"); ov.classList.toggle("notuke", instr.value !== "ukulele"); }
   };
   instr.onchange = setInstr;   // first call: at the end, once the form (ov) exists
   const lblArtist = el("span"), segL = el("button", { type: "button" }, "🎵 Liedje"), segO = el("button", { type: "button" }, "📝 Oefening");

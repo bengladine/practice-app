@@ -64,19 +64,20 @@ function chordDiagram(ch) {
   const used = ch.frets.filter(f => f !== "x" && f > 0);
   const maxF = used.length ? Math.max(...used) : 0, minF = used.length ? Math.min(...used) : 0;
   const base = maxF > 4 ? minF : 1;
-  const W = 18, L = 22, T = 40, H = 22, rows = 5;
-  const s = sv("svg", { viewBox: "0 0 " + (L + 5 * W + 22) + " " + (T + rows * H + 10), class: "cd", role: "img", "aria-label": ch.name });
-  s.append(sv("text", { x: L + 2.5 * W, y: 16, "text-anchor": "middle", class: "cd-name" }, ch.name));
-  s.append(sv("line", { x1: L, x2: L + 5 * W, y1: T, y2: T, class: base === 1 ? "fb-nut" : "fb-fret" }));
-  for (let r = 1; r <= rows; r++) s.append(sv("line", { x1: L, x2: L + 5 * W, y1: T + r * H, y2: T + r * H, class: "fb-fret" }));
-  for (let i = 0; i < 6; i++) s.append(sv("line", { x1: L + i * W, x2: L + i * W, y1: T, y2: T + rows * H, class: "fb-string" }));
-  if (base > 1) s.append(sv("text", { x: L + 5 * W + 9, y: T + H * .7, class: "cd-base" }, base + "fr"));
-  // barre: the lowest fret held on 3+ strings, from the first such string to the high e
+  // as many strings as the chord has frets (6 on a guitar, 4 on a ukulele): the same width, wider apart
+  const top = ch.frets.length - 1, W = 90 / top, L = 22, T = 40, H = 22, rows = 5;
+  const s = sv("svg", { viewBox: "0 0 " + (L + top * W + 22) + " " + (T + rows * H + 10), class: "cd", role: "img", "aria-label": ch.name });
+  s.append(sv("text", { x: L + top / 2 * W, y: 16, "text-anchor": "middle", class: "cd-name" }, ch.name));
+  s.append(sv("line", { x1: L, x2: L + top * W, y1: T, y2: T, class: base === 1 ? "fb-nut" : "fb-fret" }));
+  for (let r = 1; r <= rows; r++) s.append(sv("line", { x1: L, x2: L + top * W, y1: T + r * H, y2: T + r * H, class: "fb-fret" }));
+  for (let i = 0; i <= top; i++) s.append(sv("line", { x1: L + i * W, x2: L + i * W, y1: T, y2: T + rows * H, class: "fb-string" }));
+  if (base > 1) s.append(sv("text", { x: L + top * W + 9, y: T + H * .7, class: "cd-base" }, base + "fr"));
+  // barre: the lowest fret held on 3+ strings, from the first such string to the highest one
   const bar = base > 1 || minF > 0 ? minF : 0;
   const barStr = bar ? ch.frets.map((f, i) => f === bar ? i : -1).filter(i => i >= 0) : [];
-  if (bar && barStr.length >= 3 && ch.frets[5] === bar) {
+  if (bar && barStr.length >= 3 && ch.frets[top] === bar) {
     const a = barStr[0], yy = T + (bar - base + .5) * H;
-    s.append(sv("rect", { x: L + a * W - 7, y: yy - 7, width: (5 - a) * W + 14, height: 14, rx: 7, class: "cd-dot" }));
+    s.append(sv("rect", { x: L + a * W - 7, y: yy - 7, width: (top - a) * W + 14, height: 14, rx: 7, class: "cd-dot" }));
   }
   ch.frets.forEach((f, i) => {
     const xx = L + i * W;
@@ -89,7 +90,7 @@ function chordDiagram(ch) {
 // a chord diagram you can tap to hear
 function chordCell(c, onTap) {
   const cell = el("div", { class: "chord tap", title: "Tik om te horen" }, chordDiagram(c));
-  cell.addEventListener("click", () => { strum(c.frets); onTap && onTap(cell); });
+  cell.addEventListener("click", () => { strum(c.frets, null, null, null, c.open); onTap && onTap(cell); });
   return cell;
 }
 

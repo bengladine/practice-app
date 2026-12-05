@@ -38,6 +38,14 @@ const TUNINGS = {
     ["c5", "5 snaren hoog (E A D G C)", [28, 33, 38, 43, 48]],
     ["b6", "6 snaren", [23, 28, 33, 38, 43, 48]],
     ["eigen", "Eigen stemming", null]
+  ],
+  // ukulele: string 1 (the G) first; standard is re-entrant (that G is higher than the C)
+  ukulele: [
+    ["std", "Standaard", [67, 60, 64, 69]],
+    ["lowg", "Lage G", [55, 60, 64, 69]],
+    ["d", "D-stemming", [69, 62, 66, 71]],
+    ["bari", "Bariton", [50, 55, 59, 64]],
+    ["eigen", "Eigen stemming", null]
   ]
 };
 const SHIFTS = [[0, "Normaal"], [-1, "½ toon lager"], [-2, "1 toon lager"], [-3, "1½ toon lager"], [-4, "2 tonen lager"], [1, "½ toon hoger"]];
@@ -45,7 +53,10 @@ const IN_TUNE = 5;   // cents
 
 const conf = () => {
   const t = Object.assign({ shift: 0, custom: {} }, prefs.tuner || {});
-  if (!TUNINGS[t.ins]) t.ins = currentTab() === "bass" || (!myInstruments().includes("guitar") && myInstruments().includes("bass")) ? "bass" : "guitar";
+  if (!TUNINGS[t.ins]) {
+    const tab = currentTab(), mine = myInstruments();
+    t.ins = TUNINGS[tab] ? tab : ["guitar", "bass", "ukulele"].find(k => mine.includes(k)) || "guitar";
+  }
   return t;
 };
 const save = t => { prefs.tuner = t; savePrefs(); };
@@ -103,7 +114,7 @@ function tunerScreen() {
   const change = (i, d) => { const s = stringsOf(t).slice(); s[i] = Math.max(16, Math.min(76, s[i] + d)); t.custom[t.ins] = s; save(t); tuned.clear(); drawAll(); };
   const drawAll = () => {
     insSeg.textContent = "";
-    [["guitar", "Gitaar"], ["bass", "Bas"]].forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); lock = null; tuned.clear(); drawAll(); } }, n)));
+    [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"]].forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); lock = null; tuned.clear(); drawAll(); } }, n)));
     tunSel.textContent = "";
     TUNINGS[t.ins].forEach(([k, n, m]) => tunSel.append(el("option", { value: k, selected: k === (t[t.ins] || "std") }, n + (m ? " (" + m.map(x => short(x, false)).join(" ") + ")" : ""))));
     shiftSel.value = String(t.shift || 0);

@@ -17,6 +17,7 @@ import { icon, setTheme, theme } from "./icons.js";
 const INSTRUMENTS = {
   guitar: { name: "Gitaar", icon: "🎸", ic: "i-guitar", modules: "Toonladders, akkoorden, noten & gehoor" },
   bass: { name: "Bas", icon: "🎸", ic: "i-bass", modules: "Baslijnen, toonladders, noten & gehoor" },
+  ukulele: { name: "Ukulele", icon: "🎸", ic: "i-ukulele", modules: "Akkoorden, toonladders, noten & gehoor" },
   drums: { name: "Drums", icon: "🥁", ic: "i-drums", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
   piano: { name: "Piano", icon: "🎹", ic: "i-piano", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
   organ: { name: "Orgel", icon: "⛪", ic: "i-organ", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },
