@@ -4,6 +4,7 @@ import { QUAL } from "../guitar/chords.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { organ, piano } from "../piano/sound.js";
 import { instrumentOf } from "../core/instruments.js";
+import { bowed } from "../cello/sound.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 import { CHORD_LEVELS, DIRS, INTERVALS, INT_LEVELS, WHATS, answersOf, defaults } from "./ear-data.js";
@@ -18,9 +19,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const intName = n => INTERVALS.find(i => i[0] === n)[1];
 const answerName = (d, a) => d.what === "akk" ? QUAL[a].name : intName(a);
 
-const SOUND = { guitar: [pluck, 45], bass: [pluck, 36], ukulele: [pluck, 57], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
+const SOUND = { guitar: [pluck, 45], bass: [pluck, 36], ukulele: [pluck, 57], cello: [bowed, 45], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
 const earModule = {
-  id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "bass", "ukulele", "piano", "organ", "voice"],
+  id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "bass", "ukulele", "piano", "organ", "voice", "cello"],
   aliases: { "gehoor-piano": "piano", "gehoor-zang": "voice" },
   addLabel: "👂 Gehoor", formName: "gehoor", emptyMessage: "Kies wat je wil herkennen",
   icon: "👂", kicker: () => "Gehoortraining", unit: "s",

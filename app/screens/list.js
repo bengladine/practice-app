@@ -35,7 +35,7 @@ function songView(song) {
     song.notes ? el("p", { class: "note" }, song.notes) : null,
     el("div", { class: "row", style: "margin-bottom:8px" },
       (gtr || ins === "bass" || ins === "ukulele") && song.ug && !/search\.php/.test(song.ug) ? el("a", { class: "btn small", href: song.ug, target: "_blank", rel: "noopener" }, "📖 Ultimate Guitar ↗") : null,
-      !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" ? tabLinks(() => song).filter(x => {
+      !song.pd && song.title && song.kind !== "oefening" && ins !== "voice" && ins !== "cello" ? tabLinks(() => song).filter(x => {
         // guitar: UG chords + tabs, bass: UG bass tabs, others: Songsterr only; your own UG link replaces the UG search
         const only = ["gtr-only", "bass-only", "uke-only"].find(c => x.classList.contains(c));
         if (only && only !== { guitar: "gtr-only", bass: "bass-only", ukulele: "uke-only" }[ins]) return false;
@@ -134,7 +134,7 @@ function addMenu() {
       el("button", { onclick: go(() => routineForm()) }, "⏱ Routine maken"),
       showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null),
     el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules),
-    el("div", { class: "row module-btns", style: "margin:0" }, mods.map(m => el("button", { onclick: go(() => drillForm(m.kind, null, tab)) }, m.addLabel))),
+    el("div", { class: "row module-btns", style: "margin:0" }, mods.map(m => el("button", { onclick: go(() => drillForm(m.kind, null, tab)) }, (m.labels && m.labels[tab]) || m.addLabel))),
     el("p", { class: "label" }, "Mis je iets?"),
     el("div", { class: "row", style: "margin:0" },
       el("button", { onclick: go(() => requestForm()) }, "✨ Vraag het"),
@@ -207,7 +207,7 @@ function listScreen() {
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the tuner, for guitar and bass
-    myInstruments().some(k => ["guitar", "bass", "ukulele"].includes(k)) ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
+    myInstruments().some(k => ["guitar", "bass", "ukulele", "cello"].includes(k)) ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
     el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
     accountButton(),

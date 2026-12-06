@@ -12,6 +12,14 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   practice screen `#/oefen/<id>/<part>`: tab (A−/A+ size), PDF pages (🔍 Groter), tempo ladder (metronome + ticks),
   video from the part's start time, **✓ Kan ik**, ← / → to the other pinned parts. Phone/browser back returns to the
   list at the same scroll position; long-press / ctrl-click opens a part in a new tab. The screen stays on (wake lock).
+- **Cello** (instrument `cello`, since 2026-12-06; `cello/data.js`: strings, fingering, spelling for the staff;
+  `cello/sound.js`: a bowed sound). 🎼 Toonladder (cello) (`modules/cello-scale.js`, `kind` "celloladder"): a scale in
+  bass clef with the key signature, the finger above each note and the string below, first position (1st finger back
+  / 4th finger forward where needed) and 4th position on the A string, 1 or 2 octaves (2 where it fits below G4).
+  🎻 Strijken (`modules/bowing.js`, `kind` "strijken"): open strings, whole notes → eighths, string crossings, 2 or 4
+  notes per bow, with ⊓/V marks. 🎯 Zuiver spelen: the voice module "toonraken" shared with cello (a fingerboard range,
+  the bowed sound, the string and finger after each note; another octave doesn't count). Ear training and the tuner
+  (C G D A, Bach's C G D G scordatura) too; songs: notes per part + the sheet music as PDF/photo, no tab sites.
 - **Ukulele** (instrument `ukulele`, since 2026-12-05): tunings in `guitar/theory.js` (`uke` G C E A, `ukelowg`,
   `uked`, `ukebari`; `uke: true`). Standard is re-entrant (the G is higher than the C): scale positions use the C, E
   and A strings (`scaleNotes`), the whole neck shows all four. Shared: scale, notes on the neck, ear training, the tuner.

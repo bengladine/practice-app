@@ -183,6 +183,8 @@ function songForm(song) {
     piano: ["Akkoorden of notities (tekst)", "Plak de akkoorden of schrijf je eigen notities. Kopjes zoals [Intro], [Couplet], [Refrein] worden aparte stukken die je apart oefent. Bladmuziek? Voeg ze toe als PDF of foto en laat dit leeg.",
       "[Intro]\nC   G   Am   F\n\n[Couplet]\n…"],
     organ: null,
+    cello: ["Notities (tekst)", "Schrijf notities per stuk: vingerzettingen, streken, waar je van positie wisselt. Kopjes zoals [Maat 1–16], [Deel 2], [Coda] worden aparte stukken die je apart oefent. Je bladmuziek voeg je hieronder toe als PDF of foto.",
+      "[Maat 1–16]\nlangzaam, let op de streken\n\n[Maat 17–32]\n…"],
     voice: ["Notities (tekst)", "Schrijf notities per stuk: waar je ademt, de hoge noten, hoe je het wil zingen. Kopjes zoals [Couplet], [Refrein], [Brug] worden aparte stukken die je apart oefent. De songtekst zelf vind je hieronder.",
       "[Couplet 1]\nadem na regel 2\n\n[Refrein]\nhoge noot op ‘…’: steun!"]
   };

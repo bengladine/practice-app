@@ -21,6 +21,7 @@ const INSTRUMENTS = {
   drums: { name: "Drums", icon: "🥁", ic: "i-drums", modules: "Grooves, rudimenten, polyritmes, onafhankelijkheid & lezen" },
   piano: { name: "Piano", icon: "🎹", ic: "i-piano", modules: "Toonladders, akkoorden, bladmuziek & gehoor" },
   organ: { name: "Orgel", icon: "⛪", ic: "i-organ", modules: "Toonladders, akkoorden, bladmuziek, pedaal & gehoor" },
+  cello: { name: "Cello", icon: "🎻", ic: "i-cello", modules: "Toonladders, zuiver spelen, strijken & gehoor" },
   voice: { name: "Zang", icon: "🎤", ic: "i-voice", modules: "Inzingen, toon raken & gehoor" }
 };
 // an instrument on a button or label: its icon + name (selects can't hold icons: they show the name only)

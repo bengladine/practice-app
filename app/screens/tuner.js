@@ -39,6 +39,11 @@ const TUNINGS = {
     ["b6", "6 snaren", [23, 28, 33, 38, 43, 48]],
     ["eigen", "Eigen stemming", null]
   ],
+  cello: [
+    ["std", "Standaard", [36, 43, 50, 57]],
+    ["bach5", "Scordatura (C G D G, suite 5 van Bach)", [36, 43, 50, 55]],
+    ["eigen", "Eigen stemming", null]
+  ],
   // ukulele: string 1 (the G) first; standard is re-entrant (that G is higher than the C)
   ukulele: [
     ["std", "Standaard", [67, 60, 64, 69]],
@@ -55,7 +60,7 @@ const conf = () => {
   const t = Object.assign({ shift: 0, custom: {} }, prefs.tuner || {});
   if (!TUNINGS[t.ins]) {
     const tab = currentTab(), mine = myInstruments();
-    t.ins = TUNINGS[tab] ? tab : ["guitar", "bass", "ukulele"].find(k => mine.includes(k)) || "guitar";
+    t.ins = TUNINGS[tab] ? tab : ["guitar", "bass", "ukulele", "cello"].find(k => mine.includes(k)) || "guitar";
   }
   return t;
 };
@@ -114,7 +119,8 @@ function tunerScreen() {
   const change = (i, d) => { const s = stringsOf(t).slice(); s[i] = Math.max(16, Math.min(76, s[i] + d)); t.custom[t.ins] = s; save(t); tuned.clear(); drawAll(); };
   const drawAll = () => {
     insSeg.textContent = "";
-    [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"]].forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); lock = null; tuned.clear(); drawAll(); } }, n)));
+    // the instruments you play (and the one on screen), so the row stays short
+    [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["cello", "Cello"]].filter(([k]) => k === t.ins || myInstruments().includes(k)).forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); lock = null; tuned.clear(); drawAll(); } }, n)));
     tunSel.textContent = "";
     TUNINGS[t.ins].forEach(([k, n, m]) => tunSel.append(el("option", { value: k, selected: k === (t[t.ins] || "std") }, n + (m ? " (" + m.map(x => short(x, false)).join(" ") + ")" : ""))));
     shiftSel.value = String(t.shift || 0);
