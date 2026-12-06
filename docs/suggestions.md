@@ -53,6 +53,11 @@ level (easy / intermediate / hard).
 
 ## Open: app
 
+- **From the practice research** (`docs/practice-research.md`, 2026-12-06), in order: record & listen back on every
+  practice screen; a "foutloos" counter (3× without a mistake before ticking a tempo); check-ups for "Kan ik" items
+  after 1/2/4 weeks; strum patterns (guitar + ukulele); a drone under cello scales; bass over a drum groove; shuffle in
+  routines + a next-tempo suggestion; smaller: breath exercises (voice), hand + pedal (organ), chunk plan for a PDF piece.
+
 - **Sight-reading from your own sheet music**: (1) a PDF or photo as a sight-reading piece, with the 30-minute
   clock, the metronome and an optional YouTube link (no sound from the PDF itself); (2) MusicXML import (MuseScore,
   many score sites): shown and played like the generated pieces, the bar lit; (3) maybe Claude reading a PDF into
