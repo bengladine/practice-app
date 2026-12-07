@@ -1655,7 +1655,7 @@ const ES = {
   "Nog leeg. Binnenkort!": "Vacío de momento. ¡Pronto!",
   "Dit staat niet (meer) in de openbare bibliotheek.": "Esto (ya) no está en la biblioteca pública.",
   "Openen in de app": "Abrir en la app",
-  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging.": "Abres Practime e inicias sesión; el ejercicio va entonces a tu propia lista. De momento la app es solo con invitación.",
+  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen.": "Abres Practime e inicias sesión; el ejercicio aparece entonces en tu propia lista. Iniciar sesión es gratis; también puedes probar la app primero sin cuenta.",
   "Bibliotheek – Practime": "Biblioteca – Practime",
   "Exercise library": "Biblioteca de ejercicios",
   "Library": "Biblioteca",
@@ -1868,6 +1868,9 @@ const ES = {
   "De tijd is om. Geef meer tijd of rond het af.": "Se acabó el tiempo. Da más tiempo o ciérralo.",
   "De tijd is om. Bespreek het met je leraar.": "Se acabó el tiempo. Háblalo con tu profe.",
   "Nieuwe vraag": "Nueva pregunta",
+  "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Cualquiera puede usar la app, con o sin cuenta. Quien inicia sesión tiene su propia app: tú no ves sus ejercicios, ni ellos los tuyos.",
+  "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Un profe al que pides que lo pruebe: envía primero la explicación para profes y después un enlace de profe.",
+  "📤 Uitleg voor leraren": "📤 Explicación para profes",
 };
 
 const ES_RULES = [

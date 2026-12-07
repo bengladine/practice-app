@@ -1,7 +1,8 @@
 rules_version = '2';
 // Firestore rules for the practice app (Firebase project practice-app-503d7).
 // Paste this whole file in Firebase console → Firestore Database → Rules, and press Publish.
-// Invite-only for now: the owner, people the owner added (👥 Delen), and people who signed in via an invite link.
+// Open to everyone: any signed-in account with a verified e-mail address gets its own folder. Teachers are still
+// only the owner and those the owner made one (teachers/<uid>, with a teacher link).
 // Anything not matched here (e.g. agentUsage/, written by the request agent with its admin key) is closed to the app.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -9,9 +10,10 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == "drumhof.gent@gmail.com";
     }
+    // anyone signed in with a verified e-mail (Google, or an e-mail link). gitaarAccess/ and gitaarInvites/ are left
+    // from the invite-only time: old invite and student links still write there, nothing depends on it any more.
     function gitaarAllowed() {
-      return request.auth != null && request.auth.token.email_verified == true
-        && (isTeacher() || exists(/databases/$(database)/documents/gitaarAccess/$(request.auth.token.email.lower())));
+      return request.auth != null && request.auth.token.email_verified == true;
     }
     // everyone's own folder: meta doc, songs/, files/, requests/
     match /gitaar/{uid}/{document=**} {

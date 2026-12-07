@@ -125,7 +125,7 @@ function showItem(box, x) {
         if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
         try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
       } }, "🔗 Link")),
-    el("p", { class: "hint" }, "Je opent " + APP_NAME + " en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging."));
+    el("p", { class: "hint" }, "Je opent " + APP_NAME + " en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen."));
 }
 
 start();

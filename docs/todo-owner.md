@@ -8,7 +8,9 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Publish the Firestore rules**: copy all of `firestore.rules` → Firebase console → project practice-app-503d7 →
       Firestore Database → Rules → Publish. Needed for "Account verwijderen" (delete account); without it the delete
       stops halfway with a permission error, and 📊 Pilotcijfers (⚙︎ → Delen) stays empty.
-- [ ] **Privacy page details** (`app/privacy/index.html`, all three languages): check "Ben (Drumhof), Gent". Add your
+      **Publish again after 2026-12-07**: the new rules open sign-in to everyone (until then, a new account sees
+      "no access yet").
+- [ ] **Privacy page details** (`app/privacy/index.html`, all five languages; also the footer of `app/leraren/index.html`): check "Ben (Drumhof), Gent". Add your
       full name or company name and address.
 - [ ] **Contact address**: drumhof.gent@gmail.com is used for problem reports and privacy questions. If you want e.g.
       hello@practime.app instead: change `CONTACT` in `app/core/brand.js` and the address on the privacy page.
@@ -22,11 +24,10 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Note names in French**: the app shows C D E F G A B everywhere (also in French), like chord charts and tabs.
       Classically trained French speakers say do ré mi. Decide whether that matters for your pilot teachers; switching
       is a bigger change (Claude can do it in a session).
-- [ ] **Invite-only vs. "Probeer zonder account"**: anyone can now use the app without an account, but signing in
-      still needs an invite. Someone who tried it without one and then signs in sees "no access yet", and their work
-      stays in the browser ("Zonder account verder" keeps them going). Fine for the pilot; when you open up to
-      students, decide whether anyone may sign in (Claude can change `gitaarAllowed()` in a session).
-- [ ] **Pick 3–5 pilot teachers** (different instruments) and send them a teacher link (⚙︎ → Delen → Leraren).
+- [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students
+      never pay, and that teachers hear the price well in advance. Change anything you don't want to promise.
+- [ ] **Pick 3–5 pilot teachers** (different instruments): first send the teacher page (⚙︎ → Delen → 📤 Uitleg voor
+      leraren); whoever says yes gets a teacher link (⚙︎ → Delen → Leraren).
 
 ## Before teachers pay
 

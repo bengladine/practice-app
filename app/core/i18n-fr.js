@@ -678,7 +678,7 @@ const FR = {
   "Oefeningen, routines en theorie die andere muzikanten bewezen goed vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie.": "Exercices, routines et théorie que d'autres musiciens ont trouvés vraiment efficaces. Prends ce qui t'aide : dans l'app, ça devient ta propre copie.",
   "Gedeeld door muzikanten in Practime. Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.": "Partagé par des musiciens dans Practime. Seulement ce que l'app sait créer : pas de morceaux ni de matériel d'autres personnes. Un problème ? Signale-le dans l'app.",
   "Niets voor deze keuze.": "Rien pour ce choix.", "Nog leeg. Binnenkort!": "Encore vide. Bientôt !", "Dit staat niet (meer) in de openbare bibliotheek.": "Ceci n'est pas (ou plus) dans la bibliothèque publique.",
-  "Openen in de app": "Ouvrir dans l'app", "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging.": "Tu ouvres Practime et tu te connectes ; l'exercice arrive alors dans ta propre liste. Pour l'instant, l'app est sur invitation.",
+  "Openen in de app": "Ouvrir dans l'app", "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen.": "Tu ouvres Practime et tu te connectes ; l'exercice arrive alors dans ta propre liste. La connexion est gratuite ; tu peux aussi d'abord essayer l'app sans compte.",
   "Bibliotheek – Practime": "Bibliothèque – Practime", "Exercise library": "Bibliothèque d'exercices", "Library": "Bibliothèque", "Theory": "Théorie", "Proven · {#}": "Éprouvé · {#}", "New · {#}": "Nouveau · {#}",
   "{#} steps": "{#} étapes", "Practise a scale": "Travailler une gamme", "Strumming pattern": "Rythmique", "Chords (ukulele)": "Accords (ukulélé)", "Bassline over chords": "Ligne de basse sur des accords",
   "Scale (cello)": "Gamme (violoncelle)", "Bowing (open strings)": "Archet (cordes à vide)",
@@ -784,6 +784,9 @@ const FR = {
   "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto.": "Donne des devoirs après le cours (+ Devoirs) : exercices de l'app, une tablature, un PDF ou une photo.",
   "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬.": "Suis leur progression : ici tu vois leurs jours d'exercice et leurs coches, et les questions ou enregistrements arrivent sous 💬.",
   "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem.": "Astuce : au premier cours, demande-leur de mettre l'app sur leur écran d'accueil (📲 App). Un souci ? Compte → Signaler un problème.",
+  "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Tout le monde peut utiliser l'app, avec ou sans compte. Qui se connecte reçoit sa propre app : tu ne vois pas ses exercices, il ne voit pas les tiens.",
+  "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Un prof à qui tu demandes de tester : envoie d'abord l'explication pour les profs, puis un lien prof.",
+  "📤 Uitleg voor leraren": "📤 Explication pour les profs",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
