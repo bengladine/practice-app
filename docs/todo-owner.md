@@ -7,7 +7,7 @@ delete a line once it's done. Newest at the bottom of each list.
 
 - [ ] **Publish the Firestore rules**: copy all of `firestore.rules` → Firebase console → project practice-app-503d7 →
       Firestore Database → Rules → Publish. Needed for "Account verwijderen" (delete account); without it the delete
-      stops halfway with a permission error.
+      stops halfway with a permission error, and 📊 Pilotcijfers (⚙︎ → Delen) stays empty.
 - [ ] **Privacy page details** (`app/privacy/index.html`, all three languages): check "Ben (Drumhof), Gent". Add your
       full name or company name and address.
 - [ ] **Contact address**: drumhof.gent@gmail.com is used for problem reports and privacy questions. If you want e.g.

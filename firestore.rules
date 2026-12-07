@@ -49,6 +49,19 @@ service cloud.firestore {
     function studies(sid) {
       return request.auth != null && get(/databases/$(database)/documents/students/$(sid)).data.student == request.auth.uid;
     }
+    // The owner's pilot numbers (core/homework.js, screens/pilot.js): per student link only the weeks (their Monday) in
+    // which the student opened the app and practised. The student writes their own; only the owner lists them all.
+    match /pilotWeeks/{sid} {
+      allow list: if isTeacher();
+      allow get: if isTeacher() || studies(sid);
+      allow create, update: if studies(sid)
+        && request.resource.data.keys().hasOnly(["teacher", "joined", "opened", "practised"])
+        && request.resource.data.teacher == get(/databases/$(database)/documents/students/$(sid)).data.teacher
+        && request.resource.data.joined is number
+        && request.resource.data.opened is list && request.resource.data.opened.size() <= 60
+        && request.resource.data.practised is list && request.resource.data.practised.size() <= 60;
+      allow delete: if studies(sid) || teaches(sid) || isTeacher();
+    }
     // who is a teacher besides the owner: teachers/<uid>, managed by the owner
     match /teachers/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;

@@ -757,6 +757,22 @@ const FR = {
   "Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.": "Effacer tout ce que tu as créé sans compte ? C'est irréversible.",
   "🗑 Alles wissen": "🗑 Tout effacer",
   "Alles wissen": "Tout effacer",
+  // ---- the owner's pilot numbers (screens/pilot.js) ----
+  "Pilotcijfers": "Chiffres du pilote",
+  "📊 Pilotcijfers": "📊 Chiffres du pilote",
+  "Alleen voor de eigenaar van de app.": "Réservé au propriétaire de l'app.",
+  "Alle leraren": "Tous les profs",
+  "Leraar (verwijderd)": "Prof (supprimé)",
+  "Nog geen cijfers. Ze komen binnen zodra leerlingen met een leerlingenlink de app openen.": "Pas encore de chiffres. Ils arrivent dès que des élèves avec un lien d'élève ouvrent l'app.",
+  "Om op te letten": "À surveiller",
+  "van de leerlingen oefent nog in week {#} ({#} van {#}).": "des élèves s'exercent encore en semaine {#} ({#} sur {#}).",
+  "Nog geen leerling is aan week {#} toe.": "Aucun élève n'en est encore à la semaine {#}.",
+  "Oefenen leerlingen in week {#} nog zonder dat hun leraar erom vraagt, dan werkt de app.": "Si les élèves s'exercent encore en semaine {#} sans que leur prof le demande, l'app fonctionne.",
+  "Deze week geoefend": "Exercé cette semaine",
+  "Deze week geopend": "Ouvert cette semaine",
+  "Week {#}": "Semaine {#}",
+  "Week {#} is de week waarin de leerling de link opende. ‘{#}/{#}’ bij week {#}: van de {#} leerlingen die al zo ver zijn, oefenden er {#} in hun derde week.": "La semaine {#} est celle où l'élève a ouvert le lien. « {#}/{#} » en semaine {#} : sur les {#} élèves arrivés jusque-là, {#} se sont exercés pendant leur troisième semaine.",
+  "Alleen weken en aantallen: geen namen, liedjes of vinkjes. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen.": "Seulement des semaines et des nombres : ni noms, ni morceaux, ni coches. Les élèves comptent dès la première fois qu'ils ouvrent l'app.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

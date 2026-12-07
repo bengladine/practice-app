@@ -123,6 +123,10 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   Chrome/Android (browser prompt) and iPhone (steps for Safari → Zet op beginscherm). `sw.js` = network first, cached copy
   offline; Firestore uses persistentLocalCache so songs and PDFs opened before also work without internet.
 - `?demo`: try it without signing in; everything stays in that browser.
+- **Pilot numbers** (`#/pilot`, owner only, ⚙︎ → Delen → 📊 Pilotcijfers; `screens/pilot.js`, `core/pilot-stats.js`):
+  per teacher, how many linked students practised or opened the app this week, and for week 1–6 after joining how
+  many of those who got that far practised that week. Week 3 is the number to watch. The student's app writes
+  `pilotWeeks/<sid>` {teacher, joined, opened, practised} (Mondays only, no names or content); deleted with the entry.
 - **Without an account** (`core/local.js`): "Probeer zonder account" on the start screen (and on the no-access screen)
   sets `pa-local` and runs the real app on the demo store, everything in this browser. A note on the list and the
   account sheet ask to sign in (Safari erases a site's storage after about 7 days unused). After signing in with

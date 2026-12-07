@@ -823,3 +823,13 @@ button.primary.danger:disabled { opacity: .45; cursor: not-allowed; }
 .local-note span { flex: 1; min-width: 0; }
 .local-note button { flex: none; }
 .local-note.firm { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 12px; }
+
+/* the owner's pilot numbers (screens/pilot.js) */
+.pilot-wrap { overflow-x: auto; margin: 0 0 12px; }
+table.pilot { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--card); border-radius: var(--radius); }
+table.pilot th, table.pilot td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.pilot th { font-size: .78rem; color: var(--muted); font-weight: 600; }
+table.pilot tr.all td { font-weight: 700; }
+table.pilot td.pc { text-align: center; font-variant-numeric: tabular-nums; }
+table.pilot td.good { color: #1e7a3c; } table.pilot td.mid { color: var(--accent-ink); } table.pilot td.low { color: #b3261e; }
+table.pilot td.none { color: var(--muted); }

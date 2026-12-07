@@ -41,7 +41,8 @@ async function exportData() {
     out.asStudent.push(Object.assign(data(s), {
       homework: (await docs("students", s.id, "homework")).map(data),
       progress: (await docs("students", s.id, "progress")).map(data),
-      messages: (await docs("students", s.id, "messages")).map(data) }));
+      messages: (await docs("students", s.id, "messages")).map(data),
+      pilotWeeks: await F().getDoc(F().doc(db(), "pilotWeeks", s.id)).then(d => d.exists() ? d.data() : null).catch(() => null) }));
   }
   for (const s of await where("students", "teacher", user.uid).catch(() => [])) {
     out.asTeacher.push(Object.assign(data(s), {
@@ -73,6 +74,7 @@ async function freshSignIn() {
 async function deleteStudentEntry(sid) {          // as the teacher: the entry and everything under it
   for (const f of await docs("students", sid, "files")) { await delAll(await docs("students", sid, "files", f.id, "chunks")); await del(f.ref); }
   for (const c of ["homework", "progress", "messages", "clips", "ledger", "teacher"]) await delAll(await docs("students", sid, c));
+  await del(F().doc(db(), "pilotWeeks", sid)).catch(() => {});   // before the entry: the rules look it up
   await del(F().doc(db(), "students", sid));
 }
 async function leaveTeacher(sid) {                // as the student: your part, then leave the entry
@@ -80,6 +82,7 @@ async function leaveTeacher(sid) {                // as the student: your part, 
   const mine = d => d.data().from === "student";
   await delAll((await docs("students", sid, "messages")).filter(mine));
   await delAll((await docs("students", sid, "clips")).filter(mine));
+  await del(F().doc(db(), "pilotWeeks", sid)).catch(() => {});
   await F().updateDoc(F().doc(db(), "students", sid), { student: "left", left: Date.now() });
 }
 

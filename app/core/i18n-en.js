@@ -844,6 +844,22 @@ const EN = {
   "Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.": "Erase everything you made without an account? This can't be undone.",
   "🗑 Alles wissen": "🗑 Erase everything",
   "Alles wissen": "Erase everything",
+  // ---- the owner's pilot numbers (screens/pilot.js) ----
+  "Pilotcijfers": "Pilot numbers",
+  "📊 Pilotcijfers": "📊 Pilot numbers",
+  "Alleen voor de eigenaar van de app.": "Only for the app's owner.",
+  "Alle leraren": "All teachers",
+  "Leraar (verwijderd)": "Teacher (removed)",
+  "Nog geen cijfers. Ze komen binnen zodra leerlingen met een leerlingenlink de app openen.": "No numbers yet. They come in as soon as students with a student link open the app.",
+  "Om op te letten": "The one to watch",
+  "van de leerlingen oefent nog in week {#} ({#} van {#}).": "of students still practise in week {#} ({#} of {#}).",
+  "Nog geen leerling is aan week {#} toe.": "No student has reached week {#} yet.",
+  "Oefenen leerlingen in week {#} nog zonder dat hun leraar erom vraagt, dan werkt de app.": "If students still practise in week {#} without their teacher asking, the app works.",
+  "Deze week geoefend": "Practised this week",
+  "Deze week geopend": "Opened this week",
+  "Week {#}": "Week {#}",
+  "Week {#} is de week waarin de leerling de link opende. ‘{#}/{#}’ bij week {#}: van de {#} leerlingen die al zo ver zijn, oefenden er {#} in hun derde week.": "Week {#} is the week the student opened the link. ‘{#}/{#}’ under week {#}: of the {#} students who got that far, {#} practised in their third week.",
+  "Alleen weken en aantallen: geen namen, liedjes of vinkjes. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen.": "Only weeks and counts: no names, songs or ticks. Students count from the first time they open the app.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

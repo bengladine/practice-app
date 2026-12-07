@@ -146,6 +146,18 @@ async function saveProgress(id, key, sec) {
 async function copyDays(days) {
   await Promise.all(mine.map(e => store.F.setDoc(ref("students", e.id, "progress", "days"), { days, updated: Date.now() }, { merge: true })
     .catch(err => console.warn("dagen:", err))));
+  mine.forEach(e => pilotWeeks(e, days));
+}
+// The owner's pilot numbers (screens/pilot.js): per student link only the weeks (their Monday) since joining in which
+// you opened the app and in which you practised. No names, songs or ticks; deleted with the student entry.
+const monday = key => { const d = new Date(key + "T12:00:00"); return ymd(addDays(d, -((d.getDay() + 6) % 7))); };
+function pilotWeeks(e, days) {
+  if (!e.teacher) return;
+  const cut = e.joined ? ymd(new Date(e.joined)) : "";
+  const weeks = list => [...new Set((list || []).filter(d => d >= cut).map(monday))].sort().slice(-60);
+  const p = (e.progress && e.progress.days) || {};
+  store.F.setDoc(ref("pilotWeeks", e.id), { teacher: e.teacher, joined: e.joined || 0, opened: weeks(p.opened), practised: weeks(days) })
+    .catch(err => console.warn("pilot:", err));
 }
 // joining with the invite link: get access to the app (like an invite) and connect this account to the entry
 async function join(u) {
@@ -204,6 +216,7 @@ function attach(st) {
       if (opened.includes(todayKey)) return;
       d.opened = opened.concat(todayKey).slice(-120);
       store.F.setDoc(ref("students", e.id, "progress", "days"), { opened: d.opened }, { merge: true }).catch(err => console.warn("geopend:", err));
+      pilotWeeks(e, (r.meta && r.meta.days) || []);
     });
     return r;
   };
@@ -297,6 +310,7 @@ async function deleteStudent(e) {
     ...Object.keys(e.progress).map(p => store.F.deleteDoc(ref("students", e.id, "progress", p))),
     ...e.messages.map(m => store.F.deleteDoc(ref("students", e.id, "messages", m.id))),
     ...clips.docs.map(c => store.F.deleteDoc(c.ref))]);
+  await store.F.deleteDoc(ref("pilotWeeks", e.id)).catch(() => {});   // before the entry: the rules look it up
   await store.F.deleteDoc(ref("students", e.id));
 }
 async function saveHomework(sid, hid, hw) { await store.F.setDoc(ref("students", sid, "homework", hid), Object.assign({}, hw, { updated: Date.now() })); }

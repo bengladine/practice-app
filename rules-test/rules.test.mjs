@@ -291,3 +291,33 @@ describe("deleting your account (app/core/erase.js)", () => {
     await assertFails(deleteDoc(doc(cas, "students", "st1", "progress", "p")));
   });
 });
+
+describe("pilot weeks (core/homework.js, screens/pilot.js)", () => {
+  const W = (extra = {}) => Object.assign({ teacher: "tea", joined: 1, opened: ["2026-11-30"], practised: ["2026-11-30"] }, extra);
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "students", "st1"), { teacher: "tea", student: "bob", name: "Bob" }));
+  });
+  test("the student writes only weeks, for their real teacher", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ teacher: "other" })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ name: "Bob" })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ opened: Array(61).fill("2026-11-30") })));
+    await assertFails(setDoc(doc(cas, "pilotWeeks", "st1"), W()));
+    await assertFails(setDoc(doc(tea, "pilotWeeks", "st1"), W()));
+  });
+  test("only the owner lists them; the student reads their own", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertSucceeds(getDocs(collection(owner, "pilotWeeks")));
+    await assertFails(getDocs(collection(tea, "pilotWeeks")));
+    await assertFails(getDocs(collection(bob, "pilotWeeks")));
+    await assertSucceeds(getDoc(doc(bob, "pilotWeeks", "st1")));
+    await assertFails(getDoc(doc(cas, "pilotWeeks", "st1")));
+  });
+  test("student or teacher can delete it (deleting an account or a student)", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertFails(deleteDoc(doc(cas, "pilotWeeks", "st1")));
+    await assertSucceeds(deleteDoc(doc(tea, "pilotWeeks", "st1")));
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertSucceeds(deleteDoc(doc(bob, "pilotWeeks", "st1")));
+  });
+});
