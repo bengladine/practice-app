@@ -156,5 +156,115 @@ service cloud.firestore {
             == get(/databases/$(database)/documents/suggestions/$(sid)).data.votes - 1;
       }
     }
+
+    // Exercise library (screens/library.js, core/library.js). Everyone with access shares what the app can build:
+    // a module item, a routine of those, or a short theory card. library/<id> holds the content (only the author
+    // changes it) and counters that move by exactly 1 together with your own doc under it: votes/<uid> ("helped me"),
+    // fits/<uid> (too easy / just right / too hard; you may change your answer) and reports/<uid>. 3 reports hide an
+    // item from everyone but its author and the owner, until the owner looks (reports back to 0) or deletes it.
+    // Curators (the owner and teachers/<uid>) may put an item on the "Bewezen" shelf straight away.
+    // libraryConfig/main { open }: whether the library shows for everyone yet (the owner fills it first).
+    function libDoc(id) {
+      return /databases/$(database)/documents/library/$(id);
+    }
+    function libContentOk(d) {
+      return d.type in ["item", "routine", "theory"]
+        && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+        && d.desc is string && d.desc.size() <= 1000
+        && d.instrument in ["guitar", "bass", "ukulele", "drums", "piano", "organ", "cello", "voice"]
+        && d.level in ["easy", "medium", "hard"]
+        && d.tags is list && d.tags.size() <= 6
+        && d.author is string && d.author.size() <= 40
+        && (d.type != "item" || (d.kind is string && d.item is map && d.item.keys().size() <= 40))
+        && (d.type != "routine" || (d.routine is map && d.routine.steps is list && d.routine.steps.size() >= 1 && d.routine.steps.size() <= 20))
+        && (d.type != "theory" || (d.theory is map && d.theory.text is string && d.theory.text.size() <= 3000
+          && (!("abc" in d.theory) || (d.theory.abc is string && d.theory.abc.size() <= 600))));
+    }
+    function libCounterOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    match /library/{id} {
+      allow read: if gitaarAllowed()
+        && (resource.data.reports < 3 || resource.data.uid == request.auth.uid || isTeacher());
+      allow create: if gitaarAllowed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["type", "title", "desc", "instrument", "kind", "level", "tags", "author",
+             "item", "routine", "theory", "uid", "shelf", "helped", "fit", "reports", "created", "updated"])
+        && libContentOk(request.resource.data)
+        && request.resource.data.helped == 0 && request.resource.data.reports == 0
+        && request.resource.data.fit == {"easy": 0, "right": 0, "hard": 0}
+        && (request.resource.data.shelf == "new" || (request.resource.data.shelf == "proven" && isTeacherUser()));
+      // the author edits the content (not the counters, the shelf or who wrote it)
+      allow update: if gitaarAllowed() && resource.data.uid == request.auth.uid
+        && libCounterOnly(["title", "desc", "instrument", "kind", "level", "tags", "author", "item", "routine", "theory", "updated"])
+        && libContentOk(request.resource.data);
+      // curators move an item between the shelves; the owner also clears the reports after looking
+      allow update: if isTeacherUser() && libCounterOnly(["shelf"]) && request.resource.data.shelf in ["new", "proven"];
+      allow update: if isTeacher() && libCounterOnly(["reports", "shelf"]) && request.resource.data.reports == 0
+        && request.resource.data.shelf in ["new", "proven"];
+      // "helped me": +1 with your new vote, -1 when you take it back (not on your own item)
+      allow update: if gitaarAllowed() && libCounterOnly(["helped"])
+        && (
+          (request.resource.data.helped == resource.data.helped + 1
+            && !exists(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid)))
+          || (request.resource.data.helped == resource.data.helped - 1
+            && exists(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid)))
+        );
+      // level after practising: one answer per person; a first answer adds 1, a changed answer moves 1 across
+      allow update: if gitaarAllowed() && libCounterOnly(["fit"])
+        && existsAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid))
+        && (
+          (!exists(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid))
+            && request.resource.data.fit.diff(resource.data.fit).affectedKeys()
+              .hasOnly([getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v])
+            && request.resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v]
+              == resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v] + 1)
+          || (exists(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid))
+            && request.resource.data.fit.diff(resource.data.fit).affectedKeys()
+              .hasOnly([get(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v,
+                        getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v])
+            && request.resource.data.fit[get(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v]
+              == resource.data.fit[get(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v] - 1
+            && request.resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v]
+              == resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v] + 1)
+        );
+      // a report: +1 together with your report (once per person)
+      allow update: if gitaarAllowed() && libCounterOnly(["reports"])
+        && request.resource.data.reports == resource.data.reports + 1
+        && !exists(/databases/$(database)/documents/library/$(id)/reports/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/library/$(id)/reports/$(request.auth.uid));
+      allow delete: if (gitaarAllowed() && resource.data.uid == request.auth.uid) || isTeacher();
+
+      match /votes/{uid} {
+        allow get: if gitaarAllowed() && request.auth.uid == uid;
+        allow create: if gitaarAllowed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["created"])
+          && get(libDoc(id)).data.uid != request.auth.uid
+          && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped + 1;
+        allow delete: if gitaarAllowed() && request.auth.uid == uid
+          && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped - 1;
+      }
+      match /fits/{uid} {
+        allow get: if gitaarAllowed() && request.auth.uid == uid;
+        allow create, update: if gitaarAllowed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["v", "at"])
+          && request.resource.data.v in ["easy", "right", "hard"]
+          && (resource == null || resource.data.v != request.resource.data.v)
+          && getAfter(libDoc(id)).data.fit[request.resource.data.v] == get(libDoc(id)).data.fit[request.resource.data.v] + 1;
+      }
+      match /reports/{uid} {
+        allow get: if gitaarAllowed() && request.auth.uid == uid;
+        allow list: if isTeacher();
+        allow create: if gitaarAllowed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["reason", "at"])
+          && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
+          && getAfter(libDoc(id)).data.reports == get(libDoc(id)).data.reports + 1;
+      }
+    }
+    match /libraryConfig/{doc} {
+      allow get: if gitaarAllowed();
+      allow write: if isTeacher();
+    }
   }
 }

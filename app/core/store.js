@@ -115,6 +115,11 @@ async function firebaseStore() {
   try { noCache = !!localStorage.getItem("gitaar-nocache"); } catch (e) {}
   try { db = noCache ? F.getFirestore(fbApp) : F.initializeFirestore(fbApp, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
   catch (e) { db = F.getFirestore(fbApp); }
+  // tests on this computer: ?emu talks to the Firebase emulators (Firestore :8080, Auth :9099) instead of the real project
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("emu")) {
+    F.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    A.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  }
   const st = { auth, A, F, db, base: null, legacy: false };
   const metaRef = () => F.doc(db, ...st.base);
   const songs = () => F.collection(db, ...st.base, "songs");

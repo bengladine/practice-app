@@ -20,6 +20,14 @@ done ones move to the bottom. Order within a section = rough priority.
 
 ## Open: exercise library
 
+**First version built** (2026-12-07, `screens/library.js`, `#/bibliotheek`; see app/README.md): sharing module items,
+routines and theory cards, the two shelves, "helped me", levels that follow the answers, reporting and the owner's
+view, "Toevoegen aan mijn oefenlijst", browsing by instrument/kind/level/tags, a share link per item, and "Jouw
+materiaal delen" to fill it before it opens. Still open from the plan below: collections ("30 days of rudiments"),
+selling by teachers, private sharing with a link to specific people, Claude screening titles/descriptions for song
+titles and artist names, and a Cloud Function (or a stored field) for the shelf/level once the library is too big to
+load whole.
+
 Decision (2026-12-03, replaces 2026-12-01's "curated only"): **everyone can share, but only what the app can build**,
 and the community sorts it. Exercises, routines and theory are shared; people vote on what helped; every item has a
 level (easy / intermediate / hard).

@@ -11,6 +11,8 @@ import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { practiceScreen } from "./practice.js";
 import { practised } from "./celebrate.js";
+import { shareRoutine } from "./library.js";
+import { libraryVisible } from "../core/library.js";
 
 // ================= routines (builder, part 1) =================
 // A routine is your own practice session: steps that each point at a part of one of your items (a scale, a chord
@@ -264,6 +266,8 @@ function routineForm(r) {
     if (!steps.length) return toast("Voeg minstens één stap toe");
     const clean = steps.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 } : { label: (st.label || "").trim(), min: +st.min || 5 });
     const data = { id: s.id || rid(), title: title.value.trim() || "Mijn routine", steps: clean };
+    if (s.libId) data.libId = s.libId;        // shared in the library (screens/library.js)
+    if (s.fromLib) data.fromLib = s.fromLib;  // copied from it
     const all = routinesOf().filter(x => x.id !== data.id);
     const at = routinesOf().findIndex(x => x.id === data.id);
     all.splice(at < 0 ? all.length : at, 0, data);
@@ -286,6 +290,7 @@ function routineForm(r) {
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, r ? "Opslaan" : "Routine maken"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
+      r && !r.fromLib && libraryVisible() ? el("button", { onclick: () => { ov.remove(); shareRoutine(r); } }, "📤 Delen") : null,
       r ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 

@@ -122,7 +122,7 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
 ## Files
 - `index.html`: the page shell and the safety-net script (shows "Laden lukt niet" + repair if nothing loads in 12 s).
 - `app.css`: all styles.
-- `main.js`: sign-in and start-up (the entry point). `router.js`: `#/` = list, `#/oefen/<id>/<part>` = practice screen.
+- `main.js`: sign-in and start-up (the entry point). `router.js`: `#/` = list, `#/oefen/<id>/<part>` = practice screen, `#/bibliotheek(/<id>)` = the exercise library.
 - `core/`: not guitar-specific. `dom.js` (el/put/toast, dates, prefs), `store.js` (Firebase + demo store, sharing,
   files in chunks), `state.js` (loaded songs + meta, section progress, tempos), `metronome.js` (metronome, visual
   metronome, wake lock), `media.js` (pdf.js, video, PDF/photo blocks), `install.js` (install as app).
@@ -208,6 +208,45 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   at every bar, so changes apply at once; `metro.bpm` stays the tempo you started (the ladder button), the bar shows
   the tempo that plays. For the click only (songs, exercises, routines, the full-neck scale): Drumsheet exercises
   play their own tempo.
+- **Exercise library** (`screens/library.js`, data in `core/library.js`, `#/bibliotheek`, `#/bibliotheek/<id>` = the
+  share link of one item; "📚 Bibliotheek" behind +). Everyone with access shares, but only what the app can build:
+  a module item ("📤 Delen" in the ⋯ menu of a "Nu oefenen" row and in the header of its practice screen), a routine
+  ("📤 Delen" in the routine form; module steps go along with their settings, free steps keep their label, songs and
+  homework stay home) or a short theory card (title, up to 3000 characters in paragraphs, optional notation in abc up to
+  600 characters, drawn with abcjs). No PDFs, photos, tabs, lyrics or songs: an item's files, notes, progress
+  (`sections`) and where it came from are stripped (`cleanConfig`), a groove may be at most 8 bars.
+  - **Shelves**: "Bewezen" (a curator put it there, or ≥ 5 people tapped "Heeft me geholpen") and "Nieuw" (newest
+    first). Curators are the owner (OWNER in `core/store.js`) and teachers he added (`teachers/<uid>`): they can share
+    straight to Bewezen ("Meteen bij Bewezen") and move items between the shelves.
+  - **Browse** by instrument (starts on the instrument the list shows), kind (a module, routines, theory), level and a
+    search that also matches tags (tap a tag on an item).
+  - **Voting**: only "Heeft me geholpen", no downvotes; one vote per person, not on your own item
+    (`library/<id>/votes/<uid>`, the counter `helped` moves by 1 in the same batch, like the ideas board).
+  - **Level**: the author picks Makkelijk / Gemiddeld / Moeilijk; anyone else answers "Te makkelijk / Juist goed / Te
+    moeilijk" after practising (`fits/<uid>`, can be changed; counters in `fit`). From 5 answers on, when more than
+    half say too easy (or too hard) the item shows one level easier (harder). Worked out when shown (`levelOf`), not
+    stored, so nobody has to write it.
+  - **Melden**: a reason (someone else's song/material, not right, inappropriate, something else) + optional words
+    (`reports/<uid>`, once per person). At 3 reports the rules hide the item from everyone but its author and the
+    owner; the owner sees "⚙︎ Beheren · n gemeld", reads the reasons on the item and picks "Bekeken, mag blijven"
+    (reports back to 0; the same people can't report it again) or "Verwijderen".
+  - **Toevoegen aan mijn oefenlijst**: a copy in your own list (`fromLib` = the library id; a module item pinned under
+    "Nu oefenen"; a routine with its exercises as new items; a theory card as an exercise with the text and the
+    notation on its practice screen). Later edits by the author don't change your copy. The instrument is switched on
+    if you hadn't chosen it.
+  - **The author** edits title, explanation, level, tags and name, can update the exercise itself from their own
+    (changed) version (the shared item remembers its source: `libId` on the song or routine), or takes it out of the
+    library (copies stay). The owner can delete anything.
+  - **Opening it**: until the owner opens it (`libraryConfig/main {open}`, "Openen voor iedereen" under ⚙︎ Beheren)
+    only curators see the library. "Jouw materiaal delen" there lists your own exercises and routines that aren't in
+    it yet: tick them, pick a level each, "Delen op Bewezen". That is how it starts filled with Ben's drum and guitar
+    material before anyone else sees it.
+  - **Demo** (`?demo`): five examples and everything you do stay in this browser (`gitaar-demo-lib`).
+  - **Testing against the emulators**: on localhost, `?emu` connects the app to the Firestore (:8080) and Auth (:9099)
+    emulators (`core/store.js`), e.g. `npx firebase emulators:start --only firestore,auth --project practice-app-503d7`
+    from the repository root (`firebase.json`) and `python3 -m http.server` in `app/`. In Playwright, route
+    `https://www.gstatic.com/firebasejs/10.14.1/*` to the npm `firebase@10.14.1` files of the same name, and sign in
+    with `signInWithCredential(auth, GoogleAuthProvider.credential('{"sub":…,"email":…,"email_verified":true}'))`.
 - **Ideas board** (`screens/ideas.js`, `#/ideeen`, "💡 Ideeënbord" next to "Mis je iets?"): what the app should do next.
   Everyone with access sees the approved ideas, votes (one vote each, `suggestions/<id>/votes/<uid>`, counter and vote
   in one batch) and follows the status (open, planned, in progress, done, not planned) and the owner's reply. New ideas
@@ -272,6 +311,17 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   Whoever opens it and signs in with Google gets `gitaarAccess/<their e-mail>` (rules check the code exists) and their
   own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already
   in stay in), list of people with ✕, or add someone by e-mail.
+
+- `library/<id>` {type: item | routine | theory, title, desc, instrument, kind, level, tags, author, item | routine |
+  theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, created, updated} + `votes/<uid>`,
+  `fits/<uid>` {v}, `reports/<uid>` {reason}: the exercise library (see above). `libraryConfig/main` {open}.
+  The rules: anyone with access creates on "new" with all counters at 0 (curators may create on "proven"); only the
+  author changes the content (title ≤ 80, text ≤ 1000, theory ≤ 3000 + abc ≤ 600, ≤ 6 tags, ≤ 20 routine steps);
+  each counter only moves by exactly 1 together with your own vote/answer/report doc; curators change the shelf; the
+  owner sets reports back to 0; author or owner deletes. Reading needs `reports < 3` (or being the author or owner), so
+  a list query must say so: `where("reports", "<", 3)` plus `where("uid", "==", me)` for your own hidden ones.
+  Tests: `rules-test/` (`npm install`, then `npm test`: starts the Firestore emulator, needs Java), which also check
+  that the existing collections still work.
 
 Rules: the whole file is `firestore.rules` in the repository root (paste it in Firebase → Firestore → Rules). The part about this data:
 ```
