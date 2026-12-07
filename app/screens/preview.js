@@ -5,13 +5,15 @@ import { kicker, secState, temposOf } from "../core/state.js";
 import { streakInfo } from "../core/streak.js";
 import { moduleOf, unitOf } from "../modules/index.js";
 import { messageCard } from "./messages.js";
+import { practiceScreen } from "./practice.js";
 
 // ================= homework: the teacher looks along with the student =================
 // #/leraar/<sid>/bekijk ("👀 Bekijk" on a student's page): the homework as the student sees it at the top of their
 // app: their streak and this week, the newest homework with what they ticked, exercises they kept (📌) and earlier
-// homework. Read only: ticking stays the student's; under each exercise the teacher can answer (the same
-// conversation as on the student's page). Tap an exercise to open its notes and the conversation.
-const open = new Set();
+// homework. Tap an exercise (#/leraar/<sid>/bekijk/<hid>/<i>) and it opens like the student's practice screen: the
+// goal and notes, the notation (playable), the tempo steps they ticked, their best tempo ("Lukt al op"), and the
+// conversation, where the teacher can answer. Read only: ticking stays the student's (core/state.js setSec).
+const viewHref = (e, hw, i) => "#/leraar/" + encodeURIComponent(e.id) + "/bekijk/" + encodeURIComponent(hw.id) + "/" + i;
 
 function weekCard(e) {
   const list = ((e.progress.days || {}).days) || [], days = new Set(list), info = streakInfo(list);
@@ -27,16 +29,14 @@ function weekCard(e) {
     })));
 }
 
-// one exercise, like the student's row (tempos with dots, ✓ when they can do it); tap → notes and the conversation
+// one exercise, like the student's row (tempos with dots, ✓ when they can do it); tap → the exercise
 function row(e, hw, i, old) {
   const it = exerciseItem(e, hw, i), st = secState(it, "main"), p = exerciseProgress(e, hw, i);
   const tempos = it.noTempos ? [] : temposOf(it, "main"), ticks = st.ticks || [];
   const m = moduleOf(it.kind), done = p.done || (p.of && p.ticks === p.of);
-  const k = e.id + "~" + hw.id + "~" + i, thread = e.messages.filter(z => z.hw === hw.id && z.ex === i);
+  const thread = e.messages.filter(z => z.hw === hw.id && z.ex === i);
   const fresh = unread(e, "teacher", hw.id, i).length;
-  const toggle = () => { if (open.has(k)) open.delete(k); else open.add(k); redraw(e); };
-  const out = [el("a", { class: "prow hw-row" + (done ? " done" : ""), role: "button", tabindex: "0", style: "cursor:pointer",
-    onclick: toggle, onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } } },
+  return el("a", { class: "prow hw-row" + (done ? " done" : ""), href: viewHref(e, hw, i) },
     el("span", { class: "tile hw" }, icon("home", 22)),
     el("span", { class: "grow" },
       el("div", { class: "kicker" }, old ? el("span", { "data-notr": "" }, dateLabel(hw.date || hw.id) + " · ") : null,
@@ -45,16 +45,21 @@ function row(e, hw, i, old) {
       fresh ? el("div", { class: "p", style: "color:var(--accent-ink);font-weight:600" }, "Nieuwe vraag") : null,
       tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
-    el("span", { class: "chip" }, "💬" + (thread.length ? " " + thread.length : "")))];
-  if (open.has(k)) out.push(el("div", { style: "margin:-4px 0 12px" },
-    it.notes ? el("p", { class: "hint", style: "white-space:pre-line;margin:0 4px 8px", "data-notr": "" }, it.notes) : null,
-    messageCard(e, hw, i, "teacher", () => redraw(e), { student: e.name })));
-  return out;
+    thread.length ? el("span", { class: "chip" }, "💬 " + thread.length) : null,
+    el("span", { class: "go" }, icon("right", 16)));
 }
 const goalsDone = (e, hw) => hw.exercises.filter((_, i) => { const p = exerciseProgress(e, hw, i); return p.done || (p.of && p.ticks === p.of); }).length;
 
-// opening an exercise or answering: draw this screen again, where you were
-const redraw = e => { const y = window.scrollY; app.textContent = ""; previewScreen(e); window.scrollTo(0, y); };
+// one exercise, as the student sees it, read only (screens/practice.js opts.view), with the conversation under it
+function previewExercise(e, hid, i) {
+  const hw = e.homework.find(h => h.id === hid), back = () => { location.hash = "#/leraar/" + encodeURIComponent(e.id) + "/bekijk"; };
+  if (!hw || !hw.exercises[i]) { app.append(el("p", { class: "error" }, "Deze oefening bestaat niet meer. ", el("a", { href: "#/leraar/" + encodeURIComponent(e.id) + "/bekijk" }, "Terug"))); return; }
+  const item = Object.assign(exerciseItem(e, hw, i), { viewOnly: true });
+  practiceScreen(item, { key: "main", title: item.title, text: "" }, { hw: true, view: true, back });
+  app.insertBefore(el("p", { class: "hw-always", style: "margin:0 0 12px" }, "👀",
+    el("span", null, "Leraar-weergave: je ziet wat je leerling aanvinkt. Aanvinken kan hier niet, antwoorden op vragen wel.")), app.children[1] || null);
+  app.append(messageCard(e, hw, i, "teacher", () => { const y = window.scrollY; app.textContent = ""; previewExercise(e, hid, i); window.scrollTo(0, y); }, { student: e.name }));
+}
 function previewScreen(e) {
   app.className = "";
   app.append(
@@ -73,21 +78,21 @@ function previewScreen(e) {
     el("span", null, goalsDone(e, cur) + " van " + cur.exercises.length + " gehaald")));
   if ((e.always || []).length) app.append(el("p", { class: "hw-always" }, icon("pin", 16), el("span", { "data-notr": "" }, e.always.join(" · "))));
   if ((cur.notes || []).length) app.append(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
-  cur.exercises.forEach((_, i) => app.append(...row(e, cur, i, false)));
+  cur.exercises.forEach((_, i) => app.append(row(e, cur, i, false)));
   // exercises from earlier homework the student keeps practising (📌), until they can do them
   e.homework.slice(1).forEach(h => h.exercises.forEach((_, i) => {
     const st = ((e.progress[h.id] || {}).sections || {})[i] || {};
-    if (st.pin && !st.done) app.append(...row(e, h, i, true));
+    if (st.pin && !st.done) app.append(row(e, h, i, true));
   }));
   const older = e.homework.slice(1);
   if (!older.length) return;
-  const box = el("details", { class: "resting", open: older.some(h => h.exercises.some((_, i) => open.has(e.id + "~" + h.id + "~" + i))) || null },
+  const box = el("details", { class: "resting" },
     el("summary", null, "Vorige opdrachten · " + older.length));
-  older.forEach(h => box.append(el("details", { class: "song hw-old", open: h.exercises.some((_, i) => open.has(e.id + "~" + h.id + "~" + i)) || null },
+  older.forEach(h => box.append(el("details", { class: "song hw-old" },
     el("summary", null, el("span", { "data-notr": "" }, dateLabel(h.date || h.id) + " · " + (h.title || "Huiswerk") + " · "),
       el("span", null, goalsDone(e, h) + " van " + h.exercises.length + " gehaald")),
-    el("div", { class: "song-body" }, h.exercises.flatMap((_, i) => row(e, h, i, true))))));
+    el("div", { class: "song-body" }, h.exercises.map((_, i) => row(e, h, i, true))))));
   app.append(box);
 }
 
-export { previewScreen };
+export { previewExercise, previewScreen };
