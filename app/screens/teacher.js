@@ -1,5 +1,6 @@
 import { addDays, app, el, put, today, todayKey, toast, ymd } from "../core/dom.js";
-import { putHwFile } from "../core/homework.js";
+import { hwWord, putHwFile } from "../core/homework.js";
+import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
@@ -38,7 +39,7 @@ function drumsheetScreen(sid) {
 let calWeek = 0;   // 0 = this week
 const pad2 = n => String(n).padStart(2, "0");
 const hm = d => pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-const dayName = d => d.toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
+const dayName = d => d.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
 async function connectCalendar() {
   try { await cal.connect(); await cal.load(students || [], calWeek); route(); }
   catch (err) { toast("Agenda verbinden lukte niet: " + (err.code || err.message), 6000); }
@@ -142,7 +143,7 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"));
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"));
   lng.value = (e && e.lang) || "nl";
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));
@@ -431,7 +432,7 @@ function homeworkForm(e, hw) {
     let hid = hw ? hw.id : d;
     if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
     // the default title in the student's language (it is shown to them as written)
-    const data = { date: d, title: title.value.trim() || (e.lang === "en" ? "Homework " : "Huiswerk ") + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
+    const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
     try {
       await saveHomework(e.id, hid, data);
       if (money) {

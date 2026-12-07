@@ -1,5 +1,5 @@
 import { addDays, el, today, todayKey, toast, ymd } from "./dom.js";
-import { lang } from "./i18n.js";
+import { lang, locale } from "./i18n.js";
 import { meta } from "./state.js";
 import { OWNER, randomCode, store, user } from "./store.js";
 import { streakInfo } from "./streak.js";
@@ -323,7 +323,9 @@ async function removeExercise(entry, hw, i) {
 const inviteLink = sid => new URL("./?leerling=" + sid, location.href).href;
 
 // ---- shared helpers ----
-const dateLabel = (iso, lng) => { try { return new Date(iso + "T12:00:00").toLocaleDateString((lng || lang()) === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }); } catch (e) { return iso; } };
+// the default title of a homework, in the student's language ("Huiswerk 3 dec.")
+const hwWord = lng => ({ en: "Homework ", fr: "Devoirs " }[lng] || "Huiswerk ");
+const dateLabel = (iso, lng) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(locale(lng), { day: "numeric", month: "short" }); } catch (e) { return iso; } };
 // the same streak as the student sees (rest days included: core/streak.js)
 const streakOf = days => streakInfo(days).n;
 // the last n days as dots (green = practised), oldest left
@@ -345,5 +347,6 @@ function exerciseProgress(entry, hw, i) {
 export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
 export { removeExercise };
+export { hwWord };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

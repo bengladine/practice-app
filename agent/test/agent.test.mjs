@@ -2,7 +2,7 @@
 // node --test (from agent/)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OUTPUT_SCHEMA, SYSTEM, decide, grooveOk, userMessage, validateItem, validateRoutine } from "../lib.mjs";
+import { OUTPUT_SCHEMA, STATUS_REPLY, SYSTEM, decide, grooveOk, userMessage, validateItem, validateRoutine } from "../lib.mjs";
 import { LIMITS, itemSummary, run } from "../triage.mjs";
 import { setStatus } from "../status.mjs";
 import { checkModules } from "../check.mjs";
@@ -334,4 +334,10 @@ test("GitHub: label once, then the issue with that label", async () => {
     assert.equal(calls.filter(c => c[0].endsWith("/labels")).length, 1);
     assert.deepEqual(calls[1][1].labels, ["request"]);
   } finally { globalThis.fetch = real; }
+});
+
+test("French requests keep their language", () => {
+  const m = userMessage({ text: "des grooves en 7/8", instrument: "drums", lang: "fr" }, []);
+  assert.ok(m.startsWith('<request instrument="drums" lang="fr">'));
+  for (const k of Object.keys(STATUS_REPLY)) assert.ok(STATUS_REPLY[k].fr, k);
 });

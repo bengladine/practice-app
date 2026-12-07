@@ -64,9 +64,14 @@ startI18n();
 // ================= demo song =================
 // An original exercise (not a real song), so the demo has something to click. Made in the visitor's language:
 // it's stored like your own songs, and those aren't translated afterwards.
-function exampleSong() { const en = lang() === "en"; return {
-  kind: "liedje", artist: en ? "Example" : "Voorbeeld", title: en ? "Power-chord rock (practice song)" : "Powerchord-rock (oefenliedje)", tuning: "Standaard", capo: 0, bpm: 120,
-  notes: en ? "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’." : "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’.",
+function exampleSong() { const EXAMPLE = {     // inside the function: boot() above runs before a top-level const exists
+  nl: ["Voorbeeld", "Powerchord-rock (oefenliedje)", "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’."],
+  en: ["Example", "Power-chord rock (practice song)", "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’."],
+  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche 📌 Épingler sur une partie ; elle se place alors en haut sous « En cours »."]
+};
+  const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
+  kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,
+  notes,
   ug: "", video: "", files: [], created: 1, updated: 1,
   tab: [
     "[Intro]",

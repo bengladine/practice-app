@@ -1,7 +1,7 @@
 import { addDays, el, put, rid, slug, toast, today, todayKey, ymd } from "../core/dom.js";
 import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
-import { lang } from "../core/i18n.js";
+import { lang, locale } from "../core/i18n.js";
 import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, shows } from "../core/instruments.js";
 import { meta, practiceHref, reload, secState, songs, temposOf } from "../core/state.js";
 import { store } from "../core/store.js";
@@ -30,7 +30,7 @@ const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return 
 const between = (a, b) => Math.round((b - a) / DAY);
 const goalsOf = () => meta.goals || [];
 const stepKey = st => st.song + "|" + st.part;
-const fmtDate = d => d.toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" });
+const fmtDate = d => d.toLocaleDateString(locale(), { day: "numeric", month: "short" });
 
 async function saveGoals(list, quiet) {
   meta.goals = list;
