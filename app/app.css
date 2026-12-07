@@ -808,3 +808,9 @@ body.no-scroll { overflow: hidden; }
 .gplan { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
 .rstep .gplan input { width: 20px; height: 20px; flex: none; accent-color: var(--ok); }
 .gstep .grow { flex: 1; min-width: 0; }
+
+/* "Lukt al op …" under the tempo steps (screens/practice.js reachedRow) */
+.step.reach { flex-wrap: wrap; gap: 8px; }
+.step.reach .reach-lbl { font-weight: 600; }
+.step.reach .reach-in { width: 78px; min-width: 0; padding: 8px 10px; }
+.step.reach button { min-width: 0; }

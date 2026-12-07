@@ -25,7 +25,7 @@ async function setSec(song, key, patch, quiet) {
   // real practice marks today (and queues "Goed geoefend!"): a tempo ticked, a clean run, "Kan ik", 1-minute changes,
   // a check-up answered (not pinning, settings or notes)
   const more = (a, b) => (a || []).length > (b || []).length;
-  if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked ||
+  if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked || patch.reached ||
       (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0)))) {
     import("../screens/celebrate.js").then(m => m.practised());
     // a part planned for today in a goal: ticked there too (screens/goals.js)
