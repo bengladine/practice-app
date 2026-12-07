@@ -31,8 +31,3 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Payment provider**: Paddle or Lemon Squeezy (they handle EU VAT as merchant of record) or Stripe.
 - [ ] **Price**: e.g. free up to 3 students or a 30-day trial, then a flat monthly price (€8–12).
 - [ ] **Terms of use** (algemene voorwaarden), with the price and how to cancel.
-
-## Nice to have
-
-- [ ] Host the fonts yourself instead of Google Fonts (then remove that line from the privacy page). Claude can do
-      this in a session; it only needs the font files.

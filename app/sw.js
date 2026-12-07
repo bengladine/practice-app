@@ -10,8 +10,7 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET") return;
   const own = url.origin === location.origin && url.pathname.startsWith(SCOPE);
   const firebaseLib = url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
-  const fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (!own && !firebaseLib && !fonts) return;
+  if (!own && !firebaseLib) return;   // the fonts are our own files (fonts/)
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
@@ -20,7 +19,7 @@ self.addEventListener("fetch", e => {
       // The server forwarded us (e.g. practime.app/app → /app/): a page load may not be answered with a forwarded
       // response (the browser shows ERR_FAILED), so pass the forward on to the browser instead
       if (res.redirected) return r.mode === "navigate" ? Response.redirect(res.url, 302) : res;
-      if (res.ok || (fonts && res.type === "opaque")) cache.put(r, res.clone());
+      if (res.ok) cache.put(r, res.clone());
       return res;
     } catch (err) {
       const hit = await cache.match(r, { ignoreSearch: url.pathname === SCOPE || url.pathname.endsWith("/index.html") });
