@@ -87,7 +87,7 @@ function homeworkNow() {
     // exercises from earlier homework you chose to keep practising (📌), until you can do them
     entry.homework.slice(1).forEach(h => h.exercises.forEach((_, i) => {
       const st = ((entry.progress[h.id] || {}).sections || {})[i] || {};
-      if (st.pin && !st.done) out.push(exerciseRow(entry, h, i, true));
+      if (st.pin && !st.done && h.exercises[i].verdict !== "ok") out.push(exerciseRow(entry, h, i, true));
     }));
   });
   return out;

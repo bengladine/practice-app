@@ -1,5 +1,5 @@
-import { addDays, app, el, today, todayKey, ymd } from "../core/dom.js";
-import { dateLabel, exerciseItem, exerciseProgress, unread } from "../core/homework.js";
+import { addDays, app, el, today, todayKey, ymd, toast } from "../core/dom.js";
+import { dateLabel, exerciseItem, exerciseProgress, setVerdict, unread } from "../core/homework.js";
 import { icon } from "../core/icons.js";
 import { kicker, secState, temposOf } from "../core/state.js";
 import { streakInfo } from "../core/streak.js";
@@ -43,6 +43,8 @@ function row(e, hw, i, old) {
         el("span", { "data-notr": !m && it.type ? "" : null }, m ? kicker(it) : it.type || "Huiswerk"), old && st.pin ? [" · ", icon("pin", 12)] : null),
       el("div", { class: "t" }, el("span", { "data-notr": "" }, it.title), done ? " ✓" : ""),
       fresh ? el("div", { class: "p", style: "color:var(--accent-ink);font-weight:600" }, "Nieuwe vraag") : null,
+      p.verdict ? el("div", { class: "p", style: "font-weight:600;color:" + (p.verdict === "ok" ? "var(--ok)" : "var(--accent-ink)") },
+        p.verdict === "ok" ? "Jij: kan het" : "Jij: nog niet") : null,
       tempos.length ? el("div", { class: "p" }, tempos.join(" · ") + (unitOf(it) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" })))) : null),
     thread.length ? el("span", { class: "chip" }, "💬 " + thread.length) : null,
@@ -58,7 +60,21 @@ function previewExercise(e, hid, i) {
   practiceScreen(item, { key: "main", title: item.title, text: "" }, { hw: true, view: true, back });
   app.insertBefore(el("p", { class: "hw-always", style: "margin:0 0 12px" }, "👀",
     el("span", null, "Leraar-weergave: je ziet wat je leerling aanvinkt. Aanvinken kan hier niet, antwoorden op vragen wel.")), app.children[1] || null);
-  app.append(messageCard(e, hw, i, "teacher", () => { const y = window.scrollY; app.textContent = ""; previewExercise(e, hid, i); window.scrollTo(0, y); }, { student: e.name }));
+  const redraw = () => { const y = window.scrollY; app.textContent = ""; previewExercise(e, hid, i); window.scrollTo(0, y); };
+  // in the lesson: does it sit? "Nog niet" ones are offered again under + Huiswerk (you choose which to take along)
+  const v = hw.exercises[i].verdict || null;
+  const judge = val => async () => {
+    try { await setVerdict(e, hw, i, val); redraw(); }
+    catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
+  };
+  app.insertBefore(el("section", { class: "card" },
+    el("p", { class: "label", style: "margin-top:0" }, "In de les"),
+    el("div", { class: "row", style: "margin:0" },
+      el("button", { class: v === "ok" ? "primary" : "", "aria-pressed": String(v === "ok"), onclick: judge("ok") }, "✓ Kan het"),
+      el("button", { class: v === "again" ? "primary" : "", "aria-pressed": String(v === "again"), onclick: judge("again") }, "↻ Nog niet")),
+    el("p", { class: "hint", style: "margin:8px 0 0" }, v === "again" ? "Bij + Huiswerk kan je deze oefening opnieuw meegeven." : v === "ok" ? "Afgerond: ze verdwijnt uit wat je leerling blijft oefenen." : "Alleen jij ziet dit.")),
+    app.children[2] || null);
+  app.append(messageCard(e, hw, i, "teacher", redraw, { student: e.name }));
 }
 function previewScreen(e) {
   app.className = "";

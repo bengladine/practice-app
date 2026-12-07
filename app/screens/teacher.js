@@ -1,5 +1,5 @@
 import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
-import { hwWord, putHwFile } from "../core/homework.js";
+import { hwWord, markCarried, notYet, putHwFile } from "../core/homework.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -424,6 +424,18 @@ function homeworkForm(e, hw) {
     });
   };
   draw();
+  // new homework: what didn't sit yet in earlier lessons ("↻ Nog niet" in 👀 Bekijk), to tick and take along
+  const carry = new Map();   // the source ({hw, i, ex}) → its copy in exercises
+  const pending = hw ? [] : notYet(e);
+  const carryBox = pending.length ? el("div", { class: "hw-exlist" }, pending.map(src => {
+    const box = el("input", { type: "checkbox", onchange: () => {
+      if (box.checked) { const { verdict, carried, ...copy } = src.ex; carry.set(src, copy); exercises.push(copy); }
+      else { const c = carry.get(src); carry.delete(src); const k = exercises.indexOf(c); if (k >= 0) exercises.splice(k, 1); }
+      draw();
+    } });
+    return el("label", { class: "check", style: "display:flex;gap:10px;align-items:center;margin:6px 0" }, box,
+      el("span", null, el("span", { "data-notr": "" }, src.ex.title), el("span", { class: "hint", style: "margin:0 0 0 6px", "data-notr": "" }, dateLabel(src.hw.date || src.hw.id))));
+  })) : null;
   // the lesson of this homework in the bookkeeping (entry "hw-<homework id>"), like the old teacher page
   const linked = hw && e.ledger ? e.ledger.find(x => x.id === "hw-" + hw.id) : null;
   const money = e.money ? lessonFields(e, linked, !hw || !!linked, "hw") : null;
@@ -436,6 +448,8 @@ function homeworkForm(e, hw) {
     const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
     try {
       await saveHomework(e.id, hid, data);
+      const taken = [...carry].filter(([, c]) => exercises.includes(c)).map(([src]) => src);
+      if (taken.length) await markCarried(e, taken, hid);
       if (money) {
         const v = money.values();
         if (money.on.checked && (v.price || v.paid)) await saveEntry(e, "hw-" + hid, Object.assign(v, { date: d, hw: hid, note: exercises.map(x => x.title).join(", ").slice(0, 120) }));
@@ -452,6 +466,7 @@ function homeworkForm(e, hw) {
   };
   const ov = overlay((hw ? "Huiswerk bewerken" : "Nieuw huiswerk") + " · " + e.name,
     field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
+    carryBox ? el("p", { class: "label" }, "Nog niet gelukt · opnieuw meegeven?") : null, carryBox,
     el("p", { class: "label" }, "Oefeningen"), list,
     el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }, e) }, "＋ Oefening")),
     money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,
@@ -575,6 +590,7 @@ function studentScreen(sid, view, hid, i) {
       return [el("div", { class: "hw-exprog" },
         el("span", { class: "grow", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
         el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"),
+        p.verdict ? el("span", { class: "chip", title: "Jouw oordeel in de les" }, p.verdict === "ok" ? "Jij: kan het" : "Jij: nog niet") : null,
         el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
         openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
     }))));
