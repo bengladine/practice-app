@@ -18,7 +18,10 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   Teacher: student cards (since last lesson, 14 days), "👀 Bekijk" on a student's page (`#/leraar/<sid>/bekijk`,
   `app/screens/preview.js`: the homework as the student sees it; tap an exercise for its practice screen read-only, with the
   conversation to answer; in the lesson "✓ Kan het" / "↻ Nog niet" per exercise, only the teacher sees it, and "+ Huiswerk"
-  offers the "nog niet" ones to tick and give again), bookkeeping (rate, lessons, payments, overview, CSV: teacher
+  offers the "nog niet" ones to tick and give again); a homework can carry a **routine** (steps: its exercises or free ones, with
+  minutes; the student runs it with the normal routine timer, `#/routine/hw~<sid>~<hid>/<n>`), and the teacher sets
+  **goals** for a student (🎯 Doel, `app/screens/teacher-goals.js`: one exercise, from/to tempo, by a date, milestones
+  and "on schedule", shown above the student's homework), bookkeeping (rate, lessons, payments, overview, CSV: teacher
   only, `app/core/ledger.js`) and writing homework in Drumsheet (`app/screens/write.js`, needs practime.app in
   Drumsheet's `js/hostMessages.js`).
   Lessons from Google Calendar (`app/core/calendar.js`): week overview, next lesson per student, plan / cancel;

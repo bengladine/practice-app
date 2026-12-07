@@ -1,11 +1,12 @@
 import { addDays, app, el, today, todayKey, ymd, toast } from "../core/dom.js";
-import { dateLabel, exerciseItem, exerciseProgress, setVerdict, unread } from "../core/homework.js";
+import { dateLabel, exerciseItem, exerciseProgress, routineLine, setVerdict, unread } from "../core/homework.js";
 import { icon } from "../core/icons.js";
 import { kicker, secState, temposOf } from "../core/state.js";
 import { streakInfo } from "../core/streak.js";
 import { moduleOf, unitOf } from "../modules/index.js";
 import { messageCard } from "./messages.js";
 import { practiceScreen } from "./practice.js";
+import { goalCards } from "./teacher-goals.js";
 
 // ================= homework: the teacher looks along with the student =================
 // #/leraar/<sid>/bekijk ("👀 Bekijk" on a student's page): the homework as the student sees it at the top of their
@@ -50,6 +51,9 @@ function row(e, hw, i, old) {
     thread.length ? el("span", { class: "chip" }, "💬 " + thread.length) : null,
     el("span", { class: "go" }, icon("right", 16)));
 }
+const routineRow = rl => el("div", { class: "rrow" }, el("span", { class: "grow" },
+  el("div", { class: "kicker" }, "Routine · " + rl.n + (rl.n === 1 ? " stap" : " stappen") + " · " + rl.min + " min"),
+  el("div", { class: "p", "data-notr": "", style: "white-space:normal" }, rl.text)));
 const goalsDone = (e, hw) => hw.exercises.filter((_, i) => { const p = exerciseProgress(e, hw, i); return p.done || (p.of && p.ticks === p.of); }).length;
 
 // one exercise, as the student sees it, read only (screens/practice.js opts.view), with the conversation under it
@@ -86,7 +90,7 @@ function previewScreen(e) {
       el("span", null, "Leraar-weergave: je ziet wat je leerling aanvinkt. Aanvinken kan hier niet, antwoorden op vragen wel.")));
   if (e.student === "left") app.append(el("p", { class: "hint" }, "Account verwijderd door de leerling."));
   else if (!e.student) app.append(el("p", { class: "hint" }, "Nog niet ingelogd: zo ziet het eruit zodra je leerling de link opent."));
-  app.append(weekCard(e));
+  app.append(weekCard(e), ...goalCards(e, true));
   const [cur] = e.homework;
   if (!cur) { app.append(el("p", { class: "empty" }, "Nog geen huiswerk.")); return; }
   app.append(el("div", { class: "hw-line" },
@@ -94,6 +98,8 @@ function previewScreen(e) {
     el("span", null, goalsDone(e, cur) + " van " + cur.exercises.length + " gehaald")));
   if ((e.always || []).length) app.append(el("p", { class: "hw-always" }, icon("pin", 16), el("span", { "data-notr": "" }, e.always.join(" · "))));
   if ((cur.notes || []).length) app.append(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
+  const rl = routineLine(cur);
+  if (rl) app.append(routineRow(rl));
   cur.exercises.forEach((_, i) => app.append(row(e, cur, i, false)));
   // exercises from earlier homework the student keeps practising (📌), until they can do them
   e.homework.slice(1).forEach(h => h.exercises.forEach((_, i) => {
@@ -111,4 +117,4 @@ function previewScreen(e) {
   app.append(box);
 }
 
-export { previewExercise, previewScreen };
+export { previewExercise, previewScreen, routineRow };

@@ -22,7 +22,15 @@ import { libraryVisible } from "../core/library.js";
 // The timer keeps running while you go back to the list (a "▶ Verder" banner brings you back).
 
 const routinesOf = () => meta.routines || [];
-const routineById = id => routinesOf().find(r => r.id === id);
+// a teacher's routine with homework (id "hw~<sid>~<hid>"): its steps point at that homework's exercises
+function hwRoutine(id) {
+  const [, sid, hid] = id.split("~"), e = myTeachers.find(x => x.id === sid), h = e && e.homework.find(x => x.id === hid);
+  if (!h || !h.routine || !(h.routine.steps || []).length) return null;
+  return { id, hw: true, title: "Routine van " + (e.teacherName || "je leraar"),
+    steps: h.routine.steps.map(s => s.ex != null ? { song: ["hw", sid, hid, s.ex].join("~"), part: "main", min: s.min } : { label: s.label, min: s.min }) };
+}
+const hwRoutineId = (sid, hid) => ["hw", sid, hid].join("~");
+const routineById = id => isHwId(id) ? hwRoutine(id) : routinesOf().find(r => r.id === id);
 // a homework exercise as a step: { song: "hw~<sid>~<hid>~<i>", part: "main" } (core/homework.js), like homeworkScreen
 const hwPart = item => ({ key: "main", title: item.title, text: "" });
 const stepTarget = st => {
@@ -294,4 +302,5 @@ function routineForm(r) {
       r ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
+export { hwRoutineId };
 export { chime, finishScreen, goStep, leftMs, routineBar, routineById, routineForm, routineHref, routineScreen, routinesOf, routinesSection, rtTick, rtTimer, saveRoutines, session, startStep, stepElapsed, stepTarget, stepTitle, stopSession, toggleRun, totalMin };

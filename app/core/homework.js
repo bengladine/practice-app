@@ -7,7 +7,8 @@ import { streakInfo } from "./streak.js";
 // ================= teacher ↔ student: data =================
 // A teacher has students; each student is an entry students/<sid> with a random id (it is in the invite link):
 //   students/<sid>                 {teacher: uid, teacherName, name, lang, student: uid|null, created, joined}
-//   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated}
+//   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated,
+//                                  routine?: {steps: [{ex: <exercise number>, min} | {label, min}]}}  (screens/routine.js runs it)
 //   students/<sid>/progress/days   {days: [...], opened: [...]}  the student's practice days (a copy of their streak) and
 //                                  the days they opened the app (the teacher's light dots, "6× geopend")
 //   students/<sid>/progress/<hid>  {sections: {"<i>": {ticks, done}}}   per exercise of that homework
@@ -330,6 +331,8 @@ async function removeExercise(entry, hw, i) {
   if (!exercises.length) await deleteHomework(entry.id, hw.id);
   else {
     const { id, ...data } = hw;
+    // the routine's steps follow: this exercise's step goes, the ones after it move up
+    if (data.routine) data.routine = { steps: data.routine.steps.filter(s => s.ex !== i).map(s => s.ex > i ? Object.assign({}, s, { ex: s.ex - 1 }) : s) };
     await saveHomework(entry.id, hw.id, Object.assign(data, { exercises }));
     const old = (entry.progress[hw.id] || {}).sections || {}, sections = {};
     Object.entries(old).forEach(([k, v]) => { if (+k < i) sections[k] = v; else if (+k > i) sections[+k - 1] = v; });
@@ -376,6 +379,13 @@ async function markCarried(entry, list, hid) {
     await saveHomework(entry.id, hw.id, Object.assign(data, { exercises }));
   }
 }
+// a homework's routine in words: "Opwarmen 5 → Mario fill 10 · 15 min" (teacher screens)
+function routineLine(hw) {
+  const steps = (hw.routine && hw.routine.steps) || [];
+  if (!steps.length) return null;
+  return { text: steps.map(s => (s.ex != null ? (hw.exercises[s.ex] || {}).title : s.label) + " " + s.min + "′").join(" → "),
+    min: steps.reduce((a, s) => a + (+s.min || 0), 0), n: steps.length };
+}
 // how far a student got with one exercise: "2/3" tempos, ✓ when marked as done
 function exerciseProgress(entry, hw, i) {
   const ex = hw.exercises[i], p = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
@@ -386,7 +396,7 @@ function exerciseProgress(entry, hw, i) {
 
 export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
-export { removeExercise, markCarried, notYet, setVerdict };
+export { removeExercise, markCarried, notYet, routineLine, setVerdict };
 export { hwWord };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };
