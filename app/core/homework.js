@@ -20,7 +20,10 @@ import { streakInfo } from "./streak.js";
 // The teacher's "read up to" time for a student's messages is teacherSeen on the entry.
 // The teacher writes the entry and the homework, the student writes progress; each can read both (firestore.rules).
 // An exercise is a Practime item: a module item ({kind: "groove", groove, …}) or a free one ({kind: "oefening", text,
-// video}), plus the teacher's {goal, focus: [...], tempos: [...]}.
+// video}), plus the teacher's {goal, focus: [...], tempos: [...]} and, after the lesson, the teacher's verdict
+// {verdict: "ok" | "again"} (👀 Bekijk, screens/preview.js) and {carried: <hid>} once an "again" one is taken along
+// into newer homework (the teacher chooses, screens/teacher.js homeworkForm). The student never sees the verdict; an
+// "ok" one just leaves their 📌 list.
 // The student joins once: invite link ?leerling=<sid> → sign in → access to the app + student: their uid.
 // On the student's side an exercise is shown with the normal practice screen as a "virtual" item with id
 // hw~<sid>~<hid>~<i>; attach() routes saving its ticks to progress instead of the student's own songs.
@@ -350,17 +353,40 @@ const dayDots = (days, n = 14) => {
     return el("i", { class: set.has(key) ? "f" : "", title: key });
   }));
 };
+// the teacher's verdict on an exercise in the lesson: "ok" (can do it) or "again" (not yet); the same again = none
+async function setVerdict(entry, hw, i, v) {
+  const exercises = hw.exercises.map((x, j) => {
+    if (j !== i) return x;
+    const { verdict, ...rest } = x;
+    return verdict === v ? rest : Object.assign(rest, { verdict: v });
+  });
+  const { id, ...data } = hw;
+  await saveHomework(entry.id, hw.id, Object.assign(data, { exercises }));
+  hw.exercises = exercises;
+}
+// "not yet" exercises not taken along into homework that still exists: [{hw, i, ex}], newest homework first
+const notYet = entry => entry.homework.flatMap(h => h.exercises.map((ex, i) => ({ hw: h, i, ex })))
+  .filter(({ ex }) => ex.verdict === "again" && !(ex.carried && entry.homework.some(h => h.id === ex.carried)));
+async function markCarried(entry, list, hid) {
+  const by = new Map();
+  list.forEach(({ hw, i }) => { if (!by.has(hw)) by.set(hw, []); by.get(hw).push(i); });
+  for (const [hw, idx] of by) {
+    const exercises = hw.exercises.map((x, j) => idx.includes(j) ? Object.assign({}, x, { carried: hid }) : x);
+    const { id, ...data } = hw;
+    await saveHomework(entry.id, hw.id, Object.assign(data, { exercises }));
+  }
+}
 // how far a student got with one exercise: "2/3" tempos, ✓ when marked as done
 function exerciseProgress(entry, hw, i) {
   const ex = hw.exercises[i], p = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
   const tempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length) ? [] : (p.tempos && p.tempos.length ? p.tempos : ex.tempos) || [];
   const ticks = (p.ticks || []).filter(t => tempos.includes(t));
-  return { done: !!p.done, ticks: ticks.length, of: tempos.length };
+  return { done: !!p.done, ticks: ticks.length, of: tempos.length, verdict: ex.verdict || null };
 }
 
 export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
-export { removeExercise };
+export { removeExercise, markCarried, notYet, setVerdict };
 export { hwWord };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };

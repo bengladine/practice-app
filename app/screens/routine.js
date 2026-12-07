@@ -45,7 +45,7 @@ function homeworkParts() {
     const r = findExercise(entry.id, h.id, i);
     if (!r) return;
     const st = (r.item.sections || {}).main || {};
-    if (n === 0 || (st.pin && !st.done)) out.push([r.item, hwPart(r.item)]);
+    if (n === 0 || (st.pin && !st.done && h.exercises[i].verdict !== "ok")) out.push([r.item, hwPart(r.item)]);
   })));
   return out;
 }

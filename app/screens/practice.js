@@ -61,7 +61,7 @@ function practiceScreen(song, sec, opts = {}) {
         ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
         : el("button", { class: "small primary", onclick: () => { mark("done:" + song.id + "/" + sec.key); setSec(song, sec.key, { done: true, pin: false }); } }, icon("check", 16), "Kan ik"),
       opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, icon("settings", 16), "Instellen")));
-  if (!intro.childNodes.length) intro.remove();
+  const introCard = intro.childNodes.length ? intro : null;   // nothing to say (e.g. the teacher's read-only look): no empty card
 
   // tab text, with a size switch (remembered on this device)
   let tabCard = null;
@@ -156,8 +156,8 @@ function practiceScreen(song, sec, opts = {}) {
   // record yourself and listen back (not for the games that time you in seconds)
   const recCard = opts.view || (drill && drill.unit === "s") ? null : recordCard(song, sec);
   // a module exercise can carry a sheet too (homework from the teacher, e.g. a groove with its PDF)
-  if (drill) put(app, head, intro, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, recCard, drill.after || [], nav);
-  else put(app, head, intro, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
+  if (drill) put(app, head, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, recCard, drill.after || [], nav);
+  else put(app, head, introCard, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);
   if (!opts.view) keepAwake(true);
 }
