@@ -1,5 +1,5 @@
 import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
-import { hwWord, markCarried, notYet, putHwFile } from "../core/homework.js";
+import { hwWord, markCarried, notYet, putHwFile, routineLine } from "../core/homework.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -9,7 +9,8 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
-import { previewExercise, previewScreen } from "./preview.js";
+import { previewExercise, previewScreen, routineRow } from "./preview.js";
+import { goalCards, goalForm } from "./teacher-goals.js";
 import { writeScreen } from "./write.js";
 import * as cal from "../core/calendar.js";
 import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney, eur, loadMoney, num, saveEntry, saveRate, totals } from "../core/ledger.js";
@@ -408,7 +409,39 @@ function homeworkForm(e, hw) {
   const notes = el("textarea", { rows: 3, placeholder: "Algemene opmerkingen, één per regel (optioneel)" });
   notes.value = ((hw && hw.notes) || []).join("\n");
   const list = el("div", { class: "hw-exlist" });
+  // the routine (optional): steps in order, each an exercise of this homework or a free one, with minutes. While
+  // editing a step points at the exercise itself (moving or removing exercises keeps it right); saved as its number.
+  const rsteps = ((hw && hw.routine && hw.routine.steps) || []).map(s => s.ex != null ? { ref: exercises[s.ex], min: s.min } : { ref: null, label: s.label || "", min: s.min })
+    .filter(s => s.ref !== undefined);
+  const rlist = el("div", { class: "rsteps" }), rtotal = el("p", { class: "hint", style: "margin:4px 0 8px" });
+  const drawRoutine = () => {
+    rlist.textContent = "";
+    for (let k = rsteps.length - 1; k >= 0; k--) if (rsteps[k].ref && !exercises.includes(rsteps[k].ref)) rsteps.splice(k, 1);
+    if (!rsteps.length) rlist.append(el("p", { class: "hint" }, "Geen routine. Met een routine weet je leerling ook hoe lang en in welke volgorde."));
+    rsteps.forEach((st, k) => {
+      const pick = el("select", { onchange: () => { const v = pick.value; st.ref = v === "" ? null : exercises[+v]; if (!st.ref) st.label = st.label || ""; drawRoutine(); } },
+        el("option", { value: "", selected: !st.ref }, "✍︎ Vrije stap (bv. opwarmen)"),
+        exercises.map((x, j) => el("option", { value: String(j), selected: st.ref === x }, x.title)));
+      const label = el("input", { value: st.label || "", placeholder: "Wat doe je? (bv. opwarmen op de pad)", oninput: () => { st.label = label.value; } });
+      const min = el("input", { type: "number", min: 1, max: 120, value: st.min || 5, class: "rmin",
+        oninput: () => { st.min = Math.max(1, Math.min(120, Math.round(+min.value) || 1)); sumUp(); } });
+      const move = d => { const j = k + d; if (j < 0 || j >= rsteps.length) return; [rsteps[k], rsteps[j]] = [rsteps[j], rsteps[k]]; drawRoutine(); };
+      rlist.append(el("div", { class: "rstep" },
+        el("span", { class: "rnum" }, String(k + 1)),
+        el("div", { class: "grow" }, pick, st.ref ? null : label),
+        el("label", { class: "rminl" }, min, "min"),
+        el("span", { class: "rbtns" },
+          el("button", { type: "button", class: "small", disabled: k === 0, onclick: () => move(-1) }, "↑"),
+          el("button", { type: "button", class: "small", disabled: k === rsteps.length - 1, onclick: () => move(1) }, "↓"),
+          el("button", { type: "button", class: "small", onclick: () => { rsteps.splice(k, 1); drawRoutine(); } }, "✕"))));
+    });
+    sumUp();
+  };
+  const sumUp = () => { rtotal.textContent = rsteps.length ? "Samen " + rsteps.reduce((a, x) => a + (+x.min || 0), 0) + " minuten." : ""; };
+  const addRStep = () => { const free = exercises.find(x => !rsteps.some(s => s.ref === x)); rsteps.push(free ? { ref: free, min: 5 } : { ref: null, label: "", min: 5 }); drawRoutine(); };
+  const addAll = () => { exercises.forEach(x => { if (!rsteps.some(s => s.ref === x)) rsteps.push({ ref: x, min: 5 }); }); drawRoutine(); };
   const draw = () => {
+    if (typeof drawRoutine === "function") drawRoutine();
     list.textContent = "";
     if (!exercises.length) list.append(el("p", { class: "empty" }, "Nog geen oefeningen."));
     exercises.forEach((x, i) => {
@@ -446,6 +479,9 @@ function homeworkForm(e, hw) {
     if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
     // the default title in the student's language (it is shown to them as written)
     const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
+    const routine = rsteps.filter(s => s.ref ? exercises.includes(s.ref) : (s.label || "").trim())
+      .map(s => s.ref ? { ex: exercises.indexOf(s.ref), min: +s.min || 5 } : { label: s.label.trim(), min: +s.min || 5 });
+    if (routine.length) data.routine = { steps: routine };
     try {
       await saveHomework(e.id, hid, data);
       const taken = [...carry].filter(([, c]) => exercises.includes(c)).map(([src]) => src);
@@ -469,6 +505,8 @@ function homeworkForm(e, hw) {
     carryBox ? el("p", { class: "label" }, "Nog niet gelukt · opnieuw meegeven?") : null, carryBox,
     el("p", { class: "label" }, "Oefeningen"), list,
     el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }, e) }, "＋ Oefening")),
+    el("p", { class: "label" }, "Routine · optioneel"), rlist, rtotal,
+    el("div", { class: "row" }, el("button", { onclick: addRStep }, "+ Stap"), el("button", { onclick: addAll }, "Alle oefeningen, 5 min elk")),
     money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,
     el("div", { class: "row", style: "margin-top:16px" },
       el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
@@ -573,7 +611,9 @@ function studentScreen(sid, view, hid, i) {
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
         el("button", { onclick: () => planForm(e) }, "📅 Les plannen"),
         el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"),
+        el("button", { onclick: () => goalForm(e) }, "🎯 Doel"),
         el("a", { class: "btn", href: "#/leraar/" + encodeURIComponent(e.id) + "/bekijk", title: "Het huiswerk zien zoals je leerling het ziet" }, "👀 Bekijk"))));
+  put(app, goalCards(e, true));
   if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
   e.homework.forEach(hw => app.append(el("section", { class: "card" },
     el("div", { class: "row", style: "margin:0;align-items:center" },
@@ -581,6 +621,7 @@ function studentScreen(sid, view, hid, i) {
       el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
       el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
     (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
+    routineLine(hw) ? routineRow(routineLine(hw)) : null,
     hw.exercises.flatMap((x, i) => {
       const p = exerciseProgress(e, hw, i), m = moduleOf(x.kind);
       const k = e.id + "~" + hw.id + "~" + i;
