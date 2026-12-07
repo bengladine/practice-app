@@ -59,6 +59,9 @@ function route() {
   stopMetronome();
   stopMic();
   app.textContent = "";
+  // a groove enlarged with "⤢ Groter" locks page scrolling until ✕ Sluiten; leaving the screen another way
+  // (← Terug, the back gesture) removes the groove, so the lock goes with it
+  document.body.classList.remove("no-scroll");
   if (location.hash === "#/stemmen") {
     if (prev !== "stemmen") window.scrollTo(0, 0);
     current = { screen: "stemmen" };

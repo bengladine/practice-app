@@ -50,7 +50,10 @@ function grooveFrame(q, bpm, title, key) {
 // frame is enlarged, so it keeps playing and keeps its chosen bars. ✕ or Esc makes it small again.
 function bigButton(box) {
   const close = el("button", { class: "small groove-close", onclick: () => toggle(false) }, "✕ Sluiten");
-  const esc = e => { if (e.key === "Escape") toggle(false); };
+  const esc = e => {
+    if (!box.isConnected) return document.removeEventListener("keydown", esc);   // screen left while big (the router unlocks scrolling)
+    if (e.key === "Escape") toggle(false);
+  };
   const toggle = on => {
     box.classList.toggle("groove-big", on);
     document.body.classList.toggle("no-scroll", on);
