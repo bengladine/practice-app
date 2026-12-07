@@ -1871,6 +1871,9 @@ const DE = {
   "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Jeder kann die App nutzen, mit oder ohne Konto. Wer sich anmeldet, bekommt eine eigene App: Du siehst ihre Übungen nicht, sie deine nicht.",
   "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Eine Lehrkraft, die du zum Testen fragst: Schick zuerst die Erklärung für Lehrkräfte, dann einen Lehrkraft-Link.",
   "📤 Uitleg voor leraren": "📤 Erklärung für Lehrkräfte",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Eine Übe-App für Gitarre, Bass, Ukulele, Schlagzeug, Klavier, Orgel, Cello und Gesang: Metronom und Tempoleiter, Tonleitern und Akkorde, Grooves und Rudiments, Gehörbildung und Blattlesen. Deine Lehrkraft kann Hausaufgaben hineinstellen und sieht, was du übst. Kostenlos für Schüler.",
+  "Voor leraren": "Für Lehrkräfte",
+  "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – Übe-App für jedes Instrument, für Schüler und Lehrkräfte",
 };
 
 const DE_RULES = [

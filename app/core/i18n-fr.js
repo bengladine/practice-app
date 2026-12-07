@@ -787,6 +787,9 @@ const FR = {
   "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Tout le monde peut utiliser l'app, avec ou sans compte. Qui se connecte reçoit sa propre app : tu ne vois pas ses exercices, il ne voit pas les tiens.",
   "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Un prof à qui tu demandes de tester : envoie d'abord l'explication pour les profs, puis un lien prof.",
   "📤 Uitleg voor leraren": "📤 Explication pour les profs",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Une app d'entraînement pour guitare, basse, ukulélé, batterie, piano, orgue, violoncelle et chant : métronome et échelle de tempo, gammes et accords, grooves et rudiments, formation de l'oreille et lecture. Ton prof peut y mettre des devoirs et voit ce que tu travailles. Gratuit pour les élèves.",
+  "Voor leraren": "Pour les profs",
+  "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – app d'entraînement pour tous les instruments, pour élèves et profs",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

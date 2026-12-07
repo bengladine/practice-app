@@ -26,6 +26,10 @@ delete a line once it's done. Newest at the bottom of each list.
       is a bigger change (Claude can do it in a session).
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students
       never pay, and that teachers hear the price well in advance. Change anything you don't want to promise.
+- [ ] **Google Search Console** (search.google.com/search-console): add the domain practime.app (Google gives you a
+      TXT record to add at your domain registrar), then under Sitemaps submit `sitemap.xml`. Google then lists the
+      site within days to weeks, and you see what people search for to find it. (Do this after the merge that removes
+      "noindex" from the home page.)
 - [ ] **Pick 3–5 pilot teachers** (different instruments): first send the teacher page (⚙︎ → Delen → 📤 Uitleg voor
       leraren); whoever says yes gets a teacher link (⚙︎ → Delen → Leraren).
 

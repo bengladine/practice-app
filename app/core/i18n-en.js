@@ -874,6 +874,9 @@ const EN = {
   "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Anyone can use the app, with or without an account. Whoever signs in gets their own app: you don't see their exercises, they don't see yours.",
   "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "A teacher you ask to test: send the explanation for teachers first, then a teacher link.",
   "📤 Uitleg voor leraren": "📤 Explanation for teachers",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "A practice app for guitar, bass, ukulele, drums, piano, organ, cello and voice: metronome and tempo ladder, scales and chords, grooves and rudiments, ear training and sight-reading. Your teacher can put homework in it and sees what you practise. Free for students.",
+  "Voor leraren": "For teachers",
+  "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – practice app for every instrument, for students and teachers",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
