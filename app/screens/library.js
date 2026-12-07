@@ -1,4 +1,4 @@
-import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
+import { DEMO, app, el, put, rid, shareOrCopy, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { isHwId } from "../core/homework.js";
@@ -351,8 +351,7 @@ async function addToMine(x) {
 
 async function shareLink(x) {
   const url = linkTo(x);
-  if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
+  await shareOrCopy({ title: x.title, url });
 }
 
 const WHY = [["copy", "Een liedje of materiaal van iemand anders"], ["wrong", "Klopt niet"], ["rude", "Ongepast"], ["other", "Iets anders"]];

@@ -1,5 +1,5 @@
 import { APP_NAME } from "../core/brand.js";
-import { el, toast } from "../core/dom.js";
+import { el, shareOrCopy, toast } from "../core/dom.js";
 import { randomCode, store } from "../core/store.js";
 
 // ================= teacher links =================
@@ -54,8 +54,7 @@ function teachersBox() {
     let url;
     try { url = await linkFor(code); } catch (e) { return toast("Link maken mislukt: " + (e.code || e.message), 4000); }
     const msg = (who ? who + ", " : "") + "word leraar in " + APP_NAME + ": " + url + " – log in met je Google-account. De link werkt één keer, " + DAYS + " dagen lang.";
-    if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+    await shareOrCopy({ title: APP_NAME, text: msg }, "Bericht met link gekopieerd: plak het in WhatsApp of een mail", "Kopieer dit bericht:");
   };
   async function draw() {
     box.textContent = "";

@@ -46,4 +46,14 @@ function ytId(url) {
 const prefs = (() => { try { return JSON.parse(localStorage.getItem("gitaar-prefs")) || {}; } catch (e) { return {}; } })();
 const savePrefs = () => { try { localStorage.setItem("gitaar-prefs", JSON.stringify(prefs)); } catch (e) {} };
 
-export { DEMO, addDays, app, el, mmss, pad, prefs, put, rid, savePrefs, secs, slug, toast, today, todayKey, ymd, ytId };
+// share a link or message: the share sheet on phones and tablets, on a computer straight to the clipboard
+// (the desktop share dialogs, e.g. on Windows, are more trouble than copying)
+async function shareOrCopy({ title, text, url }, copied = "Link gekopieerd", ask = "Kopieer de link:") {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share(Object.assign({ title }, text ? { text } : { url })); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const s = text || url;
+  try { await navigator.clipboard.writeText(s); toast(copied); } catch (e) { prompt(ask, s); }
+}
+
+export { DEMO, addDays, app, el, mmss, pad, prefs, put, rid, savePrefs, secs, shareOrCopy, slug, toast, today, todayKey, ymd, ytId };

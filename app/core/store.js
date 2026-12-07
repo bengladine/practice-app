@@ -2,7 +2,7 @@ import { firebaseConfig } from "../firebase-config.js";
 import { exampleSong } from "../main.js";
 import { overlay } from "../screens/forms.js";
 import { APP_NAME } from "./brand.js";
-import { el, toast } from "./dom.js";
+import { el, shareOrCopy, toast } from "./dom.js";
 import { meta, reload, songs } from "./state.js";
 import { teachersBox } from "../screens/teacher-invite.js";
 
@@ -263,8 +263,7 @@ async function shareScreen() {
   const linkFor = code => new URL("./?invite=" + code, location.href).href;
   const send = async url => {
     const msg = "Probeer mijn oefenapp (" + APP_NAME + "): " + url + " – log in met je Google-account, dan krijg je je eigen versie.";
-    if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+    await shareOrCopy({ title: APP_NAME, text: msg }, "Bericht met link gekopieerd: plak het in WhatsApp of een mail", "Kopieer dit bericht:");
   };
   const newLink = async (old) => {
     if (old && !confirm("Een nieuwe link maken? De huidige link werkt dan niet meer (wie al binnen is, blijft binnen).")) return;

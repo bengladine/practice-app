@@ -6,7 +6,7 @@
 // hidden == false (two equality filters: no extra index needed).
 import "../main.js";
 import { APP_NAME } from "../core/brand.js";
-import { app, el, put, toast } from "../core/dom.js";
+import { app, el, put, shareOrCopy } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
 import { LEVELS, LEVEL_NAMES, levelOf } from "../core/library.js";
@@ -121,9 +121,7 @@ function showItem(box, x) {
     el("div", { class: "row lib-actions" },
       el("a", { class: "btn primary", href: inApp(x.id) }, "➕ Toevoegen aan mijn oefenlijst"),
       el("button", { class: "small", onclick: async () => {
-        const url = publicLink(x.id);
-        if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-        try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
+        await shareOrCopy({ title: x.title, url: publicLink(x.id) });
       } }, "🔗 Link")),
     el("p", { class: "hint" }, "Je opent " + APP_NAME + " en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging."));
 }
