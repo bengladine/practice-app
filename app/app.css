@@ -766,3 +766,8 @@ body.no-scroll { overflow: hidden; }
   .lib-seed select { width: auto; flex: 0 0 auto; padding: 4px 6px; }
   .lib-step .rnum { padding-top: 0; }
   .lib-seed .grow, .lib-mini .grow, .lib-step .grow { flex: 1; min-width: 0; }
+  /* the public library page (library/index.html) */
+  a.pub-brand { color: var(--ink); text-decoration: none; }
+  a.pub-brand span { color: var(--muted); font-weight: 600; }
+  .pub-title { font-size: 1.5rem; margin: 6px 0 4px; }
+  .pub-foot { margin-top: 28px; }

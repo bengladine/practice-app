@@ -744,6 +744,14 @@ const EN = {
   "Notenvoorbeeld (abc, mag leeg)": "Notation example (abc, optional)",
   "Wat wil je delen?": "What do you want to share?", "Een oefening uit je lijst": "An exercise from your list", "Een routine": "A routine",
   "Kies een oefening…": "Choose an exercise…", "Kies een routine…": "Choose a routine…", "📖 Theorie schrijven": "📖 Write theory",
+  // the public library page (library/public.js)
+  "Open de app": "Open the app", " · Bibliotheek": " · Library", "· Bibliotheek": "· Library", "Oefenbibliotheek": "Exercise library",
+  "Oefeningen, routines en theorie die andere muzikanten bewezen goed vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie.": "Exercises, routines and theory other musicians found really work. Take what helps you: in the app it becomes your own copy.",
+  "Gedeeld door muzikanten in Practime. Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.": "Shared by musicians in Practime. Only what the app can make itself: no songs or other people's material. Something wrong? Report it in the app.",
+  "Niets voor deze keuze.": "Nothing for this choice.", "Nog leeg. Binnenkort!": "Empty for now. Soon!",
+  "Dit staat niet (meer) in de openbare bibliotheek.": "This isn't in the public library (anymore).", "Openen in de app": "Open in the app",
+  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging.": "You open Practime and sign in; the exercise then goes into your own list. For now the app is invite-only.",
+  "Bibliotheek – Practime": "Library – Practime", "Exercise library": "Exercise library", "Library": "Library",
   // already English (the layer looks at its own output again): known, not missing
   "Theory": "Theory", "Proven · {#}": "Proven · {#}", "New · {#}": "New · {#}", "{#} steps": "{#} steps", "Practise a scale": "Practise a scale", "Strumming pattern": "Strumming pattern",
   "Chords (ukulele)": "Chords (ukulele)", "Bassline over chords": "Bassline over chords", "Scale (cello)": "Scale (cello)", "Bowing (open strings)": "Bowing (open strings)",

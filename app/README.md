@@ -215,8 +215,8 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   homework stay home) or a short theory card (title, up to 3000 characters in paragraphs, optional notation in abc up to
   600 characters, drawn with abcjs). No PDFs, photos, tabs, lyrics or songs: an item's files, notes, progress
   (`sections`) and where it came from are stripped (`cleanConfig`), a groove may be at most 8 bars.
-  - **Shelves**: "Bewezen" (a curator put it there, or ≥ 5 people tapped "Heeft me geholpen") and "Nieuw" (newest
-    first). Curators are the owner (OWNER in `core/store.js`) and teachers he added (`teachers/<uid>`): they can share
+  - **Shelves**: "Bewezen" (a curator put it there, or the 5th "Heeft me geholpen" did; it stays there) and "Nieuw"
+    (newest first). Curators are the owner (OWNER in `core/store.js`) and teachers he added (`teachers/<uid>`): they can share
     straight to Bewezen ("Meteen bij Bewezen") and move items between the shelves.
   - **Browse** by instrument (starts on the instrument the list shows), kind (a module, routines, theory), level and a
     search that also matches tags (tap a tag on an item).
@@ -241,6 +241,14 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
     only curators see the library. "Jouw materiaal delen" there lists your own exercises and routines that aren't in
     it yet: tick them, pick a level each, "Delen op Bewezen". That is how it starts filled with Ben's drum and guitar
     material before anyone else sees it.
+  - **Public page** (`library/index.html` + `library/public.js`, `practime.app/library/`, `?id=<id>` = one item):
+    once the library is open, what's on Bewezen and not hidden can be read by anyone, without signing in (the rules
+    allow exactly the query `shelf == "proven"` + `hidden == false`; two equality filters, so no extra index). It is
+    the app's own code: the same cards, previews and notation (`<base href="../">`, so everything resolves from the
+    app root; `window.__publicPage` makes `main.js` skip signing in). Read-only: no voting, levels or reporting.
+    "Toevoegen aan mijn oefenlijst" opens the item in the app (`./#/bibliotheek/<id>`), where you sign in and get your
+    copy. "🔗 Link" in the app gives this public address for a Bewezen item once the library is open (the app's
+    `#/bibliotheek/<id>` otherwise; both keep working). A link to something not public says so and offers the app.
   - **Demo** (`?demo`): five examples and everything you do stay in this browser (`gitaar-demo-lib`).
   - **Testing against the emulators**: on localhost, `?emu` connects the app to the Firestore (:8080) and Auth (:9099)
     emulators (`core/store.js`), e.g. `npx firebase emulators:start --only firestore,auth --project practice-app-503d7`
@@ -313,13 +321,16 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   in stay in), list of people with ✕, or add someone by e-mail.
 
 - `library/<id>` {type: item | routine | theory, title, desc, instrument, kind, level, tags, author, item | routine |
-  theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, created, updated} + `votes/<uid>`,
+  theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, hidden, created, updated} + `votes/<uid>`,
   `fits/<uid>` {v}, `reports/<uid>` {reason}: the exercise library (see above). `libraryConfig/main` {open}.
   The rules: anyone with access creates on "new" with all counters at 0 (curators may create on "proven"); only the
   author changes the content (title ≤ 80, text ≤ 1000, theory ≤ 3000 + abc ≤ 600, ≤ 6 tags, ≤ 20 routine steps);
-  each counter only moves by exactly 1 together with your own vote/answer/report doc; curators change the shelf; the
-  owner sets reports back to 0; author or owner deletes. Reading needs `reports < 3` (or being the author or owner), so
-  a list query must say so: `where("reports", "<", 3)` plus `where("uid", "==", me)` for your own hidden ones.
+  each counter only moves by exactly 1 together with your own vote/answer/report doc (the 5th vote may set shelf
+  "proven", the 3rd report must set hidden: true); curators change the shelf; the owner sets reports back to 0 (and
+  hidden to false); author or owner deletes. Reading needs `reports < 3` (or being the author or owner), so a list
+  query must say so: `where("reports", "<", 3)` plus `where("uid", "==", me)` for your own hidden ones. Anyone, also
+  without signing in, reads `shelf == "proven" && hidden == false` once `libraryConfig/main.open` is true (the public
+  page); `libraryConfig` is readable by anyone.
   Tests: `rules-test/` (`npm install`, then `npm test`: starts the Firestore emulator, needs Java), which also check
   that the existing collections still work.
 

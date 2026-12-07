@@ -162,8 +162,13 @@ service cloud.firestore {
     // changes it) and counters that move by exactly 1 together with your own doc under it: votes/<uid> ("helped me"),
     // fits/<uid> (too easy / just right / too hard; you may change your answer) and reports/<uid>. 3 reports hide an
     // item from everyone but its author and the owner, until the owner looks (reports back to 0) or deletes it.
-    // Curators (the owner and teachers/<uid>) may put an item on the "Bewezen" shelf straight away.
-    // libraryConfig/main { open }: whether the library shows for everyone yet (the owner fills it first).
+    // Curators (the owner and teachers/<uid>) may put an item on the "Bewezen" shelf straight away; the 5th "helped me"
+    // vote may put it there too. hidden = reports >= 3, kept in the same write as the report.
+    // libraryConfig/main { open }: whether the library shows for everyone yet (the owner fills it first). Once open,
+    // what is on Bewezen and not hidden can be read by anyone, signed in or not: the public page practime.app/library/.
+    function libraryOpen() {
+      return get(/databases/$(database)/documents/libraryConfig/main).data.open == true;
+    }
     function libDoc(id) {
       return /databases/$(database)/documents/library/$(id);
     }
@@ -184,13 +189,14 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
     match /library/{id} {
-      allow read: if gitaarAllowed()
-        && (resource.data.reports < 3 || resource.data.uid == request.auth.uid || isTeacher());
+      allow read: if (gitaarAllowed()
+          && (resource.data.reports < 3 || resource.data.uid == request.auth.uid || isTeacher()))
+        || (resource.data.shelf == "proven" && resource.data.hidden == false && libraryOpen());
       allow create: if gitaarAllowed() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(["type", "title", "desc", "instrument", "kind", "level", "tags", "author",
-             "item", "routine", "theory", "uid", "shelf", "helped", "fit", "reports", "created", "updated"])
+             "item", "routine", "theory", "uid", "shelf", "helped", "fit", "reports", "hidden", "created", "updated"])
         && libContentOk(request.resource.data)
-        && request.resource.data.helped == 0 && request.resource.data.reports == 0
+        && request.resource.data.helped == 0 && request.resource.data.reports == 0 && request.resource.data.hidden == false
         && request.resource.data.fit == {"easy": 0, "right": 0, "hard": 0}
         && (request.resource.data.shelf == "new" || (request.resource.data.shelf == "proven" && isTeacherUser()));
       // the author edits the content (not the counters, the shelf or who wrote it)
@@ -199,10 +205,13 @@ service cloud.firestore {
         && libContentOk(request.resource.data);
       // curators move an item between the shelves; the owner also clears the reports after looking
       allow update: if isTeacherUser() && libCounterOnly(["shelf"]) && request.resource.data.shelf in ["new", "proven"];
-      allow update: if isTeacher() && libCounterOnly(["reports", "shelf"]) && request.resource.data.reports == 0
-        && request.resource.data.shelf in ["new", "proven"];
-      // "helped me": +1 with your new vote, -1 when you take it back (not on your own item)
-      allow update: if gitaarAllowed() && libCounterOnly(["helped"])
+      allow update: if isTeacher() && libCounterOnly(["reports", "hidden", "shelf"]) && request.resource.data.reports == 0
+        && request.resource.data.hidden == false && request.resource.data.shelf in ["new", "proven"];
+      // "helped me": +1 with your new vote, -1 when you take it back (not on your own item); from 5 votes on the vote
+      // may also put it on Bewezen (where it then stays)
+      allow update: if gitaarAllowed() && libCounterOnly(["helped", "shelf"])
+        && (request.resource.data.shelf == resource.data.shelf
+          || (request.resource.data.shelf == "proven" && request.resource.data.helped >= 5))
         && (
           (request.resource.data.helped == resource.data.helped + 1
             && !exists(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid))
@@ -229,9 +238,10 @@ service cloud.firestore {
             && request.resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v]
               == resource.data.fit[getAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid)).data.v] + 1)
         );
-      // a report: +1 together with your report (once per person)
-      allow update: if gitaarAllowed() && libCounterOnly(["reports"])
+      // a report: +1 together with your report (once per person); the 3rd hides it
+      allow update: if gitaarAllowed() && libCounterOnly(["reports", "hidden"])
         && request.resource.data.reports == resource.data.reports + 1
+        && request.resource.data.hidden == (request.resource.data.reports >= 3)
         && !exists(/databases/$(database)/documents/library/$(id)/reports/$(request.auth.uid))
         && existsAfter(/databases/$(database)/documents/library/$(id)/reports/$(request.auth.uid));
       allow delete: if (gitaarAllowed() && resource.data.uid == request.auth.uid) || isTeacher();
@@ -263,7 +273,7 @@ service cloud.firestore {
       }
     }
     match /libraryConfig/{doc} {
-      allow get: if gitaarAllowed();
+      allow get: if true;   // only says whether the library is open
       allow write: if isTeacher();
     }
   }

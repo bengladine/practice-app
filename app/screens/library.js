@@ -2,7 +2,7 @@ import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { isHwId } from "../core/homework.js";
-import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryVisible, loadOpen, myUid, openKnown, setOpenState } from "../core/library.js";
+import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, setOpenState } from "../core/library.js";
 import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
@@ -57,7 +57,12 @@ function routineSteps(r) {
 }
 const tagsFrom = text => [...new Set(String(text || "").split(/[,;\n]+/).map(t => t.trim().toLowerCase().replace(/^#/, "").slice(0, 24)).filter(Boolean))].slice(0, 6);
 const firstName = () => DEMO ? "" : String((user && user.displayName) || "").split(" ")[0].slice(0, 40);
-const linkTo = id => location.origin + location.pathname + (DEMO ? location.search : "") + "#/bibliotheek/" + encodeURIComponent(id);
+// on Bewezen in an open library: the public page (practime.app/library/?id=…, readable without signing in);
+// otherwise the item in the app (only people with access open it)
+const appRoot = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+const publicLink = id => appRoot() + "library/?id=" + encodeURIComponent(id);
+const linkTo = x => !DEMO && libraryOpenNow() && isProven(x) && !isHidden(x) ? publicLink(x.id)
+  : appRoot() + (DEMO ? location.search : "") + "#/bibliotheek/" + encodeURIComponent(x.id);
 
 // what kind of thing it is: the module's name, "Routine" or "Theorie"
 const kindLabel = x => x.type === "routine" ? "Routine" : x.type === "theory" ? "Theorie"
@@ -136,8 +141,8 @@ function libraryScreen() {
   loadList().then(() => { if (list.isConnected) draw(); }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
 }
 
-function card(x) {
-  return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: "#/bibliotheek/" + encodeURIComponent(x.id) },
+function card(x, href) {
+  return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: href || "#/bibliotheek/" + encodeURIComponent(x.id) },
     el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
     el("div", { class: "t", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },
@@ -244,7 +249,7 @@ function libraryItemScreen(id) {
         own ? null : el("button", { class: "lib-help" + (mine.voted ? " on" : ""), "aria-pressed": mine.voted ? "true" : "false", onclick: async () => {
           const on = !mine.voted;
           mine.voted = on; x.helped = (x.helped || 0) + (on ? 1 : -1); draw(x);
-          try { await lib().vote(id, on); } catch (e) { mine.voted = !on; x.helped += on ? -1 : 1; draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
+          try { const now = await lib().vote(id, on); Object.assign(x, now); if (box.isConnected) draw(x); } catch (e) { mine.voted = !on; x.helped += on ? -1 : 1; draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
         } }, icon("heart", 16), mine.voted ? "Heeft me geholpen" : "Heeft me geholpen?", el("b", null, " " + (x.helped || 0))),
         el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link")),
       own ? null : fitBlock(x),
@@ -252,7 +257,7 @@ function libraryItemScreen(id) {
       isCurator() && !own ? shelfTools(x, draw) : null,
       owner && x.reports > 0 ? reportTools(x) : null,
       own || mine.reported ? (mine.reported ? el("p", { class: "hint" }, "Je hebt dit gemeld. Bedankt.") : null)
-        : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; draw(x); }) }, "Melden"));
+        : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; x.hidden = x.reports >= HIDE_AT; draw(x); }) }, "Melden"));
   };
   // after practising: too easy / just right / too hard (changing your answer is fine)
   const fitBlock = x => el("div", { class: "lib-fit" },
@@ -345,7 +350,7 @@ async function addToMine(x) {
 }
 
 async function shareLink(x) {
-  const url = linkTo(x.id);
+  const url = linkTo(x);
   if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
 }
@@ -379,7 +384,7 @@ function reportTools(x) {
     el("p", { class: "label", style: "margin-top:0" }, x.reports + " keer gemeld"), reasons,
     el("div", { class: "row" },
       el("button", { class: "small primary", onclick: async () => {
-        try { await lib().clearReports(x.id); x.reports = 0; toast("Staat er weer voor iedereen"); route(); } catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
+        try { await lib().clearReports(x.id); x.reports = 0; x.hidden = false; toast("Staat er weer voor iedereen"); route(); } catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
       } }, "Bekeken, mag blijven"),
       el("button", { class: "small ghost danger", onclick: () => removeItem(x) }, "🗑 Verwijderen")));
 }
@@ -546,4 +551,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libraryItemScreen, libraryScreen, shareItem, shareRoutine, shareable };
+export { body, card, configOk, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

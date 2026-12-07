@@ -16,6 +16,7 @@ startI18n();
 
 (async function boot() {
   if (/[?&]reset\b/.test(location.search)) return;   // the safety-net script is repairing
+  if (window.__publicPage) return;                     // library/index.html: the public library, no sign-in
   try {
     if (DEMO || !firebaseConfig) { setStore(demoStore()); return await reload(); }
     window.__step = "Firebase laden";

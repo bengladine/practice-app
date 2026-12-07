@@ -7,13 +7,15 @@ import { teacherOk } from "./homework.js";
 //   { type: "item" | "routine" | "theory", title, desc, instrument, kind (module kind for an item, else null),
 //     level: "easy" | "medium" | "hard" (the author's), tags: [..], author (a first name, or empty),
 //     item: { module config } | routine: { steps: [{ item: {config}, min } | { label, min }] } | theory: { text, abc? },
-//     uid, shelf: "new" | "proven", helped, fit: { easy, right, hard }, reports, created, updated }
+//     uid, shelf: "new" | "proven", helped, fit: { easy, right, hard }, reports, hidden, created, updated }
 //   votes/<uid> ("helped me"), fits/<uid> { v } (too easy / just right / too hard), reports/<uid> { reason }:
 //   one each per person; the counters on the item move by 1 in the same batch (the rules check both).
-// What is worked out here instead of stored (so nobody has to write it, and the rules stay small):
-//   on the Bewezen shelf = shelf "proven" (set by a curator) or at least PROVEN_AT "helped me" votes;
-//   the level = the author's, one step easier/harder when at least FIT_MIN people answered and most said so;
-//   hidden = HIDE_AT reports (the rules hide it from everyone but its author and the owner).
+// Bewezen = shelf "proven": set by a curator, or by the vote that makes PROVEN_AT "helped me" (it stays there).
+// hidden = HIDE_AT reports, written with the report that makes it so (a transaction, so the count is fresh); the
+// rules hide it from everyone but its author and the owner. Both are stored because the public page
+// (practime.app/library/, library/public.js) can only ask for what the rules let anyone read: shelf "proven" and not hidden.
+// The level is worked out when shown: the author's, one step easier/harder when at least FIT_MIN people answered and
+// most said so.
 // libraryConfig/main { open }: the owner opens the library for everyone once it's filled.
 const HIDE_AT = 3, PROVEN_AT = 5, FIT_MIN = 5;
 const LEVELS = ["easy", "medium", "hard"];
@@ -22,7 +24,7 @@ const FIT_NAMES = { easy: "Te makkelijk", right: "Juist goed", hard: "Te moeilij
 const ZERO_FIT = () => ({ easy: 0, right: 0, hard: 0 });
 
 const isProven = x => x.shelf === "proven" || (x.helped || 0) >= PROVEN_AT;
-const isHidden = x => (x.reports || 0) >= HIDE_AT;
+const isHidden = x => !!x.hidden || (x.reports || 0) >= HIDE_AT;
 function levelOf(x) {
   let i = Math.max(0, LEVELS.indexOf(x.level));
   const f = Object.assign(ZERO_FIT(), x.fit), n = f.easy + f.right + f.hard;
@@ -58,16 +60,21 @@ function fsLib() {
     },
     async add(x) {
       const r = F.doc(col());
-      await F.setDoc(r, Object.assign({}, x, { uid: myUid(), helped: 0, reports: 0, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }));
+      await F.setDoc(r, Object.assign({}, x, { uid: myUid(), helped: 0, reports: 0, hidden: false, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }));
       return r.id;
     },
     async edit(id, patch) { await F.updateDoc(ref(id), Object.assign({ updated: Date.now() }, patch)); },
     async remove(id) { await F.deleteDoc(ref(id)); },
+    // returns the item's new state ({ helped, shelf })
     async vote(id, on) {
-      const b = F.writeBatch(db), v = ref(id, "votes", myUid());
-      if (on) b.set(v, { created: Date.now() }); else b.delete(v);
-      b.update(ref(id), { helped: F.increment(on ? 1 : -1) });
-      await b.commit();
+      return F.runTransaction(db, async t => {
+        const cur = (await t.get(ref(id))).data(), v = ref(id, "votes", myUid());
+        const helped = (cur.helped || 0) + (on ? 1 : -1), patch = { helped };
+        if (on && helped >= PROVEN_AT && cur.shelf !== "proven") patch.shelf = "proven";
+        if (on) t.set(v, { created: Date.now() }); else t.delete(v);
+        t.update(ref(id), patch);
+        return { helped, shelf: patch.shelf || cur.shelf };
+      });
     },
     async fit(id, v, prev) {
       const b = F.writeBatch(db), p = { ["fit." + v]: F.increment(1) };
@@ -77,13 +84,14 @@ function fsLib() {
       await b.commit();
     },
     async report(id, reason) {
-      const b = F.writeBatch(db);
-      b.set(ref(id, "reports", myUid()), { reason: String(reason || "").slice(0, 300), at: Date.now() });
-      b.update(ref(id), { reports: F.increment(1) });
-      await b.commit();
+      await F.runTransaction(db, async t => {
+        const reports = ((await t.get(ref(id))).data().reports || 0) + 1;
+        t.set(ref(id, "reports", myUid()), { reason: String(reason || "").slice(0, 300), at: Date.now() });
+        t.update(ref(id), { reports, hidden: reports >= HIDE_AT });
+      });
     },
     async setShelf(id, shelf) { await F.updateDoc(ref(id), { shelf }); },
-    async clearReports(id) { await F.updateDoc(ref(id), { reports: 0 }); },
+    async clearReports(id) { await F.updateDoc(ref(id), { reports: 0, hidden: false }); },
     async reasons(id) { return (await F.getDocs(F.collection(db, "library", id, "reports"))).docs.map(d => d.data()); },
     async isOpen() { try { const d = await F.getDoc(F.doc(db, "libraryConfig", "main")); return d.exists() && !!d.data().open; } catch (e) { return false; } },
     async setOpen(open) { await F.setDoc(F.doc(db, "libraryConfig", "main"), { open: !!open }, { merge: true }); }
@@ -103,14 +111,18 @@ function demoLib() {
     async list() { return Object.entries(d.items).map(([id, x]) => Object.assign({ id }, x)).filter(x => !isHidden(x) || x.uid === "me" || isOwnerUser()); },
     async get(id) { return it(id) ? Object.assign({ id }, it(id)) : null; },
     async mine(id) { const m = d.mine[id] || {}; return { voted: !!m.voted, fit: m.fit || null, reported: !!m.reported }; },
-    async add(x) { const id = "l" + Date.now().toString(36); d.items[id] = Object.assign({}, x, { uid: "me", helped: 0, reports: 0, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }); save(); return id; },
+    async add(x) { const id = "l" + Date.now().toString(36); d.items[id] = Object.assign({}, x, { uid: "me", helped: 0, reports: 0, hidden: false, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }); save(); return id; },
     async edit(id, patch) { Object.assign(it(id), patch, { updated: Date.now() }); save(); },
     async remove(id) { delete d.items[id]; save(); },
-    async vote(id, on) { const m = mine(id); if (!!m.voted === on) return; m.voted = on; it(id).helped += on ? 1 : -1; save(); },
+    async vote(id, on) {
+      const m = mine(id), x = it(id);
+      if (!!m.voted !== on) { m.voted = on; x.helped += on ? 1 : -1; if (on && x.helped >= PROVEN_AT) x.shelf = "proven"; save(); }
+      return { helped: x.helped, shelf: x.shelf };
+    },
     async fit(id, v, prev) { const x = it(id); x.fit[v]++; if (prev) x.fit[prev]--; mine(id).fit = v; save(); },
-    async report(id, reason) { mine(id).reported = true; const x = it(id); x.reports++; (x._reasons = x._reasons || []).push({ reason }); save(); },
+    async report(id, reason) { mine(id).reported = true; const x = it(id); x.reports++; x.hidden = x.reports >= HIDE_AT; (x._reasons = x._reasons || []).push({ reason }); save(); },
     async setShelf(id, shelf) { it(id).shelf = shelf; save(); },
-    async clearReports(id) { it(id).reports = 0; save(); },
+    async clearReports(id) { it(id).reports = 0; it(id).hidden = false; save(); },
     async reasons(id) { return it(id)._reasons || []; },
     async isOpen() { return true; },
     async setOpen() {}
@@ -118,7 +130,7 @@ function demoLib() {
 }
 const ROCK = "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----o-------o---|&K=|o-------o-o-----|";
 const DEMO_ITEMS = () => {
-  const base = (x, helped, shelf) => Object.assign({ desc: "", tags: [], author: "Ben", uid: "ben", shelf: shelf || "new", helped, fit: ZERO_FIT(), reports: 0, created: helped, updated: helped }, x);
+  const base = (x, helped, shelf) => Object.assign({ desc: "", tags: [], author: "Ben", uid: "ben", shelf: shelf || "new", helped, fit: ZERO_FIT(), reports: 0, hidden: false, created: helped, updated: helped }, x);
   return {
     d1: base({ type: "item", kind: "rudiment", instrument: "drums", level: "easy", title: "Paradiddle met bassdrum op de tel", tags: ["rudiment", "beginner"],
       desc: "Eerst traag en gelijk. Pas als elke slag even luid is, het tempo omhoog.", item: { kind: "rudiment", rud: "paradiddle", kick: true, bpm: 90 } }, 12, "proven"),
@@ -143,5 +155,6 @@ async function loadOpen() { if (openState == null) openState = await lib().isOpe
 const libraryVisible = () => isCurator() || openState === true;
 function setOpenState(v) { openState = v; }
 const openKnown = () => openState != null;
+const libraryOpenNow = () => openState === true;
 
-export { FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryVisible, loadOpen, myUid, openKnown, setOpenState };
+export { FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, setOpenState };

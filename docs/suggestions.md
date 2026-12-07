@@ -23,7 +23,8 @@ done ones move to the bottom. Order within a section = rough priority.
 **First version built** (2026-12-07, `screens/library.js`, `#/bibliotheek`; see app/README.md): sharing module items,
 routines and theory cards, the two shelves, "helped me", levels that follow the answers, reporting and the owner's
 view, "Toevoegen aan mijn oefenlijst", browsing by instrument/kind/level/tags, a share link per item, and "Jouw
-materiaal delen" to fill it before it opens. Still open from the plan below: collections ("30 days of rudiments"),
+materiaal delen" to fill it before it opens. Plus a public read-only page, practime.app/library/ (Bewezen only, no
+sign-in; adding opens the app). Still open from the plan below: collections ("30 days of rudiments"),
 selling by teachers, private sharing with a link to specific people, Claude screening titles/descriptions for song
 titles and artist names, and a Cloud Function (or a stored field) for the shelf/level once the library is too big to
 load whole.
