@@ -808,9 +808,37 @@ body.no-scroll { overflow: hidden; }
 .gplan { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
 .rstep .gplan input { width: 20px; height: 20px; flex: none; accent-color: var(--ok); }
 .gstep .grow { flex: 1; min-width: 0; }
+/* deleting your account (screens/account.js) */
+button.primary.danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+button.primary.danger:disabled { opacity: .45; cursor: not-allowed; }
 
 /* "Lukt al op …" under the tempo steps (screens/practice.js reachedRow) */
 .step.reach { flex-wrap: wrap; gap: 8px; }
 .step.reach .reach-lbl { font-weight: 600; }
 .step.reach .reach-in { width: 78px; min-width: 0; padding: 8px 10px; }
 .step.reach button { min-width: 0; }
+
+/* without an account (core/local.js): a quiet line, a little firmer once there's work to lose */
+.local-note { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
+.local-note span { flex: 1; min-width: 0; }
+.local-note button { flex: none; }
+.local-note.firm { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 12px; }
+
+/* the owner's pilot numbers (screens/pilot.js) */
+.pilot-wrap { overflow-x: auto; margin: 0 0 12px; }
+table.pilot { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--card); border-radius: var(--radius); }
+table.pilot th, table.pilot td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.pilot th { font-size: .78rem; color: var(--muted); font-weight: 600; }
+table.pilot tr.all td { font-weight: 700; }
+table.pilot td.pc { text-align: center; font-variant-numeric: tabular-nums; }
+table.pilot td.good { color: #1e7a3c; } table.pilot td.mid { color: var(--accent-ink); } table.pilot td.low { color: #b3261e; }
+table.pilot td.none { color: var(--muted); }
+
+/* a new teacher's first steps (screens/teacher.js startCard) */
+.start-card { border: 2px solid var(--accent-soft); }
+.start-steps { margin: 10px 0 0; padding-left: 0; list-style: none; counter-reset: st; }
+.start-steps li { counter-increment: st; position: relative; padding: 6px 0 6px 34px; }
+.start-steps li::before { content: counter(st); position: absolute; left: 0; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--soft); color: var(--ink); font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+.start-steps li.done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.start-steps li.done::before { content: "✓"; background: var(--accent); color: var(--on-accent); }

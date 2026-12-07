@@ -8,6 +8,7 @@ import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
 import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
+import { pilotScreen } from "./screens/pilot.js";
 import { libraryItemScreen, libraryScreen } from "./screens/library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { listScreen } from "./screens/list.js";
@@ -67,6 +68,12 @@ function route() {
     current = { screen: "stemmen" };
     document.title = "Stemmen";
     return tunerScreen();
+  }
+  if (location.hash === "#/pilot") {        // the owner's pilot numbers
+    if (prev !== "pilot") window.scrollTo(0, 0);
+    current = { screen: "pilot" };
+    document.title = "Pilotcijfers";
+    return pilotScreen();
   }
   if (location.hash === "#/ideeen") {
     if (prev !== "ideeen") window.scrollTo(0, 0);

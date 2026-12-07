@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- practime.app/privacy/: the privacy notice (GDPR art. 13), in Dutch, English and French. Plain HTML on purpose:
+     no sign-in, no Firebase, no fonts from elsewhere. Keep it in step with app/core/erase.js and firestore.rules.
+     The contact address is also CONTACT in app/core/brand.js. -->
+<base href="../">
+<title>Privacy – Practime</title>
+<meta name="description" content="Welke gegevens Practime bewaart, waarom, en hoe je ze downloadt of verwijdert.">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<meta name="theme-color" content="#f6f1ea">
+<script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="app.css">
+<style>
+  main.privacy { max-width: 720px; margin: 0 auto; padding: 24px 18px 64px; line-height: 1.55; }
+  main.privacy h1 { margin: 8px 0 4px; }
+  main.privacy h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+  main.privacy li { margin: 4px 0; }
+  main.privacy table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  main.privacy td, main.privacy th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line, #ddd); }
+  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .langs button, .langs .btn { padding: 6px 12px; font-size: .9rem; }
+  .langs button.on { background: var(--accent, #e4632b); border-color: var(--accent, #e4632b); color: #fff; }
+  [data-l] { display: none; }
+  html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"] { display: block; }
+</style>
+</head>
+<body>
+<main class="privacy">
+<nav class="langs" aria-label="Taal / Language / Langue">
+  <button type="button" data-set="nl">Nederlands</button>
+  <button type="button" data-set="en">English</button>
+  <button type="button" data-set="fr">Français</button>
+  <a class="btn" style="margin-left:auto;padding:6px 12px" href="./">← Practime</a>
+</nav>
+
+<!-- ================= Nederlands ================= -->
+<section data-l="nl" lang="nl">
+<h1>Privacy</h1>
+<p class="hint">Laatst bijgewerkt: 7 december 2026</p>
+<p>Practime is een oefenapp voor muzikanten en hun leraren. We bewaren alleen wat nodig is om de app te laten werken,
+we verkopen niets door en we tonen geen advertenties.</p>
+
+<h2>Wie is verantwoordelijk?</h2>
+<p>Practime wordt gemaakt door Ben (Drumhof), Gent, België. Vragen over je gegevens:
+<a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>.</p>
+
+<h2>Wat we bewaren</h2>
+<table>
+<tr><th>Wat</th><th>Waarom</th></tr>
+<tr><td>Je naam, e-mailadres en profielfoto van Google (of alleen je e-mailadres als je met een e-maillink inlogt)</td><td>Om je in te loggen en je gegevens bij jou te houden</td></tr>
+<tr><td>Je liedjes, oefeningen, bestanden (pdf, foto's), doelen, routines, vinkjes en oefendagen</td><td>Dat is de app zelf</td></tr>
+<tr><td>Als je les volgt: je voornaam (die je leraar invult), je huiswerk, je vinkjes, je vragen en geluidsopnames voor je leraar</td><td>Zodat je leraar je huiswerk kan geven en volgen</td></tr>
+<tr><td>Als je les volgt: in welke weken je de app opende en oefende (alleen weken, geen namen of inhoud)</td><td>Om te zien of de app leerlingen helpt blijven oefenen</td></tr>
+<tr><td>Als je lesgeeft: je leerlingen, hun huiswerk, je lesboekhouding (tarief, lessen, betalingen) en, als je dat aanzet, je lessen uit Google Agenda</td><td>Om les te geven en bij te houden</td></tr>
+<tr><td>Wat je deelt in de bibliotheek, je ideeën en vragen bij ‘Mis je iets?’</td><td>Om ze aan anderen te tonen of te beantwoorden</td></tr>
+<tr><td>Als je meldingen aanzet: een technische code van je toestel</td><td>Om je een herinnering te sturen</td></tr>
+</table>
+<p><b>Alleen op je toestel</b> (niet bij ons): opnames die je van jezelf maakt bij het oefenen, je weergave- en taalkeuze. Gebruik je de app zonder account, dan blijft alles alleen in je browser tot je inlogt.</p>
+<p>De rechtsgrond is de overeenkomst met jou (je gebruikt de app) en, voor de lesboekhouding, het gerechtvaardigd belang
+van je leraar om zijn of haar lessen bij te houden.</p>
+
+<h2>Wie het verder ziet</h2>
+<ul>
+<li><b>Je leraar</b> ziet je huiswerk, je vinkjes, je oefendagen en je vragen. Andere leerlingen zien niets van jou.</li>
+<li><b>Google Firebase</b> (inloggen en opslag) en <b>GitHub Pages</b> (de website) bewaren en verwerken gegevens voor ons.
+Ze kunnen daarvoor servers buiten de EU gebruiken; dat valt onder het EU-VS-gegevenskader en de standaardcontractbepalingen van de Europese Commissie.</li>
+<li><b>Anthropic</b> (Claude) leest de tekst van een vraag bij ‘Mis je iets?’ om ze te beantwoorden. Zet daar dus geen persoonlijke gegevens in.</li>
+<li>Als je een liedje opzoekt, gaat je zoekterm naar die site (bv. Ultimate Guitar, YouTube, Deezer of lrclib). Video's tonen we via youtube-nocookie.com.</li>
+</ul>
+
+<h2>Kinderen</h2>
+<p>In België mag je vanaf 13 jaar zelf toestemming geven voor een app als deze. Ben je jonger, dan gebruik je Practime
+alleen met toestemming van een ouder, meestal via je muziekleraar.</p>
+
+<h2>Hoe lang</h2>
+<p>Zolang je account bestaat. Verwijder je je account, dan is alles meteen weg. Back-ups van Google worden binnen een paar weken overschreven.</p>
+
+<h2>Je rechten</h2>
+<ul>
+<li><b>Downloaden</b>: Account (rondje rechtsboven) → ‘Download je gegevens’ geeft een bestand met alles.</li>
+<li><b>Verwijderen</b>: Account → ‘Account verwijderen’ wist je account en al je gegevens, meteen en voor altijd.</li>
+<li><b>Inzage, verbetering, bezwaar</b> of iets dat je niet zelf kan: mail naar <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>. We antwoorden binnen een maand.</li>
+<li>Ben je niet tevreden, dan kan je klacht indienen bij de <a href="https://www.gegevensbeschermingsautoriteit.be" rel="noopener">Gegevensbeschermingsautoriteit</a>.</li>
+</ul>
+</section>
+
+<!-- ================= English ================= -->
+<section data-l="en" lang="en">
+<h1>Privacy</h1>
+<p class="hint">Last updated: 7 December 2026</p>
+<p>Practime is a practice app for musicians and their teachers. We only keep what the app needs to work, we don't sell
+anything on and we don't show ads.</p>
+
+<h2>Who is responsible?</h2>
+<p>Practime is made by Ben (Drumhof), Ghent, Belgium. Questions about your data:
+<a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>.</p>
+
+<h2>What we keep</h2>
+<table>
+<tr><th>What</th><th>Why</th></tr>
+<tr><td>Your name, e-mail address and profile photo from Google (or only your e-mail address if you sign in with an e-mail link)</td><td>To sign you in and keep your data with you</td></tr>
+<tr><td>Your songs, exercises, files (PDFs, photos), goals, routines, ticks and practice days</td><td>That's the app itself</td></tr>
+<tr><td>If you take lessons: your first name (filled in by your teacher), your homework, your ticks, your questions and audio recordings for your teacher</td><td>So your teacher can give and follow your homework</td></tr>
+<tr><td>If you take lessons: the weeks in which you opened the app and practised (only weeks, no names or content)</td><td>To see whether the app helps students keep practising</td></tr>
+<tr><td>If you teach: your students, their homework, your lesson bookkeeping (rate, lessons, payments) and, if you turn it on, your lessons from Google Calendar</td><td>To teach and keep track</td></tr>
+<tr><td>What you share in the library, your ideas and requests under ‘Missing something?’</td><td>To show them to others or answer them</td></tr>
+<tr><td>If you turn on notifications: a technical code for your device</td><td>To send you a reminder</td></tr>
+</table>
+<p><b>Only on your device</b> (not with us): recordings you make of yourself while practising, your display and language choice. If you use the app without an account, everything stays only in your browser until you sign in.</p>
+<p>The legal basis is our agreement with you (you use the app) and, for lesson bookkeeping, your teacher's legitimate
+interest in keeping track of their lessons.</p>
+
+<h2>Who else sees it</h2>
+<ul>
+<li><b>Your teacher</b> sees your homework, ticks, practice days and questions. Other students see nothing of yours.</li>
+<li><b>Google Firebase</b> (sign-in and storage) and <b>GitHub Pages</b> (the website) store and process data for us.
+They may use servers outside the EU; this is covered by the EU-US Data Privacy Framework and the European Commission's standard contractual clauses.</li>
+<li><b>Anthropic</b> (Claude) reads the text of a request under ‘Missing something?’ to answer it. So don't put personal details in it.</li>
+<li>When you look up a song, your search goes to that site (e.g. Ultimate Guitar, YouTube, Deezer or lrclib). Videos are shown via youtube-nocookie.com.</li>
+</ul>
+
+<h2>Children</h2>
+<p>In Belgium you can give consent yourself for an app like this from age 13. If you're younger, you use Practime only
+with a parent's permission, usually through your music teacher.</p>
+
+<h2>How long</h2>
+<p>As long as your account exists. If you delete your account, everything is gone right away. Google's backups are overwritten within a few weeks.</p>
+
+<h2>Your rights</h2>
+<ul>
+<li><b>Download</b>: Account (the circle top right) → ‘Download your data’ gives you a file with everything.</li>
+<li><b>Delete</b>: Account → ‘Delete account’ erases your account and all your data, right away and for good.</li>
+<li><b>Access, correction, objection</b> or anything you can't do yourself: e-mail <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>. We answer within a month.</li>
+<li>Not happy? You can complain to the Belgian <a href="https://www.dataprotectionauthority.be" rel="noopener">Data Protection Authority</a>.</li>
+</ul>
+</section>
+
+<!-- ================= Français ================= -->
+<section data-l="fr" lang="fr">
+<h1>Confidentialité</h1>
+<p class="hint">Dernière mise à jour : 7 décembre 2026</p>
+<p>Practime est une application d'entraînement pour les musiciens et leurs professeurs. Nous ne gardons que ce dont
+l'application a besoin pour fonctionner, nous ne revendons rien et nous n'affichons pas de publicité.</p>
+
+<h2>Qui est responsable ?</h2>
+<p>Practime est réalisé par Ben (Drumhof), Gand, Belgique. Questions sur vos données :
+<a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>.</p>
+
+<h2>Ce que nous gardons</h2>
+<table>
+<tr><th>Quoi</th><th>Pourquoi</th></tr>
+<tr><td>Votre nom, adresse e-mail et photo de profil Google (ou seulement votre adresse e-mail si vous vous connectez avec un lien par e-mail)</td><td>Pour vous connecter et garder vos données avec vous</td></tr>
+<tr><td>Vos morceaux, exercices, fichiers (PDF, photos), objectifs, routines, coches et jours d'entraînement</td><td>C'est l'application elle-même</td></tr>
+<tr><td>Si vous suivez des cours : votre prénom (indiqué par votre professeur), vos devoirs, vos coches, vos questions et enregistrements audio pour votre professeur</td><td>Pour que votre professeur puisse donner et suivre vos devoirs</td></tr>
+<tr><td>Si vous suivez des cours : les semaines où vous avez ouvert l'application et vous êtes entraîné (seulement des semaines, ni noms ni contenu)</td><td>Pour voir si l'application aide les élèves à continuer à s'entraîner</td></tr>
+<tr><td>Si vous enseignez : vos élèves, leurs devoirs, votre comptabilité de cours (tarif, cours, paiements) et, si vous l'activez, vos cours depuis Google Agenda</td><td>Pour enseigner et assurer le suivi</td></tr>
+<tr><td>Ce que vous partagez dans la bibliothèque, vos idées et demandes sous « Il vous manque quelque chose ? »</td><td>Pour les montrer aux autres ou y répondre</td></tr>
+<tr><td>Si vous activez les notifications : un code technique de votre appareil</td><td>Pour vous envoyer un rappel</td></tr>
+</table>
+<p><b>Uniquement sur votre appareil</b> (pas chez nous) : les enregistrements que vous faites de vous-même en vous entraînant, vos choix d'affichage et de langue. Si vous utilisez l'application sans compte, tout reste uniquement dans votre navigateur jusqu'à ce que vous vous connectiez.</p>
+<p>La base juridique est notre accord avec vous (vous utilisez l'application) et, pour la comptabilité des cours,
+l'intérêt légitime de votre professeur à suivre ses cours.</p>
+
+<h2>Qui d'autre les voit</h2>
+<ul>
+<li><b>Votre professeur</b> voit vos devoirs, vos coches, vos jours d'entraînement et vos questions. Les autres élèves ne voient rien de vous.</li>
+<li><b>Google Firebase</b> (connexion et stockage) et <b>GitHub Pages</b> (le site) conservent et traitent des données pour nous.
+Ils peuvent utiliser des serveurs hors de l'UE ; cela est couvert par le cadre de protection des données UE-États-Unis et les clauses contractuelles types de la Commission européenne.</li>
+<li><b>Anthropic</b> (Claude) lit le texte d'une demande sous « Il vous manque quelque chose ? » pour y répondre. N'y mettez donc pas de données personnelles.</li>
+<li>Quand vous cherchez un morceau, votre recherche va vers ce site (p. ex. Ultimate Guitar, YouTube, Deezer ou lrclib). Les vidéos passent par youtube-nocookie.com.</li>
+</ul>
+
+<h2>Enfants</h2>
+<p>En Belgique, vous pouvez donner vous-même votre consentement pour une application comme celle-ci à partir de 13 ans.
+Si vous êtes plus jeune, vous utilisez Practime uniquement avec l'accord d'un parent, généralement via votre professeur de musique.</p>
+
+<h2>Combien de temps</h2>
+<p>Tant que votre compte existe. Si vous supprimez votre compte, tout disparaît immédiatement. Les sauvegardes de Google sont écrasées en quelques semaines.</p>
+
+<h2>Vos droits</h2>
+<ul>
+<li><b>Télécharger</b> : Compte (le cercle en haut à droite) → « Télécharger vos données » vous donne un fichier avec tout.</li>
+<li><b>Supprimer</b> : Compte → « Supprimer le compte » efface votre compte et toutes vos données, immédiatement et définitivement.</li>
+<li><b>Accès, rectification, opposition</b> ou tout ce que vous ne pouvez pas faire vous-même : écrivez à <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a>. Nous répondons dans un délai d'un mois.</li>
+<li>Pas satisfait ? Vous pouvez porter plainte auprès de l'<a href="https://www.autoriteprotectiondonnees.be" rel="noopener">Autorité de protection des données</a>.</li>
+</ul>
+</section>
+</main>
+<script>
+(function () {
+  var pick = function (l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-set]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-set") === l); });
+  };
+  var want = (location.hash || "").slice(1);
+  if (!/^(nl|en|fr)$/.test(want)) {
+    try { want = localStorage.getItem("pa-lang-privacy") || ""; } catch (e) {}
+  }
+  if (!/^(nl|en|fr)$/.test(want)) want = (navigator.language || "").slice(0, 2);
+  pick(/^(nl|en|fr)$/.test(want) ? want : "en");
+  document.querySelectorAll("[data-set]").forEach(function (b) {
+    b.addEventListener("click", function () { var l = b.getAttribute("data-set"); pick(l); try { localStorage.setItem("pa-lang-privacy", l); } catch (e) {} });
+  });
+})();
+</script>
+</body>
+</html>

@@ -5,5 +5,7 @@
 const APP_NAME = "Practime";   // practime.app
 const APP_ICON = "🎵";
 const APP_TITLE = APP_NAME;   // browser tab on the list
+// where people write to: problems ("Meld een probleem"), privacy questions (app/privacy/index.html says it too)
+const CONTACT = "drumhof.gent@gmail.com";
 
-export { APP_ICON, APP_NAME, APP_TITLE };
+export { APP_ICON, APP_NAME, APP_TITLE, CONTACT };

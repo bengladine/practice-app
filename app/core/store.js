@@ -315,7 +315,8 @@ async function shareScreen() {
     el("details", { style: "margin-top:12px" }, el("summary", { class: "hint", style: "cursor:pointer" }, "Of iemand toevoegen met e-mailadres"),
       el("div", { class: "row", style: "flex-wrap:nowrap" }, input, el("button", { class: "small primary", onclick: add }, "+"))),
     el("p", { class: "label" }, "Leraren"), teachersBox(),
-    el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+    el("div", { class: "row" }, el("a", { class: "btn", href: "#/pilot", onclick: () => ov.remove() }, "📊 Pilotcijfers"),
+      el("button", { onclick: () => ov.remove() }, "Sluiten")));
   drawLink(); drawPeople();
 }
 // shown to the teacher while the new rules aren't published yet

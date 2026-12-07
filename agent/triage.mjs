@@ -5,7 +5,7 @@
 //   GITHUB_TOKEN, GITHUB_REPOSITORY   to open an issue when something must be built
 // `run()` takes its connections as arguments, so test/ runs it with fakes (no network, no database).
 import Anthropic from "@anthropic-ai/sdk";
-import { MODEL, OUTPUT_SCHEMA, STATUS_REPLY, SYSTEM, decide, userMessage } from "./lib.mjs";
+import { LANGS, MODEL, OUTPUT_SCHEMA, STATUS_REPLY, SYSTEM, decide, userMessage } from "./lib.mjs";
 
 // perMonth caps the cost: at most 10 calls to Claude per calendar month (UTC), for all users together, retries
 // included. At $0.03 to $0.10 a call that's at most about $1. Requests over it wait (status stays "new") until
@@ -122,7 +122,7 @@ export async function run({ db, answer, openIssue, now = Date.now(), log = conso
   let used = await db.usage(month);
   log("new requests:", todo.length, "· calls this month:", used + "/" + LIMITS.perMonth);
   for (const r of todo) {
-    const req = r.data, lang = req.lang === "en" ? "en" : "nl";
+    const req = r.data, lang = LANGS.includes(req.lang) ? req.lang : "nl";
     try {
       if (!(await db.isOwner(r.uid)) && await db.recentCount(r.uid, now - 30 * 864e5) >= LIMITS.perUserPer30Days) {
         await db.update(r.uid, r.id, { status: "limit", reply: STATUS_REPLY.limit[lang], updated: now });

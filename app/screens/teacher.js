@@ -1,5 +1,6 @@
-import { addDays, app, el, put, today, todayKey, toast, ymd } from "../core/dom.js";
-import { putHwFile } from "../core/homework.js";
+import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
+import { hwWord, putHwFile } from "../core/homework.js";
+import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
@@ -38,7 +39,7 @@ function drumsheetScreen(sid) {
 let calWeek = 0;   // 0 = this week
 const pad2 = n => String(n).padStart(2, "0");
 const hm = d => pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-const dayName = d => d.toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
+const dayName = d => d.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
 async function connectCalendar() {
   try { await cal.connect(); await cal.load(students || [], calWeek); route(); }
   catch (err) { toast("Agenda verbinden lukte niet: " + (err.code || err.message), 6000); }
@@ -142,7 +143,7 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"));
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"));
   lng.value = (e && e.lang) || "nl";
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));
@@ -431,7 +432,7 @@ function homeworkForm(e, hw) {
     let hid = hw ? hw.id : d;
     if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
     // the default title in the student's language (it is shown to them as written)
-    const data = { date: d, title: title.value.trim() || (e.lang === "en" ? "Homework " : "Huiswerk ") + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
+    const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
     try {
       await saveHomework(e.id, hid, data);
       if (money) {
@@ -502,13 +503,34 @@ function studentCard(e) {
       fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
     el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
     nextLessonLine(e),
-    e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
+    e.student === "left" ? el("p", { class: "hint", style: "margin:4px 0 0" }, "Account verwijderd door de leerling")
+      : e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
       writesDrums(e) ? el("a", { class: "btn", href: "#/leraar/drumsheet/" + encodeURIComponent(e.id) }, "Drumsheet") : null,
       el("button", { onclick: () => copyLink(e) }, "Link"),
       el("a", { class: "btn", href: open }, "Openen")));
 }
+// ---- getting started, for a new teacher: four steps that tick themselves, until all are done or it's hidden ----
+function startCard() {
+  if (prefs.teachStartHidden || !students) return null;
+  const linked = students.filter(e => e.student && e.student !== "left");
+  const steps = [
+    [students.length > 0, "Voeg je eerste leerling toe met + Leerling."],
+    [linked.length > 0, "Stuur de leerling de link (🔗). Na één keer inloggen staat jouw huiswerk bovenaan in hun app."],
+    [students.some(e => e.homework.length), "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto."],
+    [linked.some(e => ((e.progress.days || {}).days || []).length || e.messages.length), "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬."]
+  ];
+  if (steps.every(x => x[0])) return null;
+  const hide = () => { prefs.teachStartHidden = 1; savePrefs(); route(); };
+  return el("section", { class: "card start-card" },
+    el("div", { class: "row", style: "margin:0;align-items:center" },
+      el("b", { class: "grow" }, "Zo begin je"),
+      el("button", { class: "small ghost", style: "margin-left:auto", title: "Verbergen", "aria-label": "Verbergen", onclick: hide }, "✕")),
+    el("ol", { class: "start-steps" }, steps.map(([done, text]) => el("li", { class: done ? "done" : "" }, text))),
+    el("p", { class: "hint", style: "margin:8px 0 0" }, "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem."));
+}
+
 function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
@@ -516,8 +538,8 @@ function teacherScreen() {
     el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling"),
       el("a", { class: "btn", href: "#/leraar/drumsheet", title: "Groove schrijven en aan het huiswerk van een leerling toevoegen" }, "✏️ Drumsheet")));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
-  if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
-  put(app, calendarCard(), overviewCard());
+  if (!students.length && prefs.teachStartHidden) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
+  put(app, startCard(), calendarCard(), overviewCard());
   students.forEach(e => app.append(studentCard(e)));
 }
 function studentScreen(sid) {
@@ -527,8 +549,8 @@ function studentScreen(sid) {
   const days = (e.progress.days || {}).days || [];
   put(app, header(e.name, () => { location.hash = "#/leraar"; }),
     el("section", { class: "card" },
-      el("p", { style: "margin:0 0 6px" }, e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
-      e.student ? dayDots(days, 28) : null,
+      el("p", { style: "margin:0 0 6px" }, e.student === "left" ? "Account verwijderd door de leerling." : e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
+      e.student && e.student !== "left" ? dayDots(days, 28) : null,
       el("div", { class: "row" },
         el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),

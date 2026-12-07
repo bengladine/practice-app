@@ -254,3 +254,70 @@ describe("teacher links", () => {
     await assertFails(getDocs(collection(tea, "teacherInvites")));
   });
 });
+
+describe("deleting your account (app/core/erase.js)", () => {
+  const joined = async () => {
+    await env.withSecurityRulesDisabled(async c => {
+      const db = c.firestore();
+      await setDoc(doc(db, "students", "st1"), { teacher: "tea", student: "bob", name: "Bob" });
+      await setDoc(doc(db, "students", "st1", "progress", "p"), { x: 1 });
+      await setDoc(doc(db, "students", "st1", "messages", "m1"), { from: "student", text: "?" });
+      await setDoc(doc(db, "students", "st1", "messages", "m2"), { from: "teacher", text: "!" });
+    });
+  };
+  test("your own access and teacher status, nobody else's", async () => {
+    await assertFails(deleteDoc(doc(ann, "gitaarAccess", "bob@x.be")));
+    await assertSucceeds(deleteDoc(doc(ann, "gitaarAccess", "ann@x.be")));
+    await assertFails(deleteDoc(doc(ann, "teachers", "tea")));
+    await assertSucceeds(deleteDoc(doc(tea, "teachers", "tea")));
+  });
+  test("a student removes their progress and their own messages, then leaves for good", async () => {
+    await joined();
+    await assertSucceeds(deleteDoc(doc(bob, "students", "st1", "progress", "p")));
+    await assertSucceeds(deleteDoc(doc(bob, "students", "st1", "messages", "m1")));
+    await assertFails(deleteDoc(doc(bob, "students", "st1", "messages", "m2")));
+    await assertFails(updateDoc(doc(bob, "students", "st1"), { student: "cas" }));
+    await assertFails(updateDoc(doc(bob, "students", "st1"), { student: "left", name: "X" }));
+    await assertFails(deleteDoc(doc(bob, "students", "st1")));
+    await assertSucceeds(updateDoc(doc(bob, "students", "st1"), { student: "left", left: 1 }));
+    // the link can't be used again, and the teacher still has the entry
+    await assertFails(updateDoc(doc(cas, "students", "st1"), { student: "cas", joined: 1 }));
+    await assertFails(getDoc(doc(bob, "students", "st1")));
+    await assertSucceeds(getDoc(doc(tea, "students", "st1")));
+  });
+  test("someone else can't make a student leave", async () => {
+    await joined();
+    await assertFails(updateDoc(doc(cas, "students", "st1"), { student: "left", left: 1 }));
+    await assertFails(deleteDoc(doc(cas, "students", "st1", "progress", "p")));
+  });
+});
+
+describe("pilot weeks (core/homework.js, screens/pilot.js)", () => {
+  const W = (extra = {}) => Object.assign({ teacher: "tea", joined: 1, opened: ["2026-11-30"], practised: ["2026-11-30"] }, extra);
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "students", "st1"), { teacher: "tea", student: "bob", name: "Bob" }));
+  });
+  test("the student writes only weeks, for their real teacher", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ teacher: "other" })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ name: "Bob" })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ opened: Array(61).fill("2026-11-30") })));
+    await assertFails(setDoc(doc(cas, "pilotWeeks", "st1"), W()));
+    await assertFails(setDoc(doc(tea, "pilotWeeks", "st1"), W()));
+  });
+  test("only the owner lists them; the student reads their own", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertSucceeds(getDocs(collection(owner, "pilotWeeks")));
+    await assertFails(getDocs(collection(tea, "pilotWeeks")));
+    await assertFails(getDocs(collection(bob, "pilotWeeks")));
+    await assertSucceeds(getDoc(doc(bob, "pilotWeeks", "st1")));
+    await assertFails(getDoc(doc(cas, "pilotWeeks", "st1")));
+  });
+  test("student or teacher can delete it (deleting an account or a student)", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertFails(deleteDoc(doc(cas, "pilotWeeks", "st1")));
+    await assertSucceeds(deleteDoc(doc(tea, "pilotWeeks", "st1")));
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
+    await assertSucceeds(deleteDoc(doc(bob, "pilotWeeks", "st1")));
+  });
+});

@@ -19,6 +19,8 @@ service cloud.firestore {
     }
     match /gitaarAccess/{email} {
       allow get: if request.auth != null && request.auth.token.email.lower() == email;
+      // deleting your account (core/erase.js) removes your own access
+      allow delete: if request.auth != null && request.auth.token.email_verified == true && request.auth.token.email.lower() == email;
       // joining with an invite link: only for your own e-mail, and only with a link that still exists
       // or with a student link from a teacher (students/<sid>, not yet taken by another account)
       allow create: if request.auth != null && request.auth.token.email_verified == true
@@ -47,9 +49,23 @@ service cloud.firestore {
     function studies(sid) {
       return request.auth != null && get(/databases/$(database)/documents/students/$(sid)).data.student == request.auth.uid;
     }
+    // The owner's pilot numbers (core/homework.js, screens/pilot.js): per student link only the weeks (their Monday) in
+    // which the student opened the app and practised. The student writes their own; only the owner lists them all.
+    match /pilotWeeks/{sid} {
+      allow list: if isTeacher();
+      allow get: if isTeacher() || studies(sid);
+      allow create, update: if studies(sid)
+        && request.resource.data.keys().hasOnly(["teacher", "joined", "opened", "practised"])
+        && request.resource.data.teacher == get(/databases/$(database)/documents/students/$(sid)).data.teacher
+        && request.resource.data.joined is number
+        && request.resource.data.opened is list && request.resource.data.opened.size() <= 60
+        && request.resource.data.practised is list && request.resource.data.practised.size() <= 60;
+      allow delete: if studies(sid) || teaches(sid) || isTeacher();
+    }
     // who is a teacher besides the owner: teachers/<uid>, managed by the owner
     match /teachers/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && request.auth.uid == uid;     // deleting your account
       allow read, write: if isTeacher();
       // or with a teacher link from the owner (teacherInvites/<code>): for yourself, within 14 days, and the link is
       // used up in the same write (screens/teacher-invite.js)
@@ -82,7 +98,12 @@ service cloud.firestore {
           && request.resource.data.name is string && request.resource.data.name.size() <= 80)
         || (request.auth != null && request.auth.token.email_verified == true && resource.data.student == null
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["student", "joined"])
-          && request.resource.data.student == request.auth.uid);
+          && request.resource.data.student == request.auth.uid)
+        // the student deletes their account (core/erase.js): they leave the entry for good ("left": the link can't be
+        // used again), the teacher keeps the entry and the homework
+        || (request.auth != null && resource.data.student == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["student", "left"])
+          && request.resource.data.student == "left");
       allow delete: if request.auth != null && resource.data.teacher == request.auth.uid;
       match /homework/{hid} {
         allow read: if teaches(sid) || studies(sid);
@@ -91,7 +112,7 @@ service cloud.firestore {
       match /progress/{pid} {
         allow read: if teaches(sid) || studies(sid);
         allow write: if studies(sid);
-        allow delete: if teaches(sid);
+        allow delete: if teaches(sid) || studies(sid);
       }
       // questions and recordings per exercise (screens/messages.js): each side writes as itself; "solved" is the only
       // change afterwards; you may delete your own (the teacher anything, e.g. when removing the student)

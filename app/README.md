@@ -1,8 +1,9 @@
-# Gitaar oefenen (drumhof.com/gitaar)
+# Practime (practime.app)
 
-Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareable with people he adds (👥 Delen).
+The practice app: any instrument, with teachers and students. Started as Ben's guitar app on drumhof.com/gitaar;
+invite-only for now (👥 Delen, invite links, teacher links), and anyone can try it without an account.
 
-- Sign in with Google (same account as the teacher page; sign-in is shared on drumhof.com).
+- Sign in with Google or an e-mail link (Firebase project practice-app-503d7).
 - **+ Toevoegen**: a song (🎵) or an exercise (📝, "Leraar / bron" instead of artist): tuning, capo, bpm,
   Ultimate Guitar link, YouTube link, the tab pasted in, and/or PDFs and photos (a teacher's sheet; photos are shrunk to 1800 px JPEG).
   Only a PDF/photo and no tab text = one part "Heel de oefening".
@@ -123,6 +124,15 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   Chrome/Android (browser prompt) and iPhone (steps for Safari → Zet op beginscherm). `sw.js` = network first, cached copy
   offline; Firestore uses persistentLocalCache so songs and PDFs opened before also work without internet.
 - `?demo`: try it without signing in; everything stays in that browser.
+- **Pilot numbers** (`#/pilot`, owner only, ⚙︎ → Delen → 📊 Pilotcijfers; `screens/pilot.js`, `core/pilot-stats.js`):
+  per teacher, how many linked students practised or opened the app this week, and for week 1–6 after joining how
+  many of those who got that far practised that week. Week 3 is the number to watch. The student's app writes
+  `pilotWeeks/<sid>` {teacher, joined, opened, practised} (Mondays only, no names or content); deleted with the entry.
+- **Without an account** (`core/local.js`): "Probeer zonder account" on the start screen (and on the no-access screen)
+  sets `pa-local` and runs the real app on the demo store, everything in this browser. A note on the list and the
+  account sheet ask to sign in (Safari erases a site's storage after about 7 days unused). After signing in with
+  access, the app offers to move songs, files, practice days, routines, goals and instruments into the account,
+  then clears the browser copy. An iPhone home-screen app has its own storage, so the install steps say to sign in first.
 
 ## Name
 Placeholder name "🎵 Perfecting Practice" (short name under the home-screen icon: "Practice"). It is set in one place, `core/brand.js`, plus
@@ -277,15 +287,18 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
   browser code, so the agent can check answers against it. The start screen only shows requests that want a look
   (an answer to add, or news from the last 7 days), small at the bottom; all of them are folded on the ideas board.
-- **Language** (`core/i18n.js`, `core/i18n-en.js`): the app is written in Dutch; English is a layer on top that
-  translates what's on screen with one dictionary (Dutch → English). Numbers don't need their own entries ("Lukt op
-  80" = "Lukt op {#}"); `EN_RULES` handle texts with your own content in them ("Hierna: <step> · 5 min"); texts made
-  of parts (" · ", " – ", " → ") or sentences are translated piece by piece; a leading note name or emoji stays.
+- **Language** (`core/i18n.js`, `core/i18n-en.js`, `core/i18n-fr.js`): the app is written in Dutch; English and French
+  are a layer on top that translates what's on screen with a dictionary per language (Dutch → English, Dutch →
+  French). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` handle texts
+  with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
+  are translated piece by piece; a leading note name or emoji stays. French falls back to English for a text that
+  isn't in the French dictionary (never to Dutch). Note names stay letters (C D E…) in every language.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
   artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`); not set = the browser's (Dutch → nl,
-  anything else → en). confirm()/alert() and the browser-tab title are translated too.
-  **New text in the code?** Add its English to `core/i18n-en.js`. In a test, `window.__i18nMissing` lists what is
-  shown in English mode but not in the dictionary.
+  French → fr, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE). confirm()/alert() and the
+  browser-tab title are translated too. A teacher picks the student's language (nl/en/fr) for homework titles.
+  **New text in the code?** Add its English to `core/i18n-en.js` and its French to `core/i18n-fr.js`. In a test,
+  `window.__i18nMissing` lists what is shown but in no dictionary; `window.__i18nFallback` what French showed in English.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).
@@ -331,7 +344,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   and becomes a teacher in one go. On sign-in the app writes `teachers/<uid>` and deletes the invite in one batch; the
   rules allow that once, for your own account, within 14 days. The list shows the teachers (✕ = no longer a teacher;
   their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
-- `gitaarInvites/<code>` {created}: the invite link `drumhof.com/gitaar/?invite=<code>` (random 20 characters).
+- `gitaarInvites/<code>` {created}: the invite link `practime.app/?invite=<code>` (random 20 characters).
   Whoever opens it and signs in with Google gets `gitaarAccess/<their e-mail>` (rules check the code exists) and their
   own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already
   in stay in), list of people with ✕, or add someone by e-mail.

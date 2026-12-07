@@ -1,5 +1,5 @@
 import { app, el, todayKey, toast } from "../core/dom.js";
-import { dateLabel, saveHomework } from "../core/homework.js";
+import { dateLabel, hwWord, saveHomework } from "../core/homework.js";
 import { route } from "../router.js";
 
 // ================= teacher: write grooves in Drumsheet and add them to a student's homework =================
@@ -101,8 +101,8 @@ function writeScreen(students, sid, homeworkForm) {
     if (!s) { student.focus(); return toast("Kies eerst een leerling"); }
     if (!latest) return toast("Er is nog geen groove: schrijf er een in Drumsheet");
     const steps = [...new Set(tempos.value.split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
-    const base = title.value.trim() || (s.lang === "en" ? "Exercise" : "Oefening"), n = measureCount(latest.url);
-    const pick = bars.hidden ? "all" : bars.value, word = s.lang === "en" ? " – bar " : " – maat ";
+    const base = title.value.trim() || ({ en: "Exercise", fr: "Exercice" }[s.lang] || "Oefening"), n = measureCount(latest.url);
+    const pick = bars.hidden ? "all" : bars.value, word = { en: " – bar ", fr: " – mesure " }[s.lang] || " – maat ";
     const ks = pick === "range" ? Array.from({ length: +toBar.value - +fromBar.value + 1 }, (_, i) => +fromBar.value + i) : [];
     const parts = pick === "all" ? [{ url: latest.url, t: base }]
       : pick === "range" ? [{ url: pickMeasures(latest.url, ks), t: title.value.trim() ? base : base + word + barList(ks) }]
@@ -118,7 +118,7 @@ function writeScreen(students, sid, homeworkForm) {
       } else {
         let hid = todayKey;
         for (let k = 2; s.homework.some(x => x.id === hid); k++) hid = todayKey + "-" + k;
-        const doc = { date: todayKey, title: (s.lang === "en" ? "Homework " : "Huiswerk ") + dateLabel(todayKey, s.lang), notes: [], exercises: exs };
+        const doc = { date: todayKey, title: hwWord(s.lang) + dateLabel(todayKey, s.lang), notes: [], exercises: exs };
         await saveHomework(s.id, hid, doc);
         s.homework.unshift(Object.assign({ id: hid }, doc));
       }

@@ -1,4 +1,8 @@
-import { DEMO, el, toast } from "../core/dom.js";
+import { CONTACT } from "../core/brand.js";
+import { DEMO, LOCAL, el, toast } from "../core/dom.js";
+import { clearLocal, leaveLocal } from "../core/local.js";
+import { deleteAccount, exportData, freshSignIn, isOwnerAccount } from "../core/erase.js";
+import { lang, tr } from "../core/i18n.js";
 import { store, user } from "../core/store.js";
 import { overlay } from "./forms.js";
 
@@ -60,6 +64,7 @@ async function completeEmailLink() {
 }
 
 function accountButton() {
+  if (LOCAL) return el("button", { class: "small acct demo", title: "Zonder account", onclick: accountSheet }, "Account");
   if (DEMO) return el("button", { class: "small acct demo", title: "Demo", onclick: accountSheet }, "Demo");
   if (!user) return null;
   const letter = (user.displayName || user.email || "?").trim()[0].toUpperCase();
@@ -68,6 +73,21 @@ function accountButton() {
 }
 
 function accountSheet() {
+  if (LOCAL) {
+    const ov = overlay("Zonder account",
+      el("p", { style: "margin-top:0" }, "Alles wat je maakt, staat alleen in deze browser. Als je inlogt, neem je het mee naar je account en vind je het op elk toestel terug."),
+      el("p", { class: "hint" }, "Safari wist de gegevens van een site die je een week niet opende. Inloggen voorkomt dat."),
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: leaveLocal }, "Inloggen"),
+        el("a", { class: "btn", href: "privacy/#" + lang(), target: "_blank", rel: "noopener" }, "Privacy"),
+        el("button", { onclick: () => ov.remove() }, "Sluiten")),
+      el("div", { class: "row", style: "margin-top:18px" },
+        el("button", { class: "ghost", style: "color:#b3261e", onclick: async () => {
+          if (!confirm("Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.")) return;
+          await clearLocal(); location.replace(location.pathname);
+        } }, "🗑 Alles wissen")));
+    return;
+  }
   if (DEMO) {
     const ov = overlay("Account",
       el("p", { style: "margin-top:0" }, "Je gebruikt de demo: alles blijft in deze browser, zonder account."),
@@ -83,8 +103,71 @@ function accountSheet() {
     el("p", { class: "hint" }, "Je liedjes, oefeningen en vinkjes horen bij dit Google-account."),
     el("div", { class: "row" },
       el("button", { onclick: async () => { ov.remove(); await signOut(); await signIn(); } }, "🔄 Ander account"),
-      el("button", { onclick: async () => { ov.remove(); await signOut(); } }, "Uitloggen"),
-      el("button", { onclick: () => ov.remove() }, "Sluiten")));
+      el("button", { onclick: async () => { ov.remove(); await signOut(); } }, "Uitloggen")),
+    el("p", { class: "label", style: "margin:18px 0 6px" }, "Je gegevens"),
+    el("div", { class: "row" },
+      el("a", { class: "btn", href: "privacy/#" + lang(), target: "_blank", rel: "noopener" }, "Privacy"),
+      el("button", { onclick: async ev => {
+        const b = ev.currentTarget; b.disabled = true;
+        try { await exportData(); } catch (e) { toast("Downloaden lukte niet (" + (e.code || e.message) + ")."); }
+        b.disabled = false;
+      } }, "⬇ Download je gegevens"),
+      el("button", { onclick: problemReport }, "Meld een probleem")),
+    el("div", { class: "row", style: "margin-top:18px" },
+      el("button", { class: "ghost", style: "color:#b3261e", onclick: () => { ov.remove(); deleteSheet(); } }, "🗑 Account verwijderen"),
+      el("button", { style: "margin-left:auto", onclick: () => ov.remove() }, "Sluiten")));
+}
+
+// ---- problems: an e-mail with what we know about the device already filled in ----
+function problemReport() {
+  const info = ["", "", "—", "App: " + location.href.split("?")[0], "Browser: " + navigator.userAgent,
+    "Scherm: " + innerWidth + "×" + innerHeight, "Taal: " + (document.documentElement.lang || navigator.language),
+    user ? "Account: " + user.email : "Demo"].join("\n");
+  location.href = "mailto:" + CONTACT + "?subject=" + encodeURIComponent(tr("Probleem met Practime")) +
+    "&body=" + encodeURIComponent(tr("Wat ging er mis, en wat deed je net daarvoor?") + info);
+}
+
+// ---- delete your account (core/erase.js): type DELETE-style confirmation, then step by step ----
+function deleteSheet() {
+  if (isOwnerAccount()) {
+    const ov = overlay("Account verwijderen", el("p", { style: "margin-top:0" }, "Dit is het account van de eigenaar van de app. Dat kan je hier niet verwijderen."),
+      el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+    return;
+  }
+  const word = tr("VERWIJDER");
+  const input = el("input", { autocomplete: "off", autocapitalize: "characters", "data-notr": "", placeholder: word });
+  const status = el("p", { class: "hint" });
+  const go = el("button", { class: "primary danger", disabled: true }, "Alles verwijderen");
+  input.addEventListener("input", () => { go.disabled = input.value.trim().toUpperCase() !== word; });
+  go.addEventListener("click", async () => {
+    go.disabled = true; input.disabled = true;
+    if (!(await freshSignIn())) {
+      status.textContent = tr("Log voor de zekerheid eerst opnieuw in (Uitloggen, dan weer inloggen) en probeer het dan nog eens.");
+      go.disabled = false; input.disabled = false; return;
+    }
+    try {
+      await deleteAccount(s => { status.textContent = tr("Bezig met verwijderen:") + " " + tr(s) + "…"; });
+      ov.querySelector(".sheet").replaceChildren(el("h2", null, "Je account is verwijderd"),
+        el("p", null, "Al je gegevens zijn weg. Bedankt om Practime te gebruiken."),
+        el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.replace(location.pathname) }, "Oké")));
+    } catch (e) {
+      console.warn("verwijderen:", e);
+      status.textContent = tr("Niet alles kon verwijderd worden") + " (" + (e.code || e.message) + "). " +
+        tr("Probeer het opnieuw; wat al weg is, blijft weg. Lukt het niet, mail dan naar") + " " + CONTACT + ".";
+      go.disabled = false; input.disabled = false;
+    }
+  });
+  const ov = overlay("Account verwijderen",
+    el("p", { style: "margin-top:0" }, "Dit verwijdert je account en alles wat erbij hoort, voor altijd:"),
+    el("ul", { class: "hint", style: "margin:0 0 10px;padding-left:20px" },
+      el("li", null, "je liedjes, oefeningen, bestanden, doelen, routines en je reeks"),
+      el("li", null, "wat je deelde in de bibliotheek en je vragen aan je leraar"),
+      el("li", null, "als je lesgeeft: je leerlingen, hun huiswerk, berichten en je boekhouding"),
+      el("li", null, "je opnames en instellingen op dit toestel")),
+    el("p", { class: "hint" }, "Wil je eerst een kopie? Gebruik ‘Download je gegevens’ bij Account."),
+    el("label", { class: "field" }, tr("Typ") + " " + word + " " + tr("om te bevestigen"), input), status,
+    el("div", { class: "row" }, go, el("button", { onclick: () => ov.remove() }, "Annuleren")));
+  setTimeout(() => input.focus(), 0);
 }
 
 export { accountButton, accountSheet, completeEmailLink, emailSignIn, signIn, signOut };

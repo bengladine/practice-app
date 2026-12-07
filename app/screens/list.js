@@ -1,8 +1,9 @@
 import { APP_NAME } from "../core/brand.js";
+import { localNote } from "../core/local.js";
 import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../core/fx.js";
 import { icon } from "../core/icons.js";
-import { lang } from "../core/i18n.js";
-import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
+import { lang, locale } from "../core/i18n.js";
+import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
 import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
@@ -104,8 +105,8 @@ function streakCard() {
     el("div", { class: "weeknav" },
       el("button", { class: "small ghost", "aria-label": "Vorige week", onclick: () => { weekOffset--; route(); } }, icon("left", 18)),
       el("span", { class: "hint", style: "margin:0" }, weekOffset === 0 ? "Deze week" : weekOffset === -1 ? "Vorige week" :
-        el("span", { "data-notr": "" }, monday.toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }) + " – " +
-          addDays(monday, 6).toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }))),
+        el("span", { "data-notr": "" }, monday.toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " – " +
+          addDays(monday, 6).toLocaleDateString(locale(), { day: "numeric", month: "short" }))),
       el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, icon("right", 18))),
     week,
     // after two rest days: today keeps the streak alive
@@ -244,7 +245,8 @@ function listScreen() {
     accountButton(),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
     el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, icon("plus", 20), el("span", { class: "add-txt" }, " Toevoegen"))));
-  if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
+  if (LOCAL) app.append(localNote());
+  else if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
   put(app, instrumentsCard(), streakCard());
 
