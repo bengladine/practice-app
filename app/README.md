@@ -137,7 +137,7 @@ invite-only for now (👥 Delen, invite links, teacher links), and anyone can tr
 ## Name
 Placeholder name "🎵 Perfecting Practice" (short name under the home-screen icon: "Practice"). It is set in one place, `core/brand.js`, plus
 `index.html` and `manifest.webmanifest`. Storage keys, Firestore folders (`gitaar/<uid>`) and invite links keep
-"gitaar", so nothing existing breaks. Icon: a metronome (`img/icon.svg`, the PNGs are made from it; the maskable one at 80% so it stays inside the safe circle).
+"gitaar", so nothing existing breaks. Icon: a metronome in front of a guitar, piano, cello and drumstick (`img/icon-source.png`, 960 px, the PNGs are made from it; the maskable one with more margin so it stays inside the safe circle; `favicon-32.png` is the metronome alone). Link preview: `img/og-image.jpg` (1200 × 630, the og: tags in `index.html`).
 
 ## Files
 - `index.html`: the page shell and the safety-net script (shows "Laden lukt niet" + repair if nothing loads in 12 s).
