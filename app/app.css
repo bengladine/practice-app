@@ -661,3 +661,15 @@ body.no-scroll { overflow: hidden; }
 .check-row .go { width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid var(--line); display: grid; place-items: center; flex: none; }
 .check-row .go .ic svg { width: 15px; height: 15px; margin-left: 2px; }
 .check-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 0 58px; }
+
+/* recordings on the practice screen (screens/record.js) */
+.rec-btn { display: inline-flex; align-items: center; gap: 6px; }
+.rec-btn.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+.rec-btn.on .ic { animation: recpulse 1s infinite; }
+@keyframes recpulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rec-btn.on .ic { animation: none; } }
+.rec-clock { font-variant-numeric: tabular-nums; color: var(--muted); }
+.take { border-top: 1px solid var(--line); padding: 8px 0 4px; }
+.take:first-child { border-top: 0; }
+.take-head { display: flex; justify-content: space-between; align-items: center; }
+.take audio { width: 100%; height: 36px; margin-top: 4px; }

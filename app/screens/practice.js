@@ -1,4 +1,5 @@
 import { app, el, prefs, put, savePrefs, toast } from "../core/dom.js";
+import { recordCard } from "./record.js";
 import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
@@ -119,9 +120,11 @@ function practiceScreen(song, sec, opts = {}) {
     idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
 
   const ladder = opts.hw && song.noTempos ? null : steps;   // homework without tempos: only ✓ Kan ik
+  // record yourself and listen back (not for the games that time you in seconds)
+  const recCard = drill && drill.unit === "s" ? null : recordCard(song, sec);
   // a module exercise can carry a sheet too (homework from the teacher, e.g. a groove with its PDF)
-  if (drill) put(app, head, intro, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], nav);
-  else put(app, head, intro, tabCard, filesBlock(song, st.pages), ladder, videoCard,
+  if (drill) put(app, head, intro, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, recCard, drill.after || [], nav);
+  else put(app, head, intro, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);
   keepAwake(true);
 }
