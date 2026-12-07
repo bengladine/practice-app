@@ -97,6 +97,28 @@ function practiceScreen(song, sec, opts = {}) {
     } }, (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""));
     steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt), box.checked || (drill && drill.unit === "s") ? null : cleanCounter(t, box)));
   });
+  // "Lukt al op …": a tempo between the steps (90 · 100 · 110 → 95). Saved as the best tempo (sections.<part>.reached,
+  // and a log for later), counts as practising today, and ticks the steps at or below it.
+  if (!(drill && drill.unit === "s")) steps.append(reachedRow());
+  function reachedRow() {
+    const st0 = secState(song, sec.key), best = st0.reached || null;
+    const input = el("input", { type: "number", inputmode: "numeric", min: 20, max: 400, class: "reach-in", placeholder: String(tempos[0] + 5), value: best ? best.bpm : "" });
+    const shown = el("span", { class: "hint", style: "margin:0" }, best ? "Beste: " + best.bpm + " bpm" : "");
+    const save = () => {
+      const bpm = Math.round(+input.value);
+      if (!(bpm >= 20 && bpm <= 400)) return toast("Vul een tempo in, bv. " + (tempos[0] + 5));
+      const st = secState(song, sec.key), ticksNow = st.ticks || [];
+      const add = tempos.filter(x => x <= bpm && !ticksNow.includes(x));
+      const log = (st.tempoLog || []).concat([{ at: Date.now(), bpm }]).slice(-60);
+      setSec(song, sec.key, { reached: { bpm, at: Date.now() }, tempoLog: log, ticks: ticksNow.concat(add) }, !add.length);
+      shown.textContent = "Beste: " + bpm + " bpm";
+      pop(shown, .7);
+      toast("✓ Lukt op " + bpm + " bpm" + (add.length ? " · " + add.join(", ") + " afgevinkt" : ""));
+    };
+    input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+    return el("div", { class: "step reach" }, el("span", { class: "reach-lbl" }, "Lukt al op"), input, el("span", null, "bpm"),
+      el("button", { class: "small", onclick: save }, icon("check", 16), "Bewaar"), shown);
+  }
   // "3 keer foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
   // (practising correctly predicts next-day playing better than time or repetitions: docs/practice-research.md)
   function cleanCounter(t, box) {

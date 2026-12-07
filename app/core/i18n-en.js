@@ -667,6 +667,7 @@ const EN = {
   "Een mijlpaal. Knap volgehouden.": "A milestone. Well kept up.", "Welkom terug!": "Welcome back!", "Je rustdag telt niet tegen je reeks.": "Your rest day doesn't count against your streak.",
   "Goed geoefend!": "Well practised!", "Lekker bezig.": "Nice going.", "Weer een dag erbij.": "Another day added.", "Zo bouw je het op.": "That's how you build it.", "Tot morgen? Een rustdag mag ook.": "See you tomorrow? A rest day is fine too.",
   "{#} dagen geoefend!": "{#} days practised!",
+  "Lukt al op": "Already works at", "Bewaar": "Save", "Beste: {#} bpm": "Best: {#} bpm", "Vul een tempo in, bv. {#}": "Enter a tempo, e.g. {#}",
   "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "⤢ Groter": "⤢ Bigger", "✕ Sluiten": "✕ Close", "🏠 Huiswerk": "🏠 Homework", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",
@@ -868,6 +869,7 @@ const EN_RULES = [
     m => "Green = in tune (±" + m[1] + " cents). Hold the note in the green for 1 second. Keep your phone a little away from the cello, not on the bridge. Too high or too low? Move your finger a tiny bit; check against the open strings."],
   [/^↓ = omlaag, ↑ = omhoog, × = chuck \(demp de snaren met je handpalm\), · = je hand gaat mee maar raakt de snaren niet\. Hou je hand altijd in beweging: omlaag op de tel, omhoog op de ‘&’\. Eén akkoord per maat\.( Shuffle: de ‘&’ komt wat later, zoals in een blues\.)?$/,
     m => "↓ = down, ↑ = up, × = chuck (mute the strings with your palm), · = your hand moves but misses the strings. Keep your hand moving: down on the beat, up on the ‘&’. One chord per bar." + (m[1] ? " Shuffle: the ‘&’ comes a bit later, as in a blues." : "")],
+  [/^✓ Lukt op (\d+) bpm( · (.+) afgevinkt)?$/, m => "✓ Works at " + m[1] + " bpm" + (m[2] ? " · " + m[3] + " ticked" : "")],
   [/^Te (laag|hoog): draai (hoger|lager) · ([+-]?\d+) cent$/, m => (m[1] === "laag" ? "Too low: tune up" : "Too high: tune down") + " · " + m[3] + " cents"],
   [/^Je speelt (.+): een andere snaar\?$/, m => "You're playing " + m[1] + ": another string?"],
   [/^op de ([A-Ga-g][#b]?)-snaar\.?$/, m => "on the " + m[1] + " string"],
