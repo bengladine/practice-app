@@ -724,6 +724,9 @@ const FR = {
   "Je liedjes en oefeningen": "Tes morceaux et exercices", "Je toegang": "Ton accès", "Op dit toestel": "Sur cet appareil", "Je account": "Ton compte",
   "Je account is verwijderd": "Ton compte a été supprimé", "Al je gegevens zijn weg. Bedankt om Practime te gebruiken.": "Toutes tes données ont disparu. Merci d'avoir utilisé Practime.",
   "Niet alles kon verwijderd worden": "Tout n'a pas pu être supprimé", "Probeer het opnieuw; wat al weg is, blijft weg. Lukt het niet, mail dan naar": "Réessaie ; ce qui est déjà supprimé le reste. Si ça ne marche toujours pas, écris à",
+  "👀 Bekijk": "👀 Voir", "Het huiswerk zien zoals je leerling het ziet": "Voir les devoirs comme ton élève les voit",
+  "Leraar-weergave: je ziet wat je leerling aanvinkt. Aanvinken kan hier niet, antwoorden op vragen wel.": "Vue prof : tu vois ce que ton élève coche. Tu ne peux pas cocher ici, mais tu peux répondre aux questions.",
+  "Nog niet ingelogd: zo ziet het eruit zodra je leerling de link opent.": "Pas encore connecté·e : voici à quoi ça ressemblera quand ton élève ouvrira le lien.", "Nieuwe vraag": "Nouvelle question",
   "Account verwijderd door de leerling": "L'élève a supprimé son compte", "Account verwijderd door de leerling.": "L'élève a supprimé son compte.",
   // ---- tuner names ----
   "Standaard (E A D G B E)": "Standard (E A D G B E)", "Dubbel drop D (D A D G B D)": "Double drop D (D A D G B D)", "Open D mineur (D A D F A D)": "Open D mineur (D A D F A D)",
