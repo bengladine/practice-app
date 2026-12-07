@@ -811,3 +811,9 @@ body.no-scroll { overflow: hidden; }
 /* deleting your account (screens/account.js) */
 button.primary.danger { background: #b3261e; border-color: #b3261e; color: #fff; }
 button.primary.danger:disabled { opacity: .45; cursor: not-allowed; }
+
+/* "Lukt al op …" under the tempo steps (screens/practice.js reachedRow) */
+.step.reach { flex-wrap: wrap; gap: 8px; }
+.step.reach .reach-lbl { font-weight: 600; }
+.step.reach .reach-in { width: 78px; min-width: 0; padding: 8px 10px; }
+.step.reach button { min-width: 0; }
