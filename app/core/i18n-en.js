@@ -789,7 +789,31 @@ const EN = {
   // ---- song library: search + genres ----
   "Zoek een titel of artiest": "Search a title or artist", "Zoeken": "Search", "Genre": "Genre", "Alle genres": "All genres", "Pop": "Pop", "Rock": "Rock", "Classic rock": "Classic rock",
   "Folk & singer-songwriter": "Folk & singer-songwriter", "Soul & blues": "Soul & blues", "Country": "Country", "Reggae": "Reggae",
-  "Niet in deze lijst.": "Not in this list.", "Nog geen nummers in dit genre.": "No songs in this genre yet."
+  "Niet in deze lijst.": "Not in this list.", "Nog geen nummers in dit genre.": "No songs in this genre yet.",
+  // ---- your data: privacy, download, delete your account (screens/account.js, core/erase.js) ----
+  "Je gegevens": "Your data", "Privacy": "Privacy", "⬇ Download je gegevens": "⬇ Download your data",
+  "Meld een probleem": "Report a problem", "Probleem met Practime": "Problem with Practime",
+  "Wat ging er mis, en wat deed je net daarvoor?": "What went wrong, and what were you doing just before?",
+  "🗑 Account verwijderen": "🗑 Delete account", "Account verwijderen": "Delete account",
+  "Dit is het account van de eigenaar van de app. Dat kan je hier niet verwijderen.": "This is the app owner's account. It can't be deleted here.",
+  "VERWIJDER": "DELETE", "Alles verwijderen": "Delete everything", "Typ": "Type", "om te bevestigen": "to confirm",
+  "Dit verwijdert je account en alles wat erbij hoort, voor altijd:": "This deletes your account and everything that belongs to it, for good:",
+  "je liedjes, oefeningen, bestanden, doelen, routines en je reeks": "your songs, exercises, files, goals, routines and your streak",
+  "wat je deelde in de bibliotheek en je vragen aan je leraar": "what you shared in the library and your questions to your teacher",
+  "als je lesgeeft: je leerlingen, hun huiswerk, berichten en je boekhouding": "if you teach: your students, their homework, messages and your bookkeeping",
+  "je opnames en instellingen op dit toestel": "your recordings and settings on this device",
+  "Wil je eerst een kopie? Gebruik ‘Download je gegevens’ bij Account.": "Want a copy first? Use ‘Download your data’ under Account.",
+  "Log voor de zekerheid eerst opnieuw in (Uitloggen, dan weer inloggen) en probeer het dan nog eens.": "To be safe, sign in again first (Sign out, then sign back in) and try once more.",
+  "Bezig met verwijderen:": "Deleting:", "Je leerlingen": "Your students", "Je lessen bij je leraar": "Your lessons with your teacher",
+  "Wat je deelde in de bibliotheek": "What you shared in the library", "Je liedjes en oefeningen": "Your songs and exercises",
+  "Je toegang": "Your access", "Op dit toestel": "On this device", "Je account": "Your account",
+  "Je account is verwijderd": "Your account has been deleted", "Al je gegevens zijn weg. Bedankt om Practime te gebruiken.": "All your data is gone. Thanks for using Practime.",
+  "Niet alles kon verwijderd worden": "Not everything could be deleted",
+  "Probeer het opnieuw; wat al weg is, blijft weg. Lukt het niet, mail dan naar": "Try again; what's already gone stays gone. If it still fails, e-mail",
+  "Account verwijderd door de leerling": "The student deleted their account", "Account verwijderd door de leerling.": "The student deleted their account.",
+  // ---- tuner (screens/tuner.js): tuning names with their strings ----
+  "Standaard (E A D G B E)": "Standard (E A D G B E)", "Dubbel drop D (D A D G B D)": "Double drop D (D A D G B D)",
+  "Open D mineur (D A D F A D)": "Open D minor (D A D F A D)", "{#} snaren (B E A D G B E)": "{#} strings (B E A D G B E)",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

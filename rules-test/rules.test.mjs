@@ -254,3 +254,40 @@ describe("teacher links", () => {
     await assertFails(getDocs(collection(tea, "teacherInvites")));
   });
 });
+
+describe("deleting your account (app/core/erase.js)", () => {
+  const joined = async () => {
+    await env.withSecurityRulesDisabled(async c => {
+      const db = c.firestore();
+      await setDoc(doc(db, "students", "st1"), { teacher: "tea", student: "bob", name: "Bob" });
+      await setDoc(doc(db, "students", "st1", "progress", "p"), { x: 1 });
+      await setDoc(doc(db, "students", "st1", "messages", "m1"), { from: "student", text: "?" });
+      await setDoc(doc(db, "students", "st1", "messages", "m2"), { from: "teacher", text: "!" });
+    });
+  };
+  test("your own access and teacher status, nobody else's", async () => {
+    await assertFails(deleteDoc(doc(ann, "gitaarAccess", "bob@x.be")));
+    await assertSucceeds(deleteDoc(doc(ann, "gitaarAccess", "ann@x.be")));
+    await assertFails(deleteDoc(doc(ann, "teachers", "tea")));
+    await assertSucceeds(deleteDoc(doc(tea, "teachers", "tea")));
+  });
+  test("a student removes their progress and their own messages, then leaves for good", async () => {
+    await joined();
+    await assertSucceeds(deleteDoc(doc(bob, "students", "st1", "progress", "p")));
+    await assertSucceeds(deleteDoc(doc(bob, "students", "st1", "messages", "m1")));
+    await assertFails(deleteDoc(doc(bob, "students", "st1", "messages", "m2")));
+    await assertFails(updateDoc(doc(bob, "students", "st1"), { student: "cas" }));
+    await assertFails(updateDoc(doc(bob, "students", "st1"), { student: "left", name: "X" }));
+    await assertFails(deleteDoc(doc(bob, "students", "st1")));
+    await assertSucceeds(updateDoc(doc(bob, "students", "st1"), { student: "left", left: 1 }));
+    // the link can't be used again, and the teacher still has the entry
+    await assertFails(updateDoc(doc(cas, "students", "st1"), { student: "cas", joined: 1 }));
+    await assertFails(getDoc(doc(bob, "students", "st1")));
+    await assertSucceeds(getDoc(doc(tea, "students", "st1")));
+  });
+  test("someone else can't make a student leave", async () => {
+    await joined();
+    await assertFails(updateDoc(doc(cas, "students", "st1"), { student: "left", left: 1 }));
+    await assertFails(deleteDoc(doc(cas, "students", "st1", "progress", "p")));
+  });
+});

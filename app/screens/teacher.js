@@ -502,7 +502,8 @@ function studentCard(e) {
       fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
     el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
     nextLessonLine(e),
-    e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
+    e.student === "left" ? el("p", { class: "hint", style: "margin:4px 0 0" }, "Account verwijderd door de leerling")
+      : e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
       writesDrums(e) ? el("a", { class: "btn", href: "#/leraar/drumsheet/" + encodeURIComponent(e.id) }, "Drumsheet") : null,
@@ -527,8 +528,8 @@ function studentScreen(sid) {
   const days = (e.progress.days || {}).days || [];
   put(app, header(e.name, () => { location.hash = "#/leraar"; }),
     el("section", { class: "card" },
-      el("p", { style: "margin:0 0 6px" }, e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
-      e.student ? dayDots(days, 28) : null,
+      el("p", { style: "margin:0 0 6px" }, e.student === "left" ? "Account verwijderd door de leerling." : e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
+      e.student && e.student !== "left" ? dayDots(days, 28) : null,
       el("div", { class: "row" },
         el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),

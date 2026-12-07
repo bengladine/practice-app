@@ -22,6 +22,12 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   Under each exercise the student can ask a question or send an audio recording (≤ 60 s) and the teacher answers
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
+- **Privacy and your data** (`app/privacy/`, `app/core/erase.js`, Account sheet in `app/screens/account.js`): the
+  privacy notice at practime.app/privacy/ (Dutch, English, French; GDPR, Belgian DPA, digital consent from 13).
+  Everyone can download their data (one JSON file) and delete their account themselves: their folder, what they shared
+  in the library, their part of a teacher's entry (the entry is marked `student: "left"`, so the link can't be reused),
+  as a teacher their students' entries, their access, this device's storage, and the sign-in account. The owner's
+  account can't be deleted from the app. "Meld een probleem" opens an e-mail to `CONTACT` (`app/core/brand.js`).
 - `docs/architecture.md`: the plan: core, modules, items, the three customization
   layers, data model and order of work.
 - `agent/`: the request agent ("Mis je iets?" in the app): Claude answers requests with a ready-made item or
