@@ -26,8 +26,11 @@ async function setSec(song, key, patch, quiet) {
   // a check-up answered (not pinning, settings or notes)
   const more = (a, b) => (a || []).length > (b || []).length;
   if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked ||
-      (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0))))
+      (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0)))) {
     import("../screens/celebrate.js").then(m => m.practised());
+    // a part planned for today in a goal: ticked there too (screens/goals.js)
+    import("../screens/goals.js").then(m => m.practisedPart(song.id, key));
+  }
   song.sections = Object.assign({}, song.sections, { [key]: sec });
   song.updated = Date.now();
   if (!quiet) route();
