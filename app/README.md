@@ -315,6 +315,12 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
 - `gitaar/<uid>/songs/<id>`: songs, exercises, scales, chords, note games (kind, tab, lyrics, sections {pin, done, tempos, ticks, best, …}).
 - `gitaar/<uid>/files/<id>` {name, mime, size, chunks} + `/chunks/<n>` {d}: PDFs/photos as base64 in ≤900 kB pieces.
 - `gitaarAccess/<e-mail>` {added, invite?}: who may use the app besides the teacher.
+- `teachers/<uid>` {name?, email?, invite?, added}: who is a teacher besides the owner (students, homework, messages;
+  curator in the library). The owner makes one with a **teacher link** (⚙︎ → 👥 Delen → Leraren, `screens/teacher-invite.js`):
+  `teacherInvites/<code>` {created, name}; the link is the invite link plus `&teacher=<code>`, so someone new gets in
+  and becomes a teacher in one go. On sign-in the app writes `teachers/<uid>` and deletes the invite in one batch; the
+  rules allow that once, for your own account, within 14 days. The list shows the teachers (✕ = no longer a teacher;
+  their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
 - `gitaarInvites/<code>` {created}: the invite link `drumhof.com/gitaar/?invite=<code>` (random 20 characters).
   Whoever opens it and signs in with Google gets `gitaarAccess/<their e-mail>` (rules check the code exists) and their
   own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already

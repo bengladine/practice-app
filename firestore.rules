@@ -51,6 +51,23 @@ service cloud.firestore {
     match /teachers/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow read, write: if isTeacher();
+      // or with a teacher link from the owner (teacherInvites/<code>): for yourself, within 14 days, and the link is
+      // used up in the same write (screens/teacher-invite.js)
+      allow create: if gitaarAllowed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["name", "email", "invite", "added"])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.invite is string
+        && exists(/databases/$(database)/documents/teacherInvites/$(request.resource.data.invite))
+        && !existsAfter(/databases/$(database)/documents/teacherInvites/$(request.resource.data.invite))
+        && get(/databases/$(database)/documents/teacherInvites/$(request.resource.data.invite)).data.created
+          > request.time.toMillis() - 14 * 86400000;
+    }
+    match /teacherInvites/{code} {
+      allow get: if request.auth != null;    // knowing the code is the permission
+      allow read, write: if isTeacher();
+      allow delete: if request.auth != null
+        && getAfter(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.invite == code;
     }
     match /students/{sid} {
       // an entry nobody joined yet can be read by whoever opens its link (to join it)

@@ -744,7 +744,13 @@ const EN = {
   "Notenvoorbeeld (abc, mag leeg)": "Notation example (abc, optional)",
   "Wat wil je delen?": "What do you want to share?", "Een oefening uit je lijst": "An exercise from your list", "Een routine": "A routine",
   "Kies een oefening…": "Choose an exercise…", "Kies een routine…": "Choose a routine…", "📖 Theorie schrijven": "📖 Write theory",
-  // the public library page (library/public.js)
+  // teacher links (screens/teacher-invite.js)
+  "Leraren": "Teachers", "Nog geen leraren.": "No teachers yet.", "Nog niet gebruikt": "Not used yet", "Leraarlink": "Teacher link", "🔗 Leraarlink": "🔗 Teacher link",
+  "Naam, bv. Hessel": "Name, e.g. Hessel", "Geen leraar meer": "No longer a teacher", "Link intrekken": "Withdraw link",
+  "Een leraar krijgt leerlingen, huiswerk en berichten, en kan oefeningen meteen bij Bewezen zetten in de bibliotheek. Stuur een leraarlink: wie hem opent en inlogt, is leraar. Hij werkt één keer, {#} dagen lang.": "A teacher gets students, homework and messages, and can put exercises straight on Proven in the library. Send a teacher link: whoever opens it and signs in is a teacher. It works once, for {#} days.",
+  "Welkom! Je bent nu leraar: tik bovenaan op het leerlingen-icoon om je leerlingen toe te voegen.": "Welcome! You're a teacher now: tap the students icon at the top to add your students.",
+  "Deze leraarlink werkt niet meer. Vraag een nieuwe.": "This teacher link doesn't work anymore. Ask for a new one.",
+
   "Open de app": "Open the app", " · Bibliotheek": " · Library", "· Bibliotheek": "· Library", "Oefenbibliotheek": "Exercise library",
   "Oefeningen, routines en theorie die andere muzikanten bewezen goed vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie.": "Exercises, routines and theory other musicians found really work. Take what helps you: in the app it becomes your own copy.",
   "Gedeeld door muzikanten in Practime. Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.": "Shared by musicians in Practime. Only what the app can make itself: no songs or other people's material. Something wrong? Report it in the app.",
@@ -848,6 +854,9 @@ const EN_RULES = [
   [/^Laden mislukt \((.+)\)\. Geen internet\? Probeer$/, m => "Loading failed (" + m[1] + "). No internet? Try"],
   [/^(Delen|Bewaren|Melden|Stemmen|Laden) mislukt: (.+)$/, m => ({ Delen: "Couldn't share", Bewaren: "Couldn't save", Melden: "Couldn't report", Stemmen: "Voting failed", Laden: "Loading failed" })[m[1]] + ": " + m[2]],
   [/^‘(.+)’ uit de bibliotheek halen\? Wie het al toevoegde, houdt zijn kopie\.$/, m => "Take ‘" + m[1] + "’ out of the library? Whoever added it keeps their copy."],
+  [/^Werkt tot (.+)$/, m => "Works until " + m[1]],
+  [/^Link maken mislukt: (.+)$/, m => "Couldn't make the link: " + m[1]],
+  [/^(.+) geen leraar meer maken\? Leerlingen die al bij hem of haar zijn, blijven\.$/, m => "Make " + m[1] + " no longer a teacher? Students they already have stay."],
   [/^Verwijderen mislukt: (.+)$/, m => "Couldn't delete: " + m[1]],
   [/^Probeer mijn oefenapp \((.+)\): (.+) – log in met je Google-account, dan krijg je je eigen versie\.$/, m => "Try my practice app (" + m[1] + "): " + m[2] + " – sign in with your Google account and you get your own version."],
 ];

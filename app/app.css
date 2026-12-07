@@ -771,3 +771,4 @@ body.no-scroll { overflow: hidden; }
   a.pub-brand span { color: var(--muted); font-weight: 600; }
   .pub-title { font-size: 1.5rem; margin: 6px 0 4px; }
   .pub-foot { margin-top: 28px; }
+  .teacher-add input { flex: 1; min-width: 0; padding: 9px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }

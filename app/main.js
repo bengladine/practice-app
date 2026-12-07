@@ -6,6 +6,7 @@ import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from 
 import { firebaseConfig } from "./firebase-config.js";
 import { completeEmailLink, emailSignIn, signIn } from "./screens/account.js";
 import { attach as attachHomework } from "./core/homework.js";
+import { redeemTeacherLink } from "./screens/teacher-invite.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -43,7 +44,10 @@ startI18n();
           el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),
             el("button", { onclick: () => A.signOut(auth) }, "Ander account"), el("a", { class: "btn", href: "?demo" }, "Demo bekijken"))));
         needsRules = how === "rules";
+        const teacher = await redeemTeacherLink(u);   // opened a teacher link from the owner (screens/teacher-invite.js)
         await reload();
+        if (teacher === "ok") toast("Welkom! Je bent nu leraar: tik bovenaan op het leerlingen-icoon om je leerlingen toe te voegen.", 6000);
+        if (teacher === "bad") toast("Deze leraarlink werkt niet meer. Vraag een nieuwe.", 5000);
         if (store.joined) toast("Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.", 5000);
       }
       catch (e) {

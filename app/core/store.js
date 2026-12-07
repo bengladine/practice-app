@@ -4,6 +4,7 @@ import { overlay } from "../screens/forms.js";
 import { APP_NAME } from "./brand.js";
 import { el, toast } from "./dom.js";
 import { meta, reload, songs } from "./state.js";
+import { teachersBox } from "../screens/teacher-invite.js";
 
 const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
 // ================= storage =================
@@ -313,6 +314,7 @@ async function shareScreen() {
     el("p", { class: "label" }, "Wie heeft toegang"), list,
     el("details", { style: "margin-top:12px" }, el("summary", { class: "hint", style: "cursor:pointer" }, "Of iemand toevoegen met e-mailadres"),
       el("div", { class: "row", style: "flex-wrap:nowrap" }, input, el("button", { class: "small primary", onclick: add }, "+"))),
+    el("p", { class: "label" }, "Leraren"), teachersBox(),
     el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
   drawLink(); drawPeople();
 }

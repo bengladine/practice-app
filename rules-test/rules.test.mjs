@@ -228,3 +228,29 @@ describe("library: the public page", () => {
     await assertFails(updateDoc(doc(anon(), "library", "p"), { title: "Van mij" }));
   });
 });
+
+describe("teacher links", () => {
+  const redeem = (db, uid, email, code, extra = {}) => { const b = writeBatch(db); b.set(doc(db, "teachers", uid), Object.assign({ name: "Hessel", email, invite: code, added: 1 }, extra)); b.delete(doc(db, "teacherInvites", code)); return b.commit(); };
+  test("the owner makes a link, it works once, for yourself", async () => {
+    await assertFails(setDoc(doc(tea, "teacherInvites", "t1"), { created: Date.now(), name: "Hessel" }));
+    await assertSucceeds(setDoc(doc(owner, "teacherInvites", "t1"), { created: Date.now(), name: "Hessel" }));
+    await assertFails(redeem(bob, "cas", "bob@x.be", "t1"));            // someone else's account
+    await assertFails(redeem(bob, "bob", "cas@x.be", "t1"));            // someone else's e-mail
+    await assertFails(redeem(stranger, "str", "str@x.be", "t1"));       // no access to the app
+    await assertFails(setDoc(doc(bob, "teachers", "bob"), { name: "Bob", email: "bob@x.be", invite: "t1", added: 1 }));   // without using it up
+    await assertFails(redeem(bob, "bob", "bob@x.be", "nope"));
+    await assertSucceeds(redeem(bob, "bob", "bob@x.be", "t1"));
+    await assertSucceeds(setDoc(doc(bob, "students", "s9"), { teacher: "bob", student: null, name: "Leerling" }));   // a teacher now
+    await assertFails(redeem(cas, "cas", "cas@x.be", "t1"));            // used up
+    await assertSucceeds(deleteDoc(doc(owner, "teachers", "bob")));      // the owner takes it back
+    await assertFails(setDoc(doc(bob, "students", "s10"), { teacher: "bob", student: null, name: "Leerling" }));
+  });
+  test("an old link doesn't work", async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "teacherInvites", "old"), { created: Date.now() - 15 * 86400000, name: "" }));
+    await assertFails(redeem(cas, "cas", "cas@x.be", "old"));
+  });
+  test("a teacher can't make teachers", async () => {
+    await assertFails(setDoc(doc(tea, "teachers", "cas"), { added: 1 }));
+    await assertFails(getDocs(collection(tea, "teacherInvites")));
+  });
+});
