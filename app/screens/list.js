@@ -6,7 +6,7 @@ import { DEMO, addDays, app, el, put, toast, today, todayKey, ymd } from "../cor
 import { installButton } from "../core/install.js";
 import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
-import { deleteItem, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
+import { checkAnswer, deleteItem, dueChecks, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
 import { findLyricsFor, hasInlineChords, keyLabel, lyricsCard, pdLibrary, sheetText, sheetTools, tabLinks, ytSearch } from "../guitar/sheets.js";
 import { parseSections, partsOf } from "../guitar/tab.js";
@@ -141,6 +141,20 @@ function addMenu() {
       el("a", { class: "btn", href: "#/ideeen", onclick: () => ov.remove() }, "💡 Ideeënbord")),
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
+// a check-up: something you could do, back after a while. Play it (▶), then: still good, or practise it again
+function checkRow(s, sec) {
+  const title = sec.key === "geheel" || isDrill(s) || sec.title === s.title ? s.title : s.title + " · " + sec.title;
+  const row = el("div", { class: "check-row" },
+    el("a", { class: "check-top", href: practiceHref(s, sec) },
+      el("span", { class: "tile" }, icon("repeat", 20)),
+      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
+        el("div", { class: "t", "data-notr": !isDrill(s) }, title)),
+      el("span", { class: "go" }, icon("play", 16))),
+    el("div", { class: "check-ask" }, el("span", { class: "hint", style: "margin:0" }, "Kan je dit nog?"),
+      el("button", { class: "small", onclick: () => { pop(row, .4); checkAnswer(s, sec.key, true); toast("✓ Zit er nog in. Volgende check later."); } }, icon("check", 16), "Ja"),
+      el("button", { class: "small", onclick: () => { checkAnswer(s, sec.key, false); toast("Terug bij ‘Nu oefenen’"); } }, "Nee")));
+  return row;
+}
 // one row under "Nu oefenen": a pinned part (in a song card: inPart = without the tile and the song's name)
 function pinRow(s, sec, inPart) {
   const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
@@ -232,6 +246,12 @@ function listScreen() {
   const groups = [];
   pins.forEach(([s, sec]) => { const g = groups.find(x => x[0] === s); if (g) g[1].push(sec); else groups.push([s, [sec]]); });
   groups.forEach(([s, secs]) => app.append(isDrill(s) || partsOf(s).length < 2 ? pinRow(s, secs[0]) : songGroup(s, secs)));
+  // check-ups: at most two a day, quietly under what you're practising
+  const checks = dueChecks().filter(([s]) => shows(s)).slice(0, 2);
+  if (checks.length) {
+    app.append(el("p", { class: "label" }, "Even checken"));
+    checks.forEach(([s, sec]) => app.append(checkRow(s, sec)));
+  }
   app.append(routinesSection());
   if (rest.length) {
     app.append(el("p", { class: "label" }, "Nog te leren"));

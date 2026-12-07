@@ -14,8 +14,14 @@ async function reload() {
   route();
 }
 const secState = (song, key) => (song.sections || {})[key] || {};
+// Check-ups ("Even checken"): something you can do comes back after a week, then 2 weeks, a month, 2 and 4 months, as
+// long as it's still good (coming back after a gap makes it stick: docs/practice-research.md). checkNext = when.
+const DAY = 864e5, CHECK_DAYS = [7, 14, 30, 60, 120];
 async function setSec(song, key, patch, quiet) {
-  const sec = Object.assign({}, secState(song, key), patch);
+  const prev = secState(song, key);
+  if (patch.done === true && !prev.done && !String(song.id).startsWith("hw~")) Object.assign(patch, { checkNext: Date.now() + CHECK_DAYS[0] * DAY, checkStep: 0 });
+  if (patch.done === false && prev.done) Object.assign(patch, { checkNext: null, checkStep: null });
+  const sec = Object.assign({}, prev, patch);
   song.sections = Object.assign({}, song.sections, { [key]: sec });
   song.updated = Date.now();
   if (!quiet) route();
@@ -32,6 +38,15 @@ function defaultTempos(song) {
 const temposOf = (song, key) => { const st = secState(song, key); return st.tempos && st.tempos.length ? st.tempos : defaultTempos(song); };
 const kicker = s => moduleOf(s.kind) ? moduleOf(s.kind).kicker(s) : s.kind === "oefening" ? ["Oefening", s.artist].filter(Boolean).join(" · ") : (s.artist ? s.artist + " – " : "") + s.title;
 const practiceHref = (s, sec) => "#/oefen/" + encodeURIComponent(s.id) + "/" + encodeURIComponent(sec.key);
+// due check-ups: the parts you can do whose check-up date has passed, the longest overdue first
+const dueChecks = () => songs.flatMap(s => partsOf(s).map(sec => [s, sec, secState(s, sec.key)]))
+  .filter(([, , st]) => st.done && st.checkNext && st.checkNext <= Date.now()).sort((a, b) => a[2].checkNext - b[2].checkNext).map(([s, sec]) => [s, sec]);
+// the answer: still good → the next check-up further away; not anymore → back to practising (pinned)
+function checkAnswer(song, key, good) {
+  const st = secState(song, key), step = Math.min((st.checkStep || 0) + 1, CHECK_DAYS.length - 1);
+  return good ? setSec(song, key, { checkNext: Date.now() + CHECK_DAYS[step] * DAY, checkStep: step, checked: Date.now() })
+    : setSec(song, key, { done: false, pin: true });
+}
 function pinnedParts() {
   const out = [];
   songs.forEach(s => partsOf(s).forEach(sec => { if (secState(s, sec.key).pin) out.push([s, sec]); }));
@@ -54,4 +69,4 @@ async function deleteItem(s) {
   } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); return false; }
 }
 
-export { deleteItem, defaultTempos, kicker, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };
+export { checkAnswer, deleteItem, dueChecks, defaultTempos, kicker, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };
