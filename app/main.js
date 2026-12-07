@@ -73,7 +73,9 @@ startI18n();
 function exampleSong() { const EXAMPLE = {     // inside the function: boot() above runs before a top-level const exists
   nl: ["Voorbeeld", "Powerchord-rock (oefenliedje)", "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’."],
   en: ["Example", "Power-chord rock (practice song)", "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’."],
-  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche 📌 Épingler sur une partie ; elle se place alors en haut sous « En cours »."]
+  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche 📌 Épingler sur une partie ; elle se place alors en haut sous « En cours »."],
+  es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca 📌 Fijar en una parte; entonces sube arriba, en ‘Practicando ahora’."],
+  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp bei einem Teil auf 📌 Anheften; er steht dann oben unter ‚Jetzt üben‘."]
 };
   const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
   kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,

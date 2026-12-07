@@ -143,7 +143,7 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"));
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"));
   lng.value = (e && e.lang) || "nl";
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));

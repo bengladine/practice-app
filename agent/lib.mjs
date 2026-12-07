@@ -442,10 +442,10 @@ export function decide(answer, req, items, now) {
 
 // what the user sees when the status changes from GitHub (status.mjs)
 // the app's languages (app/core/i18n.js LANGS); anything else is treated as Dutch
-export const LANGS = ["nl", "en", "fr"];
+export const LANGS = ["nl", "en", "fr", "es", "de"];
 export const STATUS_REPLY = {
-  building: { nl: "Goedgekeurd! Het wordt nu gebouwd.", en: "Approved! It's being built now.", fr: "Approuvé ! C'est en cours de développement." },
-  ready: { nl: "Het staat in de app. Herlaad de app als je het nog niet ziet.", en: "It's in the app. Reload the app if you don't see it yet.", fr: "C'est dans l'app. Recharge l'app si tu ne le vois pas encore." },
-  declined: { nl: "Dit wordt (voorlopig) niet gebouwd.", en: "This won't be built (for now).", fr: "Ce ne sera pas développé (pour l'instant)." },
-  limit: { nl: "Je hebt deze maand al veel gevraagd. Probeer het later opnieuw.", en: "You've asked a lot this month. Please try again later.", fr: "Tu as déjà beaucoup demandé ce mois-ci. Réessaie plus tard." }
+  building: { nl: "Goedgekeurd! Het wordt nu gebouwd.", en: "Approved! It's being built now.", fr: "Approuvé ! C'est en cours de développement.", es: "¡Aprobado! Ya se está construyendo.", de: "Genehmigt! Es wird jetzt gebaut." },
+  ready: { nl: "Het staat in de app. Herlaad de app als je het nog niet ziet.", en: "It's in the app. Reload the app if you don't see it yet.", fr: "C'est dans l'app. Recharge l'app si tu ne le vois pas encore.", es: "Ya está en la app. Recarga la app si aún no lo ves.", de: "Es ist in der App. Lade die App neu, wenn du es noch nicht siehst." },
+  declined: { nl: "Dit wordt (voorlopig) niet gebouwd.", en: "This won't be built (for now).", fr: "Ce ne sera pas développé (pour l'instant).", es: "Esto no se va a construir (por ahora).", de: "Das wird (vorerst) nicht gebaut." },
+  limit: { nl: "Je hebt deze maand al veel gevraagd. Probeer het later opnieuw.", en: "You've asked a lot this month. Please try again later.", fr: "Tu as déjà beaucoup demandé ce mois-ci. Réessaie plus tard.", es: "Ya has pedido mucho este mes. Vuelve a intentarlo más tarde.", de: "Du hast diesen Monat schon viel angefragt. Versuch es später noch mal." }
 };
