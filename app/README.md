@@ -1,8 +1,9 @@
-# Gitaar oefenen (drumhof.com/gitaar)
+# Practime (practime.app)
 
-Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareable with people he adds (👥 Delen).
+The practice app: any instrument, with teachers and students. Started as Ben's guitar app on drumhof.com/gitaar;
+invite-only for now (👥 Delen, invite links, teacher links), and anyone can try it without an account.
 
-- Sign in with Google (same account as the teacher page; sign-in is shared on drumhof.com).
+- Sign in with Google or an e-mail link (Firebase project practice-app-503d7).
 - **+ Toevoegen**: a song (🎵) or an exercise (📝, "Leraar / bron" instead of artist): tuning, capo, bpm,
   Ultimate Guitar link, YouTube link, the tab pasted in, and/or PDFs and photos (a teacher's sheet; photos are shrunk to 1800 px JPEG).
   Only a PDF/photo and no tab text = one part "Heel de oefening".
@@ -343,7 +344,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   and becomes a teacher in one go. On sign-in the app writes `teachers/<uid>` and deletes the invite in one batch; the
   rules allow that once, for your own account, within 14 days. The list shows the teachers (✕ = no longer a teacher;
   their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
-- `gitaarInvites/<code>` {created}: the invite link `drumhof.com/gitaar/?invite=<code>` (random 20 characters).
+- `gitaarInvites/<code>` {created}: the invite link `practime.app/?invite=<code>` (random 20 characters).
   Whoever opens it and signs in with Google gets `gitaarAccess/<their e-mail>` (rules check the code exists) and their
   own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already
   in stay in), list of people with ✕, or add someone by e-mail.

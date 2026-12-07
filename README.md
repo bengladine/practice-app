@@ -7,9 +7,10 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
 
 - Live at **https://practime.app** (GitHub Pages via `.github/workflows/pages.yml`: the `app/` folder is the site root;
   old `…github.io/practice-app/app/` links are forwarded).
-- `app/`: the guitar practice app, moved here from drumhof-site (`gitaar/`) with its full history. Runs on its own
-  from any folder (`index.html` at the root redirects to it). Still uses the drumhof Firebase project, so the same
-  Google account sees the same songs. drumhof.com/gitaar is unchanged and stays the live version for now.
+- `app/`: the practice app (it started as the guitar app on drumhof-site, `gitaar/`, and kept its history). Runs on
+  its own from any folder (`index.html` at the root redirects to it). Its own Firebase project is
+  **practice-app-503d7** (`app/firebase-config.js`, rules in `firestore.rules`); `migrate/` copies the old
+  drumhof.com/gitaar users over once. Dutch, English and French (`app/core/i18n*.js`).
 - **Teachers and students** (`app/core/homework.js`, `app/screens/teacher.js`, `app/screens/homework.js`): a teacher
   (the owner, or an account in `teachers/`) adds students under 👩‍🏫, sends each one a link with a random id
   (`?leerling=…`), and gives homework made of Practime items (any module) or free exercises. The student signs in once
