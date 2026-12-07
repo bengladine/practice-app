@@ -9,6 +9,8 @@ import { moduleOf, unitOf, instrumentsOf } from "../modules/index.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { practiceScreen } from "./practice.js";
 import { icon } from "../core/icons.js";
+import { goalCards } from "./teacher-goals.js";
+import { hwRoutineId, routineById, routineHref, startStep, stepTitle, totalMin } from "./routine.js";
 
 // ================= homework: the student's side =================
 // On the list: "📚 Huiswerk van <teacher>" with the newest homework (older ones folded), each exercise a row that
@@ -80,14 +82,23 @@ function homeworkNow() {
       el("span", { "data-notr": "" }, " · " + dateLabel(cur.date || cur.id) + " · "),
       el("span", null, goalsDone(entry, cur) + " van " + cur.exercises.length + " gehaald"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
+    // goals the teacher set (🎯 with a target tempo and a date)
+    out.push(...goalCards(entry, false));
     // the teacher's points for every week, then this week's notes
     if ((entry.always || []).length) out.push(el("p", { class: "hw-always" }, icon("pin", 16), el("span", { "data-notr": "" }, entry.always.join(" · "))));
     if ((cur.notes || []).length) out.push(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
+    // the teacher's routine: the exercises in order, with a timer per step (screens/routine.js)
+    const r = routineById(hwRoutineId(entry.id, cur.id));
+    if (r) out.push(el("div", { class: "rrow hw-routine" },
+      el("span", { class: "grow" },
+        el("div", { class: "kicker" }, "Routine · " + r.steps.length + (r.steps.length === 1 ? " stap" : " stappen") + " · " + totalMin(r) + " min"),
+        el("div", { class: "p", "data-notr": "" }, r.steps.map(stepTitle).join(" → "))),
+      el("a", { class: "btn small primary", href: routineHref(r, 0), onclick: () => startStep(r, 0, true) }, "▶ Start")));
     cur.exercises.forEach((_, i) => out.push(exerciseRow(entry, cur, i, false, !out.some(x => x.classList && x.classList.contains("prow")))));
     // exercises from earlier homework you chose to keep practising (📌), until you can do them
     entry.homework.slice(1).forEach(h => h.exercises.forEach((_, i) => {
       const st = ((entry.progress[h.id] || {}).sections || {})[i] || {};
-      if (st.pin && !st.done) out.push(exerciseRow(entry, h, i, true));
+      if (st.pin && !st.done && h.exercises[i].verdict !== "ok") out.push(exerciseRow(entry, h, i, true));
     }));
   });
   return out;
