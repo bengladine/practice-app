@@ -22,6 +22,8 @@ async function setSec(song, key, patch, quiet) {
   if (patch.done === true && !prev.done && !String(song.id).startsWith("hw~")) Object.assign(patch, { checkNext: Date.now() + CHECK_DAYS[0] * DAY, checkStep: 0 });
   if (patch.done === false && prev.done) Object.assign(patch, { checkNext: null, checkStep: null });
   const sec = Object.assign({}, prev, patch);
+  // the teacher looking at a student's exercise (screens/preview.js): only on screen, nothing saved, not practising
+  if (song.viewOnly) { song.sections = Object.assign({}, song.sections, { [key]: sec }); if (!quiet) route(); return; }
   // real practice marks today (and queues "Goed geoefend!"): a tempo ticked, a clean run, "Kan ik", 1-minute changes,
   // a check-up answered (not pinning, settings or notes)
   const more = (a, b) => (a || []).length > (b || []).length;

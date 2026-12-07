@@ -813,7 +813,7 @@ const EN = {
   "Probeer het opnieuw; wat al weg is, blijft weg. Lukt het niet, mail dan naar": "Try again; what's already gone stays gone. If it still fails, e-mail",
   "👀 Bekijk": "👀 View", "Het huiswerk zien zoals je leerling het ziet": "See the homework as your student sees it",
   "Leraar-weergave: je ziet wat je leerling aanvinkt. Aanvinken kan hier niet, antwoorden op vragen wel.": "Teacher view: you see what your student ticks. You can't tick here, but you can answer questions.",
-  "Nog niet ingelogd: zo ziet het eruit zodra je leerling de link opent.": "Not signed in yet: this is what it will look like once your student opens the link.", "Nieuwe vraag": "New question",
+  "Nog niet ingelogd: zo ziet het eruit zodra je leerling de link opent.": "Not signed in yet: this is what it will look like once your student opens the link.", "🎉 Je leerling kan dit!": "🎉 Your student can do this!", "Nieuwe vraag": "New question",
   "Account verwijderd door de leerling": "The student deleted their account", "Account verwijderd door de leerling.": "The student deleted their account.",
   // ---- tuner (screens/tuner.js): tuning names with their strings ----
   "Standaard (E A D G B E)": "Standard (E A D G B E)", "Dubbel drop D (D A D G B D)": "Double drop D (D A D G B D)",

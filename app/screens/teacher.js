@@ -9,7 +9,7 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
-import { previewScreen } from "./preview.js";
+import { previewExercise, previewScreen } from "./preview.js";
 import { writeScreen } from "./write.js";
 import * as cal from "../core/calendar.js";
 import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney, eur, loadMoney, num, saveEntry, saveRate, totals } from "../core/ledger.js";
@@ -543,10 +543,10 @@ function teacherScreen() {
   put(app, startCard(), calendarCard(), overviewCard());
   students.forEach(e => app.append(studentCard(e)));
 }
-function studentScreen(sid, view) {
+function studentScreen(sid, view, hid, i) {
   app.className = "";
   const e = students && students.find(x => x.id === sid);
-  if (e && view) { previewScreen(e); markSeen(e, "teacher").catch(() => {}); return; }
+  if (e && view) { if (hid != null) previewExercise(e, hid, i); else previewScreen(e); markSeen(e, "teacher").catch(() => {}); return; }
   if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
   const days = (e.progress.days || {}).days || [];
   put(app, header(e.name, () => { location.hash = "#/leraar"; }),
