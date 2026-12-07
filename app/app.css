@@ -639,3 +639,17 @@ body.no-scroll { overflow: hidden; }
 .tuner-cs { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tuner-cs b { font-size: 1rem; } .tuner-cs button { width: 36px; padding: 2px 0; justify-content: center; }
 .overlay.notuke .uke-only { display: none !important; }
+
+/* "3 keer foutloos" on a tempo step (screens/practice.js cleanCounter) */
+.step .clean { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.step:has(.clean) { gap: 8px; }
+.step:has(.clean) > button { min-width: 78px; }
+.clean-dots { display: inline-flex; gap: 4px; margin-right: 2px; }
+.clean-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-block; }
+.clean-dots i.f { background: var(--ok); border-color: var(--ok); }
+.step .clean-btn { min-width: 0; width: 32px; height: 32px; padding: 0; flex: none; justify-content: center; border-radius: 17px; }
+.step .check { white-space: nowrap; }
+.clean-btn.ok { color: var(--ok); }
+.clean.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .clean.shake { animation: none; } }

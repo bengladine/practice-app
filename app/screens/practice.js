@@ -87,8 +87,29 @@ function practiceScreen(song, sec, opts = {}) {
       startMetronome(t, () => btn.classList.remove("on"), maatOf(song, sec.key));
       btn.classList.add("on");
     } }, (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""));
-    steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt)));
+    steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt), box.checked || (drill && drill.unit === "s") ? null : cleanCounter(t, box)));
   });
+  // "3 keer foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
+  // (practising correctly predicts next-day playing better than time or repetitions: docs/practice-research.md)
+  function cleanCounter(t, box) {
+    const CLEAN = 3;
+    let n = ((secState(song, sec.key).clean || {})[t]) || 0;
+    const dots = el("span", { class: "clean-dots", title: "Keer foutloos na elkaar" });
+    const save = () => setSec(song, sec.key, { clean: Object.assign({}, secState(song, sec.key).clean, { [t]: n }) }, true);
+    const draw = () => { dots.textContent = ""; for (let i = 0; i < CLEAN; i++) dots.append(el("i", { class: i < n ? "f" : "" })); };
+    const good = el("button", { class: "small clean-btn ok", title: "Foutloos gespeeld", "aria-label": "Foutloos gespeeld", onclick: () => {
+      n++; draw(); pop(dots.children[n - 1], .6);
+      if (n >= CLEAN) { n = 0; save(); wrap.remove(); box.checked = true; box.onchange(); toast("✓ " + CLEAN + " keer foutloos op " + t + "!"); }
+      else save();
+    } }, icon("check", 16));
+    const bad = el("button", { class: "small clean-btn", title: "Fout: opnieuw tellen", "aria-label": "Fout: opnieuw tellen", onclick: () => {
+      if (!n) return;
+      n = 0; draw(); save(); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+    } }, icon("x", 16));
+    const wrap = el("span", { class: "clean" }, dots, good, bad);
+    draw();
+    return wrap;
+  }
 
   const vid = videoBlock(song, st.start, "Video");
   const videoCard = vid ? el("section", { class: "card" }, el("p", { class: "label" }, "Video"), vid) : null;
