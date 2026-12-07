@@ -344,7 +344,7 @@ const inviteLink = sid => new URL("./?leerling=" + sid, location.href).href;
 
 // ---- shared helpers ----
 // the default title of a homework, in the student's language ("Huiswerk 3 dec.")
-const hwWord = lng => ({ en: "Homework ", fr: "Devoirs " }[lng] || "Huiswerk ");
+const hwWord = lng => ({ en: "Homework ", fr: "Devoirs ", es: "Deberes ", de: "Hausaufgabe " }[lng] || "Huiswerk ");
 const dateLabel = (iso, lng) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(locale(lng), { day: "numeric", month: "short" }); } catch (e) { return iso; } };
 // the same streak as the student sees (rest days included: core/streak.js)
 const streakOf = days => streakInfo(days).n;

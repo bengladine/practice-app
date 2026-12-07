@@ -10,7 +10,7 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
 - `app/`: the practice app (it started as the guitar app on drumhof-site, `gitaar/`, and kept its history). Runs on
   its own from any folder (`index.html` at the root redirects to it). Its own Firebase project is
   **practice-app-503d7** (`app/firebase-config.js`, rules in `firestore.rules`); `migrate/` copies the old
-  drumhof.com/gitaar users over once. Dutch, English and French (`app/core/i18n*.js`).
+  drumhof.com/gitaar users over once. Dutch, English, French, Spanish and German (`app/core/i18n*.js`).
 - **Teachers and students** (`app/core/homework.js`, `app/screens/teacher.js`, `app/screens/homework.js`): a teacher
   (the owner, or an account in `teachers/`) adds students under 👩‍🏫, sends each one a link with a random id
   (`?leerling=…`), and gives homework made of Practime items (any module) or free exercises. The student signs in once
@@ -30,7 +30,7 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
 - **Privacy and your data** (`app/privacy/`, `app/core/erase.js`, Account sheet in `app/screens/account.js`): the
-  privacy notice at practime.app/privacy/ (Dutch, English, French; GDPR, Belgian DPA, digital consent from 13).
+  privacy notice at practime.app/privacy/ (Dutch, English, French, Spanish, German; GDPR, Belgian DPA, digital consent from 13).
   Everyone can download their data (one JSON file) and delete their account themselves: their folder, what they shared
   in the library, their part of a teacher's entry (the entry is marked `student: "left"`, so the link can't be reused),
   as a teacher their students' entries, their access, this device's storage, and the sign-in account. The owner's

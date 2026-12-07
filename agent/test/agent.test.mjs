@@ -341,3 +341,9 @@ test("French requests keep their language", () => {
   assert.ok(m.startsWith('<request instrument="drums" lang="fr">'));
   for (const k of Object.keys(STATUS_REPLY)) assert.ok(STATUS_REPLY[k].fr, k);
 });
+
+test("Spanish and German requests keep their language", () => {
+  assert.ok(userMessage({ text: "escalas", instrument: "guitar", lang: "es" }, []).startsWith('<request instrument="guitar" lang="es">'));
+  assert.ok(userMessage({ text: "Tonleitern", instrument: "guitar", lang: "de" }, []).startsWith('<request instrument="guitar" lang="de">'));
+  for (const k of Object.keys(STATUS_REPLY)) { assert.ok(STATUS_REPLY[k].es, k); assert.ok(STATUS_REPLY[k].de, k); }
+});

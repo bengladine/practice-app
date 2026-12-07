@@ -16,6 +16,9 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Budget alert** in Google Cloud (project practice-app-503d7 → Billing → Budgets & alerts), for Firestore.
 - [ ] **Check the French** (`app/core/i18n-fr.js`) with a French-speaking teacher or friend: Claude translated it;
       music words and tone (vous / tu) are worth a native check. The app says "tu" to players, like the Dutch "je".
+- [ ] **Check the Spanish and German** (`app/core/i18n-es.js`, `app/core/i18n-de.js`) the same way: Claude translated
+      them (informal tú / du; "profe"/"Lehrkraft"). Worth a native read before you invite Spanish or German speakers.
+      German uses de-BE dates (Belgium's German-speaking community); say if you'd rather have de-DE.
 - [ ] **Note names in French**: the app shows C D E F G A B everywhere (also in French), like chord charts and tabs.
       Classically trained French speakers say do ré mi. Decide whether that matters for your pilot teachers; switching
       is a bigger change (Claude can do it in a session).

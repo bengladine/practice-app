@@ -1,19 +1,22 @@
 import { prefs, savePrefs } from "./dom.js";
 import { EN, EN_RULES } from "./i18n-en.js";
 import { FR, FR_RULES } from "./i18n-fr.js";
+import { ES, ES_RULES } from "./i18n-es.js";
+import { DE, DE_RULES } from "./i18n-de.js";
 
 // ================= language =================
-// The app is written in Dutch. For English and French, a layer on top of the page translates what is shown, using a
-// dictionary per language (core/i18n-en.js, core/i18n-fr.js: Dutch text → English / French). French falls back to
-// English for a text that isn't in the French dictionary yet (better than Dutch for a French speaker). Numbers in a text don't need their own entries:
+// The app is written in Dutch. For English, French, Spanish and German, a layer on top of the page translates what is shown, using a
+// dictionary per language (core/i18n-en.js, -fr, -es, -de: Dutch text → that language). French, Spanish and German fall back to
+// English for a text that isn't in their dictionary yet (better than Dutch for them). Numbers in a text don't need their own entries:
 // "Lukt op 80" is looked up as "Lukt op {#}" and the numbers go back in, in order.
 // What you write yourself is never translated: inputs, textareas, tabs/lyrics (<pre>), and anything inside
 // [data-notr]. Text that isn't in the dictionary stays Dutch (window.__i18nMissing collects it, for tests).
-// prefs.lang: "nl" / "en" / "fr"; not set = from the browser (Dutch → nl, French → fr, anything else → en).
-const LANGS = { nl: "Nederlands", en: "English", fr: "Français" };
-const lang = () => LANGS[prefs.lang] ? prefs.lang : /^nl\b/i.test(navigator.language || "") ? "nl" : /^fr\b/i.test(navigator.language || "") ? "fr" : "en";
-// for dates and numbers (toLocaleDateString): Belgian Dutch and French, British English
-const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE" };
+// prefs.lang: "nl" / "en" / "fr" / "es" / "de"; not set = from the browser (Dutch → nl, French → fr, …, anything else → en).
+const LANGS = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch" };
+const browserLang = () => { const b = (navigator.language || "").slice(0, 2).toLowerCase(); return LANGS[b] ? b : "en"; };
+const lang = () => LANGS[prefs.lang] ? prefs.lang : browserLang();
+// for dates and numbers (toLocaleDateString): Belgian Dutch, French and German, British English, Spanish
+const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE", es: "es-ES", de: "de-BE" };
 const locale = l => LOCALES[l || lang()] || "nl-BE";
 const NUM = /\d+(?:[.,]\d+)?/g;
 const SKIP = "pre, textarea, input, script, style, [data-notr], .lyrics-text";
@@ -21,7 +24,7 @@ const ATTRS = ["placeholder", "title", "aria-label"];
 
 let englishSet = null;
 // texts already in the language on screen (e.g. a French text the app wrote itself): not "missing"
-const englishText = () => englishSet || (englishSet = new Set([...Object.values(EN), ...(lang() === "fr" ? Object.values(FR) : [])]));
+const englishText = () => englishSet || (englishSet = new Set([...Object.values(EN), ...(OWN[lang()] ? Object.values(OWN[lang()][0]) : [])]));
 // collects what isn't translated yet (for tests: window.__i18nMissing)
 const miss = t => (window.__i18nMissing = window.__i18nMissing || new Set()).add(t.replace(NUM, "{#}"));
 // one piece of text: the dictionary (numbers as {#}), then the rules for texts with your own content in them,
@@ -29,11 +32,12 @@ const miss = t => (window.__i18nMissing = window.__i18nMissing || new Set()).add
 // and the rest translated; null if unknown
 // Leading emoji on buttons become line icons (core/dom.js), so "✏️ Bewerken" shows as [icon] "Bewerken": the
 // dictionary's "✏️ Bewerken" → "✏️ Edit" also answers for "Bewerken" → "Edit"
-// per language: its dictionaries and rules, in order (French: its own first, then English)
+// per language: its dictionaries and rules, in order (French, Spanish, German: their own first, then English)
 // (functions, not constants: i18n-en.js imports this file too, so EN may not exist yet when this file runs)
-const dicts = () => lang() === "fr" ? [FR, EN] : [EN];
-const rulesets = () => lang() === "fr" ? [FR_RULES, EN_RULES] : [EN_RULES];
-// French texts that fell back to English (for tests: window.__i18nFallback)
+const OWN = { get fr() { return [FR, FR_RULES]; }, get es() { return [ES, ES_RULES]; }, get de() { return [DE, DE_RULES]; } };
+const dicts = () => OWN[lang()] ? [OWN[lang()][0], EN] : [EN];
+const rulesets = () => OWN[lang()] ? [OWN[lang()][1], EN_RULES] : [EN_RULES];
+// French/Spanish/German texts that fell back to English (for tests: window.__i18nFallback)
 const fellBack = t => (window.__i18nFallback = window.__i18nFallback || new Set()).add(t.replace(NUM, "{#}"));
 const bares = new Map();
 function bareDict(D) {
@@ -87,7 +91,7 @@ function tr(text) {
   const s = String(text), lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   if (!core || !/[a-zà-ü]/i.test(core)) return text;
   const out = translate(core);
-  if (out == null) { if (!englishText().has(core)) miss(core); return text; }
+  if (out == null) { if (!englishText().has(core) && !englishText().has(core.replace(NUM, "{#}"))) miss(core); return text; }
   return lead + out + trail;
 }
 const skip = node => { const e = node.nodeType === 1 ? node : node.parentElement; return !e || !!e.closest(SKIP); };

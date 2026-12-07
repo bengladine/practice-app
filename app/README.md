@@ -287,18 +287,18 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
   browser code, so the agent can check answers against it. The start screen only shows requests that want a look
   (an answer to add, or news from the last 7 days), small at the bottom; all of them are folded on the ideas board.
-- **Language** (`core/i18n.js`, `core/i18n-en.js`, `core/i18n-fr.js`): the app is written in Dutch; English and French
-  are a layer on top that translates what's on screen with a dictionary per language (Dutch → English, Dutch →
-  French). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` handle texts
+- **Language** (`core/i18n.js`, `core/i18n-en.js`, `-fr`, `-es`, `-de`): the app is written in Dutch; English, French,
+  Spanish and German are a layer on top that translates what's on screen with a dictionary per language (Dutch →
+  that language). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` / … handle texts
   with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
-  are translated piece by piece; a leading note name or emoji stays. French falls back to English for a text that
-  isn't in the French dictionary (never to Dutch). Note names stay letters (C D E…) in every language.
+  are translated piece by piece; a leading note name or emoji stays. French, Spanish and German fall back to English for
+  a text that isn't in their dictionary (never to Dutch). Players are addressed informally (tu / tú / du). Note names stay letters (C D E…) in every language.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
   artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`); not set = the browser's (Dutch → nl,
-  French → fr, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE). confirm()/alert() and the
-  browser-tab title are translated too. A teacher picks the student's language (nl/en/fr) for homework titles.
-  **New text in the code?** Add its English to `core/i18n-en.js` and its French to `core/i18n-fr.js`. In a test,
-  `window.__i18nMissing` lists what is shown but in no dictionary; `window.__i18nFallback` what French showed in English.
+  French → fr, Spanish → es, German → de, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE, es-ES, de-BE). confirm()/alert() and the
+  browser-tab title are translated too. A teacher picks the student's language (nl/en/fr/es/de) for homework titles.
+  **New text in the code?** Add its English to `core/i18n-en.js` and the same key to `-fr`, `-es` and `-de`. In a test,
+  `window.__i18nMissing` lists what is shown but in no dictionary; `window.__i18nFallback` what showed in English instead.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).
