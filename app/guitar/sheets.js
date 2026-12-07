@@ -354,8 +354,34 @@ const SONGBOOK = [
   ["Journey", "Don't Stop Believin'", 0, 119, [["Couplet", "E B C#m A / E B G#m A"]]],
   ["AC/DC", "Highway to Hell", 0, 116, [["Riff", "A D/F# G D/F# G"]]],
   ["Bryan Adams", "Summer of '69", 0, 139, [["Couplet", "D A"], ["Refrein", "Bm A D G"]]],
-  ["Deep Purple", "Smoke on the Water", 0, 112, [["Riff", "G5 Bb5 C5 / G5 Bb5 Db5 C5 / G5 Bb5 C5 Bb5 G5"]]]
+  ["Deep Purple", "Smoke on the Water", 0, 112, [["Riff", "G5 Bb5 C5 / G5 Bb5 Db5 C5 / G5 Bb5 C5 Bb5 G5"]]],
+  ["The White Stripes", "Seven Nation Army", 0, 124, [["Riff", "E5 G5 E5 D5 C5 B5"]]],
+  ["The Troggs", "Wild Thing", 0, 0, [["Heel het liedje", "A D E D"]]],
+  ["Creedence Clearwater Revival", "Bad Moon Rising", 0, 0, [["Couplet", "D A G D"], ["Refrein", "G D A G D"]]],
+  ["Ed Sheeran", "Shape of You", 4, 96, [["Heel het liedje", "Am Dm F G"]]],
+  ["Train", "Hey, Soul Sister", 4, 0, [["Heel het liedje", "C G Am F / C G Am F G"]]],
+  ["Vance Joy", "Riptide", 0, 0, [["Heel het liedje", "Am G C"]]],
+  ["Bill Withers", "Ain't No Sunshine", 0, 0, [["Heel het liedje", "Am Em7 G Am"]]],
+  ["B.B. King", "The Thrill Is Gone", 0, 0, [["Heel het liedje", "Bm Em Bm / G F#7 Bm"]]],
+  ["Robert Johnson", "Sweet Home Chicago", 0, 0, [["Heel het liedje", "E7 A7 E7 / B7 A7 E7 B7"]]],
+  ["Johnny Cash", "Ring of Fire", 0, 0, [["Couplet", "G C G / G D G"], ["Refrein", "D C G / D C G / G D G"]]],
+  ["Dolly Parton", "Jolene", 4, 0, [["Heel het liedje", "Am C G Am / G Em Am"]]],
+  ["Bob Marley", "No Woman, No Cry", 0, 0, [["Heel het liedje", "C G Am F / C F C G"]]],
+  ["Bob Marley", "Three Little Birds", 0, 0, [["Couplet", "A E A D / A E D A"], ["Refrein", "A D A / A D A"]]]
 ];
+// genres for the library's filter: per artist, or "artist|title" for one song of an artist
+const GENRES = [["pop", "Pop"], ["rock", "Rock"], ["classic", "Classic rock"], ["folk", "Folk & singer-songwriter"], ["soul", "Soul & blues"], ["country", "Country"], ["reggae", "Reggae"]];
+const GENRE_OF = {
+  "Oasis": "rock", "The Cranberries": "rock", "Nirvana": "rock", "Green Day": "rock", "R.E.M.": "rock", "Radiohead": "rock", "U2": "rock", "The White Stripes": "rock",
+  "Lynyrd Skynyrd": "classic", "The Animals": "classic", "Eagles": "classic", "Pink Floyd": "classic", "Journey": "classic", "AC/DC": "classic", "Bryan Adams": "classic",
+  "Deep Purple": "classic", "The Troggs": "classic", "Creedence Clearwater Revival": "classic", "Neil Young|Rockin' in the Free World": "classic",
+  "Eagle-Eye Cherry": "pop", "Jason Mraz": "pop", "Ed Sheeran": "pop", "The Beatles": "pop", "Coldplay": "pop", "Avicii": "pop", "Adele": "pop", "Train": "pop", "Vance Joy": "pop",
+  "Bob Dylan": "folk", "Leonard Cohen": "folk", "Neil Young": "folk", "Tracy Chapman": "folk",
+  "Ben E. King": "soul", "Bill Withers": "soul", "B.B. King": "soul", "Robert Johnson": "soul",
+  "John Denver": "country", "Johnny Cash": "country", "Dolly Parton": "country",
+  "Bob Marley": "reggae"
+};
+const genreOf = e => GENRE_OF[e[0] + "|" + e[1]] || GENRE_OF[e[0]] || "";
 const songbookTab = e => e[4].map(([part, chords]) => "[" + part + "]\n" + chords.split(/\s+\/\s+/).map(l => l.trim().split(/\s+/).map(c => "[" + c + "]").join(" ")).join("\n")).join("\n\n");
 const normKey = (a, t) => (a + "|" + cleanTrack(t)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9|]+/g, "");
 const songbookMatch = (artist, title) => SONGBOOK.find(e => normKey(e[0], e[1]) === normKey(artist || "", title || ""));
@@ -562,19 +588,46 @@ function pdLibrary(tabName) {
           } }, "+ Toevoegen")));
   });
   const haveKey = new Set(songs.map(x => normKey(x.artist || "", x.title || "")));
-  const known = el("div");
-  SONGBOOK.forEach(e => {
-    const chords = [...new Set(e[4].flatMap(p => p[1].split(/\s+/).filter(c => c && c !== "/")))];
-    known.append(el("div", { class: "pdrow" },
-      el("div", { class: "grow" }, el("div", { style: "font-weight:700" }, e[1]),
-        el("div", { class: "hint", style: "margin:0" }, e[0] + " · " + chords.join(" ") + (e[2] ? " · capo " + e[2] : ""))),
-      haveKey.has(normKey(e[0], e[1])) ? el("span", { class: "chip ok" }, "✓ toegevoegd")
-        : el("button", { class: "small primary", onclick: async ev => {
-            ev.target.disabled = true; ev.target.textContent = "…";
-            try { await addSongbook(e); ov.remove(); toast("‘" + e[1] + "’ toegevoegd. Tekst wordt opgezocht…", 2500); }
-            catch (err) { ev.target.disabled = false; ev.target.textContent = "+ Toevoegen"; toast("Opslaan mislukt: " + (err.code || err.message)); }
-          } }, "+ Toevoegen")));
-  });
+  // well-known songs: search (title, artist) and a genre filter; the list keeps its order (the best known first)
+  const known = el("div"), knownRows = el("div");
+  const search = el("input", { type: "search", class: "lib-search", placeholder: "Zoek een titel of artiest", "aria-label": "Zoeken" });
+  const genreBar = el("div", { class: "genres", role: "group", "aria-label": "Genre" });
+  let genre = "";
+  const drawGenres = () => {
+    genreBar.textContent = "";
+    [["", "Alle genres"]].concat(GENRES).forEach(([k, t]) => {
+      const n = k ? SONGBOOK.filter(e => genreOf(e) === k).length : SONGBOOK.length;
+      if (n) genreBar.append(el("button", { type: "button", class: "small" + (genre === k ? " on" : ""), "aria-pressed": genre === k ? "true" : "false",
+        onclick: () => { genre = k; drawGenres(); drawKnown(); } }, t + " · " + n));
+    });
+  };
+  const words = q => q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean);
+  const matches = (text, q) => { const t = words(text).join(" "); return words(q).every(w => t.includes(w)); };
+  const drawKnown = () => {
+    knownRows.textContent = "";
+    const q = search.value.trim();
+    const hits = SONGBOOK.filter(e => (!genre || genreOf(e) === genre) && (!q || matches(e[0] + " " + e[1], q)));
+    hits.forEach(e => {
+      const chords = [...new Set(e[4].flatMap(p => p[1].split(/\s+/).filter(c => c && c !== "/")))];
+      const g = GENRES.find(x => x[0] === genreOf(e));
+      knownRows.append(el("div", { class: "pdrow" },
+        el("div", { class: "grow" }, el("div", { style: "font-weight:700", "data-notr": "" }, e[1]),
+          el("div", { class: "hint", style: "margin:0" }, el("span", { "data-notr": "" }, e[0] + " · " + chords.join(" ") + (e[2] ? " · capo " + e[2] : "")),
+            g && !genre ? " · " : null, g && !genre ? el("span", null, g[1]) : null)),
+        haveKey.has(normKey(e[0], e[1])) ? el("span", { class: "chip ok" }, "✓ toegevoegd")
+          : el("button", { class: "small primary", onclick: async ev => {
+              ev.target.disabled = true; ev.target.textContent = "…";
+              try { await addSongbook(e); ov.remove(); toast("‘" + e[1] + "’ toegevoegd. Tekst wordt opgezocht…", 2500); }
+              catch (err) { ev.target.disabled = false; ev.target.textContent = "+ Toevoegen"; toast("Opslaan mislukt: " + (err.code || err.message)); }
+            } }, "+ Toevoegen")));
+    });
+    // nothing here: every song can still be added by searching (iTunes), with the artist already filled in
+    if (!hits.length) knownRows.append(el("p", { class: "empty" }, q ? "Niet in deze lijst." : "Nog geen nummers in dit genre."));
+    if (q) knownRows.append(el("div", { class: "row" }, el("button", { class: "small", onclick: () => { ov.remove(); import("../screens/forms.js").then(m => m.songForm(null, { artist: q })); } }, "🔎 Zoek ‘" + q + "’ bij alle nummers")));
+  };
+  search.oninput = drawKnown;
+  drawGenres(); drawKnown();
+  known.append(search, genreBar, knownRows);
   const tabK = el("button", { type: "button" }, "💡 Bekende nummers"), tabP = el("button", { type: "button" }, "📜 Zonder copyright");
   const hintK = el("p", { class: "hint", style: "margin-top:0" }, "Met de akkoorden erin. De songtekst zoekt de pagina zelf op en bewaart hem privé in je eigen Firebase. " +
     "Staat jouw nummer er niet bij? Gebruik + Toevoegen: typ de artiest en het nummer, de rest wordt opgezocht.");
@@ -587,4 +640,4 @@ function pdLibrary(tabName) {
   show(tabName === "pd" ? "p" : "k");
 }
 
-export { CHORD_RE, PD_SONGS, SONGBOOK, addSongbook, albumTracks, art, artistAlbums, cleanTrack, deezerBpm, fetchJSON, findLyricsFor, findSongsterr, firstChordOf, guessKey, hasInlineChords, isChordName, itunes, jsonp, jsonpN, keyIsFlat, keyLabel, lookupLyrics, lyricsCard, normKey, pdLibrary, renderSheet, searchArtists, searchSongs, setSheetKey, shapeForName, sheetChords, sheetFlat, sheetText, sheetTools, songSemis, songbookMatch, songbookTab, songsterrSearch, soundingKey, suggestBox, tabChords, tabFacts, tabLinks, transposeChord, ugSearch, year, ytSearch };
+export { CHORD_RE, GENRES, PD_SONGS, SONGBOOK, addSongbook, albumTracks, art, artistAlbums, cleanTrack, deezerBpm, fetchJSON, findLyricsFor, findSongsterr, firstChordOf, genreOf, guessKey, hasInlineChords, isChordName, itunes, jsonp, jsonpN, keyIsFlat, keyLabel, lookupLyrics, lyricsCard, normKey, pdLibrary, renderSheet, searchArtists, searchSongs, setSheetKey, shapeForName, sheetChords, sheetFlat, sheetText, sheetTools, songSemis, songbookMatch, songbookTab, songsterrSearch, soundingKey, suggestBox, tabChords, tabFacts, tabLinks, transposeChord, ugSearch, year, ytSearch };

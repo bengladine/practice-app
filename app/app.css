@@ -733,3 +733,40 @@ body.no-scroll { overflow: hidden; }
 .cele-day small { font-size: .72rem; color: var(--hero-muted); }
 .cele-day.today small { color: var(--hero-ink); font-weight: 700; }
 .cele-go { min-width: 200px; justify-content: center; font-size: 1.05rem; }
+
+/* goals (screens/goals.js): time and tempo bars, this week's days, today's exercises */
+.goal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.goal-head .grow { flex: 1; min-width: 0; }
+.goal-head .t { font-weight: 800; font-size: 1.1rem; }
+.goal-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: .9rem; margin-top: 8px; }
+.goal-line .hint { margin: 0; text-align: right; }
+.gbar { height: 8px; border-radius: 4px; background: var(--soft); margin-top: 4px; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s ease; }
+.gbar.ok i { background: var(--ok); }
+.gbar.behind i { background: #d99a1e; }
+.goal-plan { font-size: .85rem; margin: 6px 0 0; color: var(--ok); font-weight: 700; }
+.goal-plan.behind { color: color-mix(in srgb, #d99a1e 65%, var(--ink)); }
+.gweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+.gday { text-align: center; font-size: .72rem; color: var(--muted); border-radius: 10px; padding: 4px 0; border: 2px solid transparent; }
+.gday b { display: grid; place-items: center; height: 18px; font-size: .8rem; color: var(--muted); }
+.gday.plan b { color: var(--ink); }
+.gday.on { background: var(--ok); color: #fff; }
+.gday.on b { color: #fff; }
+.gday.miss b { color: var(--danger); }
+.gday.today { border-color: var(--ink); }
+.gstep { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+.gstep a { color: inherit; text-decoration: none; }
+.gstep .t { font-weight: 700; }
+.gstep .p { color: var(--muted); font-size: .82rem; }
+.gstep.on .t { color: var(--ok); }
+.gtick { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; flex: none; }
+.gtick.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.gdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.gdays button { padding: 5px 0; min-width: 0; font-size: .8rem; justify-content: center; }
+/* song library: search + genre chips */
+.lib-search { width: 100%; margin-bottom: 8px; padding: 9px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
+.genres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.genres button { flex: none; padding: 5px 12px; border-radius: 999px; font-size: .85rem; }
+.gplan { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.rstep .gplan input { width: 20px; height: 20px; flex: none; accent-color: var(--ok); }
+.gstep .grow { flex: 1; min-width: 0; }

@@ -19,7 +19,8 @@ function overlay(title, ...content) {
 }
 const field = (label, input, hint) => el("label", { class: "field" }, label, input, hint ? el("p", { class: "hint" }, hint) : null);
 
-function songForm(song) {
+// prefill (a new song only): { artist } from the library's search, so the artist's songs are suggested right away
+function songForm(song, prefill) {
   const s = song || {};
   let kind = s.kind || "liedje";
   const f = {
@@ -292,7 +293,8 @@ function songForm(song) {
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
   setKind(kind);
   setInstr();
-  if (!song) f.title.focus();
+  if (!song && prefill && prefill.artist) { f.artist.value = prefill.artist; f.artist.focus(); f.artist.dispatchEvent(new Event("input")); }
+  else if (!song) f.title.focus();
 }
 
 function partSettings(song, sec) {
