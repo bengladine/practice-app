@@ -734,6 +734,44 @@ body.no-scroll { overflow: hidden; }
 .cele-day.today small { color: var(--hero-ink); font-weight: 700; }
 .cele-go { min-width: 200px; justify-content: center; font-size: 1.05rem; }
 
+  /* exercise library (screens/library.js) */
+  [hidden] { display: none !important; }
+  .lib-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .lib-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .lib-selects select, .lib-filters input[type=search] { width: 100%; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .9rem; }
+  a.lib-card { display: block; background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; color: var(--ink); text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  a.lib-card .t { font-weight: 700; margin: 2px 0 6px; }
+  a.lib-card.hidden-item { opacity: .6; }
+  .lib-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+  .lib-meta .ic { vertical-align: -2px; color: var(--accent); }
+  .lib-tags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .lib-tag { text-decoration: none; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.warn { background: var(--warn-soft); }
+  .note.warn { border-left-color: var(--danger); }
+  .lib-title { font-size: 1.35rem; margin: 2px 0 4px; }
+  .lib-desc { white-space: pre-line; margin: 10px 0 12px; }
+  .lib-theory p { margin: 0 0 10px; white-space: pre-line; }
+  .lib-actions { margin: 14px 0 10px; align-items: center; }
+  .lib-help { display: inline-flex; align-items: center; gap: 6px; }
+  .lib-help.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .lib-fit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 14px; }
+  .lib-fit .seg button { font-size: .85rem; padding: 6px 10px; }
+  .lib-report { margin-top: 18px; color: var(--muted); }
+  .lib-why { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .lib-step > summary { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; list-style: none; }
+  .lib-admin summary { list-style: none; }
+  .lib-mini { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .lib-seed { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 400; color: var(--ink); }
+  .lib-seed select { width: auto; flex: 0 0 auto; padding: 4px 6px; }
+  .lib-step .rnum { padding-top: 0; }
+  .lib-seed .grow, .lib-mini .grow, .lib-step .grow { flex: 1; min-width: 0; }
+  /* the public library page (library/index.html) */
+  a.pub-brand { color: var(--ink); text-decoration: none; }
+  a.pub-brand span { color: var(--muted); font-weight: 600; }
+  .pub-title { font-size: 1.5rem; margin: 6px 0 4px; }
+  .pub-foot { margin-top: 28px; }
+  .teacher-add input { flex: 1; min-width: 0; padding: 9px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
 /* goals (screens/goals.js): time and tempo bars, this week's days, today's exercises */
 .goal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .goal-head .grow { flex: 1; min-width: 0; }

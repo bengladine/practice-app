@@ -8,6 +8,7 @@ import { stopMic } from "./guitar/mic.js";
 import { partsOf } from "./guitar/tab.js";
 import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
+import { libraryItemScreen, libraryScreen } from "./screens/library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
@@ -16,7 +17,7 @@ import { homeworkScreen, inboxScreen } from "./screens/homework.js";
 import { drumsheetScreen, refreshTeaching, studentScreen, teacherScreen } from "./screens/teacher.js";
 
 // ================= routing =================
-// #/ = list, #/oefen/<id>/<part> = practice screen, #/routine/<id>/<step> = a step of a routine, #/ideeen = ideas board. Phone/browser back goes back to the list,
+// #/ = list, #/oefen/<id>/<part> = practice screen, #/routine/<id>/<step> = a step of a routine, #/ideeen = ideas board, #/bibliotheek(/<id>) = the exercise library. Phone/browser back goes back to the list,
 // and a long-press / ctrl-click on a part opens it in a new tab.
 let current = { screen: null };
 const listScroll = { y: 0 };
@@ -69,6 +70,14 @@ function route() {
     current = { screen: "ideeen" };
     document.title = "Ideeënbord";
     return ideasScreen();
+  }
+  // the exercise library: #/bibliotheek = the shelves, #/bibliotheek/<id> = one item (its share link)
+  const bm = location.hash.match(/^#\/bibliotheek(?:\/([^/]+))?$/);
+  if (bm) {
+    if (prev !== "bibliotheek" || current.id !== (bm[1] || "")) window.scrollTo(0, 0);
+    current = { screen: "bibliotheek", id: bm[1] || "" };
+    document.title = "Bibliotheek";
+    return bm[1] ? libraryItemScreen(decodeURIComponent(bm[1])) : libraryScreen();
   }
   // homework: #/huiswerk/<sid>/<hid>/<i> = an exercise from your teacher, #/leraar(/<sid>) = the teacher's screens
   const hm = location.hash.match(/^#\/huiswerk\/([^/]+)\/([^/]+)\/(\d+)$/);

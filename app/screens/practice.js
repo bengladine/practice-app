@@ -11,6 +11,9 @@ import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { partSettings } from "./forms.js";
+import { shareItem, shareable } from "./library.js";
+import { libraryVisible } from "../core/library.js";
+import { sheet } from "../piano/abc.js";
 
 // ================= practice screen (one part) =================
 // opts.inRoutine: shown as a step of a routine (the routine bar does next/previous, so no ← / → between pinned parts)
@@ -35,13 +38,17 @@ function practiceScreen(song, sec, opts = {}) {
   const head = el("div", { class: "top" },
     el("button", { class: "back small icon-btn", "aria-label": "Terug", title: "Terug", onclick: goBack }, icon("left", 20)),
     el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", style: "view-transition-name:hero-title", "data-notr": !isDrill(song) }, sec.title)),
+    // share it in the exercise library (only what a module builds)
+    !opts.hw && shareable(song) && libraryVisible() ? el("button", { class: "small icon-btn", "aria-label": "Delen", title: "Delen", onclick: () => shareItem(song) }, icon("share", 20)) : null,
     drill && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drillForm(song.kind, song) }, icon("edit", 20)) : null);
 
   const intro = el("section", { class: "card" });
   put(intro,
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
     st.note ? el("p", { class: "note" }, st.note) : null,
-    song.notes && !st.note ? el("p", { class: "note", style: opts.hw ? "white-space:pre-line" : null, "data-notr": !!opts.hw }, song.notes) : null,
+    song.notes && !st.note ? el("p", { class: "note", style: opts.hw || song.fromLib ? "white-space:pre-line" : null, "data-notr": !!opts.hw || !!song.fromLib }, song.notes) : null,
+    // a theory card from the library: its small notation example
+    song.abc ? sheet(song.abc) : null,
     st.done ? celebrate(el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!"), song.id + "/" + sec.key) : null,
     el("div", { class: "row" },
       // homework: only an exercise from earlier homework can be pinned, to keep it under "Nu oefenen" (opts.keep)

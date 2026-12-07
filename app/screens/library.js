@@ -1,0 +1,554 @@
+import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
+import { icon } from "../core/icons.js";
+import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
+import { isHwId } from "../core/homework.js";
+import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, setOpenState } from "../core/library.js";
+import { meta, reload, songs } from "../core/state.js";
+import { store, user } from "../core/store.js";
+import { sheet } from "../piano/abc.js";
+import { MODULES, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
+import { route } from "../router.js";
+import { field, overlay } from "./forms.js";
+import { routinesOf, stepTarget, stepTitle } from "./routine.js";
+
+// ================= exercise library (#/bibliotheek, #/bibliotheek/<id>) =================
+// Everyone can share, but only what the app can build: a module item (a scale, a rudiment, a groove of a few bars…),
+// a routine of those (free steps keep their label; songs and homework stay home) or a short theory card (a few
+// paragraphs, maybe a small notation example in abc). No PDFs, photos, tabs or songs: the format keeps them out.
+// Two shelves: Bewezen (a curator put it there, or PROVEN_AT people said "helped me") and Nieuw. Levels move with
+// what people answer after practising; reports hide an item until the owner looks. Data and rules: core/library.js.
+// "Toevoegen aan mijn oefenlijst" copies it into your own list (fromLib = the library id); later edits by the author
+// don't change your copy. A shared item of your own remembers where it went (libId), so you can update it.
+let cache = null, loading = null;
+const seen = {};                                  // items opened (or listed), to draw at once while refreshing
+const filters = { shelf: null, ins: null, kind: "", level: "", q: "" };
+
+async function loadList() {
+  try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); }
+  catch (e) { console.warn("library:", e); cache = cache || []; throw e; }
+  return cache;
+}
+
+// ---- what may be shared ----
+// fields of an item that are yours, not the exercise: progress, files, your notes, where it came from
+const DROP = new Set(["id", "sections", "created", "updated", "files", "libId", "fromLib", "title", "hw", "notes", "tab", "lyrics", "video", "ug", "artwork", "noTempos"]);
+function cleanConfig(s) {
+  const o = {};
+  for (const [k, v] of Object.entries(s)) if (!DROP.has(k) && !k.startsWith("_") && v !== undefined && typeof v !== "function") o[k] = v;
+  return JSON.parse(JSON.stringify(o));
+}
+// only what a module builds, small, and a groove of at most 8 bars
+function configOk(c) {
+  if (!c || !moduleOf(c.kind) || Object.keys(c).length > 40 || JSON.stringify(c).length > 4000) return false;
+  const bars = String(c.groove || "").match(/(?:^|&)Measures=(\d+)/);
+  return !bars || +bars[1] <= 8;
+}
+const shareable = s => isDrill(s) && !isHwId(s.id) && !s.fromLib;
+// a routine's steps for the library: module items go along, free steps keep their label; the rest is left out
+function routineSteps(r) {
+  const steps = [], left = [];
+  r.steps.forEach(st => {
+    if (!st.song) return steps.push({ label: String(st.label || "").slice(0, 80), min: +st.min || 5 });
+    const t = stepTarget(st);
+    if (t && isDrill(t[0]) && !isHwId(t[0].id) && configOk(cleanConfig(t[0]))) steps.push({ item: cleanConfig(t[0]), min: +st.min || 5 });
+    else left.push(stepTitle(st));
+  });
+  return { steps, left };
+}
+const tagsFrom = text => [...new Set(String(text || "").split(/[,;\n]+/).map(t => t.trim().toLowerCase().replace(/^#/, "").slice(0, 24)).filter(Boolean))].slice(0, 6);
+const firstName = () => DEMO ? "" : String((user && user.displayName) || "").split(" ")[0].slice(0, 40);
+// on Bewezen in an open library: the public page (practime.app/library/?id=…, readable without signing in);
+// otherwise the item in the app (only people with access open it)
+const appRoot = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+const publicLink = id => appRoot() + "library/?id=" + encodeURIComponent(id);
+const linkTo = x => !DEMO && libraryOpenNow() && isProven(x) && !isHidden(x) ? publicLink(x.id)
+  : appRoot() + (DEMO ? location.search : "") + "#/bibliotheek/" + encodeURIComponent(x.id);
+
+// what kind of thing it is: the module's name, "Routine" or "Theorie"
+const kindLabel = x => x.type === "routine" ? "Routine" : x.type === "theory" ? "Theorie"
+  : (moduleOf(x.kind) ? moduleOf(x.kind).kicker(Object.assign({}, x.item)) : x.kind);
+const instrumentName = k => INSTRUMENTS[k] ? INSTRUMENTS[k].name : "";
+const asItem = (x, c) => Object.assign({ id: "lib-" + x.id, title: x.title, sections: {} }, c);
+
+// ---- the list ----
+function libraryScreen() {
+  app.className = "";
+  const head = el("div", { class: "row", style: "justify-content:space-between;margin:4px 0 12px" },
+    el("a", { class: "btn small", href: "#/" }, "← Terug"), el("h1", { style: "margin:0;font-size:1.3rem" }, "Bibliotheek"),
+    el("button", { class: "small primary", onclick: sharePicker }, "📤 Delen"));
+  app.append(head);
+  if (!libraryVisible()) {
+    // not open yet (and you're not a curator); first ask once whether it is
+    if (openKnown()) app.append(el("p", { class: "empty" }, "De bibliotheek is nog niet open. Binnenkort!"));
+    else { const wait = el("p", { class: "hint" }, "Laden…"); app.append(wait); loadOpen().then(() => { if (wait.isConnected) route(); }); }
+    return;
+  }
+  app.append(el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie van andere muzikanten. Neem over wat je helpt: het wordt jouw eigen kopie."));
+  if (DEMO) app.append(el("p", { class: "hint" }, "Demo: voorbeelden, en wat je doet blijft in deze browser."));
+  const curator = isCurator();
+  const admin = curator ? el("div") : null;
+  if (admin) app.append(admin);
+  const bar = el("div", { class: "lib-filters" }), list = el("div");
+  app.append(bar, list);
+
+  const ins = el("select", { "aria-label": "Instrument" }), kind = el("select", { "aria-label": "Soort" }), level = el("select", { "aria-label": "Niveau" });
+  const q = el("input", { type: "search", placeholder: "Zoeken of tag", value: filters.q, "aria-label": "Zoeken" });
+  if (filters.ins == null) filters.ins = currentTab() === "all" ? "" : currentTab();
+  ins.append(el("option", { value: "" }, "Alle instrumenten"));
+  Object.entries(INSTRUMENTS).forEach(([k, v]) => ins.append(el("option", { value: k, selected: filters.ins === k }, v.name)));
+  const fillKinds = () => {
+    kind.textContent = "";
+    kind.append(el("option", { value: "" }, "Alles"), el("option", { value: "routine", selected: filters.kind === "routine" }, "Routines"),
+      el("option", { value: "theory", selected: filters.kind === "theory" }, "Theorie"));
+    MODULES.filter(m => !filters.ins || instrumentsOf(m).includes(filters.ins))
+      .forEach(m => kind.append(el("option", { value: m.kind, selected: filters.kind === m.kind }, m.addLabel.replace(/^\S+\s+/, ""))));
+    if (filters.kind && !kind.querySelector("option[selected]")) filters.kind = "";
+  };
+  fillKinds();
+  level.append(el("option", { value: "" }, "Elk niveau"));
+  LEVELS.forEach(k => level.append(el("option", { value: k, selected: filters.level === k }, LEVEL_NAMES[k])));
+  ins.onchange = () => { filters.ins = ins.value; fillKinds(); draw(); };
+  kind.onchange = () => { filters.kind = kind.value; draw(); };
+  level.onchange = () => { filters.level = level.value; draw(); };
+  q.oninput = () => { filters.q = q.value; draw(); };
+  const shelves = el("div", { class: "seg", style: "margin:0" });
+  put(bar, shelves, el("div", { class: "lib-selects" }, ins, kind, level), q);
+
+  function draw() {
+    list.textContent = "";
+    shelves.textContent = "";
+    const all = cache || [];
+    const words = filters.q.trim().toLowerCase();
+    const match = x => (!filters.ins || x.instrument === filters.ins)
+      && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)))
+      && (!filters.level || levelOf(x) === filters.level)
+      && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words));
+    const visible = all.filter(x => !isHidden(x) || x.uid === myUid());
+    const proven = visible.filter(x => isProven(x) && match(x)), fresh = visible.filter(x => !isProven(x) && match(x));
+    // Bewezen first; when it has nothing for these filters (the first time you look), Nieuw
+    if (!filters.shelf && cache) filters.shelf = !proven.length && fresh.length ? "new" : "proven";
+    [["proven", "Bewezen", proven.length], ["new", "Nieuw", fresh.length]].forEach(([k, t, n]) => shelves.append(
+      el("button", { type: "button", class: (filters.shelf || "proven") === k ? "on" : "", onclick: () => { filters.shelf = k; draw(); } }, t + " · " + n)));
+    const shown = (filters.shelf === "new" ? fresh : proven).slice()
+      .sort(filters.shelf === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : (a, b) => (b.helped || 0) - (a.helped || 0) || (b.created || 0) - (a.created || 0));
+    if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
+    else if (!shown.length) list.append(el("p", { class: "empty" }, filters.shelf === "new" ? "Hier komt wat net gedeeld is. Nog niets voor deze keuze." : "Nog niets bewezen voor deze keuze. Kijk bij Nieuw."));
+    shown.forEach(x => list.append(card(x)));
+    if (filters.shelf === "new" && shown.length) list.append(el("p", { class: "hint" }, "Na " + PROVEN_AT + " keer ‘heeft me geholpen’ gaat een oefening naar Bewezen."));
+    if (admin) drawAdmin(admin, all, draw);
+  }
+  draw();
+  loadList().then(() => { if (list.isConnected) draw(); }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
+}
+
+function card(x, href) {
+  return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: href || "#/bibliotheek/" + encodeURIComponent(x.id) },
+    el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
+    el("div", { class: "t", "data-notr": "" }, x.title),
+    el("div", { class: "lib-meta" },
+      el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
+      x.helped ? el("span", { class: "hint", style: "margin:0" }, icon("heart", 14), " " + x.helped) : null,
+      (x.tags || []).length ? el("span", { class: "hint lib-tags", style: "margin:0", "data-notr": "" }, x.tags.map(t => "#" + t).join(" ")) : null,
+      isHidden(x) ? el("span", { class: "chip warn" }, "Verborgen na meldingen") : x.reports && isOwnerUser() ? el("span", { class: "chip warn" }, x.reports + " gemeld") : null));
+}
+
+// ---- curators: open the library, look at reports, put your own material on the shelf ----
+function drawAdmin(box, all, redraw) {
+  box.textContent = "";
+  const owner = isOwnerUser();
+  const reported = owner ? all.filter(x => x.reports > 0).sort((a, b) => b.reports - a.reports) : [];
+  const d = el("details", { class: "card lib-admin", open: reported.some(isHidden) }, el("summary", { class: "hint", style: "cursor:pointer;margin:0" },
+    "⚙︎ Beheren" + (reported.length ? " · " + reported.length + " gemeld" : "")));
+  if (owner) {
+    const state = el("span", { class: "hint", style: "margin:0" }, "…");
+    const btn = el("button", { class: "small" });
+    const show = open => { state.textContent = open ? "Iedereen met de app ziet de bibliotheek." : "Alleen jij en je leraren zien de bibliotheek. Vul hem eerst."; btn.textContent = open ? "Sluiten voor iedereen" : "Openen voor iedereen"; };
+    lib().isOpen().then(open => { show(open); btn.onclick = async () => {
+      try { await lib().setOpen(!open); open = !open; setOpenState(open); show(open); toast(open ? "De bibliotheek is open" : "Gesloten"); }
+      catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
+    }; });
+    d.append(el("div", { class: "row", style: "align-items:center" }, state, btn));
+    if (reported.length) {
+      d.append(el("p", { class: "label" }, "Gemeld"));
+      reported.forEach(x => d.append(el("a", { class: "lib-mini", href: "#/bibliotheek/" + encodeURIComponent(x.id) },
+        el("span", { class: "grow", "data-notr": "" }, x.title), el("span", { class: "chip warn" }, x.reports + "×" + (isHidden(x) ? " · verborgen" : "")))));
+    }
+  }
+  d.append(el("p", { class: "label" }, "Jouw materiaal delen"), seedPanel(redraw));
+  box.append(d);
+}
+// your own exercises and routines that aren't in the library yet, ticked and shared at once, straight on Bewezen
+function seedPanel(redraw) {
+  const wrap = el("div");
+  const rows = [];
+  const items = songs.filter(s => shareable(s) && !s.libId && configOk(cleanConfig(s)))
+    .sort((a, b) => myInstruments().indexOf(instrumentOf(a)) - myInstruments().indexOf(instrumentOf(b)) || a.title.localeCompare(b.title));
+  const routines = routinesOf().filter(r => !r.libId && routineSteps(r).steps.some(st => st.item));
+  if (!items.length && !routines.length) { wrap.append(el("p", { class: "hint" }, "Alles uit je lijst staat erin.")); return wrap; }
+  wrap.append(el("p", { class: "hint", style: "margin-top:0" }, "Vink aan wat erin mag, kies het niveau, en deel het in één keer op Bewezen."));
+  const row = (title, sub, what) => {
+    const box = el("input", { type: "checkbox" });
+    const lv = el("select", { "aria-label": "Niveau" });
+    LEVELS.forEach(k => lv.append(el("option", { value: k, selected: k === "medium" }, LEVEL_NAMES[k])));
+    rows.push({ box, lv, what });
+    return el("label", { class: "lib-seed" }, box, el("span", { class: "grow" }, el("span", { "data-notr": what.routine ? "" : null }, title), el("span", { class: "hint", style: "margin:0;display:block" }, sub)), lv);
+  };
+  items.forEach(s => wrap.append(row(s.title, instrumentName(instrumentOf(s)), { song: s })));
+  routines.forEach(r => wrap.append(row(r.title, "Routine · " + r.steps.length + " stappen", { routine: r })));
+  const go = el("button", { class: "small primary", onclick: async () => {
+    const todo = rows.filter(r => r.box.checked);
+    if (!todo.length) return toast("Vink eerst iets aan");
+    go.disabled = true;
+    let n = 0;
+    try {
+      for (const r of todo) {
+        const x = r.what.song ? recordForItem(r.what.song) : recordForRoutine(r.what.routine);
+        Object.assign(x, { level: r.lv.value, shelf: "proven", author: firstName() });
+        const id = await lib().add(x);
+        await remember(r.what, id);
+        n++;
+      }
+      toast(n + (n === 1 ? " oefening gedeeld" : " oefeningen gedeeld"));
+    } catch (e) { toast("Delen mislukt: " + (e.code || e.message)); }
+    go.disabled = false;
+    await reload();
+    await loadList().catch(() => {});
+    redraw();
+  } }, "Delen op Bewezen");
+  wrap.append(el("div", { class: "row" }, go));
+  return wrap;
+}
+
+// ---- one item ----
+function libraryItemScreen(id) {
+  app.className = "";
+  const box = el("div");
+  app.append(el("div", { class: "row", style: "margin:4px 0 12px" }, el("a", { class: "btn small", href: "#/bibliotheek" }, "← Bibliotheek")), box);
+  let mine = { voted: false, fit: null, reported: false };
+  const draw = x => {
+    box.textContent = "";
+    if (!x) return box.append(el("p", { class: "error" }, "Dit staat niet (meer) in de bibliotheek."));
+    seen[id] = x;
+    const own = x.uid === myUid(), owner = isOwnerUser();
+    const added = songs.some(s => s.fromLib === id || s.libId === id) || routinesOf().some(r => r.fromLib === id || r.libId === id);
+    put(box,
+      el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
+      el("h1", { class: "lib-title", "data-notr": "" }, x.title),
+      el("div", { class: "lib-meta" },
+        el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
+        el("span", { class: "chip" + (isProven(x) ? " ok" : "") }, isProven(x) ? "Bewezen" : "Nieuw"),
+        x.author ? el("span", { class: "hint", style: "margin:0" }, "Gedeeld door ", el("span", { "data-notr": "" }, x.author)) : null),
+      (x.tags || []).length ? el("div", { class: "lib-meta" }, x.tags.map(t => el("a", { class: "hint lib-tag", href: "#/bibliotheek", "data-notr": "",
+        onclick: () => { filters.q = t; filters.shelf = null; } }, "#" + t))) : null,
+      isHidden(x) ? el("p", { class: "note warn" }, own && !owner ? "Verborgen: een paar mensen hebben dit gemeld. De eigenaar kijkt ernaar." : "Verborgen na " + x.reports + " meldingen.") : null,
+      x.desc ? el("p", { class: "lib-desc", "data-notr": "" }, x.desc) : null,
+      body(x),
+      el("div", { class: "row lib-actions" },
+        added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
+          : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
+        own ? null : el("button", { class: "lib-help" + (mine.voted ? " on" : ""), "aria-pressed": mine.voted ? "true" : "false", onclick: async () => {
+          const on = !mine.voted;
+          mine.voted = on; x.helped = (x.helped || 0) + (on ? 1 : -1); draw(x);
+          try { const now = await lib().vote(id, on); Object.assign(x, now); if (box.isConnected) draw(x); } catch (e) { mine.voted = !on; x.helped += on ? -1 : 1; draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
+        } }, icon("heart", 16), mine.voted ? "Heeft me geholpen" : "Heeft me geholpen?", el("b", null, " " + (x.helped || 0))),
+        el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link")),
+      own ? null : fitBlock(x),
+      own || owner ? authorTools(x) : null,
+      isCurator() && !own ? shelfTools(x, draw) : null,
+      owner && x.reports > 0 ? reportTools(x) : null,
+      own || mine.reported ? (mine.reported ? el("p", { class: "hint" }, "Je hebt dit gemeld. Bedankt.") : null)
+        : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; x.hidden = x.reports >= HIDE_AT; draw(x); }) }, "Melden"));
+  };
+  // after practising: too easy / just right / too hard (changing your answer is fine)
+  const fitBlock = x => el("div", { class: "lib-fit" },
+    el("span", { class: "hint", style: "margin:0" }, "Geoefend? Hoe was het?"),
+    el("div", { class: "seg", style: "margin:0" }, ["easy", "right", "hard"].map(v => el("button", { type: "button", class: mine.fit === v ? "on" : "", onclick: async () => {
+      if (mine.fit === v) return;
+      const prev = mine.fit;
+      x.fit = Object.assign({ easy: 0, right: 0, hard: 0 }, x.fit); x.fit[v]++; if (prev) x.fit[prev]--;
+      mine.fit = v; draw(x);
+      try { await lib().fit(id, v, prev); toast("Bedankt! Zo vindt iedereen het juiste niveau."); }
+      catch (e) { x.fit[v]--; if (prev) x.fit[prev]++; mine.fit = prev; draw(x); toast("Bewaren mislukt: " + (e.code || e.message)); }
+    } }, FIT_NAMES[v]))));
+  const show = () => draw(seen[id] || null);
+  if (seen[id]) show(); else box.append(el("p", { class: "hint" }, "Laden…"));
+  Promise.all([lib().get(id), lib().mine(id)]).then(([x, m]) => { mine = m; if (box.isConnected) draw(x); })
+    .catch(e => { if (box.isConnected) { box.textContent = ""; box.append(el("p", { class: "error" }, e.code === "permission-denied" ? "Dit kan je (nog) niet openen." : "Laden mislukt: " + (e.code || e.message))); } });
+}
+
+// what it is: the module's own preview, a routine's steps, or the theory text with its notation
+function body(x) {
+  if (x.type === "item") {
+    const m = moduleOf(x.kind);
+    if (!m) return el("p", { class: "hint" }, "Dit soort oefening kent deze versie van de app nog niet.");
+    let prev = null;
+    try { prev = m.preview(asItem(x, x.item)); } catch (e) { console.warn(e); }
+    return prev ? el("section", { class: "card" }, el("div", { class: "fb-wrap" }, prev)) : null;
+  }
+  if (x.type === "routine") {
+    const steps = (x.routine && x.routine.steps) || [];
+    const min = steps.reduce((a, s) => a + (+s.min || 0), 0);
+    return el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, steps.length + (steps.length === 1 ? " stap" : " stappen") + " · " + min + " min"),
+      steps.map((st, i) => {
+        const m = st.item && moduleOf(st.item.kind);
+        const t = m ? m.title(st.item) : st.label || "Vrij oefenen";
+        const row = el("details", { class: "lib-step" }, el("summary", null, el("span", { class: "rnum" }, String(i + 1)),
+          el("span", { class: "grow", "data-notr": m ? null : "" }, t), el("span", { class: "hint", style: "margin:0" }, st.min + " min")));
+        if (m) row.addEventListener("toggle", () => { if (row.open && row.children.length === 1) { try { row.append(el("div", { class: "fb-wrap" }, m.preview(asItem(x, Object.assign({ title: t }, st.item))))); } catch (e) {} } }, { once: false });
+        return row;
+      }));
+  }
+  const th = x.theory || {};
+  return el("section", { class: "card lib-theory" },
+    String(th.text || "").split(/\n{2,}/).map(p => el("p", { "data-notr": "" }, p)),
+    th.abc ? sheet(th.abc) : null);
+}
+
+// ---- add a copy to your own list ----
+async function ensureInstrument(k) {
+  if (instrumentsChosen() && !meta.instruments.includes(k)) {
+    meta.instruments = meta.instruments.concat(k);
+    await store.saveMeta({ instruments: meta.instruments });
+  }
+}
+async function newItem(config, x, pin) {
+  const m = moduleOf(config.kind);
+  const data = Object.assign({}, config, { created: Date.now(), updated: Date.now(), sections: { main: pin ? { pin: true } : {} }, fromLib: x.id });
+  data.title = m.title(data);
+  const id = slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
+  await store.saveSong(id, data);
+  return id;
+}
+async function addToMine(x) {
+  try {
+    let k = x.instrument;
+    if (x.type === "item") {
+      if (!configOk(x.item)) return toast("Dit soort oefening kent de app (nog) niet");
+      await newItem(x.item, x, true);
+      k = instrumentOf(x.item);
+    } else if (x.type === "routine") {
+      const steps = [];
+      for (const st of (x.routine && x.routine.steps) || []) {
+        if (st.item) { if (!configOk(st.item)) continue; steps.push({ song: await newItem(st.item, x, false), part: "main", min: Math.max(1, Math.min(120, +st.min || 5)) }); }
+        else steps.push({ label: String(st.label || "").slice(0, 80), min: Math.max(1, Math.min(120, +st.min || 5)) });
+      }
+      if (!steps.length) return toast("Deze routine heeft niets dat de app kan maken");
+      meta.routines = routinesOf().concat([{ id: rid(), title: x.title.slice(0, 60), steps, fromLib: x.id }]);
+      await store.saveMeta({ routines: meta.routines });
+    } else {
+      // a theory card: an exercise with the text (and the notation) on its practice screen
+      const th = x.theory || {};
+      await store.saveSong(slug(x.title).slice(0, 40) + "-" + rid().slice(0, 4), { kind: "oefening", title: x.title, artist: "Theorie",
+        notes: String(th.text || ""), abc: th.abc || "", instrument: x.instrument, files: [], created: Date.now(), updated: Date.now(),
+        sections: { geheel: { pin: true } }, fromLib: x.id });
+    }
+    await ensureInstrument(k);
+    if (currentTab() !== "all" && currentTab() !== k && myInstruments().includes(k)) setTab(k);
+    await reload();
+    toast(x.type === "routine" ? "Routine toegevoegd" : "Toegevoegd aan ‘Nu oefenen’");
+  } catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message)); }
+}
+
+async function shareLink(x) {
+  const url = linkTo(x);
+  if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
+}
+
+const WHY = [["copy", "Een liedje of materiaal van iemand anders"], ["wrong", "Klopt niet"], ["rude", "Ongepast"], ["other", "Iets anders"]];
+function reportForm(x, done) {
+  const why = WHY;
+  let pick = "copy";
+  const text = el("textarea", { rows: 2, maxlength: 250, placeholder: "Wat is er mis? (mag leeg)" });
+  const opts = el("div", { class: "lib-why" }, why.map(([k, t], i) => el("label", { class: "check" },
+    el("input", { type: "radio", name: "why", checked: i === 0, onchange: () => { pick = k; } }), el("span", null, t))));
+  const send = async () => {
+    try { await lib().report(x.id, (pick + ": " + text.value.trim()).slice(0, 300)); ov.remove(); done(); toast("Gemeld. Bedankt, we kijken ernaar."); }
+    catch (e) { toast("Melden mislukt: " + (e.code || e.message)); }
+  };
+  const ov = overlay("Melden",
+    el("p", { class: "hint", style: "margin-top:0" }, "Na een paar meldingen verdwijnt het uit de bibliotheek tot de eigenaar ernaar gekeken heeft."),
+    opts, field("Uitleg", text),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: send }, "Melden"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
+// the owner, on a reported item: why, and keep it or delete it
+function reportTools(x) {
+  const reasons = el("div", { class: "hint" }, "…");
+  lib().reasons(x.id).then(list => { reasons.textContent = ""; list.forEach(r => {
+    // stored as "<key>: <their words>"
+    const m = String(r.reason || "").match(/^(\w+): ?([\s\S]*)$/), w = m && WHY.find(([k]) => k === m[1]);
+    reasons.append(el("p", { class: "note" }, el("b", null, w ? w[1] : "Iets anders"), m && m[2] ? el("span", { "data-notr": "" }, " · " + m[2]) : null));
+  }); }).catch(() => { reasons.textContent = ""; });
+  return el("section", { class: "card", style: "border:2px solid var(--pin)" },
+    el("p", { class: "label", style: "margin-top:0" }, x.reports + " keer gemeld"), reasons,
+    el("div", { class: "row" },
+      el("button", { class: "small primary", onclick: async () => {
+        try { await lib().clearReports(x.id); x.reports = 0; x.hidden = false; toast("Staat er weer voor iedereen"); route(); } catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
+      } }, "Bekeken, mag blijven"),
+      el("button", { class: "small ghost danger", onclick: () => removeItem(x) }, "🗑 Verwijderen")));
+}
+function shelfTools(x, draw) {
+  const to = x.shelf === "proven" ? "new" : "proven";
+  if (to === "new" && (x.helped || 0) >= PROVEN_AT) return null;      // proven by votes: stays
+  return el("div", { class: "row" }, el("button", { class: "small", onclick: async () => {
+    try { await lib().setShelf(x.id, to); x.shelf = to; draw(x); toast(to === "proven" ? "Staat nu bij Bewezen" : "Terug bij Nieuw"); }
+    catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
+  } }, to === "proven" ? "✓ Naar Bewezen" : "Terug naar Nieuw"));
+}
+async function removeItem(x) {
+  if (!confirm("‘" + x.title + "’ uit de bibliotheek halen? Wie het al toevoegde, houdt zijn kopie.")) return;
+  try {
+    await lib().remove(x.id);
+    const src = songs.find(s => s.libId === x.id);
+    if (src) await store.saveSong(src.id, { libId: null });
+    const r = routinesOf().find(y => y.libId === x.id);
+    if (r) { delete r.libId; await store.saveMeta({ routines: meta.routines }); }
+    if (cache) cache = cache.filter(y => y.id !== x.id);
+    delete seen[x.id];
+    toast("Verwijderd");
+    location.hash = "#/bibliotheek";
+  } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
+}
+
+// the author: edit the text, update the exercise from your own (changed) version, or take it out
+function authorTools(x) {
+  const src = x.type === "item" ? songs.find(s => s.libId === x.id) : x.type === "routine" ? routinesOf().find(r => r.libId === x.id) : null;
+  return el("div", { class: "row" },
+    el("button", { class: "small", onclick: () => shareForm(x, { edit: true, src }) }, "✏️ Bewerken"),
+    el("button", { class: "small ghost danger", onclick: () => removeItem(x) }, "🗑 Uit de bibliotheek"));
+}
+
+// ---- sharing ----
+function recordForItem(s) {
+  const c = cleanConfig(s);
+  return { type: "item", kind: moduleOf(s.kind).kind, item: c, instrument: instrumentOf(s), title: s.title.slice(0, 80), desc: "", tags: [], level: "medium", author: "" };
+}
+function recordForRoutine(r) {
+  const { steps } = routineSteps(r);
+  const first = steps.find(st => st.item);
+  return { type: "routine", kind: null, routine: { steps }, instrument: first ? instrumentOf(first.item) : newItemInstrument(), title: r.title.slice(0, 80), desc: "", tags: [], level: "medium", author: "" };
+}
+// after sharing: your own item / routine remembers its library id
+async function remember(what, id) {
+  if (what.song) { what.song.libId = id; await store.saveSong(what.song.id, { libId: id }); }
+  else if (what.routine) { what.routine.libId = id; await store.saveMeta({ routines: meta.routines }); }
+}
+
+async function shareItem(s) {
+  if (!shareable(s)) return toast(s.fromLib ? "Dit komt al uit de bibliotheek" : "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden");
+  if (s.libId && (await lib().get(s.libId).catch(() => null))) { location.hash = "#/bibliotheek/" + encodeURIComponent(s.libId); return toast("Dit staat al in de bibliotheek"); }
+  if (!configOk(cleanConfig(s))) return toast("Te groot om te delen: een groove mag hoogstens 8 maten zijn");
+  shareForm(recordForItem(s), { what: { song: s } });
+}
+async function shareRoutine(r) {
+  if (r.fromLib) return toast("Dit komt al uit de bibliotheek");
+  if (r.libId && (await lib().get(r.libId).catch(() => null))) { location.hash = "#/bibliotheek/" + encodeURIComponent(r.libId); return toast("Dit staat al in de bibliotheek"); }
+  const { steps, left } = routineSteps(r);
+  if (!steps.some(st => st.item)) return toast("Een routine deel je met minstens één oefening die de app maakt");
+  shareForm(recordForRoutine(r), { what: { routine: r }, left });
+}
+
+// title, a few words on why it works, level, tags, your name; theory: the text and notation too
+function shareForm(x, opts = {}) {
+  const edit = !!opts.edit, theory = x.type === "theory";
+  const title = el("input", { value: x.title || "", maxlength: 80, placeholder: theory ? "bv. Waarom een majeurtoonladder zo klinkt" : "" });
+  const desc = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Waarvoor is het goed? Een tip om het te oefenen? (mag leeg)" }, x.desc || "");
+  const tags = el("input", { value: (x.tags || []).join(", "), placeholder: "bv. rudiment, opwarmen, blues" });
+  const author = el("input", { value: edit ? x.author || "" : firstName(), maxlength: 40, placeholder: "Je naam (mag leeg)" });
+  let level = x.level || "medium";
+  const lv = el("div", { class: "seg", style: "margin:0" });
+  const drawLv = () => { lv.textContent = ""; LEVELS.forEach(k => lv.append(el("button", { type: "button", class: level === k ? "on" : "", onclick: () => { level = k; drawLv(); } }, LEVEL_NAMES[k]))); };
+  drawLv();
+  // theory: the text, an instrument, and maybe a small example in abc notation (shown as you type)
+  let text = null, abc = null, ins = null;
+  const abcView = el("div");
+  if (theory) {
+    text = el("textarea", { rows: 8, maxlength: 3000, placeholder: "Een paar alinea's. Een lege regel begint een nieuwe alinea." }, (x.theory || {}).text || "");
+    abc = el("textarea", { rows: 3, maxlength: 600, placeholder: "X:1\nK:C\nC D E F | G A B c |]" }, (x.theory || {}).abc || "");
+    ins = el("select");
+    Object.entries(INSTRUMENTS).forEach(([k, v]) => ins.append(el("option", { value: k, selected: k === (x.instrument || newItemInstrument()) }, v.name)));
+    let t = null;
+    const showAbc = () => { abcView.textContent = ""; if (abc.value.trim()) abcView.append(sheet(abc.value.trim())); };
+    abc.oninput = () => { clearTimeout(t); t = setTimeout(showAbc, 400); };
+    showAbc();
+  }
+  const proven = !edit && isCurator() ? el("input", { type: "checkbox", checked: true }) : null;
+  const src = opts.src;
+  const refresh = edit && src ? el("input", { type: "checkbox" }) : null;
+  const save = async () => {
+    const t = title.value.trim();
+    if (t.length < 3) return toast("Een titel van minstens 3 letters");
+    const rec = { title: t.slice(0, 80), desc: desc.value.trim().slice(0, 1000), tags: tagsFrom(tags.value), level, author: author.value.trim().slice(0, 40) };
+    if (theory) {
+      if (text.value.trim().length < 20) return toast("Schrijf wat meer uitleg");
+      rec.theory = { text: text.value.trim().slice(0, 3000) };
+      if (abc.value.trim()) rec.theory.abc = abc.value.trim().slice(0, 600);
+      rec.instrument = ins.value;
+    }
+    if (refresh && refresh.checked) {
+      const fresh = src.steps ? recordForRoutine(src) : recordForItem(src);
+      if (src.steps ? !fresh.routine.steps.length : !configOk(fresh.item)) return toast("Je versie kan niet gedeeld worden");
+      Object.assign(rec, src.steps ? { routine: fresh.routine } : { item: fresh.item, kind: fresh.kind }, { instrument: fresh.instrument });
+    }
+    try {
+      if (edit) {
+        await lib().edit(x.id, rec);
+        Object.assign(x, rec);
+        if (cache) cache = cache.map(y => y.id === x.id ? Object.assign({}, y, rec) : y);
+        ov.remove(); toast("Bewaard"); route();
+        return;
+      }
+      const id = await lib().add(Object.assign({}, x, rec, { shelf: proven && proven.checked ? "proven" : "new" }));
+      if (opts.what) await remember(opts.what, id);
+      cache = null;
+      ov.remove();
+      toast("Gedeeld! Dank je.");
+      location.hash = "#/bibliotheek/" + encodeURIComponent(id);
+    } catch (e) { toast("Delen mislukt: " + (e.code || e.message)); }
+  };
+  const ov = overlay(edit ? "Bewerken" : theory ? "Theorie delen" : "Delen in de bibliotheek",
+    edit ? null : el("p", { class: "hint", style: "margin-top:0" }, "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen."),
+    !edit && !theory ? el("p", { class: "label", style: "margin-top:0" }, kindLabel(x)) : null,
+    !edit && x.type === "item" && moduleOf(x.kind) ? el("div", { class: "fb-wrap" }, (() => { try { return moduleOf(x.kind).preview(asItem({ id: "new", title: x.title }, x.item)); } catch (e) { return null; } })()) : null,
+    opts.left && opts.left.length ? el("p", { class: "note" }, "Gaat niet mee (liedjes en huiswerk blijven bij jou): ", el("span", { "data-notr": "" }, opts.left.join(", "))) : null,
+    field("Titel", title),
+    theory ? field("Voor", ins) : null,
+    theory ? field("Uitleg", text) : null,
+    theory ? field("Notenvoorbeeld (abc, mag leeg)", abc) : null, theory ? abcView : null,
+    theory ? null : field("Waarom het werkt", desc),
+    el("p", { class: "label", style: "margin:4px 0 6px" }, "Niveau"), lv,
+    field("Tags", tags, "Met komma's ertussen, hoogstens 6."),
+    field("Gedeeld door", author),
+    refresh ? el("label", { class: "check" }, refresh, el("span", null, "Ook de oefening zelf bijwerken met mijn versie")) : null,
+    proven ? el("label", { class: "check" }, proven, el("span", null, "Meteen bij Bewezen")) : null,
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: save }, edit ? "Opslaan" : "📤 Delen"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+  title.focus();
+}
+function theoryForm() {
+  shareForm({ type: "theory", kind: null, title: "", desc: "", tags: [], level: "easy", instrument: newItemInstrument(), theory: { text: "" } });
+}
+
+// "📤 Delen" on the library: pick one of your exercises or routines, or write a theory card
+function sharePicker() {
+  const items = songs.filter(s => shareable(s) && !s.libId);
+  const routines = routinesOf().filter(r => !r.libId && !r.fromLib);
+  const go = f => () => { ov.remove(); f(); };
+  const pickItem = el("select", { "aria-label": "Oefening" });
+  pickItem.append(el("option", { value: "" }, "Kies een oefening…"));
+  items.forEach(s => pickItem.append(el("option", { value: s.id }, s.title)));
+  const pickRoutine = el("select", { "aria-label": "Routine" });
+  pickRoutine.append(el("option", { value: "" }, "Kies een routine…"));
+  routines.forEach(r => pickRoutine.append(el("option", { value: r.id }, r.title)));
+  pickItem.onchange = () => { const s = songs.find(y => y.id === pickItem.value); if (s) { ov.remove(); shareItem(s); } };
+  pickRoutine.onchange = () => { const r = routinesOf().find(y => y.id === pickRoutine.value); if (r) { ov.remove(); shareRoutine(r); } };
+  const ov = overlay("Wat wil je delen?",
+    items.length ? field("Een oefening uit je lijst", pickItem) : el("p", { class: "hint" }, "Oefeningen die je met + maakt (een toonladder, een rudiment, een groove…) kan je hier delen."),
+    routines.length ? field("Een routine", pickRoutine) : null,
+    el("div", { class: "row" }, el("button", { onclick: go(theoryForm) }, "📖 Theorie schrijven")),
+    el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+}
+
+export { body, card, configOk, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

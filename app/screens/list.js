@@ -16,6 +16,8 @@ import { route } from "../router.js";
 import { overlay, songForm } from "./forms.js";
 import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
+import { shareItem, shareable } from "./library.js";
+import { libraryVisible, loadOpen } from "../core/library.js";
 import { goalForm, goalsSection } from "./goals.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
@@ -136,12 +138,16 @@ function itemRow(s) {
 function addMenu() {
   const tab = currentTab(), go = f => () => { ov.remove(); f(); };
   const mods = MODULES.filter(m => instrumentsOf(m).some(showsInstrument));
+  // the exercise library: for everyone once the owner opened it (curators before that)
+  const libBtn = el("a", { class: "btn", href: "#/bibliotheek", onclick: () => ov.remove(), hidden: !libraryVisible() }, "📚 Bibliotheek");
+  if (!libraryVisible()) loadOpen().then(() => { libBtn.hidden = !libraryVisible(); });
   const ov = overlay("Toevoegen",
     el("div", { class: "row module-btns", style: "margin:0" },
       el("button", { onclick: go(() => songForm(null)) }, "🎵 Liedje of oefening"),
       el("button", { onclick: go(() => goalForm()) }, "🎯 Doel stellen"),
       el("button", { onclick: go(() => routineForm()) }, "⏱ Routine maken"),
-      showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null),
+      showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null,
+      libBtn),
     el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules),
     el("div", { class: "row module-btns", style: "margin:0" }, mods.map(m => el("button", { onclick: go(() => drillForm(m.kind, null, tab)) }, (m.labels && m.labels[tab]) || m.addLabel))),
     el("p", { class: "label" }, "Mis je iets?"),
@@ -200,6 +206,7 @@ function pinMenu(s, sec) {
     el("div", { class: "row", style: "margin:0" },
       el("button", { onclick: go(() => isDrill(s) ? drillForm(s.kind, s) : songForm(s)) }, "✏️ Bewerken"),
       el("button", { onclick: go(() => setSec(s, sec.key, { pin: false })) }, "📌 Niet meer vastzetten"),
+      shareable(s) && libraryVisible() ? el("button", { onclick: go(() => shareItem(s)) }, "📤 Delen") : null,
       el("button", { class: "ghost danger", onclick: go(() => deleteItem(s)) }, "🗑 Verwijderen")),
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
@@ -220,6 +227,7 @@ function instrumentButton() {
 
 function listScreen() {
   app.className = "";
+  loadOpen();   // is the exercise library open yet (for "📚 Bibliotheek" and "📤 Delen"); asked once
   put(app, el("div", { class: "top" },
     el("h1", { class: "grow app-name" }, APP_NAME),
     instrumentButton(),

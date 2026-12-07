@@ -1,0 +1,256 @@
+// Tests for ../firestore.rules: the exercise library, and that the existing collections still work.
+// Run: npm install, then npm test (starts the Firestore emulator; needs Java).
+import { after, before, beforeEach, describe, test } from "node:test";
+import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
+import { readFileSync } from "node:fs";
+import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
+
+const OWNER = "drumhof.gent@gmail.com";
+let env;
+const as = (uid, email) => env.authenticatedContext(uid, { email, email_verified: true }).firestore();
+let owner, ann, bob, cas, tea, stranger;
+
+before(async () => {
+  env = await initializeTestEnvironment({ projectId: "demo-practice", firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"), host: "127.0.0.1", port: 8080 } });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async c => {
+    const db = c.firestore();
+    for (const e of ["ann@x.be", "bob@x.be", "cas@x.be", "tea@x.be"]) await setDoc(doc(db, "gitaarAccess", e), { added: 1 });
+    await setDoc(doc(db, "teachers", "tea"), { added: 1 });
+    await setDoc(doc(db, "gitaarInvites", "code1"), { created: 1 });
+  });
+  owner = as("own", OWNER); ann = as("ann", "ann@x.be"); bob = as("bob", "bob@x.be"); cas = as("cas", "cas@x.be");
+  tea = as("tea", "tea@x.be"); stranger = as("str", "str@x.be");
+});
+
+const ITEM = (uid, extra = {}) => Object.assign({
+  type: "item", title: "Paradiddle", desc: "", instrument: "drums", kind: "rudiment", level: "easy", tags: ["rudiment"], author: "Ann",
+  item: { kind: "rudiment", rud: "paradiddle", kick: false, bpm: 90 }, uid, shelf: "new", helped: 0,
+  fit: { easy: 0, right: 0, hard: 0 }, reports: 0, hidden: false, created: 1, updated: 1 }, extra);
+const put = (id, data) => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "library", id), data));
+const vote = (db, id, uid, on) => { const b = writeBatch(db); if (on) b.set(doc(db, "library", id, "votes", uid), { created: 1 }); else b.delete(doc(db, "library", id, "votes", uid)); b.update(doc(db, "library", id), { helped: increment(on ? 1 : -1) }); return b.commit(); };
+const fit = (db, id, uid, v, prev) => { const b = writeBatch(db); b.set(doc(db, "library", id, "fits", uid), { v, at: 1 }); const p = { ["fit." + v]: increment(1) }; if (prev) p["fit." + prev] = increment(-1); b.update(doc(db, "library", id), p); return b.commit(); };
+// n = the number of reports after this one (the 3rd hides it)
+const report = (db, id, uid, n) => { const b = writeBatch(db); b.set(doc(db, "library", id, "reports", uid), { reason: "song", at: 1 }); b.update(doc(db, "library", id), { reports: increment(1), hidden: n >= 3 }); return b.commit(); };
+const open = v => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "libraryConfig", "main"), { open: v }));
+const anon = () => env.unauthenticatedContext().firestore();
+
+describe("existing collections keep working", () => {
+  test("own folder only", async () => {
+    await assertSucceeds(setDoc(doc(ann, "gitaar", "ann", "songs", "s1"), { title: "x" }));
+    await assertSucceeds(getDoc(doc(ann, "gitaar", "ann", "songs", "s1")));
+    await assertFails(getDoc(doc(bob, "gitaar", "ann", "songs", "s1")));
+    await assertFails(setDoc(doc(stranger, "gitaar", "str"), { days: [] }));
+    await assertSucceeds(setDoc(doc(owner, "gitaar", "own"), { days: [] }));
+  });
+  test("joining with an invite link", async () => {
+    await assertSucceeds(setDoc(doc(stranger, "gitaarAccess", "str@x.be"), { added: 1, invite: "code1" }));
+    await assertFails(setDoc(doc(as("z", "z@x.be"), "gitaarAccess", "z@x.be"), { added: 1, invite: "nope" }));
+  });
+  test("ideas board votes", async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "suggestions", "i1"), { title: "Idee", approved: true, votes: 0, uid: "own" }));
+    const b = writeBatch(ann); b.set(doc(ann, "suggestions", "i1", "votes", "ann"), { created: 1 }); b.update(doc(ann, "suggestions", "i1"), { votes: increment(1) });
+    await assertSucceeds(b.commit());
+    await assertSucceeds(getDocs(query(collection(ann, "suggestions"), where("approved", "==", true))));
+  });
+  test("teacher and student", async () => {
+    await assertSucceeds(setDoc(doc(tea, "students", "st1"), { teacher: "tea", student: null, name: "Bob" }));
+    await assertSucceeds(updateDoc(doc(bob, "students", "st1"), { student: "bob", joined: 1 }));
+    await assertSucceeds(setDoc(doc(bob, "students", "st1", "progress", "p"), { x: 1 }));
+    await assertFails(getDoc(doc(cas, "students", "st1")));
+  });
+});
+
+describe("library: sharing", () => {
+  test("anyone with access shares on the New shelf", async () => {
+    await assertSucceeds(setDoc(doc(ann, "library", "a"), ITEM("ann")));
+    await assertFails(setDoc(doc(stranger, "library", "s"), ITEM("str")));
+  });
+  test("not as someone else, not with counters, not straight to Proven", async () => {
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("bob")));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { helped: 5 })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { reports: -3 })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { fit: { easy: 9, right: 0, hard: 0 } })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { hidden: true })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { shelf: "proven" })));
+  });
+  test("only what the app can build", async () => {
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { type: "pdf" })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { files: [{ id: "x" }] })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { title: "x".repeat(81) })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { instrument: "banjo" })));
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { type: "theory", theory: { text: "x".repeat(3001) } })));
+    await assertSucceeds(setDoc(doc(ann, "library", "t"), ITEM("ann", { type: "theory", kind: null, item: null, theory: { text: "De kwintencirkel…", abc: "X:1\nK:C\nCDEF|" } })));
+    await assertSucceeds(setDoc(doc(ann, "library", "r"), ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [{ label: "Opwarmen", min: 5 }] } })));
+    await assertFails(setDoc(doc(ann, "library", "r2"), ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [] } })));
+  });
+  test("curators put an item on Proven straight away", async () => {
+    await assertSucceeds(setDoc(doc(owner, "library", "o"), ITEM("own", { shelf: "proven" })));
+    await assertSucceeds(setDoc(doc(tea, "library", "t"), ITEM("tea", { shelf: "proven" })));
+    await put("a", ITEM("ann"));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { shelf: "proven" }));
+    await assertFails(updateDoc(doc(ann, "library", "a"), { shelf: "proven" }));
+    await assertSucceeds(updateDoc(doc(tea, "library", "a"), { shelf: "proven" }));
+    await assertFails(updateDoc(doc(tea, "library", "a"), { shelf: "proven", helped: 50 }));
+  });
+  test("the author edits the content, nobody else does", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(updateDoc(doc(ann, "library", "a"), { title: "Paradiddle met accenten", level: "medium", updated: 2 }));
+    await assertFails(updateDoc(doc(ann, "library", "a"), { helped: 10 }));
+    await assertFails(updateDoc(doc(ann, "library", "a"), { uid: "bob" }));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { title: "Van mij" }));
+    await assertSucceeds(deleteDoc(doc(ann, "library", "a")));
+  });
+  test("only the author or the owner deletes", async () => {
+    await put("a", ITEM("ann"));
+    await assertFails(deleteDoc(doc(bob, "library", "a")));
+    await assertFails(deleteDoc(doc(tea, "library", "a")));
+    await assertSucceeds(deleteDoc(doc(owner, "library", "a")));
+  });
+});
+
+describe("library: votes", () => {
+  test("one helped-me vote per person, with the counter", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(vote(bob, "a", "bob", true));
+    await assertFails(vote(bob, "a", "bob", true));
+    await assertSucceeds(vote(cas, "a", "cas", true));
+    await assertSucceeds(vote(bob, "a", "bob", false));
+    await assertFails(vote(bob, "a", "bob", false));
+  });
+  test("no voting on your own item, no counter without a vote, no vote for someone else", async () => {
+    await put("a", ITEM("ann"));
+    await assertFails(vote(ann, "a", "ann", true));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { helped: increment(1) }));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { helped: 5 }));
+    await assertFails(vote(bob, "a", "cas", true));
+    await assertFails(setDoc(doc(bob, "library", "a", "votes", "bob"), { created: 1 }));
+  });
+  test("the 5th vote may put it on Bewezen, an earlier one may not", async () => {
+    await put("a", ITEM("ann", { helped: 3 }));
+    const voteUp = (db, uid) => { const b = writeBatch(db); b.set(doc(db, "library", "a", "votes", uid), { created: 1 }); b.update(doc(db, "library", "a"), { helped: increment(1), shelf: "proven" }); return b.commit(); };
+    await assertFails(voteUp(bob, "bob"));                       // 4 votes
+    await assertSucceeds(vote(bob, "a", "bob", true));
+    await assertSucceeds(voteUp(cas, "cas"));                    // 5 votes
+    await assertFails(updateDoc(doc(cas, "library", "a"), { shelf: "new" }));
+  });
+  test("you can read your own vote only", async () => {
+    await put("a", ITEM("ann"));
+    await vote(bob, "a", "bob", true);
+    await assertSucceeds(getDoc(doc(bob, "library", "a", "votes", "bob")));
+    await assertFails(getDoc(doc(cas, "library", "a", "votes", "bob")));
+  });
+});
+
+describe("library: level after practising", () => {
+  test("one answer per person, which can change", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(fit(bob, "a", "bob", "easy"));
+    await assertFails(fit(bob, "a", "bob", "easy"));             // a second first answer
+    await assertFails(fit(bob, "a", "bob", "easy", "easy"));     // the same answer again
+    await assertSucceeds(fit(bob, "a", "bob", "hard", "easy"));
+    await assertFails(fit(bob, "a", "bob", "right", "easy"));    // lying about the previous answer
+    await assertFails(updateDoc(doc(cas, "library", "a"), { "fit.hard": increment(5) }));
+    await assertFails(fit(cas, "a", "cas", "silly"));
+    const d = await getDoc(doc(owner, "library", "a"));
+    const f = d.data().fit;
+    if (f.easy !== 0 || f.right !== 0 || f.hard !== 1) throw new Error("fit " + JSON.stringify(d.data().fit));
+  });
+});
+
+describe("library: reports", () => {
+  test("three reports hide an item from everyone but its author and the owner", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(report(bob, "a", "bob", 1));
+    await assertFails(report(bob, "a", "bob", 2));
+    await assertFails(report(cas, "a", "cas", 3));               // hidden must match the count
+    await assertSucceeds(report(cas, "a", "cas", 2));
+    await assertFails(report(tea, "a", "tea", 2));
+    await assertSucceeds(report(tea, "a", "tea", 3));
+    await assertFails(getDoc(doc(bob, "library", "a")));
+    await assertFails(getDoc(doc(tea, "library", "a")));
+    await assertSucceeds(getDoc(doc(ann, "library", "a")));
+    await assertSucceeds(getDoc(doc(owner, "library", "a")));
+    // the browse query must say it only wants what isn't hidden
+    await assertFails(getDocs(collection(bob, "library")));
+    await assertSucceeds(getDocs(query(collection(bob, "library"), where("reports", "<", 3))));
+    await assertSucceeds(getDocs(query(collection(ann, "library"), where("uid", "==", "ann"))));
+    await assertSucceeds(getDocs(collection(owner, "library")));
+    // the owner looked: back for everyone
+    await assertFails(updateDoc(doc(tea, "library", "a"), { reports: 0, hidden: false }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { reports: 0 }));     // still hidden: not allowed half
+    await assertSucceeds(updateDoc(doc(owner, "library", "a"), { reports: 0, hidden: false }));
+    await assertSucceeds(getDoc(doc(bob, "library", "a")));
+    await assertSucceeds(getDocs(collection(owner, "library", "a", "reports")));
+    await assertFails(getDocs(collection(bob, "library", "a", "reports")));
+  });
+  test("a report can't be undone or faked", async () => {
+    await put("a", ITEM("ann"));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { reports: 3 }));
+    await report(bob, "a", "bob", 1);
+    await assertFails(deleteDoc(doc(bob, "library", "a", "reports", "bob")));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { reports: 0 }));
+    await assertFails(updateDoc(doc(bob, "library", "a"), { hidden: true }));
+  });
+});
+
+describe("library: settings", () => {
+  test("everyone reads whether it's open, only the owner switches it", async () => {
+    await assertSucceeds(setDoc(doc(owner, "libraryConfig", "main"), { open: true }));
+    await assertSucceeds(getDoc(doc(ann, "libraryConfig", "main")));
+    await assertSucceeds(getDoc(doc(stranger, "libraryConfig", "main")));
+    await assertSucceeds(getDoc(doc(anon(), "libraryConfig", "main")));
+    await assertFails(setDoc(doc(tea, "libraryConfig", "main"), { open: false }));
+  });
+});
+
+describe("library: the public page", () => {
+  test("anyone reads Bewezen once the library is open, nothing else", async () => {
+    await put("p", ITEM("own", { shelf: "proven" }));
+    await put("n", ITEM("ann"));
+    await put("h", ITEM("own", { shelf: "proven", reports: 3, hidden: true }));
+    const q = db => query(collection(db, "library"), where("shelf", "==", "proven"), where("hidden", "==", false));
+    await open(false);
+    await assertFails(getDoc(doc(anon(), "library", "p")));
+    await assertFails(getDocs(q(anon())));
+    await open(true);
+    await assertSucceeds(getDoc(doc(anon(), "library", "p")));
+    await assertSucceeds(getDocs(q(anon())));
+    await assertSucceeds(getDocs(q(stranger)));                  // signed in without access: like anyone
+    await assertFails(getDoc(doc(anon(), "library", "n")));
+    await assertFails(getDoc(doc(anon(), "library", "h")));
+    await assertFails(getDocs(collection(anon(), "library")));
+    await assertFails(getDocs(query(collection(anon(), "library"), where("shelf", "==", "proven"))));
+    await assertFails(getDoc(doc(anon(), "library", "p", "votes", "x")));
+    await assertFails(updateDoc(doc(anon(), "library", "p"), { title: "Van mij" }));
+  });
+});
+
+describe("teacher links", () => {
+  const redeem = (db, uid, email, code, extra = {}) => { const b = writeBatch(db); b.set(doc(db, "teachers", uid), Object.assign({ name: "Hessel", email, invite: code, added: 1 }, extra)); b.delete(doc(db, "teacherInvites", code)); return b.commit(); };
+  test("the owner makes a link, it works once, for yourself", async () => {
+    await assertFails(setDoc(doc(tea, "teacherInvites", "t1"), { created: Date.now(), name: "Hessel" }));
+    await assertSucceeds(setDoc(doc(owner, "teacherInvites", "t1"), { created: Date.now(), name: "Hessel" }));
+    await assertFails(redeem(bob, "cas", "bob@x.be", "t1"));            // someone else's account
+    await assertFails(redeem(bob, "bob", "cas@x.be", "t1"));            // someone else's e-mail
+    await assertFails(redeem(stranger, "str", "str@x.be", "t1"));       // no access to the app
+    await assertFails(setDoc(doc(bob, "teachers", "bob"), { name: "Bob", email: "bob@x.be", invite: "t1", added: 1 }));   // without using it up
+    await assertFails(redeem(bob, "bob", "bob@x.be", "nope"));
+    await assertSucceeds(redeem(bob, "bob", "bob@x.be", "t1"));
+    await assertSucceeds(setDoc(doc(bob, "students", "s9"), { teacher: "bob", student: null, name: "Leerling" }));   // a teacher now
+    await assertFails(redeem(cas, "cas", "cas@x.be", "t1"));            // used up
+    await assertSucceeds(deleteDoc(doc(owner, "teachers", "bob")));      // the owner takes it back
+    await assertFails(setDoc(doc(bob, "students", "s10"), { teacher: "bob", student: null, name: "Leerling" }));
+  });
+  test("an old link doesn't work", async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "teacherInvites", "old"), { created: Date.now() - 15 * 86400000, name: "" }));
+    await assertFails(redeem(cas, "cas", "cas@x.be", "old"));
+  });
+  test("a teacher can't make teachers", async () => {
+    await assertFails(setDoc(doc(tea, "teachers", "cas"), { added: 1 }));
+    await assertFails(getDocs(collection(tea, "teacherInvites")));
+  });
+});
