@@ -112,12 +112,15 @@ function route() {
     document.title = "Drumsheet";
     return drumsheetScreen(dm[1] ? decodeURIComponent(dm[1]) : null);
   }
-  const lm = location.hash.match(/^#\/leraar(?:\/([^/]+))?$/);
-  if (lm) {
-    if (prev !== "leraar") { window.scrollTo(0, 0); refreshTeaching(); }
-    current = { screen: "leraar", id: lm[1] || "" };
+  // #/leraar/<sid>/bekijk: the student's homework as they see it (screens/preview.js)
+  const lm = location.hash.match(/^#\/leraar(?:\/([^/]+))?(\/bekijk)?$/);
+  if (lm && (lm[1] || !lm[2])) {
+    const id = (lm[1] || "") + (lm[2] || "");
+    if (prev !== "leraar") refreshTeaching();
+    if (prev !== "leraar" || current.id !== id) window.scrollTo(0, 0);
+    current = { screen: "leraar", id };
     document.title = "Leerlingen";
-    return lm[1] ? studentScreen(decodeURIComponent(lm[1])) : teacherScreen();
+    return lm[1] ? studentScreen(decodeURIComponent(lm[1]), !!lm[2]) : teacherScreen();
   }
   const rm = location.hash.match(/^#\/routine\/([^/]+)\/(\d+)$/);
   if (rm) {

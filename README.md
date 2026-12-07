@@ -15,7 +15,8 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   (the owner, or an account in `teachers/`) adds students under 👩‍🏫, sends each one a link with a random id
   (`?leerling=…`), and gives homework made of Practime items (any module) or free exercises. The student signs in once
   with the link; the homework shows at the top of their app and their ticks and practice days go back to the teacher.
-  Teacher: student cards (since last lesson, 14 days), bookkeeping (rate, lessons, payments, overview, CSV: teacher
+  Teacher: student cards (since last lesson, 14 days), "👀 Bekijk" on a student's page (`#/leraar/<sid>/bekijk`,
+  `app/screens/preview.js`: the homework as the student sees it, read-only, answering questions works), bookkeeping (rate, lessons, payments, overview, CSV: teacher
   only, `app/core/ledger.js`) and writing homework in Drumsheet (`app/screens/write.js`, needs practime.app in
   Drumsheet's `js/hostMessages.js`).
   Lessons from Google Calendar (`app/core/calendar.js`): week overview, next lesson per student, plan / cancel;

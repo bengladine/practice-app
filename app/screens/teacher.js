@@ -9,6 +9,7 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
+import { previewScreen } from "./preview.js";
 import { writeScreen } from "./write.js";
 import * as cal from "../core/calendar.js";
 import { DURATIONS, METHODS, balance, balanceText, csv, deleteEntry, deleteMoney, eur, loadMoney, num, saveEntry, saveRate, totals } from "../core/ledger.js";
@@ -542,9 +543,10 @@ function teacherScreen() {
   put(app, startCard(), calendarCard(), overviewCard());
   students.forEach(e => app.append(studentCard(e)));
 }
-function studentScreen(sid) {
+function studentScreen(sid, view) {
   app.className = "";
   const e = students && students.find(x => x.id === sid);
+  if (e && view) { previewScreen(e); markSeen(e, "teacher").catch(() => {}); return; }
   if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
   const days = (e.progress.days || {}).days || [];
   put(app, header(e.name, () => { location.hash = "#/leraar"; }),
@@ -555,7 +557,8 @@ function studentScreen(sid) {
         el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
         el("button", { onclick: () => planForm(e) }, "📅 Les plannen"),
-        el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"))));
+        el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"),
+        el("a", { class: "btn", href: "#/leraar/" + encodeURIComponent(e.id) + "/bekijk", title: "Het huiswerk zien zoals je leerling het ziet" }, "👀 Bekijk"))));
   if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
   e.homework.forEach(hw => app.append(el("section", { class: "card" },
     el("div", { class: "row", style: "margin:0;align-items:center" },
