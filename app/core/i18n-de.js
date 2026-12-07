@@ -1655,7 +1655,7 @@ const DE = {
   "Nog leeg. Binnenkort!": "Noch leer. Bald!",
   "Dit staat niet (meer) in de openbare bibliotheek.": "Das ist nicht (mehr) in der öffentlichen Bibliothek.",
   "Openen in de app": "In der App öffnen",
-  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging.": "Du öffnest Practime und meldest dich an; die Übung kommt dann in deine eigene Liste. Vorerst ist die App nur auf Einladung.",
+  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen.": "Du öffnest Practime und meldest dich an; die Übung landet dann in deiner eigenen Liste. Die Anmeldung ist kostenlos; du kannst die App auch erst ohne Konto ausprobieren.",
   "Bibliotheek – Practime": "Bibliothek – Practime",
   "Exercise library": "Übungsbibliothek",
   "Library": "Bibliothek",
@@ -1868,6 +1868,12 @@ const DE = {
   "De tijd is om. Geef meer tijd of rond het af.": "Die Zeit ist um. Gib mehr Zeit oder schließ es ab.",
   "De tijd is om. Bespreek het met je leraar.": "Die Zeit ist um. Sprich mit deiner Lehrkraft darüber.",
   "Nieuwe vraag": "Neue Frage",
+  "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Jeder kann die App nutzen, mit oder ohne Konto. Wer sich anmeldet, bekommt eine eigene App: Du siehst ihre Übungen nicht, sie deine nicht.",
+  "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Eine Lehrkraft, die du zum Testen fragst: Schick zuerst die Erklärung für Lehrkräfte, dann einen Lehrkraft-Link.",
+  "📤 Uitleg voor leraren": "📤 Erklärung für Lehrkräfte",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Eine Übe-App für Gitarre, Bass, Ukulele, Schlagzeug, Klavier, Orgel, Cello und Gesang: Metronom und Tempoleiter, Tonleitern und Akkorde, Grooves und Rudiments, Gehörbildung und Blattlesen. Deine Lehrkraft kann Hausaufgaben hineinstellen und sieht, was du übst. Kostenlos für Schüler.",
+  "Voor leraren": "Für Lehrkräfte",
+  "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – Übe-App für jedes Instrument, für Schüler und Lehrkräfte",
 };
 
 const DE_RULES = [

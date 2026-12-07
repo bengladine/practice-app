@@ -1,7 +1,8 @@
 # Practime (practime.app)
 
 The practice app: any instrument, with teachers and students. Started as Ben's guitar app on drumhof.com/gitaar;
-invite-only for now (👥 Delen, invite links, teacher links), and anyone can try it without an account.
+open to everyone: try it without an account, or sign in (Google or an e-mail link) for your own app on every device.
+Teachers are made by the owner with a teacher link; practime.app/leraren/ explains it to them.
 
 - Sign in with Google or an e-mail link (Firebase project practice-app-503d7).
 - **+ Toevoegen**: a song (🎵) or an exercise (📝, "Leraar / bron" instead of artist): tuning, capo, bpm,
@@ -337,17 +338,17 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
 - `gitaar/<uid>` {days: […]}: practice streak.
 - `gitaar/<uid>/songs/<id>`: songs, exercises, scales, chords, note games (kind, tab, lyrics, sections {pin, done, tempos, ticks, best, …}).
 - `gitaar/<uid>/files/<id>` {name, mime, size, chunks} + `/chunks/<n>` {d}: PDFs/photos as base64 in ≤900 kB pieces.
-- `gitaarAccess/<e-mail>` {added, invite?}: who may use the app besides the teacher.
+- `gitaarAccess/<e-mail>` {added, invite? | student?}: left from the invite-only time (old invite and student links still
+  write it); the rules no longer check it: anyone signed in with a verified e-mail may use the app.
 - `teachers/<uid>` {name?, email?, invite?, added}: who is a teacher besides the owner (students, homework, messages;
   curator in the library). The owner makes one with a **teacher link** (⚙︎ → 👥 Delen → Leraren, `screens/teacher-invite.js`):
   `teacherInvites/<code>` {created, name}; the link is the invite link plus `&teacher=<code>`, so someone new gets in
   and becomes a teacher in one go. On sign-in the app writes `teachers/<uid>` and deletes the invite in one batch; the
   rules allow that once, for your own account, within 14 days. The list shows the teachers (✕ = no longer a teacher;
   their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
-- `gitaarInvites/<code>` {created}: the invite link `practime.app/?invite=<code>` (random 20 characters).
-  Whoever opens it and signs in with Google gets `gitaarAccess/<their e-mail>` (rules check the code exists) and their
-  own empty app. 👥 Delen (teacher only): make/send the link, "Nieuwe link maken" (old one stops working, people already
-  in stay in), list of people with ✕, or add someone by e-mail.
+- `gitaarInvites/<code>` {created}: the old invite links; teacher links still carry one (`?invite=…&teacher=…`).
+  👥 Delen (owner only): the app's address to send, "📤 Uitleg voor leraren" (practime.app/leraren/, the pilot page for
+  teachers in five languages), the teacher links and 📊 Pilotcijfers.
 
 - `library/<id>` {type: item | routine | theory, title, desc, instrument, kind, level, tags, author, item | routine |
   theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, hidden, created, updated} + `votes/<uid>`,

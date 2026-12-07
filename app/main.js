@@ -39,7 +39,11 @@ startI18n();
         // no account needed to start: everything stays in this browser until you sign in (core/local.js)
         el("p", { class: "hint", style: "margin:16px 0 6px" }, localContent() ? "Je hebt al iets gemaakt zonder account; log in om het mee te nemen."
           : "Eerst rondkijken? Dan blijft alles in deze browser, en neem je het mee als je later inlogt."),
-        el("button", { class: "ghost", onclick: startLocal }, localContent() ? "Verder zonder account" : "Probeer zonder account")));
+        el("button", { class: "ghost", onclick: startLocal }, localContent() ? "Verder zonder account" : "Probeer zonder account")),
+        // what this is, for a first visitor (and for search engines, which see this screen)
+        el("section", { class: "about" },
+          el("p", null, "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
+          el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },

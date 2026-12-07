@@ -73,7 +73,7 @@ const DEMO_IDEAS = () => ({
   d4: { title: "Snelheidstraining in de Drumsheet-oefeningen", body: "Het tempo vanzelf laten oplopen, ook bij grooves en rudimenten.", instrument: "drums", status: "done", approved: true, votes: 5, reply: "Staat erin!", created: 4 }
 });
 // Data lives in gitaar/<uid> (one folder per person; meta = the folder doc, plus songs/ and files/).
-// Who may use the app: the teacher, and everyone with a doc gitaarAccess/<e-mail> (the teacher adds them in 👥 Delen).
+// Who may use the app: everyone signed in with a verified e-mail (firestore.rules, gitaarAllowed).
 // Before the new rules are published, the teacher's data is still read from the old place private/_gitaar.
 const OWNER = "drumhof.gent@gmail.com";
 const LEGACY = ["private", "_gitaar"];
@@ -255,69 +255,25 @@ async function migrateLegacy(st, to) {
   if (oldMeta.exists()) await F.deleteDoc(F.doc(db, ...LEGACY));
   t.remove(); toast("✓ Je gitaardata staat nu op de nieuwe plek.", 3500);
 }
-// 👥 Delen: an invite link (anyone who opens it and signs in gets their own app) + who has access (only the teacher sees this)
+// 👥 Delen (only the owner sees this): the app is open to everyone, so sharing is just the address; plus the
+// teacher links (teachersBox) and the pilot numbers
 async function shareScreen() {
-  const { F, db } = store;
-  const linkBox = el("div"), list = el("div");
-  const input = el("input", { type: "email", placeholder: "naam@gmail.com" });
-  const linkFor = code => new URL("./?invite=" + code, location.href).href;
-  const send = async url => {
-    const msg = "Probeer mijn oefenapp (" + APP_NAME + "): " + url + " – log in met je Google-account, dan krijg je je eigen versie.";
+  const url = new URL("./", location.href).href, teach = new URL("./leraren/", location.href).href;
+  const send = async (msg) => {
     if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
   };
-  const newLink = async (old) => {
-    if (old && !confirm("Een nieuwe link maken? De huidige link werkt dan niet meer (wie al binnen is, blijft binnen).")) return;
-    try {
-      for (const d of old || []) await F.deleteDoc(d.ref);
-      await F.setDoc(F.doc(db, "gitaarInvites", randomCode()), { created: Date.now() });
-      drawLink();
-    } catch (e) { toast("Link maken mislukt: " + (e.code || e.message), 4000); }
-  };
-  async function drawLink() {
-    linkBox.textContent = "";
-    let inv = [];
-    try { inv = (await F.getDocs(F.collection(db, "gitaarInvites"))).docs; }
-    catch (e) { linkBox.append(el("p", { class: "hint" }, "Laden lukt niet (" + (e.code || e.message) + "). Zijn de nieuwe Firebase-regels gepubliceerd?")); return; }
-    if (!inv.length) {
-      linkBox.append(el("p", { class: "hint", style: "margin:0 0 8px" }, "Nog geen uitnodigingslink."),
-        el("button", { class: "primary", onclick: () => newLink() }, "🔗 Uitnodigingslink maken"));
-      return;
-    }
-    const url = linkFor(inv[0].id);
-    linkBox.append(el("div", { class: "invite" }, url),
-      el("div", { class: "row" }, el("button", { class: "primary", onclick: () => send(url) }, "📤 Link versturen"),
-        el("button", { class: "small ghost", onclick: () => newLink(inv) }, "Nieuwe link maken")));
-  }
-  async function drawPeople() {
-    list.textContent = "";
-    let docs = [];
-    try { docs = (await F.getDocs(F.collection(db, "gitaarAccess"))).docs; } catch (e) { return; }
-    if (!docs.length) list.append(el("p", { class: "hint", style: "margin:0" }, "Nog niemand."));
-    docs.forEach(d => list.append(el("div", { class: "pdrow" },
-      el("div", { class: "grow" }, d.id, el("div", { class: "hint", style: "margin:0" }, (d.data().invite ? "via de link" : "toegevoegd") + (d.data().added ? " · " + new Date(d.data().added).toLocaleDateString("nl-BE") : ""))),
-      el("button", { class: "small ghost", onclick: async () => {
-        if (!confirm(d.id + " geen toegang meer geven? (De liedjes blijven bewaard.)")) return;
-        await F.deleteDoc(F.doc(db, "gitaarAccess", d.id)); drawPeople();
-      } }, "✕"))));
-  }
-  const add = async () => {
-    const em = input.value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast("Dat lijkt geen e-mailadres");
-    try { await F.setDoc(F.doc(db, "gitaarAccess", em), { added: Date.now() }); input.value = ""; drawPeople(); toast("✓ " + em + " mag de app gebruiken"); }
-    catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message), 4000); }
-  };
   const ov = overlay("👥 Delen",
-    el("p", { class: "hint", style: "margin-top:0" }, "Stuur deze link naar je broer of vrienden. Wie hem opent en inlogt met Google, krijgt een eigen, lege app. " +
-      "Jij ziet hun liedjes niet, zij de jouwe niet. Zonder de link komt niemand binnen."),
-    linkBox,
-    el("p", { class: "label" }, "Wie heeft toegang"), list,
-    el("details", { style: "margin-top:12px" }, el("summary", { class: "hint", style: "cursor:pointer" }, "Of iemand toevoegen met e-mailadres"),
-      el("div", { class: "row", style: "flex-wrap:nowrap" }, input, el("button", { class: "small primary", onclick: add }, "+"))),
-    el("p", { class: "label" }, "Leraren"), teachersBox(),
+    el("p", { class: "hint", style: "margin-top:0" }, "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: " +
+      "jij ziet hun oefeningen niet, zij de jouwe niet."),
+    el("div", { class: "invite", "data-notr": "" }, url),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => send("Probeer mijn oefenapp (" + APP_NAME + "): " + url + " – log in met je Google-account, dan krijg je je eigen versie.") }, "📤 Link versturen")),
+    el("p", { class: "label" }, "Leraren"),
+    el("div", { class: "row" }, el("button", { onclick: () => send(APP_NAME + " voor leraren: " + teach) }, "📤 Uitleg voor leraren"),
+      el("a", { class: "btn", href: "leraren/", target: "_blank", rel: "noopener" }, "👀 Bekijk")),
+    teachersBox(),
     el("div", { class: "row" }, el("a", { class: "btn", href: "#/pilot", onclick: () => ov.remove() }, "📊 Pilotcijfers"),
       el("button", { onclick: () => ov.remove() }, "Sluiten")));
-  drawLink(); drawPeople();
 }
 // shown to the teacher while the new rules aren't published yet
 function rulesCard() {

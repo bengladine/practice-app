@@ -101,7 +101,7 @@ level (easy / intermediate / hard).
 ## Open: decisions and business
 
 - **Name**: Practime (practime.app, since 2026-12-01). The app's own texts still say "Perfecting Practice" (`core/brand.js`, manifest).
-- **Open to everyone** or invite-only (now invite-only); per-user and monthly limits on requests are in place.
+- **Open to everyone** (since 2026-12-07; teachers still by teacher link); per-user and monthly limits on requests are in place.
 - **Teachers pay, players free**: the teacher → student link exists (first version); payment not yet.
 
 ## For Ben to do

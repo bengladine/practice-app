@@ -43,7 +43,11 @@ describe("existing collections keep working", () => {
     await assertSucceeds(setDoc(doc(ann, "gitaar", "ann", "songs", "s1"), { title: "x" }));
     await assertSucceeds(getDoc(doc(ann, "gitaar", "ann", "songs", "s1")));
     await assertFails(getDoc(doc(bob, "gitaar", "ann", "songs", "s1")));
-    await assertFails(setDoc(doc(stranger, "gitaar", "str"), { days: [] }));
+    // open to everyone with a verified e-mail; not without one, and never someone else's folder
+    await assertSucceeds(setDoc(doc(stranger, "gitaar", "str"), { days: [] }));
+    await assertFails(setDoc(doc(env.authenticatedContext("nv", { email: "nv@x.be", email_verified: false }).firestore(), "gitaar", "nv"), { days: [] }));
+    await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "gitaar", "anon"), { days: [] }));
+    await assertFails(setDoc(doc(stranger, "gitaar", "ann"), { days: [] }));
     await assertSucceeds(setDoc(doc(owner, "gitaar", "own"), { days: [] }));
   });
   test("joining with an invite link", async () => {
@@ -65,9 +69,10 @@ describe("existing collections keep working", () => {
 });
 
 describe("library: sharing", () => {
-  test("anyone with access shares on the New shelf", async () => {
+  test("anyone signed in shares on the New shelf", async () => {
     await assertSucceeds(setDoc(doc(ann, "library", "a"), ITEM("ann")));
-    await assertFails(setDoc(doc(stranger, "library", "s"), ITEM("str")));
+    await assertSucceeds(setDoc(doc(stranger, "library", "s"), ITEM("str")));
+    await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "library", "x"), ITEM("x")));
   });
   test("not as someone else, not with counters, not straight to Proven", async () => {
     await assertFails(setDoc(doc(ann, "library", "a"), ITEM("bob")));
@@ -219,7 +224,7 @@ describe("library: the public page", () => {
     await open(true);
     await assertSucceeds(getDoc(doc(anon(), "library", "p")));
     await assertSucceeds(getDocs(q(anon())));
-    await assertSucceeds(getDocs(q(stranger)));                  // signed in without access: like anyone
+    await assertSucceeds(getDocs(q(stranger)));                  // signed in, never invited: like anyone
     await assertFails(getDoc(doc(anon(), "library", "n")));
     await assertFails(getDoc(doc(anon(), "library", "h")));
     await assertFails(getDocs(collection(anon(), "library")));
@@ -236,7 +241,7 @@ describe("teacher links", () => {
     await assertSucceeds(setDoc(doc(owner, "teacherInvites", "t1"), { created: Date.now(), name: "Hessel" }));
     await assertFails(redeem(bob, "cas", "bob@x.be", "t1"));            // someone else's account
     await assertFails(redeem(bob, "bob", "cas@x.be", "t1"));            // someone else's e-mail
-    await assertFails(redeem(stranger, "str", "str@x.be", "t1"));       // no access to the app
+    await assertFails(redeem(env.authenticatedContext("nv", { email: "nv@x.be", email_verified: false }).firestore(), "nv", "nv@x.be", "t1"));   // e-mail not verified
     await assertFails(setDoc(doc(bob, "teachers", "bob"), { name: "Bob", email: "bob@x.be", invite: "t1", added: 1 }));   // without using it up
     await assertFails(redeem(bob, "bob", "bob@x.be", "nope"));
     await assertSucceeds(redeem(bob, "bob", "bob@x.be", "t1"));

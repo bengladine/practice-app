@@ -842,3 +842,7 @@ table.pilot td.none { color: var(--muted); }
   background: var(--soft); color: var(--ink); font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
 .start-steps li.done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 .start-steps li.done::before { content: "✓"; background: var(--accent); color: var(--on-accent); }
+/* the signed-out start screen: what Practime is, for a first visitor */
+.about { margin: 22px 4px 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.about p { margin: 0 0 8px; }
+.about .links a { color: inherit; }

@@ -19,7 +19,7 @@ const lang = () => LANGS[prefs.lang] ? prefs.lang : browserLang();
 const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE", es: "es-ES", de: "de-BE" };
 const locale = l => LOCALES[l || lang()] || "nl-BE";
 const NUM = /\d+(?:[.,]\d+)?/g;
-const SKIP = "pre, textarea, input, script, style, [data-notr], .lyrics-text";
+const SKIP = "pre, textarea, input, script, style, noscript, [data-notr], .lyrics-text";
 const ATTRS = ["placeholder", "title", "aria-label"];
 
 let englishSet = null;

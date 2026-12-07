@@ -757,7 +757,7 @@ const EN = {
   "Gedeeld door muzikanten in Practime. Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.": "Shared by musicians in Practime. Only what the app can make itself: no songs or other people's material. Something wrong? Report it in the app.",
   "Niets voor deze keuze.": "Nothing for this choice.", "Nog leeg. Binnenkort!": "Empty for now. Soon!",
   "Dit staat niet (meer) in de openbare bibliotheek.": "This isn't in the public library (anymore).", "Openen in de app": "Open in the app",
-  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. De app is voorlopig op uitnodiging.": "You open Practime and sign in; the exercise then goes into your own list. For now the app is invite-only.",
+  "Je opent Practime en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen.": "You open Practime and sign in; the exercise then goes into your own list. Signing in is free; you can also try the app without an account first.",
   "Bibliotheek – Practime": "Library – Practime", "Exercise library": "Exercise library", "Library": "Library",
   // already English (the layer looks at its own output again): known, not missing
   "Theory": "Theory", "Proven · {#}": "Proven · {#}", "New · {#}": "New · {#}", "{#} steps": "{#} steps", "Practise a scale": "Practise a scale", "Strumming pattern": "Strumming pattern",
@@ -871,6 +871,12 @@ const EN = {
   "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto.": "Give homework after the lesson (+ Homework): exercises from the app, a tab, a PDF or a photo.",
   "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬.": "Follow along: here you see their practice days and ticks, and questions or recordings arrive under 💬.",
   "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem.": "Tip: at the first lesson, ask them to put the app on their home screen (📲 App). Something wrong? Account → Report a problem.",
+  "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Anyone can use the app, with or without an account. Whoever signs in gets their own app: you don't see their exercises, they don't see yours.",
+  "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "A teacher you ask to test: send the explanation for teachers first, then a teacher link.",
+  "📤 Uitleg voor leraren": "📤 Explanation for teachers",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "A practice app for guitar, bass, ukulele, drums, piano, organ, cello and voice: metronome and tempo ladder, scales and chords, grooves and rudiments, ear training and sight-reading. Your teacher can put homework in it and sees what you practise. Free for students.",
+  "Voor leraren": "For teachers",
+  "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – practice app for every instrument, for students and teachers",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
