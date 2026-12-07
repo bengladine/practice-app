@@ -19,6 +19,10 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Note names in French**: the app shows C D E F G A B everywhere (also in French), like chord charts and tabs.
       Classically trained French speakers say do ré mi. Decide whether that matters for your pilot teachers; switching
       is a bigger change (Claude can do it in a session).
+- [ ] **Invite-only vs. "Probeer zonder account"**: anyone can now use the app without an account, but signing in
+      still needs an invite. Someone who tried it without one and then signs in sees "no access yet", and their work
+      stays in the browser ("Zonder account verder" keeps them going). Fine for the pilot; when you open up to
+      students, decide whether anyone may sign in (Claude can change `gitaarAllowed()` in a session).
 - [ ] **Pick 3–5 pilot teachers** (different instruments) and send them a teacher link (⚙︎ → Delen → Leraren).
 
 ## Before teachers pay

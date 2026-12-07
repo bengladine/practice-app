@@ -1,5 +1,6 @@
 import { CONTACT } from "../core/brand.js";
-import { DEMO, el, toast } from "../core/dom.js";
+import { DEMO, LOCAL, el, toast } from "../core/dom.js";
+import { clearLocal, leaveLocal } from "../core/local.js";
 import { deleteAccount, exportData, freshSignIn, isOwnerAccount } from "../core/erase.js";
 import { lang, tr } from "../core/i18n.js";
 import { store, user } from "../core/store.js";
@@ -63,6 +64,7 @@ async function completeEmailLink() {
 }
 
 function accountButton() {
+  if (LOCAL) return el("button", { class: "small acct demo", title: "Zonder account", onclick: accountSheet }, "Account");
   if (DEMO) return el("button", { class: "small acct demo", title: "Demo", onclick: accountSheet }, "Demo");
   if (!user) return null;
   const letter = (user.displayName || user.email || "?").trim()[0].toUpperCase();
@@ -71,6 +73,21 @@ function accountButton() {
 }
 
 function accountSheet() {
+  if (LOCAL) {
+    const ov = overlay("Zonder account",
+      el("p", { style: "margin-top:0" }, "Alles wat je maakt, staat alleen in deze browser. Als je inlogt, neem je het mee naar je account en vind je het op elk toestel terug."),
+      el("p", { class: "hint" }, "Safari wist de gegevens van een site die je een week niet opende. Inloggen voorkomt dat."),
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: leaveLocal }, "Inloggen"),
+        el("a", { class: "btn", href: "privacy/#" + lang(), target: "_blank", rel: "noopener" }, "Privacy"),
+        el("button", { onclick: () => ov.remove() }, "Sluiten")),
+      el("div", { class: "row", style: "margin-top:18px" },
+        el("button", { class: "ghost", style: "color:#b3261e", onclick: async () => {
+          if (!confirm("Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.")) return;
+          await clearLocal(); location.replace(location.pathname);
+        } }, "🗑 Alles wissen")));
+    return;
+  }
   if (DEMO) {
     const ov = overlay("Account",
       el("p", { style: "margin-top:0" }, "Je gebruikt de demo: alles blijft in deze browser, zonder account."),

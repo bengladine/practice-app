@@ -123,6 +123,11 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   Chrome/Android (browser prompt) and iPhone (steps for Safari → Zet op beginscherm). `sw.js` = network first, cached copy
   offline; Firestore uses persistentLocalCache so songs and PDFs opened before also work without internet.
 - `?demo`: try it without signing in; everything stays in that browser.
+- **Without an account** (`core/local.js`): "Probeer zonder account" on the start screen (and on the no-access screen)
+  sets `pa-local` and runs the real app on the demo store, everything in this browser. A note on the list and the
+  account sheet ask to sign in (Safari erases a site's storage after about 7 days unused). After signing in with
+  access, the app offers to move songs, files, practice days, routines, goals and instruments into the account,
+  then clears the browser copy. An iPhone home-screen app has its own storage, so the install steps say to sign in first.
 
 ## Name
 Placeholder name "🎵 Perfecting Practice" (short name under the home-screen icon: "Practice"). It is set in one place, `core/brand.js`, plus

@@ -817,3 +817,9 @@ button.primary.danger:disabled { opacity: .45; cursor: not-allowed; }
 .step.reach .reach-lbl { font-weight: 600; }
 .step.reach .reach-in { width: 78px; min-width: 0; padding: 8px 10px; }
 .step.reach button { min-width: 0; }
+
+/* without an account (core/local.js): a quiet line, a little firmer once there's work to lose */
+.local-note { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
+.local-note span { flex: 1; min-width: 0; }
+.local-note button { flex: none; }
+.local-note.firm { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 12px; }

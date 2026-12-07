@@ -1,7 +1,10 @@
 import { emojiIcon } from "./icons.js";
 const NO_ICON = new Set(["option", "select", "textarea", "input", "pre", "title"]);
 const app = document.getElementById("app");
-const DEMO = new URLSearchParams(location.search).has("demo");
+// ?demo: a look around. LOCAL ("Probeer zonder account" on the start screen): the same app without an account,
+// everything in this browser (core/local.js). Both use the demo store.
+const LOCAL = (() => { try { return localStorage.getItem("pa-local") === "1"; } catch (e) { return false; } })();
+const DEMO = new URLSearchParams(location.search).has("demo") || LOCAL;
 // ================= helpers =================
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -46,4 +49,4 @@ function ytId(url) {
 const prefs = (() => { try { return JSON.parse(localStorage.getItem("gitaar-prefs")) || {}; } catch (e) { return {}; } })();
 const savePrefs = () => { try { localStorage.setItem("gitaar-prefs", JSON.stringify(prefs)); } catch (e) {} };
 
-export { DEMO, addDays, app, el, mmss, pad, prefs, put, rid, savePrefs, secs, slug, toast, today, todayKey, ymd, ytId };
+export { LOCAL, DEMO, addDays, app, el, mmss, pad, prefs, put, rid, savePrefs, secs, slug, toast, today, todayKey, ymd, ytId };

@@ -815,6 +815,35 @@ const EN = {
   // ---- tuner (screens/tuner.js): tuning names with their strings ----
   "Standaard (E A D G B E)": "Standard (E A D G B E)", "Dubbel drop D (D A D G B D)": "Double drop D (D A D G B D)",
   "Open D mineur (D A D F A D)": "Open D minor (D A D F A D)", "{#} snaren (B E A D G B E)": "{#} strings (B E A D G B E)",
+  "Open de uitnodigingslink die je kreeg (of vraag er een), en log daarna in.": "Open the invite link you got (or ask for one), then sign in.",
+  "Deze uitnodigingslink werkt niet meer. Vraag een nieuwe link aan wie je hem stuurde.": "This invite link no longer works. Ask whoever sent it for a new one.",
+  // ---- without an account (core/local.js) ----
+  "Deze browser bewaart niets (privévenster?).": "This browser doesn't keep anything (private window?).",
+  "Je werk zonder account": "Your work without an account",
+  "Op dit toestel staat werk van zonder account: {#} oefeningen en liedjes, {#} oefendagen.": "There's work from without an account on this device: {#} exercises and songs, {#} practice days.",
+  "Verplaatsen zet het in je account, zodat je het op elk toestel terugvindt.": "Moving puts it in your account, so you'll find it on every device.",
+  "Verplaatsen": "Move it",
+  "Verplaatsen…": "Moving…",
+  "Verplaatst naar je account": "Moved to your account",
+  "Niet nu": "Not now",
+  "Wissen": "Erase",
+  "Gewist": "Erased",
+  "Het werk van zonder account op dit toestel wissen?": "Erase the work from without an account on this device?",
+  "Zonder account: alles staat alleen in deze browser. Log in om het te bewaren; je neemt het mee.": "No account: everything is only in this browser. Sign in to keep it; it comes with you.",
+  "Zonder account: alles staat alleen in deze browser.": "No account: everything stays in this browser.",
+  "Inloggen": "Sign in",
+  "Je hebt al iets gemaakt zonder account; log in om het mee te nemen.": "You already made something without an account; sign in to bring it along.",
+  "Eerst rondkijken? Dan blijft alles in deze browser, en neem je het mee als je later inlogt.": "Want to look around first? Then everything stays in this browser, and it comes along when you sign in later.",
+  "Probeer zonder account": "Try without an account",
+  "Verder zonder account": "Continue without an account",
+  "Zonder account verder": "Continue without an account",
+  "Zonder account zit je werk niet in de app op je beginscherm. Log eerst hier in, dan neem je het mee.": "Without an account, your work isn't in the app on your home screen. Sign in here first to bring it along.",
+  "Zonder account": "No account",
+  "Alles wat je maakt, staat alleen in deze browser. Als je inlogt, neem je het mee naar je account en vind je het op elk toestel terug.": "Everything you make is only in this browser. When you sign in, it moves to your account and you'll find it on every device.",
+  "Safari wist de gegevens van een site die je een week niet opende. Inloggen voorkomt dat.": "Safari erases a site's data when you haven't opened it for a week. Signing in prevents that.",
+  "Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.": "Erase everything you made without an account? This can't be undone.",
+  "🗑 Alles wissen": "🗑 Erase everything",
+  "Alles wissen": "Erase everything",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
@@ -923,6 +952,7 @@ const EN_RULES = [
   [/^(.+) geen leraar meer maken\? Leerlingen die al bij hem of haar zijn, blijven\.$/, m => "Make " + m[1] + " no longer a teacher? Students they already have stay."],
   [/^Verwijderen mislukt: (.+)$/, m => "Couldn't delete: " + m[1]],
   [/^Probeer mijn oefenapp \((.+)\): (.+) – log in met je Google-account, dan krijg je je eigen versie\.$/, m => "Try my practice app (" + m[1] + "): " + m[2] + " – sign in with your Google account and you get your own version."],
+  [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "Couldn't download" : "Couldn't move it") + " (" + m[2] + ")."],
 ];
 
 export { EN, EN_RULES };

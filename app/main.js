@@ -7,6 +7,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { completeEmailLink, emailSignIn, signIn } from "./screens/account.js";
 import { attach as attachHomework } from "./core/homework.js";
 import { redeemTeacherLink } from "./screens/teacher-invite.js";
+import { localContent, offerMove, startLocal } from "./core/local.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -34,7 +35,11 @@ startI18n();
         el("p", { style: "margin-top:0" }, "Log in met Google of met je e-mailadres. Je oefeningen en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
         el("div", { class: "row" },
           el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google"),
-          el("button", { onclick: () => emailSignIn() }, "Inloggen met e-mail"))));
+          el("button", { onclick: () => emailSignIn() }, "Inloggen met e-mail")),
+        // no account needed to start: everything stays in this browser until you sign in (core/local.js)
+        el("p", { class: "hint", style: "margin:16px 0 6px" }, localContent() ? "Je hebt al iets gemaakt zonder account; log in om het mee te nemen."
+          : "Eerst rondkijken? Dan blijft alles in deze browser, en neem je het mee als je later inlogt."),
+        el("button", { class: "ghost", onclick: startLocal }, localContent() ? "Verder zonder account" : "Probeer zonder account")));
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },
@@ -42,12 +47,13 @@ startI18n();
           el("p", { class: "hint" }, store.badInvite ? "Deze uitnodigingslink werkt niet meer. Vraag een nieuwe link aan wie je hem stuurde."
             : "Open de uitnodigingslink die je kreeg (of vraag er een), en log daarna in."),
           el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),
-            el("button", { onclick: () => A.signOut(auth) }, "Ander account"), el("a", { class: "btn", href: "?demo" }, "Demo bekijken"))));
+            el("button", { onclick: () => A.signOut(auth) }, "Ander account"), el("button", { onclick: startLocal }, "Zonder account verder"))));
         needsRules = how === "rules";
         const teacher = await redeemTeacherLink(u);   // opened a teacher link from the owner (screens/teacher-invite.js)
         await reload();
         if (teacher === "ok") toast("Welkom! Je bent nu leraar: tik bovenaan op het leerlingen-icoon om je leerlingen toe te voegen.", 6000);
         if (teacher === "bad") toast("Deze leraarlink werkt niet meer. Vraag een nieuwe.", 5000);
+        if (how === "ok") offerMove(reload);   // made something without an account first? offer to move it in
         if (store.joined) toast("Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.", 5000);
       }
       catch (e) {

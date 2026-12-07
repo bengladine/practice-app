@@ -728,6 +728,35 @@ const FR = {
   // ---- tuner names ----
   "Standaard (E A D G B E)": "Standard (E A D G B E)", "Dubbel drop D (D A D G B D)": "Double drop D (D A D G B D)", "Open D mineur (D A D F A D)": "Open D mineur (D A D F A D)",
   "{#} snaren (B E A D G B E)": "{#} cordes (B E A D G B E)",
+  "Open de uitnodigingslink die je kreeg (of vraag er een), en log daarna in.": "Ouvre le lien d'invitation que tu as reçu (ou demandes-en un), puis connecte-toi.",
+  "Deze uitnodigingslink werkt niet meer. Vraag een nieuwe link aan wie je hem stuurde.": "Ce lien d'invitation ne fonctionne plus. Demandes-en un nouveau à la personne qui te l'a envoyé.",
+  // ---- without an account (core/local.js) ----
+  "Deze browser bewaart niets (privévenster?).": "Ce navigateur ne garde rien (fenêtre privée ?).",
+  "Je werk zonder account": "Ton travail sans compte",
+  "Op dit toestel staat werk van zonder account: {#} oefeningen en liedjes, {#} oefendagen.": "Il y a du travail fait sans compte sur cet appareil : {#} exercices et morceaux, {#} jours d'exercice.",
+  "Verplaatsen zet het in je account, zodat je het op elk toestel terugvindt.": "Le déplacer le met dans ton compte : tu le retrouves sur chaque appareil.",
+  "Verplaatsen": "Déplacer",
+  "Verplaatsen…": "Déplacement…",
+  "Verplaatst naar je account": "Déplacé dans ton compte",
+  "Niet nu": "Pas maintenant",
+  "Wissen": "Effacer",
+  "Gewist": "Effacé",
+  "Het werk van zonder account op dit toestel wissen?": "Effacer le travail fait sans compte sur cet appareil ?",
+  "Zonder account: alles staat alleen in deze browser. Log in om het te bewaren; je neemt het mee.": "Sans compte : tout est seulement dans ce navigateur. Connecte-toi pour le garder ; tu l'emportes avec toi.",
+  "Zonder account: alles staat alleen in deze browser.": "Sans compte : tout reste dans ce navigateur.",
+  "Inloggen": "Se connecter",
+  "Je hebt al iets gemaakt zonder account; log in om het mee te nemen.": "Tu as déjà créé quelque chose sans compte ; connecte-toi pour l'emporter.",
+  "Eerst rondkijken? Dan blijft alles in deze browser, en neem je het mee als je later inlogt.": "Tu veux d'abord jeter un œil ? Tout reste alors dans ce navigateur, et tu l'emportes quand tu te connectes plus tard.",
+  "Probeer zonder account": "Essayer sans compte",
+  "Verder zonder account": "Continuer sans compte",
+  "Zonder account verder": "Continuer sans compte",
+  "Zonder account zit je werk niet in de app op je beginscherm. Log eerst hier in, dan neem je het mee.": "Sans compte, ton travail n'est pas dans l'app sur ton écran d'accueil. Connecte-toi d'abord ici pour l'emporter.",
+  "Zonder account": "Sans compte",
+  "Alles wat je maakt, staat alleen in deze browser. Als je inlogt, neem je het mee naar je account en vind je het op elk toestel terug.": "Tout ce que tu crées est seulement dans ce navigateur. Quand tu te connectes, il passe dans ton compte et tu le retrouves sur chaque appareil.",
+  "Safari wist de gegevens van een site die je een week niet opende. Inloggen voorkomt dat.": "Safari efface les données d'un site que tu n'as pas ouvert depuis une semaine. Te connecter l'évite.",
+  "Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.": "Effacer tout ce que tu as créé sans compte ? C'est irréversible.",
+  "🗑 Alles wissen": "🗑 Tout effacer",
+  "Alles wissen": "Tout effacer",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
@@ -837,6 +866,7 @@ const FR_RULES = [
   [/^(.+) geen leraar meer maken\? Leerlingen die al bij hem of haar zijn, blijven\.$/, m => "Retirer le statut de prof à " + m[1] + " ? Ses élèves actuels restent."],
   [/^Verwijderen mislukt: (.+)$/, m => "Échec de la suppression : " + m[1]],
   [/^Probeer mijn oefenapp \((.+)\): (.+) – log in met je Google-account, dan krijg je je eigen versie\.$/, m => "Essaie mon app d'entraînement (" + m[1] + ") : " + m[2] + " – connecte-toi avec ton compte Google et tu auras ta propre version."],
+  [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "Téléchargement impossible" : "Déplacement impossible") + " (" + m[2] + ")."],
 ];
 
 export { FR, FR_RULES };
