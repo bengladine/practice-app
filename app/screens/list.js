@@ -18,6 +18,7 @@ import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
 import { shareItem, shareable } from "./library.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
+import { goalForm, goalsSection } from "./goals.js";
 import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
 import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../core/homework.js";
@@ -143,6 +144,7 @@ function addMenu() {
   const ov = overlay("Toevoegen",
     el("div", { class: "row module-btns", style: "margin:0" },
       el("button", { onclick: go(() => songForm(null)) }, "🎵 Liedje of oefening"),
+      el("button", { onclick: go(() => goalForm()) }, "🎯 Doel stellen"),
       el("button", { onclick: go(() => routineForm()) }, "⏱ Routine maken"),
       showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null,
       libBtn),
@@ -253,6 +255,8 @@ function listScreen() {
   const mastered = s => parts(s).length > 0 && parts(s).every(p => secState(s, p.key).done);
   const learned = mine.filter(mastered), rest = mine.filter(s => !mastered(s) && !pinnedAny(s));
   // "Nu oefenen": your homework (🏠) first, then what you pinned yourself
+  // goals: what you're working towards, with today's planned exercises (screens/goals.js)
+  put(app, goalsSection());
   const hw = homeworkNow();
   if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Nu oefenen"));
   put(app, hw, homeworkEmpty());

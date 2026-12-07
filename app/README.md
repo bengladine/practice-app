@@ -33,6 +33,15 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   days practised in the chain; after 2 rest days the card says to practise today. The first practice of the day shows
   the moment: a ring draws, the streak rolls up like an odometer, pop, confetti, a chime, today's dot fills in; in the
   middle of practising it waits until you're back on the list. Reduced motion: the end state at once.
+- **Goals** (`screens/goals.js`, 🎯 Doel stellen behind +, `meta.goals`): something to reach by a date ("150 bpm in 4/4
+  in 3 months") with a plan: which exercise on which weekdays, for how many minutes. With a target tempo the tempo ladder
+  of every exercise that counts for it becomes the milestones (start → target, one about every two weeks, each due at
+  its own date), so the card shows time and tempo bars, "on schedule ✓ next step 130 bpm around 12 Jan" or "a bit
+  behind", this week's planned days and today's exercises (▶ opens it, ✓ ticks it; practising it ticks it by itself
+  via `setSec`). ✨ Stel oefeningen voor = ready-made exercises per instrument (e.g. drums: single strokes Mon/Wed/Fri,
+  doubles Tue/Thu, paradiddle Sat), made from the module's form defaults; they become your own items on saving.
+  Reached = every tempo exercise has the target ticked (confetti, ✓ Afronden / Hoger mikken); time's up = + 1 maand or
+  Afronden. Finished goals fold away under "Afgeronde doelen".
 - **Practising well** (docs/practice-research.md): *3 keer foutloos* on every bpm step (✓ / ✗, a mistake starts over;
   three in a row ticks the tempo; `sections.<part>.clean`); *Even checken*: a part marked "Kan ik" gets `checkNext`
   (1 week, then 2 weeks, 1, 2, 4 months while it's still good; `core/state.js`), at most 2 due ones under "Nu oefenen",
@@ -93,7 +102,8 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   and stores the direct link (`songsterr`). Buttons "Akkoorden (UG)" / "Tab (UG)" (search with type 300 / 200) /
   "Songsterr" in the form and on the song; "📋 Plak tab uit klembord" pastes a copied tab. Tab content itself is never
   fetched (no open API, copyrighted).
-- **💡 Liedjes kiezen**: "Bekende nummers" = `SONGBOOK` (33 well-known songs, chords/capo/bpm only, no lyrics in the
+- **💡 Liedjes kiezen**: "Bekende nummers" = `SONGBOOK` (46 well-known songs, with a search field and genre chips: pop, rock,
+  classic rock, folk, soul & blues, country, reggae; `GENRE_OF` per artist; not found → 🔎 opens + Toevoegen with the artist filled in; chords/capo/bpm only, no lyrics in the
   code; lyrics are looked up after adding) and "Zonder copyright" = `PD_SONGS`.
 - **Lyrics**: `lyrics` + `lyricsSource` on a song. A new song without lyrics looks them up after saving (LRCLIB
   `api/get` → `api/search`, then lyrics.ovh), also "🔎 Tekst opzoeken" in the form and "🔎 Tekst zoeken" on a song.

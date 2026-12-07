@@ -763,10 +763,48 @@ const EN = {
   "Chords (ukulele)": "Chords (ukulele)", "Bassline over chords": "Bassline over chords", "Scale (cello)": "Scale (cello)", "Bowing (open strings)": "Bowing (open strings)",
   "X:{#}\nK:C\nC D E F | G A B c |]": "X:{#}\nK:C\nC D E F | G A B c |]",
   "Oefeningen die je met + maakt (een toonladder, een rudiment, een groove…) kan je hier delen.": "Exercises you make with + (a scale, a rudiment, a groove…) can be shared here.",
+  // ---- goals (screens/goals.js) ----
+  "Doel stellen": "Set a goal", "🎯 Doel stellen": "🎯 Set a goal", "Nieuw doel": "New goal", "Doel bewerken": "Edit goal", "Wat wil je bereiken?": "What do you want to achieve?",
+  "bv. {#} bpm in {#}/{#}, of Hotel California spelen": "e.g. {#} bpm in {#}/{#}, or play Hotel California",
+  "Doeltempo (bpm)": "Target tempo (bpm)", "Nu haal ik (bpm)": "I can do now (bpm)", "automatisch": "automatic",
+  "Leeg laten mag: dan is het plan alleen je oefendagen.": "You can leave it empty: then the plan is just your practice days.",
+  "Start": "Start", "Klaar op": "Done by", "{#} maand": "{#} month", "{#} maanden": "{#} months", "Oefenplan": "Practice plan",
+  "Welke oefening op welke dag. Met een doeltempo wordt de tempo-trap van die oefeningen je plan: stap voor stap naar het doel, verdeeld over de weken.":
+    "Which exercise on which day. With a target tempo, the tempo ladder of those exercises becomes your plan: step by step to the goal, spread over the weeks.",
+  "Nog geen oefeningen. Kies ze zelf (+ Oefening) of laat er voorstellen (✨).": "No exercises yet. Pick them yourself (+ Exercise) or get suggestions (✨).",
+  "+ Oefening": "+ Exercise", "✨ Stel oefeningen voor": "✨ Suggest exercises", "Stel oefeningen voor": "Suggest exercises", "🎯 Doel zetten": "🎯 Set goal", "Doel zetten": "Set goal",
+  "Kies een oefening…": "Choose an exercise…", "Telt voor het doeltempo": "Counts for the target tempo", "min": "min", "{#} min": "{#} min",
+  "{#} keer per week, samen {#} min.": "{#} times a week, {#} min in all.", "{#} weken.": "{#} weeks.", "Kies een einddatum na de start.": "Choose an end date after the start.",
+  "Mijn doel": "My goal", "Mijn doelen": "My goals", "Afgeronde doelen · {#}": "Finished goals · {#}", "Tijd": "Time", "Tempo": "Tempo",
+  "nog niets afgevinkt": "nothing ticked yet", "nu {#}": "now {#}", "doel {#} bpm": "target {#} bpm", "beste {#} bpm": "best {#} bpm", "tempo-trap: {#}": "tempo ladder: {#}",
+  "Nog {#} dag · tot morgen": "{#} day left · until tomorrow", "Vandaag is de laatste dag": "Today is the last day", "De tijd is om": "Time's up",
+  "Iets achter op schema: haal nu {#} bpm.": "A bit behind schedule: aim for {#} bpm now.", "Op schema ✓ Nu nog {#} bpm.": "On schedule ✓ Just {#} bpm to go.",
+  "🎯 Doel bereikt! Goed gedaan.": "🎯 Goal reached! Well done.", "✓ Afronden": "✓ Finish", "Hoger mikken": "Aim higher",
+  "De tijd is om. Bijna? Geef jezelf wat meer tijd.": "Time's up. Almost there? Give yourself a bit more time.", "+ {#} maand": "+ {#} month",
+  "Vandaag niets gepland voor dit doel.": "Nothing planned for this goal today.", "Nog geen oefeningen gepland. Tik op ✏️ om ze toe te voegen.": "No exercises planned yet. Tap ✏️ to add them.",
+  "Deze oefening bestaat niet meer": "This exercise no longer exists", "Afvinken": "Tick off", "Gedaan": "Done", "Doel gezet. Succes!": "Goal set. Good luck!",
+  "{#} van {#} keer gedaan": "{#} of {#} times done", "Geef je doel een naam": "Give your goal a name", "Kies een einddatum na de start": "Choose an end date after the start",
+  "Kies een oefening bij elke stap (of haal hem weg met ✕)": "Choose an exercise for every step (or remove it with ✕)", "Kies bij elke oefening minstens één dag": "Choose at least one day for every exercise",
+  "Een doeltempo tussen {#} en {#} bpm": "A target tempo between {#} and {#} bpm", "Geen voorstel voor dit instrument. Kies zelf een oefening.": "No suggestions for this instrument. Choose an exercise yourself.",
+  // ---- song library: search + genres ----
+  "Zoek een titel of artiest": "Search a title or artist", "Zoeken": "Search", "Genre": "Genre", "Alle genres": "All genres", "Pop": "Pop", "Rock": "Rock", "Classic rock": "Classic rock",
+  "Folk & singer-songwriter": "Folk & singer-songwriter", "Soul & blues": "Soul & blues", "Country": "Country", "Reggae": "Reggae",
+  "Niet in deze lijst.": "Not in this list.", "Nog geen nummers in dit genre.": "No songs in this genre yet."
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
 const EN_RULES = [
+  // goals (screens/goals.js): dates and your own exercise names in them
+  [/^Nog (\d+) (weken|dagen) · tot (.+)$/, m => m[1] + (m[2] === "weken" ? " weeks" : " days") + " left · until " + m[3]],
+  [/^Begint op (.+)$/, m => "Starts on " + m[1]],
+  [/^Op schema ✓ Volgende stap: (\d+) bpm, rond (.+)\.$/, m => "On schedule ✓ Next step: " + m[1] + " bpm, around " + m[2] + "."],
+  [/^Tempo-plan: (.+) bpm\.$/, m => "Tempo plan: " + m[1] + " bpm."],
+  [/^Volgende keer: (.+)\.$/, (m, t) => "Next time: " + t(m[1]) + "."],
+  [/^(🎯 Bereikt op|Afgerond op) (.+)$/, m => (m[1] === "Afgerond op" ? "Finished on " : "🎯 Reached on ") + m[2]],
+  [/^✨ Nieuw: (.+)$/, (m, t) => "✨ New: " + t(m[1])],
+  [/^Doel ‘(.+)’ verwijderen\? Je oefeningen zelf blijven\.$/, m => "Delete goal ‘" + m[1] + "’? Your exercises themselves stay."],
+  // song library
+  [/^Zoek ‘(.+)’ bij alle nummers$/, m => "Search ‘" + m[1] + "’ in all songs"],
   // homework (core/homework.js, screens/teacher.js): texts with a name in them
   [/^(Nieuw huiswerk|Huiswerk bewerken) · (.+)$/, m => (m[1] === "Nieuw huiswerk" ? "New homework" : "Edit homework") + " · " + m[2]],
   [/^Leerling: (.+)$/, m => "Student: " + m[1]],
