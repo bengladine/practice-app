@@ -9,6 +9,7 @@ import { basslineModule } from "./bassline.js";
 import { ukeChordsModule } from "./uke-chords.js";
 import { celloScaleModule } from "./cello-scale.js";
 import { bowingModule } from "./bowing.js";
+import { strumModule } from "./strum.js";
 import { chordsModule } from "./chords.js";
 import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
@@ -47,7 +48,7 @@ import { warmupModule } from "./warmup.js";
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, ukeChordsModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
+const MODULES = [scaleModule, chordsModule, ukeChordsModule, strumModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind || (m.aliases && m.aliases[kind]));
 const instrumentsOf = m => m.instruments || [m.instrument];
 const isDrill = s => !!moduleOf(s.kind);

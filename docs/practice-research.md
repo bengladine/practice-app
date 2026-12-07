@@ -45,10 +45,10 @@ principles have more research behind them (sources at the bottom). ✓ = the app
 
 ## What would help most (suggested order)
 
-1. **Record and listen back on every practice screen** (all instruments; the clip recorder already exists).
-2. **"Foutloos" counter**: before ticking a tempo, play it 3 times in a row without a mistake (the Duke finding).
-3. **Check-ups for "Kan ik"**: a mastered item comes back after 1, 2, 4 weeks ("still good?"): spacing.
-4. **Strum patterns** for guitar and ukulele (the biggest gap for beginners on both).
+1. ~~Record and listen back on every practice screen~~ (done 2026-12-07: `screens/record.js`, on this device).
+2. ~~"Foutloos" counter~~ (done: 3 clean runs in a row tick the tempo, `screens/practice.js`).
+3. ~~Check-ups for "Kan ik"~~ (done: after 1 week, 2 weeks, 1, 2, 4 months, "Even checken" on the list).
+4. ~~Strum patterns~~ (done: `modules/strum.js`, guitar and ukulele).
 5. **A drone** under cello scales and the intonation trainer (small; the main string-player method).
 6. **Bass with drums**: the bassline over a simple drum groove instead of a click.
 7. **Shuffle in routines** (interleaving), and a "next tempo" suggestion.

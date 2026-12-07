@@ -673,3 +673,18 @@ body.no-scroll { overflow: hidden; }
 .take:first-child { border-top: 0; }
 .take-head { display: flex; justify-content: space-between; align-items: center; }
 .take audio { width: 100%; height: 36px; margin-top: 4px; }
+
+/* strumming patterns (modules/strum.js) */
+.strum-bars { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 8px; }
+.strum-chord { font-weight: 700; font-size: 1.05rem; margin-bottom: 2px; min-height: 1.2em; }
+.strum-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.strum-row.sixteen { grid-template-columns: repeat(16, 1fr); gap: 2px; }
+.strum-slot { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; border-radius: 10px; background: var(--soft); }
+.strum-slot b { font-size: 1.5rem; line-height: 1; }
+.strum-row.sixteen .strum-slot b { font-size: 1.05rem; }
+.strum-slot small { font-size: .72rem; color: var(--muted); margin-top: 3px; }
+.strum-slot.beat small { color: var(--ink); font-weight: 700; }
+.strum-slot.miss b { color: var(--muted); opacity: .5; }
+.strum-slot.now { background: var(--accent); color: #fff; }
+.strum-slot.now small { color: #fff; }
+.strum-bars.small .strum-slot b { font-size: 1.1rem; }
