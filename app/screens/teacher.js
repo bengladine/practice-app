@@ -1,4 +1,4 @@
-import { addDays, app, el, put, today, todayKey, toast, ymd } from "../core/dom.js";
+import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
 import { hwWord, putHwFile } from "../core/homework.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
@@ -511,6 +511,26 @@ function studentCard(e) {
       el("button", { onclick: () => copyLink(e) }, "Link"),
       el("a", { class: "btn", href: open }, "Openen")));
 }
+// ---- getting started, for a new teacher: four steps that tick themselves, until all are done or it's hidden ----
+function startCard() {
+  if (prefs.teachStartHidden || !students) return null;
+  const linked = students.filter(e => e.student && e.student !== "left");
+  const steps = [
+    [students.length > 0, "Voeg je eerste leerling toe met + Leerling."],
+    [linked.length > 0, "Stuur de leerling de link (🔗). Na één keer inloggen staat jouw huiswerk bovenaan in hun app."],
+    [students.some(e => e.homework.length), "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto."],
+    [linked.some(e => ((e.progress.days || {}).days || []).length || e.messages.length), "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬."]
+  ];
+  if (steps.every(x => x[0])) return null;
+  const hide = () => { prefs.teachStartHidden = 1; savePrefs(); route(); };
+  return el("section", { class: "card start-card" },
+    el("div", { class: "row", style: "margin:0;align-items:center" },
+      el("b", { class: "grow" }, "Zo begin je"),
+      el("button", { class: "small ghost", style: "margin-left:auto", title: "Verbergen", "aria-label": "Verbergen", onclick: hide }, "✕")),
+    el("ol", { class: "start-steps" }, steps.map(([done, text]) => el("li", { class: done ? "done" : "" }, text))),
+    el("p", { class: "hint", style: "margin:8px 0 0" }, "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem."));
+}
+
 function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
@@ -518,8 +538,8 @@ function teacherScreen() {
     el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling"),
       el("a", { class: "btn", href: "#/leraar/drumsheet", title: "Groove schrijven en aan het huiswerk van een leerling toevoegen" }, "✏️ Drumsheet")));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
-  if (!students.length) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
-  put(app, calendarCard(), overviewCard());
+  if (!students.length && prefs.teachStartHidden) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
+  put(app, startCard(), calendarCard(), overviewCard());
   students.forEach(e => app.append(studentCard(e)));
 }
 function studentScreen(sid) {

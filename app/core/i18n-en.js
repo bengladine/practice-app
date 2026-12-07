@@ -860,6 +860,14 @@ const EN = {
   "Week {#}": "Week {#}",
   "Week {#} is de week waarin de leerling de link opende. ‘{#}/{#}’ bij week {#}: van de {#} leerlingen die al zo ver zijn, oefenden er {#} in hun derde week.": "Week {#} is the week the student opened the link. ‘{#}/{#}’ under week {#}: of the {#} students who got that far, {#} practised in their third week.",
   "Alleen weken en aantallen: geen namen, liedjes of vinkjes. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen.": "Only weeks and counts: no names, songs or ticks. Students count from the first time they open the app.",
+  "Saldo €{#}": "Balance €{#}",
+  // ---- a new teacher's first steps (screens/teacher.js) ----
+  "Zo begin je": "Getting started",
+  "Voeg je eerste leerling toe met + Leerling.": "Add your first student with + Student.",
+  "Stuur de leerling de link (🔗). Na één keer inloggen staat jouw huiswerk bovenaan in hun app.": "Send the student the link (🔗). After signing in once, your homework is at the top of their app.",
+  "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto.": "Give homework after the lesson (+ Homework): exercises from the app, a tab, a PDF or a photo.",
+  "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬.": "Follow along: here you see their practice days and ticks, and questions or recordings arrive under 💬.",
+  "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem.": "Tip: at the first lesson, ask them to put the app on their home screen (📲 App). Something wrong? Account → Report a problem.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

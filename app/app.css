@@ -833,3 +833,12 @@ table.pilot tr.all td { font-weight: 700; }
 table.pilot td.pc { text-align: center; font-variant-numeric: tabular-nums; }
 table.pilot td.good { color: #1e7a3c; } table.pilot td.mid { color: var(--accent-ink); } table.pilot td.low { color: #b3261e; }
 table.pilot td.none { color: var(--muted); }
+
+/* a new teacher's first steps (screens/teacher.js startCard) */
+.start-card { border: 2px solid var(--accent-soft); }
+.start-steps { margin: 10px 0 0; padding-left: 0; list-style: none; counter-reset: st; }
+.start-steps li { counter-increment: st; position: relative; padding: 6px 0 6px 34px; }
+.start-steps li::before { content: counter(st); position: absolute; left: 0; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--soft); color: var(--ink); font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+.start-steps li.done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.start-steps li.done::before { content: "✓"; background: var(--accent); color: var(--on-accent); }

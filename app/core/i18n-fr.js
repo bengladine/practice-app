@@ -773,6 +773,14 @@ const FR = {
   "Week {#}": "Semaine {#}",
   "Week {#} is de week waarin de leerling de link opende. ‘{#}/{#}’ bij week {#}: van de {#} leerlingen die al zo ver zijn, oefenden er {#} in hun derde week.": "La semaine {#} est celle où l'élève a ouvert le lien. « {#}/{#} » en semaine {#} : sur les {#} élèves arrivés jusque-là, {#} se sont exercés pendant leur troisième semaine.",
   "Alleen weken en aantallen: geen namen, liedjes of vinkjes. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen.": "Seulement des semaines et des nombres : ni noms, ni morceaux, ni coches. Les élèves comptent dès la première fois qu'ils ouvrent l'app.",
+  "Saldo €{#}": "Solde {#} €",
+  // ---- a new teacher's first steps (screens/teacher.js) ----
+  "Zo begin je": "Pour commencer",
+  "Voeg je eerste leerling toe met + Leerling.": "Ajoute ton premier élève avec + Élève.",
+  "Stuur de leerling de link (🔗). Na één keer inloggen staat jouw huiswerk bovenaan in hun app.": "Envoie le lien à l'élève (🔗). Après une connexion, tes devoirs sont en haut de son app.",
+  "Geef huiswerk na de les (+ Huiswerk): oefeningen uit de app, een tab, een pdf of een foto.": "Donne des devoirs après le cours (+ Devoirs) : exercices de l'app, une tablature, un PDF ou une photo.",
+  "Volg mee: hier zie je hun oefendagen en vinkjes, en vragen of opnames komen binnen bij 💬.": "Suis leur progression : ici tu vois leurs jours d'exercice et leurs coches, et les questions ou enregistrements arrivent sous 💬.",
+  "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem.": "Astuce : au premier cours, demande-leur de mettre l'app sur leur écran d'accueil (📲 App). Un souci ? Compte → Signaler un problème.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
