@@ -688,3 +688,48 @@ body.no-scroll { overflow: hidden; }
 .strum-slot.now { background: var(--accent); color: #fff; }
 .strum-slot.now small { color: #fff; }
 .strum-bars.small .strum-slot b { font-size: 1.1rem; }
+
+/* rest days in the week (core/streak.js: up to 2 days off keep the streak) */
+.streak-card .day.rest b { background: #3d6fb6; border: 0; color: #fff; }
+.streak-risk { margin: 10px 0 0; font-size: .85rem; color: var(--hero-muted); display: flex; align-items: center; gap: 6px; }
+
+/* "Goed geoefend!" (screens/celebrate.js) */
+.cele { position: fixed; inset: 0; z-index: 60; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; padding: 24px 16px;
+  opacity: 0; transition: opacity .25s ease-out; }
+.cele.in, .cele.calm { opacity: 1; }
+.cele.out { opacity: 0; transition: opacity .25s ease-in; }
+.cele-inner { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cele-stage { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
+.cele-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cele-track { fill: none; stroke: var(--hero-off); stroke-width: 10; opacity: .5; }
+.cele-arc { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1); }
+.cele.hit .cele-arc { filter: drop-shadow(0 0 10px rgba(232,98,44,.8)); }
+.cele-num { position: relative; display: flex; flex-direction: column; align-items: center; }
+.odo { display: flex; font-family: var(--head); font-weight: 800; font-size: 84px; line-height: 1; height: 1em; overflow: hidden;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.odo-col { height: 1em; overflow: hidden; width: .62em; text-align: center; transition: opacity .4s; }
+.odo-col.fresh { opacity: 0; }
+.odo-strip { display: flex; flex-direction: column; transition: transform 1.05s linear(0, 0.33 8%, 0.9 18%, 1.13 26%, 1.12 32%, 1.02 42%, 0.98 52%, 1 70%, 1); will-change: transform; }
+.odo-strip span { height: 1em; display: block; }
+.cele.hit .odo { animation: celepop .6s linear(0, 0.33 8%, 0.9 18%, 1.13 26%, 1.12 32%, 1.02 42%, 0.98 52%, 1 70%, 1); }
+@keyframes celepop { 0% { transform: scale(1); filter: none; } 35% { transform: scale(1.18); filter: drop-shadow(0 0 16px rgba(232,98,44,.95)); } 100% { transform: scale(1); filter: none; } }
+.cele-unit { font-size: 1.05rem; color: var(--hero-muted); margin-top: 8px; }
+.cele-text, .cele-week, .cele-go { opacity: 0; transform: translateY(14px); transition: opacity .45s ease-out, transform .45s cubic-bezier(.2,.8,.2,1); }
+.cele.hit .cele-text { opacity: 1; transform: none; transition-delay: .15s; }
+.cele.hit .cele-week { opacity: 1; transform: none; }
+.cele.done .cele-go { opacity: 1; transform: none; }
+.cele.calm .cele-text, .cele.calm .cele-week, .cele.calm .cele-go { transition: none; }
+.cele-text h2 { margin: 22px 0 4px; font-size: 1.6rem; color: var(--hero-ink); }
+.cele-text p { margin: 0; color: var(--hero-muted); }
+.cele-week { display: flex; gap: 8px; margin: 26px 0 30px; }
+.cele-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cele-day i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed var(--hero-off); color: transparent; }
+.cele-day.on i { background: var(--accent); border: 0; color: #fff; }
+.cele-day.rest i { background: #3d6fb6; border: 0; color: #fff; }
+.cele-day.future i { opacity: .4; }
+.cele-day.today i { border: 2px solid var(--hero-ink); }
+.cele-day.today.fill i { background: var(--accent); border-color: var(--accent); color: #fff; animation: celedot .55s linear(0, 0.33 8%, 0.9 18%, 1.13 26%, 1.12 32%, 1.02 42%, 0.98 52%, 1 70%, 1); }
+@keyframes celedot { from { transform: scale(.4); } to { transform: scale(1); } }
+.cele-day small { font-size: .72rem; color: var(--hero-muted); }
+.cele-day.today small { color: var(--hero-ink); font-weight: 700; }
+.cele-go { min-width: 200px; justify-content: center; font-size: 1.05rem; }

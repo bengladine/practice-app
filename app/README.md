@@ -27,6 +27,12 @@ Guitar practice app. Not linked from the site, `noindex`. Ben's own, and shareab
   "schema" (the guitar's progressions in a key); the shapes every chart has for G C E A / low G (`STD`), otherwise
   found (`findShape`: all chord tones, at most 4 frets apart, low on the neck). Chord diagrams (`guitar/neck.js`) and
   `strum` take any number of strings. Songs: UG ukulele chords search (type 800), YouTube "ukulele tutorial".
+- **Streak & "Goed geoefend!"** (`core/streak.js`, `screens/celebrate.js`): practising marks the day by itself (a
+  tempo ticked, a clean run, "Kan ik", 1-minute changes, a check-up, a routine done; `setSec` in `core/state.js`), or
+  you tap today in the week. Up to 2 days off in a row keep the streak (rest days, blue with a moon); the number is the
+  days practised in the chain; after 2 rest days the card says to practise today. The first practice of the day shows
+  the moment: a ring draws, the streak rolls up like an odometer, pop, confetti, a chime, today's dot fills in; in the
+  middle of practising it waits until you're back on the list. Reduced motion: the end state at once.
 - **Practising well** (docs/practice-research.md): *3 keer foutloos* on every bpm step (✓ / ✗, a mistake starts over;
   three in a row ticks the tempo; `sections.<part>.clean`); *Even checken*: a part marked "Kan ik" gets `checkNext`
   (1 week, then 2 weeks, 1, 2, 4 months while it's still good; `core/state.js`), at most 2 due ones under "Nu oefenen",

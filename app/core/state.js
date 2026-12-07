@@ -22,6 +22,12 @@ async function setSec(song, key, patch, quiet) {
   if (patch.done === true && !prev.done && !String(song.id).startsWith("hw~")) Object.assign(patch, { checkNext: Date.now() + CHECK_DAYS[0] * DAY, checkStep: 0 });
   if (patch.done === false && prev.done) Object.assign(patch, { checkNext: null, checkStep: null });
   const sec = Object.assign({}, prev, patch);
+  // real practice marks today (and queues "Goed geoefend!"): a tempo ticked, a clean run, "Kan ik", 1-minute changes,
+  // a check-up answered (not pinning, settings or notes)
+  const more = (a, b) => (a || []).length > (b || []).length;
+  if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked ||
+      (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0))))
+    import("../screens/celebrate.js").then(m => m.practised());
   song.sections = Object.assign({}, song.sections, { [key]: sec });
   song.updated = Date.now();
   if (!quiet) route();

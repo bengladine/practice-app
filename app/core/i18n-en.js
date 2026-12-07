@@ -662,6 +662,11 @@ const EN = {
   "Pop / eiland": "Pop / island", "Folk": "Folk", "Offbeat": "Offbeat", "Shuffle": "Shuffle",
   "▶ = speelt het patroon mee, met een tik op elke tel": "▶ = plays the pattern along, with a click on every beat",
   "Begin met één akkoord en vier keer omlaag. Loopt dat, kies dan een patroon met ↑ en wissel van akkoord.": "Start with one chord and four downstrokes. Once that runs, pick a pattern with ↑ and change chords.",
+  "Rustdag: telt niet tegen je reeks": "Rest day: doesn't count against your streak", "Twee rustdagen gehad: oefen vandaag om je reeks te houden.": "Two rest days: practise today to keep your streak.",
+  "dag geoefend": "day practised", "Verder": "Continue", "Je eerste dag!": "Your first day!", "Elke reeks begint met één dag.": "Every streak starts with one day.",
+  "Een mijlpaal. Knap volgehouden.": "A milestone. Well kept up.", "Welkom terug!": "Welcome back!", "Je rustdag telt niet tegen je reeks.": "Your rest day doesn't count against your streak.",
+  "Goed geoefend!": "Well practised!", "Lekker bezig.": "Nice going.", "Weer een dag erbij.": "Another day added.", "Zo bouw je het op.": "That's how you build it.", "Tot morgen? Een rustdag mag ook.": "See you tomorrow? A rest day is fine too.",
+  "{#} dagen geoefend!": "{#} days practised!",
   "Mis je iets?": "Missing something?", "Meer": "More", "📌 Niet meer vastzetten": "📌 Unpin", "📌 Niet meer oefenen": "📌 Stop practising", "⤢ Groter": "⤢ Bigger", "✕ Sluiten": "✕ Close", "🏠 Huiswerk": "🏠 Homework", "✏️ Huiswerk bewerken": "✏️ Edit homework", "Verwijderen": "Delete", "Antwoord op je vraag": "An answer to your request", "Alle vragen": "All requests", "Jouw vragen · ": "Your requests · ", "✨ Vraag het": "✨ Ask for it", "Je vraag": "Your request", "Voor": "For", "Versturen": "Send",
   "Een oefening of functie die er niet is? Beschrijf ze. Claude kijkt of het kan met wat er al is: dan krijg je ze meteen. Anders wordt ze gebouwd, na goedkeuring.":
     "An exercise or feature that isn't there? Describe it. Claude checks whether it can be done with what's already there: then you get it right away. Otherwise it gets built, after approval.",

@@ -20,6 +20,8 @@ import { accountButton } from "./account.js";
 import { reminderRow } from "../core/remind.js";
 import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../core/homework.js";
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
+import { practised, showPending } from "./celebrate.js";
+import { streakInfo } from "../core/streak.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -68,19 +70,22 @@ function songView(song) {
 let weekOffset = 0, lastStreak = null;
 function streakCard() {
   const days = new Set(meta.days || []);
-  let d = days.has(todayKey) ? today : addDays(today, -1), n = 0;
-  while (days.has(ymd(d))) { n++; d = addDays(d, -1); }
+  // up to 2 days off in a row keep the streak (rest days, in blue): core/streak.js
+  const info = streakInfo(meta.days), n = info.n;
   const monday = addDays(today, -((today.getDay() + 6) % 7) + 7 * weekOffset);
   const week = el("div", { class: "week" });
   ["ma", "di", "wo", "do", "vr", "za", "zo"].forEach((nm, i) => {
-    const day = addDays(monday, i), key = ymd(day), on = days.has(key);
-    const b = el("button", { class: "day" + (on ? " on" : "") + (key === todayKey ? " today" : ""),
+    const day = addDays(monday, i), key = ymd(day), on = days.has(key), rest = !on && info.rest.has(key);
+    const b = el("button", { class: "day" + (on ? " on" : "") + (rest ? " rest" : "") + (key === todayKey ? " today" : ""),
+      title: rest ? "Rustdag: telt niet tegen je reeks" : null,
       disabled: day > today, onclick: async () => {
+        // ticking today yourself counts like practising: the moment, the streak
+        if (key === todayKey && !on) { lastStreak = n + (info.todayDone ? 0 : 1); practised(); route(); return; }
         const list = (meta.days || []).filter(x => x !== key);
         if (!on) { list.push(key); mark("day:" + key); }
         meta.days = list.filter(x => x >= ymd(addDays(today, -400))); route();
         try { await store.saveMeta({ days: meta.days }); } catch (e) { toast("Opslaan mislukt"); }
-      } }, nm, el("b", null, on ? icon("check", 16) : String(day.getDate())));
+      } }, nm, el("b", null, on ? icon("check", 16) : rest ? icon("moon", 14) : String(day.getDate())));
     // just ticked: the circle springs in and the tick draws itself
     if (on && take("day:" + key)) { b.classList.add("just"); after(() => pop(b.querySelector("b"))); }
     week.append(b);
@@ -99,7 +104,9 @@ function streakCard() {
         el("span", { "data-notr": "" }, monday.toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }) + " – " +
           addDays(monday, 6).toLocaleDateString(lang() === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }))),
       el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, icon("right", 18))),
-    week);
+    week,
+    // after two rest days: today keeps the streak alive
+    info.atRisk && weekOffset === 0 ? el("p", { class: "streak-risk" }, icon("moon", 14), " Twee rustdagen gehad: oefen vandaag om je reeks te houden.") : null);
 }
 
 function itemRow(s) {
@@ -266,6 +273,8 @@ function listScreen() {
   put(app, homeworkOlder());
   if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
   app.append(requestsSection());
+  // practised somewhere else today (a practice screen, a routine): "Goed geoefend!" now that you're back
+  showPending();
 }
 
 export { itemRow, listScreen, songView, streakCard };

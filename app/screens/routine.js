@@ -10,6 +10,7 @@ import { isDrill } from "../modules/index.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { practiceScreen } from "./practice.js";
+import { practised } from "./celebrate.js";
 
 // ================= routines (builder, part 1) =================
 // A routine is your own practice session: steps that each point at a part of one of your items (a scale, a chord
@@ -160,10 +161,7 @@ function finishScreen(r) {
     el("div", { class: "row", style: "justify-content:center" },
       el("a", { class: "btn primary", href: "#/" }, "Naar de lijst"),
       el("a", { class: "btn", href: routineHref(r, 0), onclick: () => startStep(r, 0, true) }, "↺ Nog eens"))));
-  if (!(meta.days || []).includes(todayKey)) {
-    meta.days = (meta.days || []).concat(todayKey);
-    store.saveMeta({ days: meta.days }).catch(() => toast("Opslaan mislukt"));
-  }
+  practised();   // the day counts; "Goed geoefend!" shows when you're back on the list
 }
 
 // ---- on the list ----

@@ -2,6 +2,7 @@ import { addDays, el, today, todayKey, toast, ymd } from "./dom.js";
 import { lang } from "./i18n.js";
 import { meta } from "./state.js";
 import { OWNER, randomCode, store, user } from "./store.js";
+import { streakInfo } from "./streak.js";
 
 // ================= teacher ↔ student: data =================
 // A teacher has students; each student is an entry students/<sid> with a random id (it is in the invite link):
@@ -323,12 +324,8 @@ const inviteLink = sid => new URL("./?leerling=" + sid, location.href).href;
 
 // ---- shared helpers ----
 const dateLabel = (iso, lng) => { try { return new Date(iso + "T12:00:00").toLocaleDateString((lng || lang()) === "en" ? "en-GB" : "nl-BE", { day: "numeric", month: "short" }); } catch (e) { return iso; } };
-function streakOf(days) {
-  const set = new Set(days || []);
-  let d = set.has(todayKey) ? today : addDays(today, -1), n = 0;
-  while (set.has(ymd(d))) { n++; d = addDays(d, -1); }
-  return n;
-}
+// the same streak as the student sees (rest days included: core/streak.js)
+const streakOf = days => streakInfo(days).n;
 // the last n days as dots (green = practised), oldest left
 const dayDots = (days, n = 14) => {
   const set = new Set(days || []);
