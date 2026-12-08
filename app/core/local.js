@@ -1,5 +1,7 @@
 // ================= without an account =================
-// "Probeer zonder account" on the start screen sets pa-local: the app then runs on the demo store (core/store.js),
+// A first visitor (never signed in on this browser, no student or teacher link) goes straight into the app without
+// an account (main.js); "Inloggen" (the note on the list, Account) goes to the sign-in screen, which also offers
+// "Probeer zonder account". pa-local: the app then runs on the demo store (core/store.js),
 // with everything in this browser (localStorage "gitaar-demo", files in IndexedDB "gitaar-demo").
 // Signing in later moves that into the account (offerMove, after store.open in main.js).
 // Safari wipes a site's storage after about 7 days without a visit, so the list keeps a gentle "log in" note.
@@ -10,6 +12,11 @@ import { idbDo, store } from "./store.js";
 
 const K = "gitaar-demo";
 const SEEDED = ["voorbeeld", "am-pent", "g-c-d"];   // what the demo store starts with: not "your" data
+const isSeed = id => SEEDED.includes(id) || id.startsWith("start-");   // + the starters per instrument (seedStarters)
+// pa-had-account: this browser signed in once; pa-signin (this tab): "Inloggen" was tapped. Either one: the sign-in
+// screen instead of going straight into the app
+const hadAccount = () => { try { return localStorage.getItem("pa-had-account") === "1" || sessionStorage.getItem("pa-signin") === "1"; } catch (e) { return true; } };
+function markAccount() { try { localStorage.setItem("pa-had-account", "1"); sessionStorage.removeItem("pa-signin"); } catch (e) {} }
 
 function startLocal() {
   try { localStorage.setItem("pa-local", "1"); } catch (e) { return toast("Deze browser bewaart niets (privévenster?)."); }
@@ -19,7 +26,7 @@ function startLocal() {
 }
 // to the sign-in screen; what's here stays, and is offered to the account once you're in
 function leaveLocal() {
-  try { localStorage.removeItem("pa-local"); } catch (e) {}
+  try { localStorage.removeItem("pa-local"); sessionStorage.setItem("pa-signin", "1"); } catch (e) {}
   location.replace(location.pathname);
 }
 
@@ -27,7 +34,7 @@ function localData() { try { return JSON.parse(localStorage.getItem(K)) || null;
 // what you made yourself: songs and exercises, practice days, routines, goals
 function localContent(d = localData()) {
   if (!d) return null;
-  const own = Object.entries(d.songs || {}).filter(([id]) => !SEEDED.includes(id));
+  const own = Object.entries(d.songs || {}).filter(([id]) => !isSeed(id));
   const m = d.meta || {};
   const n = own.length + (m.days || []).length + (m.routines || []).length + (m.goals || []).length;
   return n ? { d, own, songs: own.length, days: (m.days || []).length } : null;
@@ -56,7 +63,7 @@ function offerMove(done) {
 async function moveIntoAccount(d) {
   const taken = new Set((songs || []).map(s => s.id));
   for (const [oldId, s] of Object.entries(d.songs || {})) {
-    if (SEEDED.includes(oldId)) continue;
+    if (isSeed(oldId)) continue;
     const id = taken.has(oldId) ? oldId + "-" + rid() : oldId;   // never overwrite a song that's already in the account
     taken.add(id);
     for (const f of s.files || []) {
@@ -83,14 +90,60 @@ async function clearLocal() {
   await new Promise(res => { try { const r = indexedDB.deleteDatabase(K); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
 }
 
-// the note on the list (screens/list.js): gentle at first, a little firmer once there's something to lose
+// A few exercises to start with for each instrument you choose (the guitar ones are in the demo store already), so a
+// new visitor has something to play right away. Made with each module's own defaults (its form, read empty).
+const STARTERS = {
+  bass: [["baslijn"], ["toonladder", "bass"], ["noten", "bass"]],
+  ukulele: [["ukeakkoorden"], ["strumpatroon", "ukulele"], ["toonladder", "ukulele"]],
+  drums: [["groove"], ["rudiment"], ["onafhankelijkheid"]],
+  piano: [["pianoladder", "piano"], ["pianoakkoorden", "piano"], ["bladlezen", "piano"]],
+  organ: [["pianoladder", "organ"], ["pedaal"], ["pianoakkoorden", "organ"]],
+  cello: [["celloladder"], ["strijken"], ["toonraken", "cello"]],
+  voice: [["inzingen"], ["toonraken", "voice"], ["gehoor", "voice"]]
+};
+const ROCK = "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-------o-o-----|";
+async function seedStarters(instruments) {
+  if (!LOCAL) return false;
+  const { MODULES, drillTitle } = await import("../modules/index.js");
+  const have = new Set((songs || []).map(s => s.id));
+  let added = 0;
+  for (const ins of instruments) for (const [kind, sub] of STARTERS[ins] || []) {
+    const id = "start-" + kind + "-" + (sub || ins);
+    if (have.has(id)) continue;
+    const m = MODULES.find(x => x.kind === kind);
+    let item;
+    try {
+      const cfg = kind === "groove" ? { groove: ROCK } : m.form({}, el("div")).read();
+      if (!cfg) continue;
+      item = Object.assign({ kind }, cfg, sub && m.instruments ? { instrument: sub } : {});
+      item.title = kind === "groove" ? "Rockbeat" : drillTitle(item);
+    } catch (e) { continue; }
+    // the first one of each instrument under "Nu oefenen"
+    const first = !(STARTERS[ins] || []).slice(0, (STARTERS[ins] || []).findIndex(x => x[0] === kind)).length;
+    Object.assign(item, { created: Date.now() + added, updated: Date.now() + added, sections: { main: first ? { pin: true } : {} } });
+    await store.saveSong(id, item);
+    have.add(id); added++;
+  }
+  return added > 0;
+}
+
+// the note on the list (screens/list.js): a welcome at first, a firmer "log in to keep it" once there's something to
+// lose (a practice day, or something of your own); with the link for teachers
 function localNote() {
   if (!LOCAL) return null;
   const c = localContent();
-  return el("div", { class: "local-note" + (c && c.songs >= 3 ? " firm" : "") },
-    el("span", null, c ? "Zonder account: alles staat alleen in deze browser. Log in om het te bewaren; je neemt het mee."
-      : "Zonder account: alles staat alleen in deze browser."),
-    el("button", { class: "small", onclick: leaveLocal }, "Inloggen"));
+  return el("div", { class: "local-note" + (c ? " firm" : "") },
+    el("span", null, c ? "Zonder account staat alles alleen in deze browser. Log in om je oefeningen en je reeks te bewaren; je neemt alles mee."
+      : "Welkom! Probeer alles meteen, zonder account. Log in wanneer je wil om je voortgang op elk toestel te bewaren.",
+      c ? null : [" ", el("a", { href: "leraren/" }, "Geef je les?")]),
+    el("button", { class: "small" + (c ? " primary" : ""), onclick: leaveLocal }, "Inloggen"));
+}
+// what Practime is, under the list (also for search engines, which see the app without an account)
+function localAbout() {
+  if (!LOCAL) return null;
+  return el("section", { class: "about", style: "padding-bottom:72px" },
+    el("p", null, "Practime is een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
+    el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy")));
 }
 
-export { clearLocal, leaveLocal, localContent, localNote, offerMove, startLocal };
+export { clearLocal, hadAccount, leaveLocal, localAbout, localContent, localNote, markAccount, offerMove, seedStarters, startLocal };

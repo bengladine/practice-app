@@ -1,9 +1,9 @@
 import { instrumentsOf, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
-import { el, prefs, savePrefs, toast } from "./dom.js";
+import { LOCAL, el, prefs, savePrefs, toast } from "./dom.js";
 import { LANGS, lang, setLang } from "./i18n.js";
-import { meta, songs } from "./state.js";
+import { meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderRow } from "./remind.js";
 import { icon, setTheme, theme } from "./icons.js";
@@ -54,6 +54,8 @@ async function setInstruments(list) {
   meta.instruments = Object.keys(INSTRUMENTS).filter(k => list.includes(k));
   route();
   try { await store.saveMeta({ instruments: meta.instruments }); } catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
+  // without an account: a few exercises to start with for each instrument (core/local.js)
+  if (LOCAL) { const { seedStarters } = await import("./local.js"); if (await seedStarters(meta.instruments)) await reload(); }
 }
 function setTab(k) { prefs.tab = k; savePrefs(); route(); }
 

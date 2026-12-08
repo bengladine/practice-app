@@ -7,7 +7,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { completeEmailLink, emailSignIn, loadingScreen, signIn } from "./screens/account.js";
 import { attach as attachHomework, studentCode } from "./core/homework.js";
 import { redeemTeacherLink, teacherCode } from "./screens/teacher-invite.js";
-import { localContent, offerMove, startLocal } from "./core/local.js";
+import { hadAccount, localContent, markAccount, offerMove, startLocal } from "./core/local.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -31,6 +31,9 @@ startI18n();
     A.onAuthStateChanged(auth, async u => {
       setUser(u);
       window.__step = "je liedjes ophalen";
+      if (u) markAccount();
+      // a first visitor: straight into the app, without an account (core/local.js); signing in is a button there
+      if (!u && !studentCode && !teacherCode && !hadAccount()) return startLocal();
       if (!u) return screen(el("section", { class: "card" },
         // opened a link from your teacher (or from the owner): say what signing in is for
         studentCode ? el("p", { class: "link-note" }, "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.")
