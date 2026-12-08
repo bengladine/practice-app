@@ -1,5 +1,5 @@
 import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
-import { hwWord, markCarried, notYet, putHwFile, routineLine } from "../core/homework.js";
+import { hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -321,7 +321,7 @@ function exerciseForm(ex, onDone, e) {
   if (!choose.value) choose.selectedIndex = 0;
   const body = el("div");
   const goal = el("input", { value: (ex && ex.goal) || "", placeholder: "bv. Vlot spelen op 100 bpm" });
-  const focus = el("textarea", { rows: 3, placeholder: "Eén per regel, bv. Hi-hat zacht houden" });
+  const focus = el("textarea", { rows: 3, placeholder: "bv. Hi-hat zacht houden. Begin een regel met - voor een opsomming." });
   focus.value = ((ex && ex.focus) || []).join("\n");
   const tempos = el("input", { value: ((ex && ex.tempos) || []).join(" "), inputmode: "numeric", placeholder: "bv. 70 85 100 (leeg = standaard)" });
   const video = el("input", { value: (ex && ex.video) || "", type: "url", placeholder: "YouTube-link (optioneel)" });
@@ -385,7 +385,7 @@ function exerciseForm(ex, onDone, e) {
     if (!item) return;
     lastType = choose.value;
     if (goal.value.trim()) item.goal = goal.value.trim();
-    const fl = lines(focus.value); if (fl.length) item.focus = fl;
+    const fl = noteLines(focus.value); if (fl.length) item.focus = fl;
     const tl = numbers(tempos.value); if (tl.length) item.tempos = tl;
     if (video.value.trim()) item.video = video.value.trim();
     ov.remove();
@@ -406,7 +406,7 @@ function homeworkForm(e, hw) {
   const exercises = ((hw && hw.exercises) || []).map(x => Object.assign({}, x));
   const date = el("input", { type: "date", value: (hw && hw.date) || todayKey });
   const title = el("input", { value: (hw && hw.title) || "", placeholder: "Leeg = ‘Huiswerk’ + de datum" });
-  const notes = el("textarea", { rows: 3, placeholder: "Algemene opmerkingen, één per regel (optioneel)" });
+  const notes = el("textarea", { rows: 3, placeholder: "Opmerkingen voor je leerling (optioneel). Begin een regel met - voor een opsomming." });
   notes.value = ((hw && hw.notes) || []).join("\n");
   const list = el("div", { class: "hw-exlist" });
   // the routine (optional): steps in order, each an exercise of this homework or a free one, with minutes. While
@@ -478,7 +478,7 @@ function homeworkForm(e, hw) {
     let hid = hw ? hw.id : d;
     if (!hw) { const taken = new Set(e.homework.map(h => h.id)); for (let n = 2; taken.has(hid); n++) hid = d + "-" + n; }
     // the default title in the student's language (it is shown to them as written)
-    const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: lines(notes.value), exercises };
+    const data = { date: d, title: title.value.trim() || hwWord(e.lang) + dateLabel(d, e.lang), notes: noteLines(notes.value), exercises };
     const routine = rsteps.filter(s => s.ref ? exercises.includes(s.ref) : (s.label || "").trim())
       .map(s => s.ref ? { ex: exercises.indexOf(s.ref), min: +s.min || 5 } : { label: s.label.trim(), min: +s.min || 5 });
     if (routine.length) data.routine = { steps: routine };
@@ -652,7 +652,7 @@ function hwBody(e, hw, folded) {
         el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
         el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
         el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
-    (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
+    (hw.notes || []).length ? noteBlock(hw.notes) : null,
     routineLine(hw) ? routineRow(routineLine(hw)) : null,
     ...hw.exercises.flatMap((x, i) => {
       const p = exerciseProgress(e, hw, i), m = moduleOf(x.kind);

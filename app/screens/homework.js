@@ -1,5 +1,5 @@
 import { app, el, put, toast } from "../core/dom.js";
-import { dateLabel, exerciseProgress, findExercise, markSeen, mine, removeExercise, unread } from "../core/homework.js";
+import { dateLabel, exerciseProgress, findExercise, markSeen, mine, noteBlock, removeExercise, unread } from "../core/homework.js";
 import { user } from "../core/store.js";
 import { overlay } from "./forms.js";
 import { route } from "../router.js";
@@ -86,7 +86,7 @@ function homeworkNow() {
     out.push(...goalCards(entry, false));
     // the teacher's points for every week, then this week's notes
     if ((entry.always || []).length) out.push(el("p", { class: "hw-always" }, icon("pin", 16), el("span", { "data-notr": "" }, entry.always.join(" · "))));
-    if ((cur.notes || []).length) out.push(el("ul", { class: "hw-notes", "data-notr": "" }, cur.notes.map(x => el("li", null, x))));
+    if ((cur.notes || []).length) out.push(noteBlock(cur.notes));
     // the teacher's routine: the exercises in order, with a timer per step (screens/routine.js)
     const r = routineById(hwRoutineId(entry.id, cur.id));
     if (r) out.push(el("div", { class: "rrow hw-routine" },
