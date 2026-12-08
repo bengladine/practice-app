@@ -19,8 +19,8 @@ stays as a backup and running it twice is harmless.
 homework, so the old page keeps working (a student can keep using it until they switch).
 
 1. Secret `DRUMHOF_SERVICE_ACCOUNT` (see above; add it again if it was deleted after the guitar move).
-2. Actions → **Move drum students** → Run workflow → students: their old codes (e.g. `ben`, or `casper, clea`) →
-   mode **dry-run**. The log shows per student what would be copied and notes on anything that didn't fit.
+2. Actions → **Move drum students** → Run workflow → students: their old codes (e.g. `ben`, or `casper, clea`), or
+   `all` for everyone in the drum homework → mode **dry-run**. The log shows per student what would be copied and notes on anything that didn't fit.
 3. The same with **copy**. Running it again adds only what is missing.
 4. In Practime → 👩‍🏫 the student is there (with their homework, ticks, messages). Send them their link (Link); they
    sign in once (Google or e-mail) and their old practice days join their streak.

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       students:
-        description: "Old codes (the ?s=… of their link), comma-separated, e.g. ben"
+        description: "Old codes (the ?s=… of their link), comma-separated, e.g. ben; or all"
         required: true
       mode:
         description: "dry-run (report only) or copy"
