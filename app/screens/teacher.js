@@ -9,7 +9,7 @@ import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.j
 import { goBack, route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { messageCard } from "./messages.js";
-import { previewExercise, previewScreen, routineRow } from "./preview.js";
+import { previewExercise, routineRow } from "./preview.js";
 import { goalCards, goalForm } from "./teacher-goals.js";
 import { writeScreen } from "./write.js";
 import * as cal from "../core/calendar.js";
@@ -457,7 +457,7 @@ function homeworkForm(e, hw) {
     });
   };
   draw();
-  // new homework: what didn't sit yet in earlier lessons ("↻ Nog niet" in 👀 Bekijk), to tick and take along
+  // new homework: what didn't sit yet in earlier lessons ("↻ Nog niet" on an exercise, opened from the student's page), to tick and take along
   const carry = new Map();   // the source ({hw, i, ex}) → its copy in exercises
   const pending = hw ? [] : notYet(e);
   const carryBox = pending.length ? el("div", { class: "hw-exlist" }, pending.map(src => {
@@ -599,7 +599,8 @@ function teacherScreen() {
 function studentScreen(sid, view, hid, i) {
   app.className = "";
   const e = students && students.find(x => x.id === sid);
-  if (e && view) { if (hid != null) previewExercise(e, hid, i); else previewScreen(e); markSeen(e, "teacher").catch(() => {}); return; }
+  if (e && view && hid != null) { previewExercise(e, hid, i); markSeen(e, "teacher").catch(() => {}); return; }
+  if (view) { history.replaceState(history.state, "", "#/leraar/" + encodeURIComponent(sid)); }   // old 👀 Bekijk link: it's this page now
   if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
   const days = (e.progress.days || {}).days || [];
   put(app, header(e.name, () => { location.hash = "#/leraar"; }),
@@ -611,32 +612,62 @@ function studentScreen(sid, view, hid, i) {
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
         el("button", { onclick: () => planForm(e) }, "📅 Les plannen"),
         el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"),
-        el("button", { onclick: () => goalForm(e) }, "🎯 Doel"),
-        el("a", { class: "btn", href: "#/leraar/" + encodeURIComponent(e.id) + "/bekijk", title: "Het huiswerk zien zoals je leerling het ziet" }, "👀 Bekijk"))));
+        el("button", { onclick: () => goalForm(e) }, "🎯 Doel"))),
+    el("p", { class: "hint", style: "margin:-4px 0 12px" }, "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt."));
+  app.append(ledgerSection(e));
   put(app, goalCards(e, true));
   if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
-  e.homework.forEach(hw => app.append(el("section", { class: "card" },
-    el("div", { class: "row", style: "margin:0;align-items:center" },
-      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
-      el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
-      el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
+  const [cur, ...older] = e.homework;
+  if (cur) app.append(el("section", { class: "card" }, hwBody(e, cur)));
+  // earlier homework: per year, folded; a year (and a homework) with a new question opens by itself
+  const years = new Map();
+  older.forEach(hw => { const y = String(hw.date || hw.id).slice(0, 4); if (!years.has(y)) years.set(y, []); years.get(y).push(hw); });
+  if (older.length) app.append(el("p", { class: "label" }, "Vorige opdrachten · " + older.length));
+  years.forEach((list, y) => {
+    const key = e.id + "~" + y, hot = list.some(hw => hotHw(e, hw));
+    const box = foldable(el("details", { class: "resting" }, el("summary", null, y + " · " + list.length + (list.length === 1 ? " opdracht" : " opdrachten"))), key, hot);
+    list.forEach(hw => box.append(foldable(el("details", { class: "song hw-old" },
+      el("summary", null, el("span", { class: "grow", "data-notr": "" }, dateLabel(hw.date || hw.id) + " · " + (hw.title || "Huiswerk")),
+        el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw))),
+      el("div", { class: "song-body" }, hwBody(e, hw, true))), e.id + "~" + hw.id, hotHw(e, hw))));
+    app.append(box);
+  });
+  markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
+}
+// <details> that stay open or shut when the screen is drawn again (💬, saving), and open by themselves when hot
+const openFolds = new Set();
+const hotHw = (e, hw) => unread(e, "teacher").some(m => m.hw === hw.id);
+function foldable(d, key, hot) {
+  if (hot) openFolds.add(key);
+  d.open = openFolds.has(key);
+  d.addEventListener("toggle", () => { if (d.open) openFolds.add(key); else openFolds.delete(key); });
+  return d;
+}
+// one homework: title + ✏️, notes, routine, and per exercise the student's progress; tap an exercise to see it as
+// the student does (and mark ✓ Kan het / ↻ Nog niet in the lesson), 💬 opens the conversation here
+function hwBody(e, hw, folded) {
+  const view = i => "#/leraar/" + encodeURIComponent(e.id) + "/bekijk/" + encodeURIComponent(hw.id) + "/" + i;
+  return [
+    folded ? null : el("div", { class: "row", style: "margin:0;align-items:center" },
+        el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
+        el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
+        el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
     (hw.notes || []).length ? el("ul", { class: "hw-notes", "data-notr": "" }, hw.notes.map(n => el("li", null, n))) : null,
     routineLine(hw) ? routineRow(routineLine(hw)) : null,
-    hw.exercises.flatMap((x, i) => {
+    ...hw.exercises.flatMap((x, i) => {
       const p = exerciseProgress(e, hw, i), m = moduleOf(x.kind);
       const k = e.id + "~" + hw.id + "~" + i;
       const thread = e.messages.filter(z => z.hw === hw.id && z.ex === i), fresh = unread(e, "teacher", hw.id, i).length;
       if (fresh) openThreads.add(k);
       const toggle = () => { if (openThreads.has(k)) openThreads.delete(k); else openThreads.add(k); route(); };
       return [el("div", { class: "hw-exprog" },
-        el("span", { class: "grow", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
+        el("a", { class: "grow", href: view(i), title: "Bekijken zoals je leerling het ziet", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
         el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"),
         p.verdict ? el("span", { class: "chip", title: "Jouw oordeel in de les" }, p.verdict === "ok" ? "Jij: kan het" : "Jij: nog niet") : null,
         el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
         openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
-    }))));
-  app.append(ledgerSection(e));
-  markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
+    }),
+    folded ? el("div", { class: "row", style: "margin:8px 0 0" }, el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️ Bewerken")) : null];
 }
 const openThreads = new Set();
 
