@@ -3,7 +3,8 @@ import { DEMO, LOCAL, el, toast } from "../core/dom.js";
 import { clearLocal, leaveLocal } from "../core/local.js";
 import { deleteAccount, exportData, freshSignIn, isOwnerAccount } from "../core/erase.js";
 import { lang, tr } from "../core/i18n.js";
-import { teacherOk } from "../core/homework.js";
+import { studentCode, teacherOk } from "../core/homework.js";
+import { teacherCode } from "./teacher-invite.js";
 import { store, user } from "../core/store.js";
 import { overlay } from "./forms.js";
 
@@ -42,13 +43,23 @@ function emailSignIn() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { input.focus(); status.textContent = "Vul je e-mailadres in."; return; }
     send.disabled = true; status.textContent = "Versturen…";
     try {
-      await store.A.sendSignInLinkToEmail(store.auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
+      // the link in the mail carries a student or teacher link you opened, because on a phone it often opens in
+      // another browser than this one (which then doesn't know the code)
+      const back = new URL(location.origin + location.pathname);
+      if (studentCode) back.searchParams.set("leerling", studentCode);
+      if (teacherCode) back.searchParams.set("teacher", teacherCode);
+      await store.A.sendSignInLinkToEmail(store.auth, email, { url: back.href, handleCodeInApp: true });
       try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
       ov.querySelector(".sheet").replaceChildren(el("h2", null, "Kijk in je mailbox"),
         el("p", null, "We stuurden een link naar ", el("b", { "data-notr": "" }, email), ". Tik erop en je bent ingelogd."),
         el("p", { class: "hint" }, "Niets gekregen? Kijk ook bij spam of ongewenst. De link werkt een paar uur."),
         el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Oké")));
-    } catch (e) { send.disabled = false; status.textContent = "Versturen lukte niet (" + (e.code || e.message) + ")."; }
+    } catch (e) {
+      send.disabled = false;
+      status.textContent = e.code === "auth/network-request-failed" ? "Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser."
+        : e.code === "auth/quota-exceeded" ? "Er zijn vandaag te veel inloglinks verstuurd. Log in met Google of probeer het morgen opnieuw."
+        : "Versturen lukte niet (" + (e.code || e.message) + ").";
+    }
   });
   input.addEventListener("keydown", e => { if (e.key === "Enter") send.click(); });
   const ov = overlay("Inloggen met e-mail",
