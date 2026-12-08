@@ -111,6 +111,7 @@ const DE = {
   "Huiswerk van": "Hausaufgabe von",
   "{#} van {#} doelen gehaald": "{#} von {#} Zielen erreicht",
   "Vorige opdrachten · {#}": "Frühere Aufgaben · {#}",
+  "Geen internet, of blokkeert een adblocker www.gstatic.com? Probeer opnieuw, of ga verder zonder account.": "Kein Internet, oder blockiert ein Werbeblocker www.gstatic.com? Versuch es noch einmal oder mach ohne Konto weiter.",
   "Zonder account staat alles alleen in deze browser. Log in om je oefeningen en je reeks te bewaren; je neemt alles mee.": "Ohne Konto bleibt alles nur in diesem Browser. Melde dich an, um deine Übungen und deine Serie zu behalten; alles kommt mit.",
   "Welkom! Probeer alles meteen, zonder account. Log in wanneer je wil om je voortgang op elk toestel te bewaren.": "Willkommen! Probier alles sofort aus, ohne Konto. Melde dich an, wann du willst, um deinen Fortschritt auf jedem Gerät zu behalten.",
   "Geef je les?": "Unterrichtest du?",
