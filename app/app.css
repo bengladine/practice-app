@@ -827,7 +827,8 @@ button.primary.danger:disabled { opacity: .45; cursor: not-allowed; }
 .local-note { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
 .local-note span { flex: 1; min-width: 0; }
 .local-note button { flex: none; }
-.local-note a { color: inherit; font-weight: 600; white-space: nowrap; }
+.local-note a, .signin-new a { color: inherit; font-weight: 600; white-space: nowrap; }
+.signin-new a { white-space: normal; }
 .local-note.firm { background: var(--accent-soft); color: var(--ink); border-radius: var(--radius); padding: 10px 12px; }
 
 /* the owner's pilot numbers (screens/pilot.js) */

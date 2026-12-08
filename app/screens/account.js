@@ -30,25 +30,108 @@ function signIn() {
 const loadingScreen = text => el("p", { class: "loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), text);
 function signOut() { return store.A.signOut(store.auth); }
 
-// ---- sign in with an e-mail link (no Google account needed; Firebase: Authentication → Email link) ----
-// You type your address, Firebase mails you a link, tapping it signs you in (and counts as a verified address).
-// The address is remembered on this device so the link opens without asking; on another device we ask for it again.
+// ---- sign in with e-mail (no Google account needed; Firebase: Authentication → Email/Password, with Email link on) ----
+// Two ways: an e-mail address with a password you choose, or a link mailed to you (no password). A new password
+// account gets a mail to confirm the address first (the database only opens for a confirmed address: main.js shows
+// "Bevestig je e-mailadres" until then). A link counts as confirmed right away.
+// The address for a link is remembered on this device so the link opens without asking; on another device we ask for it again.
 const EMAIL_KEY = "pa-email-signin";
-function emailSignIn() {
-  const input = el("input", { type: "email", autocomplete: "email", placeholder: "jij@voorbeeld.be", "data-notr": "" });
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// where a mailed link brings you back: with the student or teacher link you opened, because on a phone it often
+// opens in another browser than this one (which then doesn't know the code)
+function backUrl() {
+  const back = new URL(location.origin + location.pathname);
+  if (studentCode) back.searchParams.set("leerling", studentCode);
+  if (teacherCode) back.searchParams.set("teacher", teacherCode);
+  return back.href;
+}
+function emailSignIn(startNew) {
+  const { A, auth } = store;
+  auth.languageCode = lang();                                     // Firebase's mails (confirm, new password, link) in the app's language
+  let fresh = !!startNew;                                         // true: make a new account
+  const email = el("input", { type: "email", autocomplete: "email", placeholder: tr("jij@voorbeeld.be"), "data-notr": "" });
+  try { email.value = localStorage.getItem(EMAIL_KEY) || ""; } catch (e) {}
+  const pw = el("input", { type: "password", autocomplete: "current-password", "data-notr": "" });
+  const show = el("button", { type: "button", class: "ghost small", onclick: () => { pw.type = pw.type === "password" ? "text" : "password"; show.textContent = tr(pw.type === "password" ? "Toon" : "Verberg"); } }, "Toon");
+  const status = el("p", { class: "hint", role: "status" });
+  const go = el("button", { class: "primary" });
+  const swap = el("button", { type: "button", class: "ghost" });
+  const forgot = el("button", { type: "button", class: "ghost" }, "Wachtwoord vergeten?");
+  const intro = el("p", { style: "margin-top:0" });
+  const pwHint = el("p", { class: "hint", style: "margin:4px 0 0" });
+  function mode() {
+    go.textContent = tr(fresh ? "Account aanmaken" : "Inloggen");
+    swap.textContent = tr(fresh ? "Ik heb al een account" : "Nieuw account maken");
+    intro.textContent = tr(fresh ? "Kies je e-mailadres en een wachtwoord. Je krijgt een mail om je adres te bevestigen." : "Log in met je e-mailadres en wachtwoord.");
+    pwHint.textContent = fresh ? tr("Minstens 8 tekens.") : "";
+    pw.autocomplete = fresh ? "new-password" : "current-password";
+    forgot.hidden = fresh; status.textContent = "";
+  }
+  swap.addEventListener("click", () => { fresh = !fresh; mode(); (email.value ? pw : email).focus(); });
+  const busy = on => { go.disabled = swap.disabled = forgot.disabled = on; };
+  go.addEventListener("click", async () => {
+    const a = email.value.trim();
+    if (!EMAIL_OK.test(a)) { email.focus(); status.textContent = tr("Vul je e-mailadres in."); return; }
+    if (fresh && pw.value.length < 8) { pw.focus(); status.textContent = tr("Kies een wachtwoord van minstens 8 tekens."); return; }
+    if (!pw.value) { pw.focus(); status.textContent = tr("Vul je wachtwoord in."); return; }
+    busy(true); status.textContent = tr(fresh ? "Account maken…" : "Inloggen…");
+    try {
+      try { localStorage.setItem(EMAIL_KEY, a); } catch (e) {}
+      if (fresh) {
+        const cred = await A.createUserWithEmailAndPassword(auth, a, pw.value);
+        await A.sendEmailVerification(cred.user, { url: backUrl() }).catch(() => {});
+      } else await A.signInWithEmailAndPassword(auth, a, pw.value);
+      ov.remove();                                                // main.js takes over (onAuthStateChanged)
+    } catch (e) {
+      busy(false);
+      const c = e.code || "";
+      status.textContent = tr(
+        /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) ? "E-mailadres of wachtwoord klopt niet. Logde je eerder in met Google of met een link? Doe dat dan opnieuw, of tik op ‘Wachtwoord vergeten?’ om een wachtwoord te kiezen."
+        : c === "auth/email-already-in-use" ? "Er is al een account met dit adres. Log in, of tik op ‘Wachtwoord vergeten?’ om een wachtwoord te kiezen. Logde je eerder in met Google, dan kan dat ook gewoon opnieuw."
+        : c === "auth/weak-password" ? "Kies een wachtwoord van minstens 8 tekens."
+        : c === "auth/too-many-requests" ? "Te veel pogingen. Wacht even, of tik op ‘Wachtwoord vergeten?’."
+        : c === "auth/network-request-failed" ? "Inloggen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser."
+        : c === "auth/operation-not-allowed" ? "Inloggen met een wachtwoord staat nog niet aan. Gebruik voorlopig Google of een inloglink."
+        : null) || tr("Inloggen lukte niet") + " (" + (c || e.message) + ").";
+      if (c === "auth/email-already-in-use") { fresh = false; mode(); status.textContent = tr("Er is al een account met dit adres. Log in, of tik op ‘Wachtwoord vergeten?’ om een wachtwoord te kiezen. Logde je eerder in met Google, dan kan dat ook gewoon opnieuw."); }
+    }
+  });
+  forgot.addEventListener("click", async () => {
+    const a = email.value.trim();
+    if (!EMAIL_OK.test(a)) { email.focus(); status.textContent = tr("Vul eerst je e-mailadres in."); return; }
+    busy(true);
+    try {
+      await A.sendPasswordResetEmail(auth, a, { url: backUrl() });
+      status.textContent = tr("Als er een account met dit adres is, kreeg je een mail om een (nieuw) wachtwoord te kiezen. Kijk ook bij spam.");
+    } catch (e) {
+      status.textContent = e.code === "auth/network-request-failed" ? tr("Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser.") : tr("Versturen lukte niet") + " (" + (e.code || e.message) + ").";
+    }
+    busy(false);
+  });
+  [email, pw].forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); }));
+  const ov = overlay("Inloggen met e-mail", intro,
+    el("label", { class: "field" }, "E-mailadres", email),
+    el("label", { class: "field" }, "Wachtwoord", el("div", { class: "row", style: "flex-wrap:nowrap;margin:0" }, pw, show), pwHint),
+    status,
+    el("div", { class: "row" }, go, swap, forgot),
+    el("p", { class: "hint", style: "margin:16px 0 6px" }, "Liever zonder wachtwoord? Dan mailen we je een link om in te loggen."),
+    el("div", { class: "row" }, el("button", { onclick: () => linkSignIn(ov, email.value.trim()) }, "Stuur me een link"),
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+  pw.style.flex = "1";
+  mode();
+  setTimeout(() => (email.value ? pw : email).focus(), 0);
+}
+// the link instead of a password, in the same window
+function linkSignIn(ov, address) {
+  const input = el("input", { type: "email", autocomplete: "email", placeholder: tr("jij@voorbeeld.be"), "data-notr": "", value: address || "" });
   const status = el("p", { class: "hint" });
   const send = el("button", { class: "primary" }, "Stuur me een link");
   send.addEventListener("click", async () => {
     const email = input.value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { input.focus(); status.textContent = "Vul je e-mailadres in."; return; }
-    send.disabled = true; status.textContent = "Versturen…";
+    if (!EMAIL_OK.test(email)) { input.focus(); status.textContent = tr("Vul je e-mailadres in."); return; }
+    send.disabled = true; status.textContent = tr("Versturen…");
     try {
-      // the link in the mail carries a student or teacher link you opened, because on a phone it often opens in
-      // another browser than this one (which then doesn't know the code)
-      const back = new URL(location.origin + location.pathname);
-      if (studentCode) back.searchParams.set("leerling", studentCode);
-      if (teacherCode) back.searchParams.set("teacher", teacherCode);
-      await store.A.sendSignInLinkToEmail(store.auth, email, { url: back.href, handleCodeInApp: true });
+      await store.A.sendSignInLinkToEmail(store.auth, email, { url: backUrl(), handleCodeInApp: true });
       try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
       ov.querySelector(".sheet").replaceChildren(el("h2", null, "Kijk in je mailbox"),
         el("p", null, "We stuurden een link naar ", el("b", { "data-notr": "" }, email), ". Tik erop en je bent ingelogd."),
@@ -62,11 +145,40 @@ function emailSignIn() {
     }
   });
   input.addEventListener("keydown", e => { if (e.key === "Enter") send.click(); });
-  const ov = overlay("Inloggen met e-mail",
-    el("p", { style: "margin-top:0" }, "Geen Google-account? Vul je e-mailadres in. Je krijgt een link om in te loggen, zonder wachtwoord."),
+  ov.querySelector(".sheet").replaceChildren(el("h2", null, "Inloggen met een link"),
+    el("p", { style: "margin-top:0" }, "Vul je e-mailadres in. Je krijgt een link om in te loggen, zonder wachtwoord."),
     el("label", { class: "field" }, "E-mailadres", input), status,
     el("div", { class: "row" }, send, el("button", { onclick: () => ov.remove() }, "Annuleren")));
   setTimeout(() => input.focus(), 0);
+}
+// signed in with a password, but the address isn't confirmed yet (main.js): the mail, and a button to go on
+function verifyScreen(u) {
+  const { A, auth } = store;
+  auth.languageCode = lang();
+  const status = el("p", { class: "hint", role: "status" });
+  async function check(quiet) {
+    try { await u.reload(); } catch (e) {}
+    if (store.auth.currentUser && store.auth.currentUser.emailVerified) {
+      await store.auth.currentUser.getIdToken(true).catch(() => {});   // a token that says "verified", for the database
+      location.reload(); return;
+    }
+    if (!quiet) status.textContent = tr("Nog niet bevestigd. Tik op de link in de mail en probeer het dan opnieuw.");
+  }
+  const onBack = () => { if (document.visibilityState === "visible") check(true); };
+  document.addEventListener("visibilitychange", onBack);
+  return el("section", { class: "card" },
+    el("h2", { style: "margin-top:0" }, "Bevestig je e-mailadres"),
+    el("p", null, "We stuurden een mail naar ", el("b", { "data-notr": "" }, u.email), ". Tik op de link erin en kom dan hier terug."),
+    el("p", { class: "hint" }, "Niets gekregen? Kijk ook bij spam of ongewenst."),
+    status,
+    el("div", { class: "row" },
+      el("button", { class: "primary", onclick: () => check(false) }, "Ik heb bevestigd"),
+      el("button", { onclick: async ev => {
+        ev.currentTarget.disabled = true;
+        try { await A.sendEmailVerification(u, { url: backUrl() }); status.textContent = tr("Nieuwe mail verstuurd."); }
+        catch (e) { status.textContent = e.code === "auth/too-many-requests" ? tr("Even wachten voor je een nieuwe mail vraagt.") : tr("Versturen lukte niet") + " (" + (e.code || e.message) + ")."; }
+      } }, "Stuur opnieuw"),
+      el("button", { class: "ghost", onclick: () => { document.removeEventListener("visibilitychange", onBack); A.signOut(auth); } }, "Uitloggen")));
 }
 // opened from the e-mail: finish signing in (main.js, before the app loads)
 async function completeEmailLink() {
@@ -137,9 +249,9 @@ function accountSheet() {
       el("span", { class: "acct big" }, user.photoURL ? el("img", { src: user.photoURL, alt: "", referrerpolicy: "no-referrer" }) : el("span", null, (user.email || "?")[0].toUpperCase())),
       el("div", { style: "min-width:0" }, user.displayName ? el("b", { "data-notr": "" }, user.displayName) : null,
         el("p", { class: "hint", style: "margin:0;overflow-wrap:anywhere", "data-notr": "" }, user.email))),
-    el("p", { class: "hint" }, "Je liedjes, oefeningen en vinkjes horen bij dit Google-account."),
+    el("p", { class: "hint" }, user.providerData.some(p => p.providerId === "google.com") ? "Je liedjes, oefeningen en vinkjes horen bij dit Google-account." : "Je liedjes, oefeningen en vinkjes horen bij dit account."),
     el("div", { class: "row" },
-      el("button", { onclick: async ev => { if (pending) return; ev.currentTarget.disabled = true; ov.remove(); await signOut(); await signIn(); } }, "🔄 Ander account"),
+      el("button", { onclick: async ev => { if (pending) return; ev.currentTarget.disabled = true; ov.remove(); const google = user.providerData.some(p => p.providerId === "google.com"); await signOut(); if (google) await signIn(); } }, "🔄 Ander account"),
       el("button", { onclick: async () => { ov.remove(); await signOut(); } }, "Uitloggen")),
     el("p", { class: "label", style: "margin:18px 0 6px" }, "Je gegevens"),
     el("div", { class: "row" },
@@ -208,4 +320,4 @@ function deleteSheet() {
   setTimeout(() => input.focus(), 0);
 }
 
-export { accountButton, accountSheet, completeEmailLink, emailSignIn, signIn, signOut, loadingScreen };
+export { accountButton, accountSheet, completeEmailLink, emailSignIn, verifyScreen, signIn, signOut, loadingScreen };
