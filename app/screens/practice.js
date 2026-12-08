@@ -81,12 +81,14 @@ function practiceScreen(song, sec, opts = {}) {
   tempos.forEach(t => {
     const tickTxt = drill && drill.tick ? drill.tick(t) : "Lukt op " + t;
     const box = el("input", { type: "checkbox", checked: ticks.includes(t), "data-step": t, disabled: !!opts.view });
-    const txt = el("span", null, ticks.includes(t) ? tickTxt + " ✓" : tickTxt);
-    box.addEventListener("sync", () => { txt.textContent = tickTxt + " ✓"; });
+    // "Lukt op 80" and the ✓ as separate texts, so the first one translates ("Lukt op {#}")
+    const txt = el("span", null, tickTxt, ticks.includes(t) ? " ✓" : null);
+    const mark = on => { txt.textContent = ""; txt.append(tickTxt); if (on) txt.append(" ✓"); };
+    box.addEventListener("sync", () => mark(true));
     box.onchange = () => {
       const cur = (secState(song, sec.key).ticks || []).filter(x => x !== t);
       if (box.checked) cur.push(t);
-      txt.textContent = box.checked ? tickTxt + " ✓" : tickTxt;
+      mark(box.checked);
       setSec(song, sec.key, { ticks: cur }, true);
       if (box.checked) { pop(box, 0.5); const row = box.closest(".step"); row.classList.remove("glow"); void row.offsetWidth; row.classList.add("glow"); }
       if (box.checked && tempos.every(x => cur.includes(x))) confetti(box);

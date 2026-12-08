@@ -30,6 +30,7 @@ startI18n();
     await completeEmailLink();
     A.onAuthStateChanged(auth, async u => {
       setUser(u);
+      try { sessionStorage.removeItem("pa-retry"); } catch (x) {}
       window.__step = "je liedjes ophalen";
       if (u) markAccount();
       // a first visitor: straight into the app, without an account (core/local.js); signing in is a button there
@@ -76,7 +77,17 @@ startI18n();
       }
     });
   } catch (e) {
-    screen(el("p", { class: "error" }, "Laden mislukt (" + e.message + "). Geen internet? Probeer ", el("a", { href: "?demo" }, "de demo"), "."));
+    // Firebase (www.gstatic.com) didn't load: a network hiccup, or a blocker. Try once more by itself; a first visitor
+    // goes on without an account instead (everything in this browser, core/local.js)
+    let tried = 0;
+    try { tried = +sessionStorage.getItem("pa-retry") || 0; sessionStorage.setItem("pa-retry", String(tried + 1)); } catch (x) {}
+    if (tried < 1) return setTimeout(() => location.reload(), 1500);
+    try { sessionStorage.removeItem("pa-retry"); } catch (x) {}
+    if (!hadAccount() && !studentCode && !teacherCode) return startLocal();
+    screen(el("p", { class: "error" }, "Laden mislukt (" + e.message + ")."),
+      el("p", { class: "hint" }, "Geen internet, of blokkeert een adblocker www.gstatic.com? Probeer opnieuw, of ga verder zonder account."),
+      el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),
+        el("button", { onclick: startLocal }, "Zonder account verder")));
   }
 })();
 
