@@ -796,6 +796,8 @@ const FR = {
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Je m'entraîne avec Practime. Tu peux m'y donner des devoirs :",
   "Ben je zelf leraar?": "Tu es toi-même prof ?",
   "Zo werkt het voor leraren": "Comment ça marche pour les profs",
+  "Inloggen…": "Connexion…",
+  "Je account laden…": "Chargement de ton compte…",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
