@@ -1926,5 +1926,377 @@
     "url": "https://drumsheet.app/?TimeSig=3/4&Div=16&Tempo=100&Measures=3&H=|x-x-x-x-x-x-|x---x---x---|x---x---x---|&S=|O-----O-----|O-----O-----|O-----O-----|&K=|o---o---o---|------------|o-o-o-o-o-o-|"
    }
   ]
+ },
+ "1-XBEMOdSEmvZg5AfinEzE2Hzon9TKCxv": {
+  "grooves": [
+   {
+    "title": "Groove op triolen (in zestallen geteld)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=60&Measures=1&H=|x-x-x-x-x-x-x-x-x-x-x-x-|&S=|------O-----------O-----|&K=|o-----------o-----------|"
+   },
+   {
+    "title": "Zestallen op de snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=60&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&Stickings=|RLRLRLRLRLRLRLRLRLRLRLRL|"
+   },
+   {
+    "title": "Zestallen met accenten om de drie",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=60&Measures=1&S=|OooOooOooOooOooOooOooOoo|&Stickings=|RLRLRLRLRLRLRLRLRLRLRLRL|"
+   },
+   {
+    "title": "Zestienden op de snare (ter vergelijking)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=1&S=|OOOOOOOOOOOOOOOO|&Stickings=|RLRLRLRLRLRLRLRL|"
+   }
+  ]
+ },
+ "16nws6wsGutwyNib8wFpPdogpscPT9Gja": {
+  "grooves": [
+   {
+    "title": "Groove + zestallen-fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x--x--x--x--------------|&S=|------O-----OOOOOOOOOOOO|&K=|o-----------------------|"
+   },
+   {
+    "title": "Dubbele paradiddle in zestallen",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&K=|------------------------|&Stickings=|RLRLRRLRLRLLRLRLRRLRLRLL|"
+   },
+   {
+    "title": "Dubbele paradiddle + basdrum op de tel",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&K=|o-----o-----o-----o-----|&Stickings=|RLRLRRLRLRLLRLRLRRLRLRLL|"
+   },
+   {
+    "title": "Dubbele paradiddle + basdrum om de drie",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&K=|o--o--o--o--o--o--o--o--|&Stickings=|RLRLRRLRLRLLRLRLRRLRLRLL|"
+   },
+   {
+    "title": "Dubbele paradiddle + basdrum om de vier",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&K=|o---o---o---o---o---o---|&Stickings=|RLRLRRLRLRLLRLRLRRLRLRLL|"
+   }
+  ]
+ },
+ "1KyJ_ZxBSTb1lI1bd6OgmMEIJ5nM1A5JJ": {
+  "grooves": [
+   {
+    "title": "Zestallen-groove met dubbele hi-hat 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x-xxx-x-x-x-x-xxx-x-x-x-|&S=|------O-----------O-----|&K=|o---------o-o-----------|"
+   },
+   {
+    "title": "Zestallen-groove met dubbele hi-hat 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|xxx-x-x-x-x-xxx-x-x-x-x-|&S=|------O-----------O-----|&K=|o---------o-o-----------|"
+   },
+   {
+    "title": "Zestallen-groove met dubbele hi-hat 3",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x-x-x-x-xxxxx-x-x-x-xxxx|&S=|------O-----------O-----|&K=|o---------o-o-----------|"
+   },
+   {
+    "title": "Zestallen-fill met slot op snare en floor tom",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|------------------------|&S=|OOOOO-OOOOO-OOOOO-O-O---|&K=|o-----o-----o-----o-----|&T4=|------------------o-o---|"
+   }
+  ]
+ },
+ "1NfjTqNC8Fc9euesalNVHUpRvwIjkusGN": {
+  "grooves": [
+   {
+    "title": "Zestallen: hi-hat + vijf snare-slagen",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&H=|x-----x-----x-----x-----|x-----x-----x-----x-----|&S=|-ooooo-ooooo-ooooo-ooooo|-ooOoo-ooOoo-ooOoo-ooOoo|&K=|------------------------|------------------------|&Stickings=|R--L--R--L--R--L--R--L--|R--L--R--L--R--L--R--L--|"
+   },
+   {
+    "title": "Zestallen-fill langs de toms",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&H=|x-----------------------|x-----------------------|&S=|-ooOoo-ooOoo-ooOoo-ooOoo|-ooOoo-ooOoo-ooOoo-ooOoo|&K=|------------------o-----|o-----o-----o-----o-----|&T1=|------o-----------------|------o-----------------|&T2=|------------o-----------|------------o-----------|&T4=|------------------------|------------------o-----|&Stickings=|R--L--R--L--R--L--R--L--|R--L--R--L--R--L--R--L--|"
+   },
+   {
+    "title": "Zestallen met hi-hat op 1 en 5",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x---x-x---x-x---x-x---x-|&S=|-ooO-o-ooO-o-ooO-o-ooO-o|&K=|------------------------|&Stickings=|R--LR-R--LR-R--LR-R--LR-|"
+   },
+   {
+    "title": "Zestallen-fill met toms op 1 en 5",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&H=|x---x-x---x-x---x-x---x-|x---x-x-----------------|&S=|-ooO-o-ooO-o-ooO-o-ooO-o|-ooO-o-ooO-o-ooO-o-ooO-o|&K=|------------------------|------------------------|&T1=|------------------------|----------o-o-----------|&T2=|------------------------|----------------o-o-----|&T4=|------------------------|----------------------o-|&Stickings=|R--LR-R--LR-R--LR-R--LR-|R--LR-R--LR-R--LR-R--LR-|"
+   },
+   {
+    "title": "Zestallen met hi-hat en basdrum op 1 en 5",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x---x-x---x-x---x-x---x-|&S=|-ooO-o-ooO-o-ooO-o-ooO-o|&K=|o---o-o---o-o---o-o---o-|&Stickings=|R--LR-R--LR-R--LR-R--LR-|"
+   },
+   {
+    "title": "Zestallen over snare en floor tom (met en zonder basdrum)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&S=|-ooO-ooo-Ooo-ooO-ooo-Ooo|-ooO-ooo-Ooo-ooO-ooo-Ooo|&K=|------------------------|o-----o-----o-----o-----|&T4=|o---o---o---o---o---o---|o---o---o---o---o---o---|&Stickings=|RLRLRLRLRLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRLRLRLRLRL|"
+   }
+  ]
+ },
+ "1K6JTwPv9Y4Gm_OMsfg2vfHxYHdKIZxJn": {
+  "grooves": [
+   {
+    "title": "Rockbeat + zestallen-fill over de toms",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&H=|x--x--x--x--x--x--x--x--|------------------------|&S=|------O-----------O-----|OOO---OOO---OOO---OOOOOO|&K=|o-----------o-----------|------------------------|&T1=|------------------------|---ooo------------------|&T2=|------------------------|---------ooo------------|&T4=|------------------------|---------------ooo------|"
+   },
+   {
+    "title": "Halve-maat-fill in zestallen",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=2&H=|x--x--x--x--x--x--------|------------------x--x--|&S=|------O-----------OOOOOO|------------------O-----|&K=|o-----------o-----------|------------------------|&T1=|------------------------|oooooo------------------|&T2=|------------------------|------oooooo------------|&T4=|------------------------|------------oooooo------|"
+   },
+   {
+    "title": "Triolen-groove + fill met zestallen en zestienden",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=48&Tempo=100&Measures=2&H=|x---x---x---x---x---x---x---x---x---x---x---x---|------------------------------------------------|&S=|------------O-----------------------O-----------|O-----------------------------------------------|&K=|o-----------------------o-----------------------|------------------------------------------------|&T1=|------------------------------------------------|------------o-o-o-o-o-o-------------------------|&T2=|------------------------------------------------|------------------------o--o--o--o--------------|&T4=|------------------------------------------------|------------------------------------o-o-o-o-o-o-|"
+   },
+   {
+    "title": "Fill midden in de maat",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=48&Tempo=100&Measures=2&H=|x-----x-----x-----x-----------------x-----x-----|x-----x-----x-----x-----------------------x-----|&S=|------------O-----------O-O-O-O-O---O-----------|------------O-----------O-O---------f-----------|&K=|o--------o------------------------o-------------|o--------o------------------------o-------------|&T1=|------------------------------------------------|----------------------------o-o-----------------|&T2=|------------------------------------------------|--------------------------------o---------------|"
+   }
+  ]
+ },
+ "1Nm0tXft4axeOlZIDlVLsqewS3r_K54VH": {
+  "grooves": [],
+  "pdfOnly": "ingescande pagina's uit een drumboek"
+ },
+ "1FSRJ02yVR6gyS9J2lcxovZ8CDCmdpUup": {
+  "grooves": [
+   {
+    "title": "Ghost notes 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g--O--g-g--O--g|&K=|o--o----o--o----|"
+   },
+   {
+    "title": "Ghost notes 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g-g-gO--g-g-gO-|&K=|o-------o-------|"
+   },
+   {
+    "title": "Ghost notes 3",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g--O--g-g--O--g|&K=|o---------------|"
+   },
+   {
+    "title": "Ghost notes over twee maten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|-g----O--g-g-g--|--O--g-g-g----O-|&K=|o--o-o------o--o|-o------o--o-o--|"
+   },
+   {
+    "title": "Ghost notes 4",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g--O-O--g--O--g|&K=|o--o---o---o-o--|"
+   },
+   {
+    "title": "Opmaat met eenhandige roll + groove",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=32&Tempo=70&Measures=2&H=|--------------------------------|x---x---x---x---x---x---x---x---|&S=|-----------------------------ggg|--------O---------g-----O-------|&K=|--------------------------------|o---o---------o-------o---------|&Stickings=|-----------------------------RRR|--------------------------------|"
+   }
+  ]
+ },
+ "1ppWE5UYhridVPB8iW3oJnASM2w74zRoK": {
+  "grooves": [
+   {
+    "title": "Dubbele slagen op de basdrum 1-2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|oo------o-------|o-----oo--------|"
+   },
+   {
+    "title": "Dubbele slagen op de basdrum 3-4",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o-oo----o-o-----|-oo----oo-------|"
+   },
+   {
+    "title": "Dubbele slagen op de basdrum 5-6",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o-oo--o-o-oo----|oo--oo-oo-oo----|"
+   }
+  ]
+ },
+ "1igfK8hVhY9QyOH4dFkdGhhnUtfdA1-Uz": {
+  "grooves": [
+   {
+    "title": "Dubbele basdrum-grooves 1-3",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|oo------o-o--o--|o---oo--o-o--o--|oo--oo-oo-o--o--|"
+   },
+   {
+    "title": "Dubbele basdrum-groove over drie maten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|oo-oo-oo-oo-oo-o|o-oo-oo-oo-oo-oo|-oo-oo-oo-oo-oo-|"
+   },
+   {
+    "title": "Fills met dubbele basdrum over de toms",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|----------------|----------------|&S=|OO--------------|--OO------------|&K=|--oo--oo--oo--oo|oo--oo--oo--oo--|&T1=|----oo----------|------oo--------|&T2=|--------oo------|----------oo----|&T4=|------------oo--|--------------oo|"
+   }
+  ]
+ },
+ "1PVNsBm28EFmR1OObkH0SAPo2ZGWRwWwH": {
+  "grooves": [
+   {
+    "title": "Dubbele slagen op de basdrum 1-3",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|oo-----oo-------|oo-----oo-o-----|oo-----oo-o--o--|"
+   },
+   {
+    "title": "Dubbele basdrum met gesyncopeerde snare 1-2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|------O-------O-|------O-------O-|&K=|-oo--oo-----o---|-oo--oo-o---o---|"
+   },
+   {
+    "title": "Dubbele basdrum met gesyncopeerde snare 3-4",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|------O-------O-|------O-------O-|&K=|-oo--oo-oo------|-oo--oo-oo--o---|"
+   }
+  ]
+ },
+ "181KqpLiGimDaa6S9uH35HZmtIzj77ps4": {
+  "grooves": [],
+  "pdfOnly": "ingescande pagina's uit een drumboek"
+ },
+ "1zLp4a3kfvZtTyCLvBZ7dfILujf7EvOPX": {
+  "grooves": [],
+  "pdfOnly": "ingescande pagina's uit een drumboek"
+ },
+ "1XEZJ6kfZQqrK8Jwps1xQO9yoaR_3On0L": {
+  "grooves": [
+   {
+    "title": "Zestienden met accenten op de snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|c---------------|&S=|ooOoooOooooOooOo|&K=|o---o---o---o---|&Stickings=|RLRLRLRLRLRLRLRL|"
+   },
+   {
+    "title": "Zestienden op de floor tom",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|c---------------|&K=|o---o---o---o---|&T4=|oooooooooooooooo|&Stickings=|RLRLRLRLRLRLRLRL|"
+   }
+  ]
+ },
+ "1E7hShI4wfEF72xOnG7xt_-HEIwXoExgu": {
+  "grooves": [
+   {
+    "title": "Accenten in zestienden met basdrum 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|OoooOoooOoOoOooo|&K=|o---o---o---o---|&Stickings=|RLRLRLRLRLRLRLRL|"
+   },
+   {
+    "title": "Accenten in zestienden met basdrum 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|OooOOoooOoOoOOoo|&K=|o---o---o---o---|&Stickings=|RLRLRLRLRLRLRLRL|"
+   },
+   {
+    "title": "Ritmes met zestienden en achtsten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|OOOOO-OOO-O-OOO-|&K=|o---o---o---o---|&Stickings=|RLRLR-RLR-R-RLR-|"
+   },
+   {
+    "title": "Zestienden op de snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|OOOOOOOOOOOOOOOO|&Stickings=|RLRLRLRLRLRLRLRL|"
+   }
+  ]
+ },
+ "1nH-r44tnVCmikSljshiMOmf6koBkSPpt": {
+  "grooves": [
+   {
+    "title": "Yellow (Coldplay): beat",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-o-|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-------o-o-----|o-------o-o-----|o-----o---o-----|o-----o---o-----|"
+   },
+   {
+    "title": "Smoke on the Water (Deep Purple): intro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|xxxxxxxxxxxxxxxx|xxxxxxxxxxxxxxxx|xxxxxxxxxxxxxxxx|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|----------------|----o-------o---|o-o-o-o-o-o-o-o-|"
+   },
+   {
+    "title": "Herhaling basdrumoefeningen (ook op de ride spelen)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|o------oo------o|o----o--o----o--|-o-----o---o----|"
+   }
+  ]
+ },
+ "1abca6BU3Y5rgQ1AZ6i7ZG625I9HIodbI": {
+  "grooves": [
+   {
+    "title": "Fill rond de toms in achtsten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|O-O---O---O---O-|&T1=|----o-----------|&T2=|--------o-------|&T4=|------------o---|&Stickings=|R-L-R-L-R-L-R-L-|"
+   },
+   {
+    "title": "Fill met dubbele tom, flam en crash",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|------------c---|&S=|--------f-------|&T1=|o---o-----------|&T2=|o---o-----------|"
+   },
+   {
+    "title": "Fills met toms en snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&S=|----O-O---------|O-O-O-O---------|&T1=|o-------o-------|----------------|&T2=|o-------o-------|------------o-o-|&T4=|------------o-o-|------------o-o-|"
+   },
+   {
+    "title": "Huiswerk: fill met basdrum op de tel",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|--O-O---O-O---O-|&K=|o---o---o---o---|&T1=|o---------------|&T2=|------o---------|&T4=|------------o---|&Stickings=|R-L-L-R-L-L-R-L-|"
+   }
+  ]
+ },
+ "1GW2JUGIUZh32UmvTiHjshHZPRqj_RSa5": {
+  "grooves": [
+   {
+    "title": "Dubbele paradiddle-sticking op de snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|O-O-O-O-O-O-O-O-|&K=|----------------|&Stickings=|R-L-R-L-R-R-L-L-|"
+   },
+   {
+    "title": "Fills rond de toms in achtsten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&S=|O-O-------------|----O-O---------|&K=|----------------|----------------|&T1=|------------o-o-|------------o-o-|&T2=|----o-o---------|--------o-o-----|&T4=|--------o-o-----|o-o-------------|&Stickings=|R-L-R-L-R-R-L-L-|R-R-L-L-R-R-L-L-|"
+   },
+   {
+    "title": "Fill rond de toms in zestienden",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|--OO------OO----|&K=|----------------|&T1=|------oo------oo|&T2=|----oo------oo--|&T4=|oo------oo------|"
+   },
+   {
+    "title": "Paradiddle in achtsten",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|O-O-O-O-O-O-O-O-|&K=|----------------|&Stickings=|R-L-R-R-L-R-L-L-|"
+   }
+  ]
+ },
+ "1UJ_Dn4EbesqtAikpc4wFaXwn7zomnnbu": {
+  "grooves": [
+   {
+    "title": "Patroon met hi-hatvoet op de tel",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&S=|O-O-O-O-O-O-O---|&K=|x---x---x---x---|&Stickings=|R-R-L-R-L-L-R---|"
+   },
+   {
+    "title": "Enter Sandman (Metallica): intro-patroon",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&S=|----------------|--O---O---O---O-|O-O-O-O-O-O-O-O-|&K=|o---o---o---o---|o---o---o---o---|----------------|&T1=|------------o---|------------o---|----------------|&T2=|----o---------o-|----o---------o-|----------------|&T4=|o-o-o-o-o-o-o-o-|o---o---o---o---|o-o-o-o-o-o-o-o-|"
+   },
+   {
+    "title": "Enter Sandman (Metallica): beats",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|c-x-x-x-x-x-x-x-|c---x-x-x-x-x-x-|c---x-x-x-x-x-x-|&S=|----O-------O---|----------O-----|----------O-----|&K=|o-------o-------|o---------------|o---------------|"
+   }
+  ]
+ },
+ "1vO9t9jJLM-ChKpyVEyPkoLWmfvMri-Eu": {
+  "grooves": [
+   {
+    "title": "Enter Sandman (Metallica): refrein deel 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-c-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O---------O-|----O-------O---|&K=|o-------o-------|o-------o-o-----|o-------o---o---|o-------o-o---o-|"
+   },
+   {
+    "title": "Enter Sandman (Metallica): refrein deel 2 + slot",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=3&H=|c---x-x-x-x-x-c-|x-x-x-x-x-x-x-x-|c---------------|&S=|----O---------O-|----O-------O---|----------------|&K=|o-------o---o---|o-------o-o---o-|o---------------|"
+   }
+  ]
+ },
+ "1Q5MebCfQuWxueIAe1mltCnWAliivoNtK": {
+  "grooves": [
+   {
+    "title": "Paradiddle-groove met basdrumvariaties 1-3",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=3&H=|x-x-x-x---x-x-x-|x-x-x-x---x-x-x-|x-x-x-x---x-x-x-|&S=|--------O-------|--------O-------|--------O-------|&K=|o---------------|o-----o---------|----o-----------|"
+   },
+   {
+    "title": "Paradiddle-groove met basdrumvariaties 4-6",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=3&H=|x-x-x-x---x-x-x-|x-x-x-x---x-x-x-|x-x-x-x---x-x-x-|&S=|--------O-------|--------O-------|--------O-------|&K=|o-o-------------|o---------o-----|------o-----o---|"
+   },
+   {
+    "title": "Paradiddle verdeeld over floor tom en snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=2&H=|x-x-------x-x-x-|x-x-------x-----|&S=|--------O-------|--------O---O-O-|&K=|o---------------|o---------------|&T4=|----o-o---------|----o-o---------|"
+   },
+   {
+    "title": "Paradiddle rond de toms",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=2&H=|----------------|----------------|&S=|--------O-------|--------O-------|&K=|o---------------|o---o---o---o---|&T1=|--o---------o-o-|--o---------o-o-|&T4=|o---o-o---o-----|o---o-o---o-----|"
+   },
+   {
+    "title": "Paradiddle met de voeten (basdrum en hi-hatvoet)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=120&Measures=1&H=|----------------|&S=|----------------|&K=|o-x-o-o-x-o-x-x-|"
+   }
+  ]
+ },
+ "1iar4IhxbezTzvlLUREbhaIXGnOn6-6kH": {
+  "grooves": [
+   {
+    "title": "Drumpartij bij een liedje: intro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&K=|o---o---o---o---|"
+   },
+   {
+    "title": "Drumpartij bij een liedje: na de intro en refrein",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x---x---x---x---|&S=|----O-----O-----|&K=|o---------------|"
+   },
+   {
+    "title": "Drumpartij bij een liedje: gitaarsolo",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x---x---x---x---|&S=|----O-------O---|&K=|o-------o-------|"
+   }
+  ]
+ },
+ "1HN0_UQs0Z7PNkRG09yXFjo-wdv_B5Lxg": {
+  "grooves": [
+   {
+    "title": "Open hi-hat op 4-en met basdrumvariaties",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=50&Measures=3&H=|x-x-x-x-x-x-x-o-|x-x-x-x-x-x-x-o-|x-x-x-x-x-x-x-o-|&S=|----O-------O---|----O-------O---|----O-------O---|&K=|X-------o-------|X-o-----o--o----|X-o-----o--o-o--|"
+   },
+   {
+    "title": "Open hi-hat op 4-en, basdrum op de a",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=50&Measures=2&H=|c-x-x-x-x-x-x-o-|x-x-x-o-x-x-x-o-|&S=|----O-------O---|----O-------O---|&K=|X--o---o---o-o--|X--o---X-o-o-o--|"
+   },
+   {
+    "title": "Fill met 32e over de toms",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=32&Tempo=50&Measures=2&S=|O-O-----O-O-----OOOO------------|O-O-----O-O-----OOOO------------|&K=|--------------------------------|------------o-o-----------------|&T1=|----o-o-------------oooo--------|----o-o-------------oooo--------|&T2=|------------o-----------oooo----|------------------------oooo----|&T4=|--------------o-------------oooo|----------------------------oooo|"
+   }
+  ]
  }
 }
