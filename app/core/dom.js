@@ -6,12 +6,27 @@ const app = document.getElementById("app");
 const LOCAL = (() => { try { return localStorage.getItem("pa-local") === "1"; } catch (e) { return false; } })();
 const DEMO = new URLSearchParams(location.search).has("demo") || LOCAL;
 // ================= helpers =================
+// A button whose action is still busy (it returned a promise: saving, sending, loading) ignores further presses, and
+// after a moment shows a spinner (.busy in app.css). So "Toevoegen" pressed five times adds one student, not five.
+function guarded(n, fn) {
+  return function (ev) {
+    if (n.__busy) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    const r = fn.call(this, ev);
+    if (!r || typeof r.then !== "function") return r;
+    n.__busy = true;
+    const t = setTimeout(() => { n.classList.add("busy"); n.setAttribute("aria-busy", "true"); }, 250);
+    const done = () => { clearTimeout(t); n.__busy = false; n.classList.remove("busy"); n.removeAttribute("aria-busy"); };
+    r.then(done, done);
+    return r;
+  };
+}
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
   for (const k in attrs || {}) {
     const v = attrs[k];
     if (v == null || v === false) continue;
     if (k === "class") n.className = v;
+    else if (k === "onclick" && tag === "button") n.addEventListener("click", guarded(n, v));
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else if (k === "value") n.value = v;
     else n.setAttribute(k, v === true ? "" : v);
