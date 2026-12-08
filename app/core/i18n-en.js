@@ -51,6 +51,11 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
+  "Les {#} min €{#}": "Lesson {#} min €{#}",
+  "Les €{#}": "Lesson €{#}",
+  "betaald €{#}": "paid €{#}",
+  "Tegoed €{#}": "Credit €{#}",
+  "Te betalen €{#}": "To pay €{#}",
   "Geen internet, of blokkeert een adblocker www.gstatic.com? Probeer opnieuw, of ga verder zonder account.": "No internet, or is an ad blocker blocking www.gstatic.com? Try again, or continue without an account.",
   "Zonder account staat alles alleen in deze browser. Log in om je oefeningen en je reeks te bewaren; je neemt alles mee.": "Without an account everything stays in this browser only. Sign in to keep your exercises and your streak; everything comes along.",
   "Welkom! Probeer alles meteen, zonder account. Log in wanneer je wil om je voortgang op elk toestel te bewaren.": "Welcome! Try everything right away, no account needed. Sign in whenever you like to keep your progress on every device.",

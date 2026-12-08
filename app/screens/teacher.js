@@ -272,11 +272,12 @@ function ledgerSection(e) {
     el("div", { class: "row" }, el("button", { class: "small", onclick: () => entryForm(e, null, "les") }, "+ Les"),
       el("button", { class: "small", onclick: () => entryForm(e, null, "betaling") }, "+ Betaling")),
     shown.length ? el("div", { class: "ledger" }, shown.map(x => {
+      // one span per part, so each translates on its own ("Les 60 min €35", "betaald €140"); the method as typed
       const parts = [];
-      if (num(x.price)) parts.push("Les" + (x.duration ? " " + x.duration + " min" : "") + " " + eur(num(x.price)));
-      if (num(x.paid)) parts.push("betaald " + eur(num(x.paid)) + (x.method ? " (" + x.method.toLowerCase() + ")" : ""));
+      if (num(x.price)) parts.push(el("span", null, "Les" + (x.duration ? " " + x.duration + " min" : "") + " " + eur(num(x.price))));
+      if (num(x.paid)) parts.push([el("span", null, "betaald " + eur(num(x.paid))), x.method ? el("span", { "data-notr": "" }, " (" + x.method.toLowerCase() + ")") : null]);
       return el("a", { class: "ledger-row", href: "#", onclick: ev => { ev.preventDefault(); entryForm(e, x); } },
-        el("span", { class: "grow" }, el("b", null, dateLabel(x.date)), " · " + (parts.join(" · ") || "—"), x.note ? el("span", { class: "hint", "data-notr": "" }, " · " + x.note) : null),
+        el("span", { class: "grow" }, el("b", null, dateLabel(x.date)), " · ", parts.length ? parts.flatMap((p, k) => k ? [" · ", p] : [p]).flat() : "—", x.note ? el("span", { class: "hint", "data-notr": "" }, " · " + x.note) : null),
         el("span", { class: after.get(x.id) < -0.005 ? "owe-txt" : "hint" }, balanceText(after.get(x.id))));
     })) : el("p", { class: "hint" }, "Nog niets gelogd." + (num(e.money.opening) ? " Startsaldo: " + balanceText(num(e.money.opening)) + "." : "")),
     e.ledger.length > 6 ? el("button", { class: "small ghost", onclick: () => { if (showAll.has(e.id)) showAll.delete(e.id); else showAll.add(e.id); route(); } },
