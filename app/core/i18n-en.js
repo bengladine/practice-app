@@ -51,6 +51,10 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
+  "Zonder account staat alles alleen in deze browser. Log in om je oefeningen en je reeks te bewaren; je neemt alles mee.": "Without an account everything stays in this browser only. Sign in to keep your exercises and your streak; everything comes along.",
+  "Welkom! Probeer alles meteen, zonder account. Log in wanneer je wil om je voortgang op elk toestel te bewaren.": "Welcome! Try everything right away, no account needed. Sign in whenever you like to keep your progress on every device.",
+  "Geef je les?": "Do you teach?",
+  "Practime is een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Practime is a practice app for guitar, bass, ukulele, drums, piano, organ, cello and voice: metronome and tempo ladder, scales and chords, grooves and rudiments, ear training and sight-reading. Your teacher can set homework in it and sees what you practise. Free for students.",
   "{#} · {#} opdracht": "{#} · {#} assignment",
   "{#} · {#} opdrachten": "{#} · {#} assignments",
   "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt.": "Tap an exercise to see it as your student does, and mark in the lesson whether it sits yet.",

@@ -1,5 +1,5 @@
 import { APP_NAME } from "../core/brand.js";
-import { localNote } from "../core/local.js";
+import { localAbout, localNote } from "../core/local.js";
 import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { lang, locale } from "../core/i18n.js";
@@ -287,6 +287,7 @@ function listScreen() {
   put(app, homeworkOlder());
   if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
   app.append(requestsSection());
+  put(app, localAbout());
   // practised somewhere else today (a practice screen, a routine): "Goed geoefend!" now that you're back
   showPending();
 }
