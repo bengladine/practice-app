@@ -1880,6 +1880,8 @@ const DE = {
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Ich übe mit Practime. Du kannst mir dort Hausaufgaben geben:",
   "Ben je zelf leraar?": "Bist du selbst Lehrkraft?",
   "Zo werkt het voor leraren": "So funktioniert es für Lehrkräfte",
+  "Inloggen…": "Anmelden…",
+  "Je account laden…": "Dein Konto wird geladen…",
 };
 
 const DE_RULES = [

@@ -10,15 +10,23 @@ import { overlay } from "./forms.js";
 // ================= account =================
 // The round button in the header: your Google photo (or first letter). It shows which account you're signed in
 // with, and lets you sign out or switch (Google then always asks which account). In the demo: "Demo" + sign in.
+// While Google's window is open, <html> has the class "signing-in": the sign-in buttons are switched off and show
+// "Inloggen…" with a spinner (app.css), and pressing again doesn't open a second window.
+let pending = null;
 function signIn() {
+  if (pending) return pending;
   const { A, auth } = store;
   const p = new A.GoogleAuthProvider();
   p.setCustomParameters({ prompt: "select_account" });           // always the account chooser, so you can switch
-  return A.signInWithPopup(auth, p).catch(e => {
+  document.documentElement.classList.add("signing-in");
+  pending = A.signInWithPopup(auth, p).catch(e => {
     if (/popup|operation-not-supported|web-storage/.test(e.code || "")) return A.signInWithRedirect(auth, p);
     if (!/cancelled|closed-by-user/.test(e.code || "")) toast(e.message);
-  });
+  }).finally(() => { pending = null; document.documentElement.classList.remove("signing-in"); });
+  return pending;
 }
+// shown while an account's data loads (main.js, after signing in or switching)
+const loadingScreen = text => el("p", { class: "loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), text);
 function signOut() { return store.A.signOut(store.auth); }
 
 // ---- sign in with an e-mail link (no Google account needed; Firebase: Authentication → Email link) ----
@@ -120,7 +128,7 @@ function accountSheet() {
         el("p", { class: "hint", style: "margin:0;overflow-wrap:anywhere", "data-notr": "" }, user.email))),
     el("p", { class: "hint" }, "Je liedjes, oefeningen en vinkjes horen bij dit Google-account."),
     el("div", { class: "row" },
-      el("button", { onclick: async () => { ov.remove(); await signOut(); await signIn(); } }, "🔄 Ander account"),
+      el("button", { onclick: async ev => { if (pending) return; ev.currentTarget.disabled = true; ov.remove(); await signOut(); await signIn(); } }, "🔄 Ander account"),
       el("button", { onclick: async () => { ov.remove(); await signOut(); } }, "Uitloggen")),
     el("p", { class: "label", style: "margin:18px 0 6px" }, "Je gegevens"),
     el("div", { class: "row" },
@@ -189,4 +197,4 @@ function deleteSheet() {
   setTimeout(() => input.focus(), 0);
 }
 
-export { accountButton, accountSheet, completeEmailLink, emailSignIn, signIn, signOut };
+export { accountButton, accountSheet, completeEmailLink, emailSignIn, signIn, signOut, loadingScreen };

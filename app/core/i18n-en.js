@@ -883,6 +883,8 @@ const EN = {
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "I practise with Practime. You can give me homework in it:",
   "Ben je zelf leraar?": "Are you a teacher yourself?",
   "Zo werkt het voor leraren": "How it works for teachers",
+  "Inloggen…": "Signing in…",
+  "Je account laden…": "Loading your account…",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

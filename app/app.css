@@ -846,3 +846,12 @@ table.pilot td.none { color: var(--muted); }
 .about { margin: 22px 4px 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .about p { margin: 0 0 8px; }
 .about .links a { color: inherit; }
+/* busy: a spinner while signing in or loading an account (screens/account.js, main.js) */
+.spinner { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--accent) 22%, transparent); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.loading { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.signin-wait { display: none; margin: 12px 0 0; }
+html.signing-in .signin-wait { display: flex; }
+html.signing-in .signin, html.signing-in button.signin { pointer-events: none; opacity: .5; }

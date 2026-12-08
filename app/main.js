@@ -4,7 +4,7 @@ import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { completeEmailLink, emailSignIn, signIn } from "./screens/account.js";
+import { completeEmailLink, emailSignIn, loadingScreen, signIn } from "./screens/account.js";
 import { attach as attachHomework } from "./core/homework.js";
 import { redeemTeacherLink } from "./screens/teacher-invite.js";
 import { localContent, offerMove, startLocal } from "./core/local.js";
@@ -33,17 +33,19 @@ startI18n();
       window.__step = "je liedjes ophalen";
       if (!u) return screen(el("section", { class: "card" },
         el("p", { style: "margin-top:0" }, "Log in met Google of met je e-mailadres. Je oefeningen en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
-        el("div", { class: "row" },
+        el("div", { class: "row signin" },
           el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google"),
           el("button", { onclick: () => emailSignIn() }, "Inloggen met e-mail")),
+        el("p", { class: "loading signin-wait" }, el("span", { class: "spinner", "aria-hidden": "true" }), "Inloggen…"),
         // no account needed to start: everything stays in this browser until you sign in (core/local.js)
         el("p", { class: "hint", style: "margin:16px 0 6px" }, localContent() ? "Je hebt al iets gemaakt zonder account; log in om het mee te nemen."
           : "Eerst rondkijken? Dan blijft alles in deze browser, en neem je het mee als je later inlogt."),
-        el("button", { class: "ghost", onclick: startLocal }, localContent() ? "Verder zonder account" : "Probeer zonder account")),
+        el("button", { class: "ghost signin", onclick: startLocal }, localContent() ? "Verder zonder account" : "Probeer zonder account")),
         // what this is, for a first visitor (and for search engines, which see this screen)
         el("section", { class: "about" },
           el("p", null, "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
           el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
+      screen(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },
