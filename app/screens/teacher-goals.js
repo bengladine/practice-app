@@ -11,7 +11,7 @@ import { milestones } from "./goals.js";
 // it (ticked steps, "Lukt al op", or the teacher's "✓ Kan het" in the lesson), with milestones from start to target
 // spread over the weeks (screens/goals.js milestones), so both see whether it's on schedule.
 // Stored on the student entry (the teacher writes it, both read it): goals: [{id, title, ex, from, target, start, end,
-// done?}]. Shown on the teacher's student page and in 👀 Bekijk (to edit), and above the student's homework.
+// done?}]. Shown on the teacher's student page (to edit) and above the student's homework.
 const DAY = 864e5;
 const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
 const between = (a, b) => Math.round((b - a) / DAY);

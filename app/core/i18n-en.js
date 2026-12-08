@@ -51,6 +51,10 @@ const EN = {
   "📋 Kopiëren": "📋 Copy", "📤 Delen": "📤 Share",
   // ---- simpler start screen (screens/list.js, 2026-12-02) ----
   "Huiswerk van": "Homework from", "{#} van {#} doelen gehaald": "{#} of {#} goals reached", "Vorige opdrachten · {#}": "Earlier homework · {#}",
+  "{#} · {#} opdracht": "{#} · {#} assignment",
+  "{#} · {#} opdrachten": "{#} · {#} assignments",
+  "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt.": "Tap an exercise to see it as your student does, and mark in the lesson whether it sits yet.",
+  "Bekijken zoals je leerling het ziet": "See it as your student does",
   "Mijn oefeningen": "My exercises", "Huiswerk": "Homework", "Deze week": "This week", "＋ Nog een": "＋ Another one", "Openen": "Open",
   "📌 Altijd op letten": "📌 Always watch out for", "Staat elke week bovenaan het huiswerk van je leerling.": "Shows at the top of your student's homework every week.",
   "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Tap a bar number to play only that bar, and a second one for a stretch (e.g. {#}–{#}).",
