@@ -419,5 +419,162 @@
     "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=1&S=|OOOOOOOOOOOOOOOO|"
    }
   ]
+ },
+ "18l_cJaxdudfS59rF4ZipHpQMY98EZ8IQ": {
+  "grooves": [
+   {
+    "title": "First rock beat (quarter notes)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|c---x---x---x---|x---x---x---x---|&S=|--------O-------|--------O-------|&K=|o---------------|o---------------|"
+   },
+   {
+    "title": "Rock beat + first fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x---x---x---x---|----------------|&S=|--------O-------|O-O-------------|&K=|o---------------|----------------|&T1=|----------------|----o-o---------|&T2=|----------------|--------o-o-----|&T4=|----------------|------------o-o-|&Stickings=|R---R---R---R---|R---R---R---R---|"
+   },
+   {
+    "title": "Bass drum variations",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&H=|x---x---x---x---|x---x---x---x---|x---x---x---x---|x---x---x---x---|x---x---x---x---|x---x---x---x---|&S=|--------O-------|--------O-------|--------O-------|--------O-------|--------O-------|--------O-------|&K=|o---o-----------|o---o-----------|o-----------o---|o---------------|o-----------o---|----o-----------|"
+   }
+  ]
+ },
+ "1E4whW9aYm_lSqkcJDCLhOm0Ssvz2zlph": {
+  "grooves": [
+   {
+    "title": "8th note rock beat + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|O-O-------------|&K=|o-------o-------|o-------o-------|o-------o-------|----------------|&T1=|----------------|----------------|----------------|----o-o---------|&T2=|----------------|----------------|----------------|--------o-o-----|&T4=|----------------|----------------|----------------|------------o-o-|"
+   },
+   {
+    "title": "Bass drum variation + 16th note fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|OOOO------------|&K=|o-o-----o-o-----|o-o-----o-o-----|o-o-----o-o-----|----------------|&T1=|----------------|----------------|----------------|----oooo--------|&T2=|----------------|----------------|----------------|--------oooo----|&T4=|----------------|----------------|----------------|------------oooo|"
+   },
+   {
+    "title": "Bass drum on the \"and\" of 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-----o-o-------|"
+   }
+  ]
+ },
+ "1ROl7qCWrQRmK0JzAvShcIgIiyX7Ppa_j": {
+  "grooves": [
+   {
+    "title": "Bass drum on the \"and\" of 2 + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|OOOO----OOOO----|&K=|o-----o-o-------|o-----o-o-------|o-----o-o-------|----------------|&T1=|----------------|----------------|----------------|----o-o---------|&T2=|----------------|----------------|----------------|------------o-o-|"
+   },
+   {
+    "title": "Bass drum on the \"and\" of 2 + fill 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|O-O-----O-O-----|&K=|o-----o-o-------|o-----o-o-------|o-----o-o-------|----------------|&T1=|----------------|----------------|----------------|----oooo--------|&T2=|----------------|----------------|----------------|------------oooo|"
+   },
+   {
+    "title": "Bass drum placement variations",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-----o---o-----|o-----o---o-----|o-----o---o-----|------o---o---o-|o-o---o---o---o-|o---------o---o-|"
+   },
+   {
+    "title": "Bass drum on the \"and\" of 3 + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|OOOO------------|&K=|o---------o-----|o---------o-----|o---------o-----|----------------|&T1=|----------------|----------------|----------------|------------oooo|&T2=|----------------|----------------|----------------|--------oooo----|&T4=|----------------|----------------|----------------|----oooo--------|"
+   }
+  ]
+ },
+ "1MTi83nZBRdkPS5XT2W2u4mm4mcBG9zqb": {
+  "grooves": [
+   {
+    "title": "Extra snare notes + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|--------------xx|&S=|--O-O-------O---|--O-O-------O---|--O-O-------O---|OO--OO--OO--OO--|&K=|o-------o-------|o-------o-------|o-------o-------|----------------|&T1=|----------------|----------------|----------------|--oo------------|&T2=|----------------|----------------|----------------|------oo--------|&T4=|----------------|----------------|----------------|----------oo----|"
+   },
+   {
+    "title": "Snare on 1, bass drum on 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|O-O-----O-------|O-O-----O-------|&K=|----o-----------|----o-----------|"
+   },
+   {
+    "title": "Snare placements with crash",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=4&H=|x-x-x-x-x-x-c-x-|x-x-x-x-x-x-c-x-|x-x-x-x-x-x-c-x-|----------------|&S=|O-O---O-O---O---|O-O---O-O---O---|O-O---O-O---O---|----------------|&K=|----o-----------|----o-----------|----o-----------|----------------|"
+   },
+   {
+    "title": "Floor tom groove",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=70&Measures=2&S=|----O-------O---|----O-------O---|&K=|o-------o-------|o-------o-------|&T4=|o-o-o-o-o-o-o-o-|o-o-o-o-o-o-o-o-|"
+   }
+  ]
+ },
+ "1ujFJwzEQMdBkA6YiFhZdvMswZsrYnyzB": {
+  "grooves": [],
+  "pdfOnly": "volledige songtranscriptie, geen eigen oefening"
+ },
+ "1oyrv6JcNiNTd1R5zCSRnUnGRRMx31-N2": {
+  "grooves": [],
+  "pdfOnly": "volledige songtranscriptie, geen eigen oefening"
+ },
+ "1ZwJaffLIbzromgWYk9m-C5dAdrx1RNda": {
+  "grooves": [
+   {
+    "title": "Intro: open hi-hats + flam",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=1&H=|o---o---o-------|&S=|------------f---|"
+   },
+   {
+    "title": "Rock beats with bass drum variations + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=8&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|O-O-------------|&K=|o-------o-------|o-------o-o-----|o-------o-------|o-------o-o-----|o-----o---o-----|o-----o-o-------|o-----o---o-----|----------------|&T1=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----ooo---------|&T2=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|--------o-o-----|&T4=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|------------ooo-|"
+   },
+   {
+    "title": "Beats with 16th note bass drum",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=6&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O--O-O--O---|----O--O-O--O---|&K=|o--o------o--o--|o--o------o--o--|o--o---o-o-o----|o--o---o-o-o-o--|o--o------o-----|o--o------o-----|"
+   },
+   {
+    "title": "Snare + floor tom 8ths",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=2&S=|O-O-O-O-O-O-O-O-|O-O-O-O-O-O-O-O-|&T4=|o-o-o-o-o-o-o-o-|o-o-o-o-o-o-o-o-|"
+   },
+   {
+    "title": "Half-time beats + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=7&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|--------------xx|&S=|--------O-------|--------O-------|--------O-------|--------O-------|--------O-------|--------O-------|OO--OO--OO--OO--|&K=|o-o-------------|o-o-------------|o-o-----------o-|--o-o-----------|o-o-----------o-|--o-o-----------|----------------|&T1=|----------------|----------------|----------------|----------------|----------------|----------------|--oo------------|&T2=|----------------|----------------|----------------|----------------|----------------|----------------|------oo--------|&T4=|----------------|----------------|----------------|----------------|----------------|----------------|----------oo----|"
+   },
+   {
+    "title": "Ending: 16th note fill + flam",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=110&Measures=2&H=|----------------|----------------|&S=|OOOO------------|f---------------|&K=|----------------|----------------|&T1=|----oooo--------|----------------|&T2=|--------oooo----|----------------|&T4=|------------oooo|----------------|"
+   }
+  ],
+  "note": "Samenvatting van wat we tot nu toe geleerd hebben."
+ },
+ "1HdyBKV0h5e26SqGgnfWVe3cAuypKeXJ3": {
+  "grooves": [
+   {
+    "title": "Bass drum in between (16th note placements)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=50&Measures=6&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o--o----o--o----|o----o--o----o--|-o-------o------|-o-o-----o-o----|o--o---o-----o--|-o-o-o-o-o-o-o-o|"
+   },
+   {
+    "title": "Fill with flams + groove",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=50&Measures=2&H=|----------------|x-x-x-x-x-x-x-x-|&S=|f---f---OOOO----|----O--O-O--O---|&K=|-o-o-o-o----o-o-|o--o------o--o--|&T1=|--o-------------|----------------|&T2=|--o---o-----o-o-|----------------|&T4=|------o-----o-o-|----------------|"
+   }
+  ]
+ },
+ "1KeFFOqlYelognGUA3UY4Nnqs8Y6RLnf1": {
+  "grooves": [
+   {
+    "title": "Snare in between + fill",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=60&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O--O-O--O---|----OOOO--------|&K=|o---------o-----|o-o-----o-o-----|&T2=|----------------|------------o---|&T4=|----------------|------------o---|"
+   }
+  ]
+ },
+ "1BOxxEq-1HNlArS2RYxmFmobt8QaDd7uc": {
+  "grooves": [
+   {
+    "title": "Snare in between (16th note placements)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=8&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O--O----O---|----O--O----O---|----O--O----O---|----O--O-O--O---|----O--O-O--O---|----O--O-O--O---|----O--O-O--O---|-O--O--O-O--O---|&K=|o-------o-------|o-------o-------|o-------o-------|o---------------|o---------------|o---------o-----|o---------o-----|o---------o-----|"
+   }
+  ]
+ },
+ "1-2etralmmLNR6iKhZ658wGzkcpYmthXk": {
+  "grooves": [
+   {
+    "title": "Snare in between",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O--O----O---|----O--O----O---|----O--O-O--O---|----O--O-O--O---|&K=|o-------o-------|o-------o-------|o---------o-----|o---------o-----|"
+   },
+   {
+    "title": "Green Day chorus beat (crash)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=3&H=|c-c-c-c-c-c-c-c-|c-c-c-c-c-c-c-c-|c-c-c-c-c-c-c-c-|&S=|----O-------O---|----O--O----O---|----O--O----O---|&K=|o-o-----o-o---o-|o-o-----o-o-----|o-o-----o-o-----|"
+   }
+  ]
+ },
+ "1WG4au2lT4tA2dwo_lz7PBrCRgMsrbhTg": {
+  "grooves": [
+   {
+    "title": "Two snares, two kicks beat",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-c-----x-|&S=|O-O-----O-------|O-O-----O-------|O-O-----O-------|O-O-----O-------|&K=|----o-o-----o---|----o-o-----o---|----o-o-----o---|----o-o-----o-o-|"
+   }
+  ]
  }
 }
