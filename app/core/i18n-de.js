@@ -1882,6 +1882,11 @@ const DE = {
   "Zo werkt het voor leraren": "So funktioniert es für Lehrkräfte",
   "Inloggen…": "Anmelden…",
   "Je account laden…": "Dein Konto wird geladen…",
+  "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.": "Deine Lehrkraft hat dir diesen Link geschickt. Melde dich an, dann ist deine Hausaufgabe sofort in der App. Mit Google oder deiner E-Mail-Adresse, ohne Passwort.",
+  "Met deze link word je leraar in Practime. Log in om verder te gaan.": "Mit diesem Link wirst du Lehrkraft in Practime. Melde dich an, um weiterzumachen.",
+  "Wat je zonder account maakte, neem je mee als je inlogt.": "Was du ohne Konto gemacht hast, nimmst du beim Anmelden mit.",
+  "Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser.": "Senden hat nicht geklappt: keine Verbindung zum Anmeldedienst. Prüf dein Internet, schalte einen Werbeblocker für diese Seite aus oder versuch einen anderen Browser.",
+  "Er zijn vandaag te veel inloglinks verstuurd. Log in met Google of probeer het morgen opnieuw.": "Heute wurden zu viele Anmeldelinks verschickt. Melde dich mit Google an oder versuch es morgen noch mal.",
 };
 
 const DE_RULES = [

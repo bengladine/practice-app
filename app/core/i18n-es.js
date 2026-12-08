@@ -1882,6 +1882,11 @@ const ES = {
   "Zo werkt het voor leraren": "Cómo funciona para profes",
   "Inloggen…": "Iniciando sesión…",
   "Je account laden…": "Cargando tu cuenta…",
+  "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.": "Tu profe te envió este enlace. Inicia sesión y tus deberes aparecen enseguida en la app. Con Google o con tu correo, sin contraseña.",
+  "Met deze link word je leraar in Practime. Log in om verder te gaan.": "Con este enlace te conviertes en profe en Practime. Inicia sesión para continuar.",
+  "Wat je zonder account maakte, neem je mee als je inlogt.": "Lo que hiciste sin cuenta se viene contigo al iniciar sesión.",
+  "Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser.": "No se pudo enviar: no hay conexión con el servicio de inicio de sesión. Revisa tu internet, desactiva el bloqueador de anuncios para esta web o prueba otro navegador.",
+  "Er zijn vandaag te veel inloglinks verstuurd. Log in met Google of probeer het morgen opnieuw.": "Hoy se han enviado demasiados enlaces de inicio de sesión. Entra con Google o inténtalo mañana.",
 };
 
 const ES_RULES = [

@@ -798,6 +798,11 @@ const FR = {
   "Zo werkt het voor leraren": "Comment ça marche pour les profs",
   "Inloggen…": "Connexion…",
   "Je account laden…": "Chargement de ton compte…",
+  "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.": "Ton prof t'a envoyé ce lien. Connecte-toi et tes devoirs sont tout de suite dans l'app. Avec Google ou ton adresse e-mail, sans mot de passe.",
+  "Met deze link word je leraar in Practime. Log in om verder te gaan.": "Avec ce lien, tu deviens prof dans Practime. Connecte-toi pour continuer.",
+  "Wat je zonder account maakte, neem je mee als je inlogt.": "Ce que tu as fait sans compte te suit quand tu te connectes.",
+  "Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser.": "Échec de l'envoi : pas de connexion au service de connexion. Vérifie ton internet, désactive un bloqueur de pub pour ce site, ou essaie un autre navigateur.",
+  "Er zijn vandaag te veel inloglinks verstuurd. Log in met Google of probeer het morgen opnieuw.": "Trop de liens de connexion ont été envoyés aujourd'hui. Connecte-toi avec Google ou réessaie demain.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

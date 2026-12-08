@@ -885,6 +885,11 @@ const EN = {
   "Zo werkt het voor leraren": "How it works for teachers",
   "Inloggen…": "Signing in…",
   "Je account laden…": "Loading your account…",
+  "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.": "Your teacher sent you this link. Sign in and your homework is in the app right away. You can use Google or your e-mail address, no password needed.",
+  "Met deze link word je leraar in Practime. Log in om verder te gaan.": "With this link you become a teacher in Practime. Sign in to continue.",
+  "Wat je zonder account maakte, neem je mee als je inlogt.": "What you made without an account comes along when you sign in.",
+  "Versturen lukte niet: geen verbinding met de inlogdienst. Controleer je internet, zet een adblocker voor deze site uit, of probeer het in een andere browser.": "Couldn't send: no connection to the sign-in service. Check your internet, turn off an ad blocker for this site, or try another browser.",
+  "Er zijn vandaag te veel inloglinks verstuurd. Log in met Google of probeer het morgen opnieuw.": "Too many sign-in links were sent today. Sign in with Google or try again tomorrow.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
