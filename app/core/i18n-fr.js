@@ -790,6 +790,10 @@ const FR = {
   "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Une app d'entraînement pour guitare, basse, ukulélé, batterie, piano, orgue, violoncelle et chant : métronome et échelle de tempo, gammes et accords, grooves et rudiments, formation de l'oreille et lecture. Ton prof peut y mettre des devoirs et voit ce que tu travailles. Gratuit pour les élèves.",
   "Voor leraren": "Pour les profs",
   "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – app d'entraînement pour tous les instruments, pour élèves et profs",
+  "Je leraar": "Ton prof",
+  "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "Tu as un prof de musique ? Il peut alors te donner des devoirs dans l'app et voir ce que tu travailles.",
+  "📤 Stuur naar je leraar": "📤 Envoyer à ton prof",
+  "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Je m'entraîne avec Practime. Tu peux m'y donner des devoirs :",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

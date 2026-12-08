@@ -1874,6 +1874,10 @@ const ES = {
   "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Una app de práctica para guitarra, bajo, ukelele, batería, piano, órgano, violonchelo y voz: metrónomo y escalera de tempo, escalas y acordes, grooves y rudimentos, entrenamiento auditivo y lectura. Tu profe puede ponerte deberes y ve lo que practicas. Gratis para alumnos.",
   "Voor leraren": "Para profes",
   "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – app de práctica para cualquier instrumento, para alumnos y profes",
+  "Je leraar": "Tu profe",
+  "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "¿Tienes profe de música? Así puede ponerte deberes en la app y ver lo que practicas.",
+  "📤 Stuur naar je leraar": "📤 Enviar a tu profe",
+  "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Practico con Practime. Puedes ponerme deberes ahí:",
 };
 
 const ES_RULES = [

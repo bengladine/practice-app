@@ -72,6 +72,19 @@ function accountButton() {
     user.photoURL ? el("img", { src: user.photoURL, alt: "", referrerpolicy: "no-referrer" }) : el("span", null, letter));
 }
 
+// for a student: send the teacher page to your own teacher (practime.app/leraren/, in the app's language)
+function teacherShare() {
+  return el("div", null,
+    el("p", { class: "label", style: "margin:18px 0 6px" }, "Je leraar"),
+    el("p", { class: "hint", style: "margin:0 0 8px" }, "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent."),
+    el("button", { onclick: async () => {
+      const url = new URL("./leraren/#" + lang(), location.href.split("#")[0].split("?")[0]).href;
+      const msg = tr("Ik oefen met Practime. Je kan me daar huiswerk in geven:") + " " + url;
+      if (navigator.share) { try { await navigator.share({ title: "Practime", text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+    } }, "📤 Stuur naar je leraar"));
+}
+
 function accountSheet() {
   if (LOCAL) {
     const ov = overlay("Zonder account",
@@ -81,6 +94,7 @@ function accountSheet() {
         el("button", { class: "primary", onclick: leaveLocal }, "Inloggen"),
         el("a", { class: "btn", href: "privacy/#" + lang(), target: "_blank", rel: "noopener" }, "Privacy"),
         el("button", { onclick: () => ov.remove() }, "Sluiten")),
+      teacherShare(),
       el("div", { class: "row", style: "margin-top:18px" },
         el("button", { class: "ghost", style: "color:#b3261e", onclick: async () => {
           if (!confirm("Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.")) return;
@@ -113,6 +127,7 @@ function accountSheet() {
         b.disabled = false;
       } }, "⬇ Download je gegevens"),
       el("button", { onclick: problemReport }, "Meld een probleem")),
+    teacherShare(),
     el("div", { class: "row", style: "margin-top:18px" },
       el("button", { class: "ghost", style: "color:#b3261e", onclick: () => { ov.remove(); deleteSheet(); } }, "🗑 Account verwijderen"),
       el("button", { style: "margin-left:auto", onclick: () => ov.remove() }, "Sluiten")));
