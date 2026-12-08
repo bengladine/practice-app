@@ -794,6 +794,8 @@ const FR = {
   "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "Tu as un prof de musique ? Il peut alors te donner des devoirs dans l'app et voir ce que tu travailles.",
   "📤 Stuur naar je leraar": "📤 Envoyer à ton prof",
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Je m'entraîne avec Practime. Tu peux m'y donner des devoirs :",
+  "Ben je zelf leraar?": "Tu es toi-même prof ?",
+  "Zo werkt het voor leraren": "Comment ça marche pour les profs",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

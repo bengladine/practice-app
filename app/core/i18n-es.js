@@ -1878,6 +1878,8 @@ const ES = {
   "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "¿Tienes profe de música? Así puede ponerte deberes en la app y ver lo que practicas.",
   "📤 Stuur naar je leraar": "📤 Enviar a tu profe",
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Practico con Practime. Puedes ponerme deberes ahí:",
+  "Ben je zelf leraar?": "¿Eres profe?",
+  "Zo werkt het voor leraren": "Cómo funciona para profes",
 };
 
 const ES_RULES = [

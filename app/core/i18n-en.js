@@ -881,6 +881,8 @@ const EN = {
   "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "Do you have a music teacher? Then they can give you homework in the app and see what you practise.",
   "📤 Stuur naar je leraar": "📤 Send to your teacher",
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "I practise with Practime. You can give me homework in it:",
+  "Ben je zelf leraar?": "Are you a teacher yourself?",
+  "Zo werkt het voor leraren": "How it works for teachers",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

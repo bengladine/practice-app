@@ -1878,6 +1878,8 @@ const DE = {
   "Heb je een muziekleraar? Dan kan die je huiswerk in de app geven en zien wat je oefent.": "Hast du eine Musiklehrkraft? Dann kann sie dir Hausaufgaben in der App geben und sehen, was du übst.",
   "📤 Stuur naar je leraar": "📤 An deine Lehrkraft schicken",
   "Ik oefen met Practime. Je kan me daar huiswerk in geven:": "Ich übe mit Practime. Du kannst mir dort Hausaufgaben geben:",
+  "Ben je zelf leraar?": "Bist du selbst Lehrkraft?",
+  "Zo werkt het voor leraren": "So funktioniert es für Lehrkräfte",
 };
 
 const DE_RULES = [
