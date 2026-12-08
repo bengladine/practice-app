@@ -1,0 +1,39 @@
+# Import old homework (PDFs + Drumsheet grooves) from the teacher's Google Drive "Teaching" folder into each student's
+# Practime homework. Start it by hand: Actions → "Import Drive homework" → Run workflow. Always "dry-run" first.
+# See migrate/README.md. Only reads Drive.
+name: Import Drive homework
+
+on:
+  workflow_dispatch:
+    inputs:
+      students:
+        description: "First names (as the Drive folder), comma-separated, e.g. bram; or all"
+        required: true
+      mode:
+        description: "dry-run (report only) or copy"
+        type: choice
+        options: [dry-run, copy]
+        default: dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: migrate
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: migrate
+      - run: node drive.mjs
+        working-directory: migrate
+        env:
+          MODE: ${{ inputs.mode }}
+          STUDENTS: ${{ inputs.students }}
+          NEW_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

@@ -38,3 +38,24 @@ Neither are reminders (turn them on again in the new account) and "Mis je iets?"
 2. Actions → "Copy practice data to another account" → Run workflow → both e-mail addresses, mode `dry-run`.
    The log says what would be copied (addresses masked).
 3. The same with mode `copy`, then reload the app in the new account.
+
+# Importing old homework from Google Drive
+
+`drive.mjs`, workflow "Import Drive homework". Reads the **Teaching** folder in Google Drive and adds each student's
+old lessons to their Practime homework: one homework per lesson (dated from the lesson folder or the file name), with
+the PDFs attached and the beats in them as playable Drumsheet grooves (`drive-grooves.json`, read from the PDFs once).
+`groove-link.txt` / `link en notities.txt` become grooves plus notes; your own lesson plans (`Plan.txt`, `PlanLes.txt`,
+`les.txt`) are left out. Drive is only read.
+
+1. Move the students first (workflow "Move drum students", `all`), so they exist in Practime. A Drive folder is matched
+   with the Practime student that has the same first name; loose PDFs in Teaching by the name at the start of the file name.
+2. One-time, so the workflow can read Drive:
+   - [console.cloud.google.com](https://console.cloud.google.com) → project **practice-app-503d7** → APIs & Services →
+     Library → **Google Drive API** → Enable.
+   - Open the `FIREBASE_SERVICE_ACCOUNT` key file (or Firebase console → Project settings → Service accounts) and copy the
+     `client_email` (ends in `iam.gserviceaccount.com`). In Drive, share the **Teaching** folder with that address as
+     **Viewer** (untick "Notify people").
+3. Actions → **Import Drive homework** → Run workflow → students `all` (or a few first names) → **dry-run**. The log
+   shows per student how many lessons, grooves and files would be added, and what is left out.
+4. The same with **copy**. Running it again adds only lessons that aren't there yet.
+5. Afterwards you can remove the service account from the Teaching folder's sharing again.

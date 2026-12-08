@@ -2711,5 +2711,65 @@
     "url": "https://drumsheet.app/?TimeSig=4/4&Div=8&Tempo=100&Measures=4&H=|xxxxxxxx|xxxxxxxx|xxxxxxxx|o-o-o-o-|&S=|--O---O-|--O---O-|--O---O-|--O---O-|&K=|o--oo--o|o--oo--o|o--oo--o|oo-ooo-o|"
    }
   ]
+ },
+ "1XkUs2QDqSI1Bh7q1oUP7u_-4WQLE9JG2": {
+  "grooves": [
+   {
+    "title": "Basdrumoefeningen 1-2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o--o----o--o----|o----o--o----o--|"
+   },
+   {
+    "title": "Basdrumoefeningen 3-4",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o------o--------|o------o-o------|"
+   },
+   {
+    "title": "Basdrumoefeningen 5-6",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o----o---o-o----|-o-o-o-o-o-o-o-o|"
+   }
+  ]
+ },
+ "1MecJrRCKUfin4lOUCg_a_0B7zzwRDgpM": {
+  "grooves": [
+   {
+    "title": "Hi-hatvoet op de offbeat: basis + kickvariaties",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=8&Tempo=100&Measures=3&H=|xxxxxxxx|xxxxxxxx|xxxxxxxx|&S=|--O---O-|--O---O-|--O---O-|&K=|ox-xox-x|oX-xox-x|ox-X-x-x|"
+   },
+   {
+    "title": "Hi-hatvoet op de offbeat: meer kickvariaties",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=8&Tempo=100&Measures=2&H=|xxxxxxxx|xxxxxxxx|&S=|--O---O-|--O---O-|&K=|ox-X-X-x|oX-XoX-X|"
+   },
+   {
+    "title": "Hi-hatvoet op de offbeat: zestienden",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-xo--x-o-x--ox-|"
+   },
+   {
+    "title": "Hi-hatvoet onder een tom-fill (achtsten)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=8&Tempo=100&Measures=1&H=|--------|&S=|OO------|&K=|-x-x-x-x|&T1=|--oo----|&T2=|----oo--|&T4=|------oo|"
+   },
+   {
+    "title": "Hi-hatvoet onder een tom-fill (zestienden, met kick)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|----------------|----------------|&S=|OOOO------------|OOOO------------|&K=|--x---x---x---x-|o-x-o-x-o-x-o-x-|&T1=|----oooo--------|----oooo--------|&T2=|--------oooo----|--------oooo----|&T4=|------------oooo|------------oooo|"
+   },
+   {
+    "title": "Open hi-hat op de tel met hi-hatvoet",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|o-x-o-x-o-x-o-x-|&S=|----O-------O---|&K=|o-xo--x-o-x--ox-|"
+   }
+  ]
+ },
+ "1s1Q9fWLBMTvbrLLajY0UPXs-YPb4MFKo": {
+  "grooves": [
+   {
+    "title": "Tweehandige offbeat-beat (RLRL op de hi-hat)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|cxXx-xXxxxXx-xXx|xxxx-xxxxxxx-xxx|&S=|----O-------O---|----O-------O---|&K=|o-------o-------|o-o-----o-------|"
+   },
+   {
+    "title": "Tweehandige beat: kickvariaties",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|xxXx-xXxxxXx-xXx|xxXx-xXxxxXx-xXx|&S=|----O-------O---|----O-------O---|&K=|o-----o-o-------|o--o--o------o--|"
+   },
+   {
+    "title": "Beat met hi-hatvoet op de offbeat",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=8&Tempo=100&Measures=1&H=|cxxxxxxx|&S=|--O---O-|&K=|ox-xox-x|"
+   }
+  ]
  }
 }
