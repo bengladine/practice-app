@@ -4,7 +4,7 @@ import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { completeEmailLink, emailSignIn, loadingScreen, signIn } from "./screens/account.js";
+import { completeEmailLink, emailSignIn, loadingScreen, signIn, verifyScreen } from "./screens/account.js";
 import { attach as attachHomework, studentCode } from "./core/homework.js";
 import { redeemTeacherLink, teacherCode } from "./screens/teacher-invite.js";
 import { hadAccount, localContent, markAccount, offerMove, startLocal } from "./core/local.js";
@@ -37,12 +37,13 @@ startI18n();
       if (!u && !studentCode && !teacherCode && !hadAccount()) return startLocal();
       if (!u) return screen(el("section", { class: "card" },
         // opened a link from your teacher (or from the owner): say what signing in is for
-        studentCode ? el("p", { class: "link-note" }, "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres, zonder wachtwoord.")
+        studentCode ? el("p", { class: "link-note" }, "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres.")
           : teacherCode ? el("p", { class: "link-note" }, "Met deze link word je leraar in Practime. Log in om verder te gaan.") : null,
         el("p", { style: "margin-top:0" }, "Log in met Google of met je e-mailadres. Je oefeningen en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
         el("div", { class: "row signin" },
           el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google"),
           el("button", { onclick: () => emailSignIn() }, "Inloggen met e-mail")),
+        el("p", { class: "hint signin-new", style: "margin:10px 0 0" }, "Nog geen account? ", el("a", { href: "#", onclick: ev => { ev.preventDefault(); emailSignIn(true); } }, "Maak er een met je e-mailadres"), " of gebruik Google."),
         el("p", { class: "loading signin-wait" }, el("span", { class: "spinner", "aria-hidden": "true" }), "Inloggen…"),
         // no account needed to start: everything stays in this browser until you sign in (core/local.js)
         studentCode || teacherCode ? (localContent() ? el("p", { class: "hint", style: "margin:16px 0 0" }, "Wat je zonder account maakte, neem je mee als je inlogt.") : null) : [
@@ -53,6 +54,8 @@ startI18n();
         el("section", { class: "about" },
           el("p", null, "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
           el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
+      // a new account with a password: first confirm the address (the database only opens for a confirmed one)
+      if (!u.emailVerified) return screen(verifyScreen(u));
       screen(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice
       try {
         const how = await store.open(u);
