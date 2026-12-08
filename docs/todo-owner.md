@@ -25,7 +25,8 @@ delete a line once it's done. Newest at the bottom of each list.
       Classically trained French speakers say do ré mi. Decide whether that matters for your pilot teachers; switching
       is a bigger change (Claude can do it in a session).
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students
-      never pay, and that teachers hear the price well in advance. Change anything you don't want to promise.
+      never pay, and that pilot teachers get 6 months free after launch. Keep track of who took part (the teachers
+      list in ⚙︎ → Delen), so you can honour that when payments start.
 - [ ] **Google Search Console** (search.google.com/search-console): add the domain practime.app (Google gives you a
       TXT record to add at your domain registrar), then under Sitemaps submit `sitemap.xml`. Google then lists the
       site within days to weeks, and you see what people search for to find it. (Do this after the merge that removes
