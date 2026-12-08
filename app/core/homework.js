@@ -114,10 +114,34 @@ async function loadMine() {
   } catch (e) { if (e.code !== "permission-denied") console.warn("huiswerk:", e); mine = []; }
   return mine;
 }
+// The teacher's text as they typed it: lines starting with "- ", "* " or "• " become a bulleted list, other lines stay
+// plain text, an empty line starts a new paragraph. Used for a homework's notes (an array of lines) and an exercise's
+// "Let op" lines. Older homework (every line a bullet) shows as plain lines now: the teacher chooses.
+const BULLET = /^\s*[-*•]\s+/;
+function noteBlock(lines, cls) {
+  const box = el("div", { class: "hw-notes" + (cls ? " " + cls : ""), "data-notr": "" });
+  let list = null, para = null;
+  for (const raw of [].concat(lines || [])) {
+    const line = String(raw).replace(/\s+$/, "");
+    if (BULLET.test(line)) { para = null; if (!list) box.append(list = el("ul")); list.append(el("li", null, line.replace(BULLET, ""))); continue; }
+    list = null;
+    if (!line.trim()) { para = null; continue; }
+    if (para) para.append(el("br"), line); else box.append(para = el("p", null, line));
+  }
+  return box;
+}
+// a textarea's text → lines for storage: as typed, without blank lines at the start or end or several in a row
+function noteLines(v) {
+  const out = [];
+  for (const x of String(v || "").replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")))
+    if (x || (out.length && out[out.length - 1])) out.push(x);
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out;
+}
 // the exercise as an item the practice screen understands; the teacher's tempos unless the student changed them
 function exerciseItem(entry, hw, i) {
   const ex = hw.exercises[i], prog = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
-  const notes = [ex.text || "", ex.goal ? "🎯 " + ex.goal : "", ...(ex.focus || []).map(f => "• " + f)].filter(Boolean).join("\n");
+  const notes = [ex.text || "", ex.goal ? "🎯 " + ex.goal : "", ...(ex.focus || []).map(f => String(f).replace(BULLET, "• "))].filter(Boolean).join("\n");
   // a free exercise without tempos (a fill, a song) gets no tempo ladder, only ✓ Kan ik
   const noTempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length);
   // instrument: a free exercise has none of its own, so the one set on the student (drum homework shows under Drums)
@@ -397,7 +421,7 @@ function exerciseProgress(entry, hw, i) {
 export { putHwFile };
 export { clipUrl, markSeen, markSolved, seenAt, sendClip, sendMessage, studentUnread, teacherUnread, unread };
 export { removeExercise, markCarried, notYet, routineLine, setVerdict };
-export { hwWord };
+export { hwWord, noteBlock, noteLines };
 export { studentCode };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
   isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };
