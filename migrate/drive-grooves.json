@@ -1,19 +1,133 @@
 {
  "_about": "Drumsheet grooves read from the homework PDFs in Drive (key = Drive file id). Used by the Drive import; the PDF itself is attached too.",
  "1NuNq-Pave3c__PhgFRxTQgdFy5tjUJNB": {
-  "title": "Moeller op de hi-hat – beats",
-  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-o-----o-o-----|o---------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o--o-o-----o----|"
+  "grooves": [
+   {
+    "title": "Moeller op de hi-hat – beats",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-o-----o-o-----|o---------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o--o-o-----o----|"
+   }
+  ]
  },
  "1tj3OwuegqQzcmUlinrZ7ezaQiOy6ammh": {
-  "title": "Moeller – rudimenten met twee handen",
-  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=9&H=|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&S=|----O-------O---|oooooooooooooooo|OoooOoooOoooOooo|oOoooOoooOoooOoo|ooOoooOoooOoooOo|oooOoooOoooOoooO|OOooOOooOOooOOoo|OooOOooOOooOOooO|oOOooOOooOOooOOo|&K=|o-o-----o-o-----|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&Stickings=|----------------|----------------|L---L---L---L---|-R---R---R---R--|--L---L---L---L-|---R---R---R---R|LR--LR--LR--LR--|L--RL--RL--RL--R|-RL--RL--RL--RL-|"
+  "grooves": [
+   {
+    "title": "Moeller – rudimenten met twee handen",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=9&H=|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&S=|----O-------O---|oooooooooooooooo|OoooOoooOoooOooo|oOoooOoooOoooOoo|ooOoooOoooOoooOo|oooOoooOoooOoooO|OOooOOooOOooOOoo|OooOOooOOooOOooO|oOOooOOooOOooOOo|&K=|o-o-----o-o-----|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&Stickings=|----------------|----------------|L---L---L---L---|-R---R---R---R--|--L---L---L---L-|---R---R---R---R|LR--LR--LR--LR--|L--RL--RL--RL--R|-RL--RL--RL--RL-|"
+   }
+  ]
  },
  "1O4nvvDcq9GXaSnLbVw9aCagyTqYzaDK8": {
-  "title": "Gesyncopeerde snare",
-  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=7&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|--x-----x-x-x-x-|&S=|----O--O----O---|-O--O--O-O--O---|----O--O-O----O-|OO-O--O-------O-|OO-OO--O-OO-----|OO-OO--O-OO-----|OO--f-------O---|&K=|o-------o-o-----|---o-------o----|o-o--o-----o-o--|--o--o---o---o--|----------------|o---o---o---o---|---o----o-o--o--|"
+  "grooves": [
+   {
+    "title": "Gesyncopeerde snare",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=7&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|--x-----x-x-x-x-|&S=|----O--O----O---|-O--O--O-O--O---|----O--O-O----O-|OO-O--O-------O-|OO-OO--O-OO-----|OO-OO--O-OO-----|OO--f-------O---|&K=|o-------o-o-----|---o-------o----|o-o--o-----o-o--|--o--o---o---o--|----------------|o---o---o---o---|---o----o-o--o--|"
+   }
+  ]
  },
  "1zNmUMTd4SzNJXOtncR1VenGW1KlrY_f2": {
-  "title": "Gesyncopeerde basdrum met fills",
-  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=12&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|O-------O-------|OOOO----OOOO----|----OOOO----f---|OO--f-OO--f-----|&K=|o-o-------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o-o--o-----o----|-----o--o-o----o|---o----o-o-----|-o-o---o-o------|-o--o-o---------|----------------|----------------|----------------|&T1=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----o-----------|----------------|--oo------------|&T2=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|------------o---|o-o-----o-o-----|--------oo------|&T4=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|--------------o-|o-o-----o-o-----|----------------|"
+  "grooves": [
+   {
+    "title": "Gesyncopeerde basdrum met fills",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=12&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|O-------O-------|OOOO----OOOO----|----OOOO----f---|OO--f-OO--f-----|&K=|o-o-------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o-o--o-----o----|-----o--o-o----o|---o----o-o-----|-o-o---o-o------|-o--o-o---------|----------------|----------------|----------------|&T1=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----o-----------|----------------|--oo------------|&T2=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|------------o---|o-o-----o-o-----|--------oo------|&T4=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|--------------o-|o-o-----o-o-----|----------------|"
+   }
+  ]
+ },
+ "12iXcljWRNpxr9ue0T4YSgJyoTilcjay8": {
+  "grooves": [
+   {
+    "title": "Welcome to the Black Parade – intro deel 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=12&Tempo=150&Measures=11&H=|------------|------------|------------|------------|c-----------|------------|c-----------|c-----------|c-----------|------------|c-----------|&S=|O--OOOO--OOO|O--OOOOOOOOO|O--OOOO--OOO|O--OOOOOOOOO|O--OOOO--OOO|O--OOOOOOOOO|O--OOOO--OOO|O--OOOOOOOOO|O--OOOO--OOO|------------|O-----------|&K=|------------|------------|------------|------------|o-----------|------------|o-----------|o-----------|o-----------|------------|o-----------|&T1=|------------|------------|------------|------------|------------|------------|------------|------------|------------|ooo---ooo---|------------|&T2=|------------|------------|------------|------------|------------|------------|------------|------------|------------|---ooo---ooo|------------|&T4=|o-----------|o-----------|o-----------|o-----------|------------|o-----------|------------|------------|------------|------------|------------|"
+   }
+  ]
+ },
+ "1quHypHqZXeysiaNeCCXnS3ByOtNWaTc-": {
+  "grooves": [
+   {
+    "title": "Welcome to the Black Parade – intro deel 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=12&Tempo=180&Measures=8&H=|c-----------|c-----------|c-----------|------------|c-----------|c-----------|c-----------|------------|&K=|o-----------|o-----------|o-----------|o-o-o-o-o-o-|o-----------|o-----------|o-----------|o--o--------|&T1=|------ooo---|------------|------oooooo|------------|------ooo---|------------|------oooooo|------------|&T2=|---------ooo|------ooo---|------------|oooooo------|---------ooo|------ooo---|------------|oooooo------|&T4=|------------|---------ooo|------------|------oooooo|------------|---------ooo|------------|------oooooo|"
+   },
+   {
+    "title": "Welcome to the Black Parade – eerste beat na de intro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=180&Measures=4&H=|c---c---c---c---|c---c---c---c---|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-------o-o-----|o-o-----o-o-----|o-------o-o-----|o-o-----o-o-----|"
+   },
+   {
+    "title": "Rudimenten: 4, 8 en 16 slagen per maat",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=180&Measures=3&S=|O---O---O---O---|O-O-O-O-O-O-O-O-|OOOOOOOOOOOOOOOO|"
+   },
+   {
+    "title": "Rudimenten: 12 slagen per maat (triolen)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=12&Tempo=180&Measures=1&S=|OOOOOOOOOOOO|"
+   }
+  ],
+  "note": "Het is de bedoeling dat je elke aparte notengroep op de metronoomtik doet landen. 1 2 3 4 zijn de tellen die je hoort bij een metronoom: in de eerste maat 4 slagen per rondje, in de tweede 8, in de derde 12 en in de vierde 16."
+ },
+ "14OviBUk7kApX4P3LyJy5O8jqUjPrn-D-": {
+  "grooves": [
+   {
+    "title": "Welcome to the Black Parade – outro, maat 1",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&S=|O-O-O-O-O-O-O-----O--O--|"
+   },
+   {
+    "title": "Welcome to the Black Parade – outro, maat 2 (snare roll)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=32&Tempo=100&Measures=1&S=|O---O---O-------OOOOOOOOOOOOOOOO|"
+   },
+   {
+    "title": "Rudimenten met de basdrum op de tel",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&S=|O---O---O---O---|O-O-O-O-O-O-O-O-|OOOOOOOOOOOOOOOO|O---O---OOOOO---|O-O---O-O---O-O-|O-O---O-O---OOOO|&K=|o---o---o---o---|o---o---o---o---|o---o---o---o---|o---o---o---o---|o---o---o---o---|o---o---o---o---|"
+   },
+   {
+    "title": "Rudimenten met de basdrum op de tel (triolen)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=12&Tempo=100&Measures=1&S=|OOOOOOOOOOOO|&K=|o--o--o--o--|"
+   }
+  ],
+  "note": "Voor de rudimenten, zelfde principe als vorige keer, maar nu is je basdrum de tel aan het bijhouden. Speel dus op 1, 2, 3, 4 van de metronoom elke keer een basdrum."
+ },
+ "1vzt1qXmbS_ADWetJEnBS2JUH5duMvJ51": {
+  "grooves": [
+   {
+    "title": "Smells Like Teen Spirit – intro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|--o---o---o-----|&S=|f---f---f---f---|&K=|-o-o-o-o-o-o--o-|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – intro-beat en refrein",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x---x---x---x---|&S=|----O--O-O--O---|&K=|o--o----o-o--o--|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – verse (waarop wordt gezongen)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-o-----o-o-----|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – pre-chorus",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|OOOOOOOOOOO-f---|&K=|o-o---o-o-o---o-|-----------o--o-|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – post-chorus, maat 1 en 3 (zestallen)",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=24&Tempo=100&Measures=1&H=|x-----x-----------------|&S=|------O-----O-----------|&K=|o--o-------o---o--------|&T2=|---------oo-------------|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – post-chorus, maat 2",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=1&H=|x---x-----o---o-|&S=|----O---f-------|&K=|o-o----o-o-o-o--|&T2=|------------o---|"
+   }
+  ]
+ },
+ "1y-aaCR2Rlfynhjx2pQWe7fyf5EIhLVDR": {
+  "grooves": [
+   {
+    "title": "Smells Like Teen Spirit – post chorus",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=4&H=|c---x---o-------|c---x-----------|c---x---o-------|c---x-x-x-------|&S=|----O---O-------|----O---f---f---|----O---O-------|----O-----OOOOOO|&K=|o-o-------o-----|o-o----o-o-o-o--|o-o-------o-----|o-o---o-o-------|&T2=|------oo--------|----------------|------oo--------|----------------|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – outro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|c-c-c-c-c-c-c-c-|c-c-c-c-c-c-c-c-|&S=|----O---O---O---|----O---O---O---|&K=|o--o---o-o-o--o-|o--o---o-o-o--o-|"
+   },
+   {
+    "title": "Smells Like Teen Spirit – laatste maat outro",
+    "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|c-c-c-c-c-c-----|c---------------|&S=|----O---O---f---|----------------|&K=|o--o---o-o-o--o-|o---------------|"
+   }
+  ]
+ },
+ "1Xc7NqDJApp1dM7BS16hwV3aik2Fidi_J": {
+  "grooves": [],
+  "pdfOnly": "volledige songtranscriptie (10 pagina's), geen eigen oefening"
  }
 }
