@@ -1,6 +1,7 @@
 // Move drum homework students (drumhof.com/huiswerk, Firebase project drumhof-a1836) to Practime (practice-app-503d7),
 // one or a few at a time. Run by .github/workflows/migrate-students.yml, see README.md.
-//   STUDENTS  the old codes, comma-separated (the ?s=… of their old link), e.g. "ben"
+//   STUDENTS  the old codes, comma-separated (the ?s=… of their old link), e.g. "ben"; or "all": every student in
+//             the drum homework (a dry run with "all" lists them all with their code)
 //   MODE      dry-run (default: only reports) | copy
 // Only READS the drum homework: nothing there is changed, so the old page keeps working for everyone.
 // In Practime each student becomes an entry under the teacher (drumhof.gent@gmail.com) with a random id, like one
@@ -91,6 +92,13 @@ let teacher;
 try { teacher = await newAuth.getUserByEmail(TEACHER_EMAIL); }
 catch (e) { console.log(`The teacher account ${TEACHER_EMAIL} isn't in Practime yet: sign in there once first.`); process.exit(1); }
 const teacherName = (teacher.displayName || "").split(" ")[0] || "Ben";
+
+// "all": every student doc in the drum homework, in alphabetical order of code
+if (CODES.length === 1 && CODES[0] === "all") {
+  CODES.length = 0;
+  CODES.push(...(await oldDb.collection("students").get()).docs.map(d => d.id).sort());
+  console.log(`All students in the drum homework: ${CODES.length} (${CODES.join(", ")})\n`);
+}
 
 for (const code of CODES) {
   const warn = [], stats = {};

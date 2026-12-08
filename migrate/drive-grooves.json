@@ -1,0 +1,19 @@
+{
+ "_about": "Drumsheet grooves read from the homework PDFs in Drive (key = Drive file id). Used by the Drive import; the PDF itself is attached too.",
+ "1NuNq-Pave3c__PhgFRxTQgdFy5tjUJNB": {
+  "title": "Moeller op de hi-hat – beats",
+  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=6&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-o-----o-o-----|o---------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o--o-o-----o----|"
+ },
+ "1tj3OwuegqQzcmUlinrZ7ezaQiOy6ammh": {
+  "title": "Moeller – rudimenten met twee handen",
+  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=9&H=|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&S=|----O-------O---|oooooooooooooooo|OoooOoooOoooOooo|oOoooOoooOoooOoo|ooOoooOoooOoooOo|oooOoooOoooOoooO|OOooOOooOOooOOoo|OooOOooOOooOOooO|oOOooOOooOOooOOo|&K=|o-o-----o-o-----|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|&Stickings=|----------------|----------------|L---L---L---L---|-R---R---R---R--|--L---L---L---L-|---R---R---R---R|LR--LR--LR--LR--|L--RL--RL--RL--R|-RL--RL--RL--RL-|"
+ },
+ "1O4nvvDcq9GXaSnLbVw9aCagyTqYzaDK8": {
+  "title": "Gesyncopeerde snare",
+  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=7&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|--x-----x-x-x-x-|&S=|----O--O----O---|-O--O--O-O--O---|----O--O-O----O-|OO-O--O-------O-|OO-OO--O-OO-----|OO-OO--O-OO-----|OO--f-------O---|&K=|o-------o-o-----|---o-------o----|o-o--o-----o-o--|--o--o---o---o--|----------------|o---o---o---o---|---o----o-o--o--|"
+ },
+ "1zNmUMTd4SzNJXOtncR1VenGW1KlrY_f2": {
+  "title": "Gesyncopeerde basdrum met fills",
+  "url": "https://drumsheet.app/?TimeSig=4/4&Div=16&Tempo=100&Measures=12&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|----------------|----------------|----------------|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|----O-------O---|O-------O-------|OOOO----OOOO----|----OOOO----f---|OO--f-OO--f-----|&K=|o-o-------o-----|o-----o---o-----|o--o----o-o-----|o----o----o-----|o-o--o-----o----|-----o--o-o----o|---o----o-o-----|-o-o---o-o------|-o--o-o---------|----------------|----------------|----------------|&T1=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----o-----------|----------------|--oo------------|&T2=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|------------o---|o-o-----o-o-----|--------oo------|&T4=|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|----------------|--------------o-|o-o-----o-o-----|----------------|"
+ }
+}
