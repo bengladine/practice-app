@@ -25,6 +25,9 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  /* plain text links (no class of their own) in the app and its sheets: the app's link style, not the browser's blue;
+     low specificity (:where), so every link with its own rule keeps it */
+  :where(#app, .sheet) a:not([class]) { color: var(--accent-ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 17px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 600px; margin: 0 auto; padding: 16px 14px 64px; }
@@ -869,3 +872,37 @@ button.busy::after { content: ""; display: inline-block; width: 13px; height: 13
 /* the sign-in screen after opening a student or teacher link: what signing in is for */
 .link-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 
+
+/* playing counts as practising (core/playtime.js) */
+.play-line { margin: 10px 0 0; font-size: .85rem; }
+.play-line.ok { color: var(--ok); font-weight: 600; }
+.streak-how { margin: 8px 0 0; font-size: .8rem; text-align: center; color: var(--hero-muted); }
+/* Practising | Got it on the practice screen: the state you're in is filled */
+.status-seg { margin: 0; border-radius: 999px; }
+.status-seg button { border-radius: 0; padding: 7px 14px; }
+.status-seg button + button { border-left: 1.5px solid var(--line); }
+.status-seg button.on { background: var(--ink); color: var(--bg); }
+/* the tempo ladder: the button that plays shows ■ (tap = stop) instead of its own icon; in a groove the buttons only
+   pick the tempo for the player's own ▶, the picked one filled */
+.ladder .step > button .ic-stop { display: none; }
+.ladder:not(.tempo-pick) .step > button.on .ic-stop { display: inline-flex; }
+.ladder:not(.tempo-pick) .step > button.on .ic:not(.ic-stop) { display: none; }
+.ladder:not(.tempo-pick) .step > button.on { animation: ladder-pulse 1.2s ease-in-out infinite; }
+@keyframes ladder-pulse { 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .ladder .step > button.on { animation: none; } }
+.tempo-pick .step > button { min-width: 84px; }
+/* the instrument picker: one at a time, or several with "+ Nog een instrument"; "beta" on the less tested ones */
+.instr-more { margin-top: 6px; }
+.beta-tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em;
+  background: var(--soft); color: var(--muted); vertical-align: 1px; }
+button.on .beta-tag { background: rgba(255,255,255,.18); color: inherit; }
+/* the owner's teacher list: Aan / Uit per teacher; the pilot terms on the teacher sign-up sheet */
+button.switch { min-width: 52px; }
+button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pdrow.teacher-off .grow { opacity: .55; }
+.pilot-terms { border: 2px solid var(--accent); border-radius: 14px; padding: 10px 14px 4px; margin: 0 0 14px; }
+.pilot-terms ul { margin: 0 0 6px; padding-left: 18px; }
+.pilot-terms li { margin: 0 0 4px; }
+/* library: the owner's translations form, one box per language */
+.lib-tr { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 6px 10px 2px; margin: 0 0 10px; }
+.lib-tr legend { font-weight: 600; padding: 0 4px; }

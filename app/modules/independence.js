@@ -20,7 +20,8 @@ const independenceModule = {
   title: s => {
     const d = defaults(s);
     const short = ostinato(d.ost)[4], set = d.set === "all" ? "alle cellen" : label(SETS, d.set);
-    return d.form === "fill" ? "Fills · " + short + " · " + set : "Onafhankelijkheid · " + short + " · " + label(VOICES, d.voice) + ", " + set;
+    // the category is in the kicker above it ("Onafhankelijkheid · drums"): not again in the title
+    return d.form === "fill" ? "Fills · " + short + " · " + set : short + " · " + label(VOICES, d.voice) + ", " + set;
   },
   defaultTempos: s => { const b = +s.bpm || 80; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
   practice(item, sec) {
@@ -50,7 +51,7 @@ const independenceModule = {
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
       const q = indepQuery(item, cur);
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
-      link.textContent = ""; link.append(drumsheetLink(q));
+      link.textContent = ""; link.append(drumsheetLink(q, t));
     };
     const go = i => { cur = (i + vs.length) % vs.length; save(); draw(); };
     tick.onclick = () => { if (done.has(cur)) done.delete(cur); else done.add(cur); save(); draw(); };
@@ -78,7 +79,7 @@ const independenceModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "🧩", hint: "🧩 = de variatie op dat tempo" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => { const q = indepQuery(item, 0); return q ? grooveFrame(q, defaults(item).bpm, "Voorbeeld") : el("p", { class: "hint" }, indepProblem(defaults(item))); },
   form(s, preview) {

@@ -1,0 +1,8 @@
+{
+  "name": "practime-ui-check",
+  "private": true,
+  "type": "module",
+  "description": "Opens the app in a headless browser in every language and fails on Dutch text that has no translation (window.__i18nMissing)",
+  "scripts": { "test": "node i18n-check.mjs" },
+  "devDependencies": { "playwright": "^1.49.0" }
+}

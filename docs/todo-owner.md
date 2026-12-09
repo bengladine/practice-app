@@ -34,6 +34,19 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Pick 3–5 pilot teachers** (different instruments): first send the teacher page (⚙︎ → Delen → 📤 Uitleg voor
       leraren); whoever says yes gets a teacher link (⚙︎ → Delen → Leraren).
 
+- [ ] **Publish the Firestore rules again (teachers signing up themselves, 2026-12-09)**: copy all of `firestore.rules`
+      → Firebase console → Firestore Database → Rules → Publish. Until then "Ik doe mee" on /leraren/ ends in an error
+      for new teachers (existing teachers and teacher links keep working either way). The same publish also turns on
+      translating library items (🌐 Vertalingen on an item) and the per-student numbers on 📊 Pilotcijfers (practice
+      days, newest homework ticked); until then those apps quietly keep sending weeks only. The rules tests pass
+      (`cd rules-test && npm install && npm test`).
+- [ ] **Translated drum library**: put 20–30 good drum items on Bewezen (or ask your pilot teachers to) and give each
+      a title and description in the other languages with 🌐 Vertalingen on the item. They show in the app and on
+      the public pages (practime.app/en/library/… after the next deploy) in the visitor's language.
+- [ ] **Practime e-mail address**: get one (e.g. hello@practime.app) to replace drumhof.gent@gmail.com, then change
+      `CONTACT` in `app/core/brand.js`, the address in `firestore.rules` (the owner check, only if the owner account
+      changes too), `app/privacy/index.html` and `app/leraren/index.html`.
+
 ## Before teachers pay
 
 - [ ] **Enterprise number (KBO/BCE)** and VAT status; put them on the privacy page (and later the terms).

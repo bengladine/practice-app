@@ -7,10 +7,13 @@ import { store } from "./store.js";
 // ================= state =================
 let meta = { days: [] }, songs = [];
 const openSongs = new Set();
+const OLD_PREFIX = { onafhankelijkheid: "Onafhankelijkheid · ", lezen: "Lezen · ", polyritme: "Polyritme " };
 async function reload() {
   const r = await store.load();
   meta = Object.assign({ days: [] }, r.meta);
   songs = r.songs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  // titles made before the category moved to the kicker only: shown without it (not saved; editing makes a new title)
+  for (const s of songs) { const p = OLD_PREFIX[s.kind]; if (p && typeof s.title === "string" && s.title.startsWith(p)) s.title = s.title.slice(p.length); }
   route();
 }
 const secState = (song, key) => (song.sections || {})[key] || {};

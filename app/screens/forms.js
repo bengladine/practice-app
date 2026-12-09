@@ -297,13 +297,20 @@ function songForm(song, prefill) {
   else if (!song) f.title.focus();
 }
 
+// the example under "Let op", for the instrument of the exercise
+const WATCH_OUT = {
+  guitar: "bv. alleen downstrokes, palm mute", bass: "bv. gelijke noten, demp de snaren die je niet speelt",
+  ukulele: "bv. ontspannen pols, gelijk strummen", drums: "bv. blijf ontspannen, gelijke achtsten op de hi-hat, ghost notes zacht",
+  piano: "bv. losse pols, gelijke aanslag, let op de vingerzetting", organ: "bv. legato, de voeten zonder te kijken",
+  cello: "bv. rechte streek, ontspannen duim", voice: "bv. ademsteun, ontspannen kaak"
+};
 function partSettings(song, sec) {
   const st = secState(song, sec.key);
   const hasPdf = (song.files || []).some(x => x.mime === "application/pdf");
   const tempos = el("input", { value: temposOf(song, sec.key).join(", "), inputmode: "numeric" });
   const start = el("input", { value: st.start || "", placeholder: "bv. 1:23" });
   const pages = el("input", { value: st.pages || "", placeholder: "alle pagina's" });
-  const note = el("input", { value: st.note || "", placeholder: "bv. alleen downstrokes, palm mute" });
+  const note = el("input", { value: st.note || "", placeholder: WATCH_OUT[instrumentOf(song)] || WATCH_OUT.guitar });
   const maat = el("select");
   maat.append(el("option", { value: "", selected: !st.maat }, "Zoals het liedje (" + (song.maat || "4/4") + ")"));
   MAATSOORTEN.forEach(m => maat.append(el("option", { value: m, selected: st.maat === m }, m)));

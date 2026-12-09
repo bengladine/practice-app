@@ -13,10 +13,16 @@ import { idbDo, store } from "./store.js";
 const K = "gitaar-demo";
 const SEEDED = ["voorbeeld", "am-pent", "g-c-d"];   // what the demo store starts with: not "your" data
 const isSeed = id => SEEDED.includes(id) || id.startsWith("start-");   // + the starters per instrument (seedStarters)
-// pa-had-account: this browser signed in once; pa-signin (this tab): "Inloggen" was tapped. Either one: the sign-in
-// screen instead of going straight into the app
-const hadAccount = () => { try { return localStorage.getItem("pa-had-account") === "1" || sessionStorage.getItem("pa-signin") === "1"; } catch (e) { return true; } };
-function markAccount() { try { localStorage.setItem("pa-had-account", "1"); sessionStorage.removeItem("pa-signin"); } catch (e) {} }
+// pa-had-account: this browser signed in once. ?inloggen in the address: "Inloggen" was just tapped (only that page
+// load). The sign-in screen shows for ?inloggen, or for someone who signed in here before and made nothing without an
+// account since; anyone else who isn't signed in goes straight to their list (main.js), so a student who tapped
+// "Inloggen" and later comes back to practime.app finds their exercises, not a sign-in wall.
+const hadAccount = () => { try { return localStorage.getItem("pa-had-account") === "1"; } catch (e) { return true; } };
+const wantsSignIn = () => /[?&]inloggen\b/.test(location.search);
+function markAccount() {
+  try { localStorage.setItem("pa-had-account", "1"); sessionStorage.removeItem("pa-signin"); } catch (e) {}
+  if (wantsSignIn()) { const u = new URL(location.href); u.searchParams.delete("inloggen"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+}
 
 function startLocal() {
   try { localStorage.setItem("pa-local", "1"); } catch (e) { return toast("Deze browser bewaart niets (privévenster?)."); }
@@ -24,10 +30,11 @@ function startLocal() {
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
   location.replace(location.pathname + location.hash);
 }
-// to the sign-in screen; what's here stays, and is offered to the account once you're in
+// to the sign-in screen; what's here stays, and is offered to the account once you're in. A normal navigation, so
+// the browser's back button returns to the list
 function leaveLocal() {
-  try { localStorage.removeItem("pa-local"); sessionStorage.setItem("pa-signin", "1"); } catch (e) {}
-  location.replace(location.pathname);
+  try { localStorage.removeItem("pa-local"); } catch (e) {}
+  location.assign(location.pathname + "?inloggen");
 }
 
 function localData() { try { return JSON.parse(localStorage.getItem(K)) || null; } catch (e) { return null; } }
@@ -146,4 +153,4 @@ function localAbout() {
     el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy")));
 }
 
-export { clearLocal, hadAccount, leaveLocal, localAbout, localContent, localNote, markAccount, offerMove, seedStarters, startLocal };
+export { clearLocal, hadAccount, wantsSignIn, leaveLocal, localAbout, localContent, localNote, markAccount, offerMove, seedStarters, startLocal };

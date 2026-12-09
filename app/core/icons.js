@@ -132,4 +132,7 @@ function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} 
 applyTheme();
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme()); } catch (e) {}
 
-export { applyTheme, emojiIcon, icon, setTheme, theme };
+// the line icon for a module's emoji (🥁 → drum, 🥢 → sticks…), or null
+const iconNameOf = emoji => EMOJI[emoji] || null;
+
+export { applyTheme, emojiIcon, icon, iconNameOf, setTheme, theme };

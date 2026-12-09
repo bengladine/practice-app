@@ -8,6 +8,8 @@ import { randomCode, store } from "../core/store.js";
 // one go. On sign-in the app writes teachers/<uid> {name, email, invite, added} and deletes the invite in the same
 // batch: the rules allow that once, for your own account, within 14 days (firestore.rules). Taking it back = deleting
 // teachers/<uid> (✕ in the list); students they already have stay theirs, they just can't add new ones.
+// Teachers can also sign up themselves (screens/teacher-signup.js, self: true). The list below shows everyone, newest
+// first, with Aan / Uit: Uit writes teacherOff/<uid> (the rules then treat them as no teacher; they can't undo it).
 const KEY = "pa-teacher-invite", DAYS = 14;
 const teacherCode = (() => {
   const q = new URLSearchParams(location.search).get("teacher");
@@ -53,20 +55,33 @@ function teachersBox() {
   const send = async (code, who) => {
     let url;
     try { url = await linkFor(code); } catch (e) { return toast("Link maken mislukt: " + (e.code || e.message), 4000); }
-    const msg = (who ? who + ", " : "") + "word leraar in " + APP_NAME + ": " + url + " – log in met je Google-account. De link werkt één keer, " + DAYS + " dagen lang.";
+    const msg = (who ? who + ", " : "") + "word leraar in " + APP_NAME + ": " + url + " – log in met Google of met je e-mailadres. De link werkt één keer, " + DAYS + " dagen lang.";
     if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
   };
   async function draw() {
     box.textContent = "";
-    let teachers = [], links = [];
+    let teachers = [], links = [], off = new Set();
     try {
       [teachers, links] = await Promise.all([F.getDocs(F.collection(db, "teachers")), F.getDocs(F.collection(db, "teacherInvites"))]).then(([a, b]) => [a.docs, b.docs]);
+      off = new Set((await F.getDocs(F.collection(db, "teacherOff")).catch(() => ({ docs: [] }))).docs.map(d => d.id));
     } catch (e) { box.append(el("p", { class: "hint" }, "Laden lukt niet (" + (e.code || e.message) + "). Zijn de nieuwe Firebase-regels gepubliceerd?")); return; }
     if (!teachers.length) box.append(el("p", { class: "hint", style: "margin:0" }, "Nog geen leraren."));
-    teachers.forEach(d => box.append(el("div", { class: "pdrow" },
+    // newest first: who signed up lately is on top
+    teachers.sort((a, b) => (b.data().added || 0) - (a.data().added || 0));
+    teachers.forEach(d => box.append(el("div", { class: "pdrow" + (off.has(d.id) ? " teacher-off" : "") },
       el("div", { class: "grow" }, el("span", { "data-notr": "" }, d.data().name || d.data().email || d.id),
-        el("div", { class: "hint", style: "margin:0", "data-notr": "" }, [d.data().name ? d.data().email : "", d.data().added > 1 ? new Date(d.data().added).toLocaleDateString() : ""].filter(Boolean).join(" · "))),
+        el("div", { class: "hint", style: "margin:0", "data-notr": "" }, [d.data().name ? d.data().email : "", d.data().added > 1 ? new Date(d.data().added).toLocaleDateString() : ""].filter(Boolean).join(" · ")),
+        el("div", { class: "hint", style: "margin:0" }, d.data().self ? "Zelf aangemeld" : "Met leraarlink", d.data().self && d.data().terms ? el("span", { "data-notr": "" }, " · " + d.data().terms) : null)),
+      // on / off: off = can't add students or give new homework (their students stay); on again any time
+      el("button", { type: "button", class: "small switch" + (off.has(d.id) ? "" : " on"), role: "switch", "aria-checked": String(!off.has(d.id)),
+        title: off.has(d.id) ? "Staat uit: tik om aan te zetten" : "Staat aan: tik om uit te zetten", onclick: async () => {
+          try {
+            if (off.has(d.id)) await F.deleteDoc(F.doc(db, "teacherOff", d.id));
+            else await F.setDoc(F.doc(db, "teacherOff", d.id), { at: Date.now() });
+            draw();
+          } catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
+        } }, off.has(d.id) ? "Uit" : "Aan"),
       el("button", { class: "small ghost", title: "Geen leraar meer", "aria-label": "Geen leraar meer", onclick: async () => {
         if (!confirm((d.data().name || d.data().email || "Deze leraar") + " geen leraar meer maken? Leerlingen die al bij hem of haar zijn, blijven.")) return;
         try { await F.deleteDoc(d.ref); draw(); } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }

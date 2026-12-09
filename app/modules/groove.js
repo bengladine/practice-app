@@ -84,7 +84,8 @@ function bigButton(box) {
   };
   return el("button", { class: "small ghost", onclick: () => toggle(true) }, "⤢ Groter");
 }
-const drumsheetLink = q => el("a", { class: "ext", href: DRUMSHEET + "/?" + q, target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗");
+// bpm: the tempo on screen (the tempo ladder's), not the one saved in the groove itself
+const drumsheetLink = (q, bpm) => el("a", { class: "ext", href: DRUMSHEET + "/?" + (bpm ? withTempo(q, bpm) : q), target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗");
 
 // the line under a groove on its practice screen: how to choose bars, or "▶ Alleen maat 1–3 · ✕ Alle maten"
 function barsLine(key) {
@@ -158,8 +159,10 @@ const grooveModule = {
     // bars the student hid in the player (👁 / ◎ there; secState .hide, saved with the exercise: for homework in
     // their progress, so the teacher's 👀 view shows the same sheet)
     const hidden = () => (secState(item, sec.key).hide || []).filter(k => k >= 1 && k <= total);
+    const dsLink = el("span");
     const show = t => {
       grooveTempo[item.id] = t;
+      dsLink.textContent = ""; dsLink.append(drumsheetLink(item.groove, t));
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
       box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title, item.id, hidden()));
     };
@@ -191,14 +194,14 @@ const grooveModule = {
     drawStatus();
     const cards = [el("section", { class: "card" },
       label, now, box, status, bars,
-      el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), drumsheetLink(item.groove)))];
+      el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), dsLink))];
     // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
     const play = (t, btn) => {
       show(t);
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "🥁", hint: "🥁 = groove op dat tempo" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de groove", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => el("div", null,
     el("p", { class: "hint", style: "margin:0 0 6px" }, grooveInfo(item.groove) + (item.bpm ? " · " + item.bpm + " bpm" : "")),

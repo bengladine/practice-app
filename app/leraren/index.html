@@ -7,6 +7,8 @@
 <!-- practime.app/leraren/: what Practime does for a teacher and what the pilot asks, in Dutch, English, French, Spanish
      and German. Sent along with a pilot invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
      page: no sign-in, no Firebase. Keep the feature list in step with what app/screens/teacher.js really does.
+     "Ik doe mee" opens the app with ?rol=leraar: sign in, then the teacher sign-up (app/screens/teacher-signup.js),
+     whose pilot terms say the same as the pilot box here.
      The contact address is also CONTACT in app/core/brand.js. -->
 <base href="../">
 <title>Practime voor leraren</title>
@@ -53,9 +55,17 @@
 <h1>Practime voor leraren</h1>
 <p class="lead">Huiswerk dat je leerlingen echt openen, en je weet hoe ze geoefend hebben vóór ze binnenkomen.</p>
 
+<h2>Waarom leraren het gebruiken</h2>
+<ul>
+<li><b>Geen "wat moest ik ook alweer oefenen?"</b> Het huiswerk staat in de app van je leerling, met het juiste tempo en de metronoom erbij.</li>
+<li><b>Je ziet het oefenen vóór de les</b>: op welke dagen, wat afgevinkt is, welke vragen er zijn. Je begint de les waar het nodig is.</li>
+<li><b>Je administratie op één plek</b>: lessen, tarief en betalingen, en je lessen uit Google Agenda.</li>
+<li><b>Elke leerling in zijn eigen taal</b> (vijf talen), op gsm, tablet of computer. Niets te installeren.</li>
+</ul>
+
 <h2>Zo werkt het</h2>
 <ol class="steps">
-<li>Je krijgt van mij een <b>leraarlink</b>. Open hem en log in met Google: je bent leraar.</li>
+<li>Tik op <b>Ik doe mee</b> en log in met Google of met je e-mailadres. Kies <b>Ja, ik ben leraar</b>: je bent meteen leraar.</li>
 <li>Voeg een leerling toe (een voornaam is genoeg) en stuur hem of haar de eigen <b>leerlinglink</b>, bv. via WhatsApp.</li>
 <li>Geef <b>huiswerk</b>: oefeningen uit de app (toonladders, akkoorden, grooves, rudimenten, gehoortraining, bladlezen…),
 een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil een routine: wat, in welke volgorde, hoe lang.</li>
@@ -64,7 +74,7 @@ een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil e
 
 <h2>Wat je ziet</h2>
 <ul>
-<li>Op welke dagen er geoefend werd en wat er afgevinkt is sinds de vorige les.</li>
+<li>Op welke dagen er geoefend werd en wat er afgevinkt is sinds de vorige les. Een dag telt als je leerling 3 minuten een oefening speelt of iets afvinkt.</li>
 <li>Vragen en korte geluidsopnames (tot 60 seconden) bij een oefening; jij antwoordt in de app.</li>
 <li>Tik op een oefening om ze te zien <b>zoals je leerling</b>. In de les duid je per oefening aan: ✓ Kan het of ↻ Nog niet, en geef je wat nog niet lukt opnieuw mee.</li>
 <li><b>🎯 Doelen</b>: bv. van 80 naar 120 bpm tegen een datum, met tussenstappen; je leerling ziet of het op schema zit.</li>
@@ -72,7 +82,7 @@ een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil e
 </ul>
 
 <h2>Voor wie</h2>
-<p>Gitaar, bas, ukelele, drums, piano, orgel, cello en zang. De app werkt in het Nederlands, Engels, Frans, Spaans en Duits;
+<p>Drums, gitaar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> en <span data-ins="voice">zang</span>. De app werkt in het Nederlands, Engels, Frans, Spaans en Duits;
 per leerling kies je de taal. Op gsm, tablet en computer, zonder iets te installeren.</p>
 
 <div class="pilot">
@@ -90,10 +100,11 @@ per leerling kies je de taal. Op gsm, tablet en computer, zonder iets te install
 Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles staat in de <a href="privacy/#nl">privacyverklaring</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Ik doe mee</a>
+<a class="btn primary" href="./?rol=leraar">Ik doe mee</a>
 <a class="btn" href="./">Eerst zelf proberen (zonder account)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gent · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Vragen? Mail me: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gent</p>
 </section>
 
 <!-- ================= English ================= -->
@@ -101,9 +112,17 @@ Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles s
 <h1>Practime for teachers</h1>
 <p class="lead">Give homework your students actually open, and see how they practised before they walk in.</p>
 
+<h2>Why teachers use it</h2>
+<ul>
+<li><b>No more "what was I supposed to practise?"</b> The homework is in your student's app, with the right tempo and the metronome right there.</li>
+<li><b>You see the practice before the lesson</b>: which days, what was ticked off, what questions came up. You start the lesson where it's needed.</li>
+<li><b>Your bookkeeping in one place</b>: lessons, rates and payments, and your lessons from Google Calendar.</li>
+<li><b>Each student in their own language</b> (five languages), on phone, tablet or computer. Nothing to install.</li>
+</ul>
+
 <h2>How it works</h2>
 <ol class="steps">
-<li>I send you a <b>teacher link</b>. Open it and sign in with Google: you're a teacher.</li>
+<li>Tap <b>I'm in</b> and sign in with Google or with your e-mail address. Choose <b>Yes, I'm a teacher</b>: you're a teacher right away.</li>
 <li>Add a student (a first name is enough) and send them their own <b>student link</b>, e.g. on WhatsApp.</li>
 <li>Give <b>homework</b>: exercises from the app (scales, chords, grooves, rudiments, ear training, sight-reading…),
 a tab, or your own exercise with a PDF or photo. With tempos, and if you like a routine: what, in which order, for how long.</li>
@@ -112,7 +131,7 @@ a tab, or your own exercise with a PDF or photo. With tempos, and if you like a 
 
 <h2>What you see</h2>
 <ul>
-<li>Which days they practised and what they ticked off since the last lesson.</li>
+<li>Which days they practised and what they ticked off since the last lesson. A day counts when your student plays an exercise for 3 minutes or ticks something off.</li>
 <li>Questions and short audio recordings (up to 60 seconds) on an exercise; you answer in the app.</li>
 <li>Tap an exercise to see it <b>as your student does</b>. In the lesson you mark each exercise ✓ Can do it or ↻ Not yet, and give what isn't there yet again.</li>
 <li><b>🎯 Goals</b>: e.g. from 80 to 120 bpm by a date, with steps in between; your student sees whether they're on schedule.</li>
@@ -120,7 +139,7 @@ a tab, or your own exercise with a PDF or photo. With tempos, and if you like a 
 </ul>
 
 <h2>Who it's for</h2>
-<p>Guitar, bass, ukulele, drums, piano, organ, cello and voice. The app works in Dutch, English, French, Spanish and German;
+<p>Drums, guitar, <span data-ins="bass">bass</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">organ</span>, <span data-ins="cello">cello</span> and <span data-ins="voice">voice</span>. The app works in Dutch, English, French, Spanish and German;
 you pick the language per student. On phone, tablet and computer, nothing to install.</p>
 
 <div class="pilot">
@@ -138,10 +157,11 @@ you pick the language per student. On phone, tablet and computer, nothing to ins
 Students under 13 use the app with a parent's consent. It's all in the <a href="privacy/#en">privacy notice</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">I'm in</a>
+<a class="btn primary" href="./?rol=leraar">I'm in</a>
 <a class="btn" href="./">Try it first (no account)</a>
 </div>
-<p class="hint">Ben (Drumhof), Ghent, Belgium · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Questions? E-mail me: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Ghent, Belgium</p>
 </section>
 
 <!-- ================= Français ================= -->
@@ -149,9 +169,17 @@ Students under 13 use the app with a parent's consent. It's all in the <a href="
 <h1>Practime pour les professeurs</h1>
 <p class="lead">Des devoirs que tes élèves ouvrent vraiment, et tu sais comment ils se sont entraînés avant qu'ils arrivent.</p>
 
+<h2>Pourquoi les profs l'utilisent</h2>
+<ul>
+<li><b>Fini le « qu'est-ce que je devais travailler déjà ? »</b> Les devoirs sont dans l'app de ton élève, avec le bon tempo et le métronome à portée de main.</li>
+<li><b>Tu vois l'entraînement avant le cours</b> : quels jours, ce qui est coché, quelles questions. Tu commences le cours là où il le faut.</li>
+<li><b>Ta gestion au même endroit</b> : cours, tarif et paiements, et tes cours depuis Google Agenda.</li>
+<li><b>Chaque élève dans sa langue</b> (cinq langues), sur téléphone, tablette ou ordinateur. Rien à installer.</li>
+</ul>
+
 <h2>Comment ça marche</h2>
 <ol class="steps">
-<li>Je t'envoie un <b>lien prof</b>. Ouvre-le et connecte-toi avec Google : tu es prof.</li>
+<li>Touche <b>Je participe</b> et connecte-toi avec Google ou avec ton adresse e-mail. Choisis <b>Oui, je suis prof</b> : tu es prof tout de suite.</li>
 <li>Ajoute un élève (un prénom suffit) et envoie-lui son propre <b>lien élève</b>, p. ex. par WhatsApp.</li>
 <li>Donne des <b>devoirs</b> : des exercices de l'app (gammes, accords, grooves, rudiments, formation de l'oreille, lecture…),
 une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos et, si tu veux, une routine : quoi, dans quel ordre, combien de temps.</li>
@@ -160,7 +188,7 @@ une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos 
 
 <h2>Ce que tu vois</h2>
 <ul>
-<li>Les jours où il s'est entraîné et ce qu'il a coché depuis le dernier cours.</li>
+<li>Les jours où il s'est entraîné et ce qu'il a coché depuis le dernier cours. Un jour compte quand ton élève joue un exercice pendant 3 minutes ou coche quelque chose.</li>
 <li>Des questions et de courts enregistrements audio (jusqu'à 60 secondes) sur un exercice ; tu réponds dans l'app.</li>
 <li>Touche un exercice pour le voir <b>comme ton élève</b>. Pendant le cours, tu marques chaque exercice ✓ Maîtrisé ou ↻ Pas encore, et tu redonnes ce qui ne va pas encore.</li>
 <li><b>🎯 Objectifs</b> : p. ex. de 80 à 120 bpm pour une date, avec des étapes ; ton élève voit s'il est dans les temps.</li>
@@ -168,7 +196,7 @@ une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos 
 </ul>
 
 <h2>Pour qui</h2>
-<p>Guitare, basse, ukulélé, batterie, piano, orgue, violoncelle et chant. L'app fonctionne en néerlandais, anglais, français, espagnol et allemand ;
+<p>Batterie, guitare, <span data-ins="bass">basse</span>, <span data-ins="ukulele">ukulélé</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgue</span>, <span data-ins="cello">violoncelle</span> et <span data-ins="voice">chant</span>. L'app fonctionne en néerlandais, anglais, français, espagnol et allemand ;
 tu choisis la langue par élève. Sur téléphone, tablette et ordinateur, sans rien installer.</p>
 
 <div class="pilot">
@@ -186,10 +214,11 @@ tu choisis la langue par élève. Sur téléphone, tablette et ordinateur, sans 
 Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout est dans la <a href="privacy/#fr">déclaration de confidentialité</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Je participe</a>
+<a class="btn primary" href="./?rol=leraar">Je participe</a>
 <a class="btn" href="./">Essayer d'abord (sans compte)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gand, Belgique · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Des questions ? Écris-moi: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gand, Belgique</p>
 </section>
 
 <!-- ================= Español ================= -->
@@ -197,9 +226,17 @@ Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout 
 <h1>Practime para profes</h1>
 <p class="lead">Deberes que tus alumnos de verdad abren, y sabes cómo han practicado antes de que entren por la puerta.</p>
 
+<h2>Por qué lo usan los profesores</h2>
+<ul>
+<li><b>Se acabó el «¿qué tenía que practicar?»</b> Los deberes están en la app de tu alumno, con el tempo correcto y el metrónomo a mano.</li>
+<li><b>Ves la práctica antes de la clase</b>: qué días, qué se marcó, qué preguntas hay. Empiezas la clase donde hace falta.</li>
+<li><b>Tu administración en un solo sitio</b>: clases, tarifa y pagos, y tus clases desde Google Calendar.</li>
+<li><b>Cada alumno en su idioma</b> (cinco idiomas), en el móvil, la tableta o el ordenador. Nada que instalar.</li>
+</ul>
+
 <h2>Cómo funciona</h2>
 <ol class="steps">
-<li>Te envío un <b>enlace de profe</b>. Ábrelo e inicia sesión con Google: ya eres profe.</li>
+<li>Toca <b>Me apunto</b> e inicia sesión con Google o con tu correo electrónico. Elige <b>Sí, soy profe</b>: ya eres profe.</li>
 <li>Añade un alumno (basta con el nombre) y envíale su propio <b>enlace de alumno</b>, p. ej. por WhatsApp.</li>
 <li>Pon <b>deberes</b>: ejercicios de la app (escalas, acordes, grooves, rudimentos, entrenamiento auditivo, lectura…),
 una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si quieres, una rutina: qué, en qué orden, cuánto tiempo.</li>
@@ -208,7 +245,7 @@ una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si qui
 
 <h2>Qué ves</h2>
 <ul>
-<li>Qué días practicó y qué marcó desde la última clase.</li>
+<li>Qué días practicó y qué marcó desde la última clase. Un día cuenta cuando tu alumno toca un ejercicio durante 3 minutos o marca algo.</li>
 <li>Preguntas y grabaciones cortas de audio (hasta 60 segundos) en un ejercicio; tú respondes en la app.</li>
 <li>Toca un ejercicio para verlo <b>como tu alumno</b>. En la clase marcas cada ejercicio ✓ Lo domina o ↻ Aún no, y vuelves a poner lo que aún no sale.</li>
 <li><b>🎯 Objetivos</b>: p. ej. de 80 a 120 bpm para una fecha, con pasos intermedios; tu alumno ve si va según el plan.</li>
@@ -216,7 +253,7 @@ una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si qui
 </ul>
 
 <h2>Para quién</h2>
-<p>Guitarra, bajo, ukelele, batería, piano, órgano, violonchelo y voz. La app funciona en neerlandés, inglés, francés, español y alemán;
+<p>Batería, guitarra, <span data-ins="bass">bajo</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgano</span>, <span data-ins="cello">violonchelo</span> y <span data-ins="voice">voz</span>. La app funciona en neerlandés, inglés, francés, español y alemán;
 eliges el idioma por alumno. En móvil, tableta y ordenador, sin instalar nada.</p>
 
 <div class="pilot">
@@ -234,10 +271,11 @@ eliges el idioma por alumno. En móvil, tableta y ordenador, sin instalar nada.<
 Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. Todo está en la <a href="privacy/#es">política de privacidad</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Me apunto</a>
+<a class="btn primary" href="./?rol=leraar">Me apunto</a>
 <a class="btn" href="./">Probar primero (sin cuenta)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gante, Bélgica · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">¿Preguntas? Escríbeme: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gante, Bélgica</p>
 </section>
 
 <!-- ================= Deutsch ================= -->
@@ -245,9 +283,17 @@ Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. T
 <h1>Practime für Lehrkräfte</h1>
 <p class="lead">Hausaufgaben, die deine Schüler wirklich öffnen, und du weißt, wie sie geübt haben, bevor sie zur Tür hereinkommen.</p>
 
+<h2>Warum Lehrer es nutzen</h2>
+<ul>
+<li><b>Kein „Was sollte ich nochmal üben?“ mehr.</b> Die Hausaufgaben stehen in der App deines Schülers, mit dem richtigen Tempo und dem Metronom gleich dabei.</li>
+<li><b>Du siehst das Üben vor der Stunde</b>: an welchen Tagen, was abgehakt ist, welche Fragen es gibt. Du beginnst die Stunde dort, wo es nötig ist.</li>
+<li><b>Deine Verwaltung an einem Ort</b>: Stunden, Tarif und Zahlungen, und deine Stunden aus Google Kalender.</li>
+<li><b>Jeder Schüler in seiner Sprache</b> (fünf Sprachen), auf Handy, Tablet oder Computer. Nichts zu installieren.</li>
+</ul>
+
 <h2>So funktioniert es</h2>
 <ol class="steps">
-<li>Ich schicke dir einen <b>Lehrkraft-Link</b>. Öffne ihn und melde dich mit Google an: Du bist Lehrkraft.</li>
+<li>Tippe auf <b>Ich mache mit</b> und melde dich mit Google oder deiner E-Mail-Adresse an. Wähle <b>Ja, ich unterrichte</b>: Du bist sofort Lehrkraft.</li>
 <li>Füge einen Schüler hinzu (ein Vorname reicht) und schick ihm seinen eigenen <b>Schüler-Link</b>, z. B. per WhatsApp.</li>
 <li>Gib <b>Hausaufgaben</b>: Übungen aus der App (Tonleitern, Akkorde, Grooves, Rudiments, Gehörbildung, Blattlesen…),
 eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du willst, einer Routine: was, in welcher Reihenfolge, wie lange.</li>
@@ -256,7 +302,7 @@ eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du
 
 <h2>Was du siehst</h2>
 <ul>
-<li>An welchen Tagen geübt wurde und was seit der letzten Stunde abgehakt ist.</li>
+<li>An welchen Tagen geübt wurde und was seit der letzten Stunde abgehakt ist. Ein Tag zählt, wenn dein Schüler 3 Minuten eine Übung spielt oder etwas abhakt.</li>
 <li>Fragen und kurze Audioaufnahmen (bis 60 Sekunden) zu einer Übung; du antwortest in der App.</li>
 <li>Tippe auf eine Übung, um sie <b>wie dein Schüler</b> zu sehen. In der Stunde markierst du jede Übung mit ✓ Kann es oder ↻ Noch nicht und gibst auf, was noch nicht klappt.</li>
 <li><b>🎯 Ziele</b>: z. B. von 80 auf 120 bpm bis zu einem Datum, mit Zwischenschritten; dein Schüler sieht, ob er im Plan liegt.</li>
@@ -264,7 +310,7 @@ eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du
 </ul>
 
 <h2>Für wen</h2>
-<p>Gitarre, Bass, Ukulele, Schlagzeug, Klavier, Orgel, Cello und Gesang. Die App gibt es auf Niederländisch, Englisch, Französisch, Spanisch und Deutsch;
+<p>Schlagzeug, Gitarre, <span data-ins="bass">Bass</span>, <span data-ins="ukulele">Ukulele</span>, <span data-ins="piano">Klavier</span>, <span data-ins="organ">Orgel</span>, <span data-ins="cello">Cello</span> und <span data-ins="voice">Gesang</span>. Die App gibt es auf Niederländisch, Englisch, Französisch, Spanisch und Deutsch;
 die Sprache wählst du pro Schüler. Auf Handy, Tablet und Computer, ohne etwas zu installieren.</p>
 
 <div class="pilot">
@@ -282,10 +328,11 @@ die Sprache wählst du pro Schüler. Auf Handy, Tablet und Computer, ohne etwas 
 Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in der <a href="privacy/#de">Datenschutzerklärung</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Ich mache mit</a>
+<a class="btn primary" href="./?rol=leraar">Ich mache mit</a>
 <a class="btn" href="./">Erst selbst ausprobieren (ohne Konto)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gent, Belgien · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Fragen? Schreib mir: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgien</p>
 </section>
 </main>
 <script>

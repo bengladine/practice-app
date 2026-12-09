@@ -9,16 +9,20 @@ import "../main.js";
 import { APP_NAME } from "../core/brand.js";
 import { app, el, put, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
-import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf } from "../core/library.js";
+import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../core/library.js";
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
 import { body, card, instrumentName, kindLabel, publicLink } from "../screens/library.js";
 
 const params = new URLSearchParams(location.search);
-const ID = params.get("id");
+// one item: ?id=<id> (older links), or its own page /library/<id>/ (/en/library/<id>/ …, tools/build-pages.mjs)
+const ID = params.get("id") || (location.pathname.match(/\/library\/([\w-]+)\/?$/) || [])[1] || null;
+// the built site has a page per item; locally (app/ as it is) only ?id= exists
+const BUILT = !!document.querySelector('link[rel="alternate"][hreflang]');
+const libRoot = () => location.pathname.replace(/library\/.*$/, "library/");
 const inApp = id => "./" + (id ? "#/bibliotheek/" + encodeURIComponent(id) : "");
-const here = id => "library/?id=" + encodeURIComponent(id) + (params.has("emu") ? "&emu" : "");
+const here = id => BUILT ? libRoot() + id + "/" : "library/?id=" + encodeURIComponent(id) + (params.has("emu") ? "&emu" : "");
 
 async function database() {
   const { initializeApp } = await import(FB + "firebase-app.js");
@@ -30,7 +34,7 @@ async function database() {
 
 function header() {
   return el("div", { class: "top" },
-    el("a", { class: "grow app-name pub-brand", href: ID ? "library/" + (params.has("emu") ? "?emu" : "") : "./" }, APP_NAME, el("span", null, " · Bibliotheek")),
+    el("a", { class: "grow app-name pub-brand", href: ID ? (BUILT ? libRoot() : "library/" + (params.has("emu") ? "?emu" : "")) : "./" }, APP_NAME, el("span", null, " · Bibliotheek")),
     el("a", { class: "btn small primary", href: "./" }, "Open de app"));
 }
 const footer = () => el("p", { class: "hint pub-foot" }, "Gedeeld door muzikanten in " + APP_NAME + ". Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.");
@@ -47,10 +51,10 @@ async function start() {
     if (!cfg.exists() || !cfg.data().open) { box.textContent = ""; box.append(el("p", { class: "empty" }, "De bibliotheek is nog niet open. Binnenkort!")); return; }
     if (ID) {
       const d = await F.getDoc(F.doc(db, "library", ID));
-      return showItem(box, Object.assign({ id: d.id }, d.data()));
+      return showItem(box, localized(Object.assign({ id: d.id }, d.data())));
     }
     const q = await F.getDocs(F.query(F.collection(db, "library"), F.where("hidden", "==", false)));
-    showList(box, q.docs.map(d => Object.assign({ id: d.id }, d.data())));
+    showList(box, q.docs.map(d => localized(Object.assign({ id: d.id }, d.data()))));
   } catch (e) {
     box.textContent = "";
     // a link to something not (or no longer) public: it may still be in the app for people with access
@@ -107,7 +111,7 @@ function showItem(box, x) {
   document.title = x.title + " – " + APP_NAME;
   box.textContent = "";
   put(box,
-    el("a", { class: "btn small", href: "library/" + (params.has("emu") ? "?emu" : "") }, "← Bibliotheek"),
+    el("a", { class: "btn small", href: BUILT ? libRoot() : "library/" + (params.has("emu") ? "?emu" : "") }, "← Bibliotheek"),
     el("div", { class: "kicker", style: "margin-top:14px" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
     el("h1", { class: "lib-title", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },

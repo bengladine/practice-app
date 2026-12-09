@@ -119,6 +119,15 @@ describe("library: sharing", () => {
     await assertFails(updateDoc(doc(bob, "library", "a"), { title: "Van mij" }));
     await assertSucceeds(deleteDoc(doc(ann, "library", "a")));
   });
+  test("only the owner adds translations", async () => {
+    await put("a", ITEM("ann"));
+    const i18n = { en: { title: "Paradiddle with accents", desc: "Slow first." } };
+    await assertFails(updateDoc(doc(ann, "library", "a"), { i18n }));
+    await assertFails(updateDoc(doc(tea, "library", "a"), { i18n }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n: { xx: { title: "?" } } }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n, helped: 9 }));
+    await assertSucceeds(updateDoc(doc(owner, "library", "a"), { i18n }));
+  });
   test("only the author or the owner deletes", async () => {
     await put("a", ITEM("ann"));
     await assertFails(deleteDoc(doc(bob, "library", "a")));
@@ -346,6 +355,12 @@ describe("pilot weeks (core/homework.js, screens/pilot.js)", () => {
     await assertFails(setDoc(doc(cas, "pilotWeeks", "st1"), W()));
     await assertFails(setDoc(doc(tea, "pilotWeeks", "st1"), W()));
   });
+  test("newer apps add the practice dates and the newest homework's ticks", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W({ days: ["2026-12-01"], hw: { date: "2026-12-01", of: 4, ticked: 2 } })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ days: Array(61).fill("2026-12-01") })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ hw: { date: "2026-12-01", of: 4, ticked: 2, title: "Les 3" } })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ hw: { date: "2026-12-01", of: "4", ticked: 2 } })));
+  });
   test("only the owner lists them; the student reads their own", async () => {
     await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
     await assertSucceeds(getDocs(collection(owner, "pilotWeeks")));
@@ -360,5 +375,49 @@ describe("pilot weeks (core/homework.js, screens/pilot.js)", () => {
     await assertSucceeds(deleteDoc(doc(tea, "pilotWeeks", "st1")));
     await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
     await assertSucceeds(deleteDoc(doc(bob, "pilotWeeks", "st1")));
+  });
+});
+
+describe("teachers who sign up themselves (screens/teacher-signup.js)", () => {
+  const SELF = (email, extra = {}) => Object.assign({ name: "Cas", email, self: true, terms: "pilot-2026-12", added: Date.now() }, extra);
+  const STUDENT = uid => ({ teacher: uid, student: null, name: "Lea" });
+  test("anyone signed in can sign up for themselves, and is then a teacher", async () => {
+    await assertFails(setDoc(doc(cas, "students", "s1"), STUDENT("cas")));
+    await assertSucceeds(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be")));
+    await assertSucceeds(getDoc(doc(cas, "teachers", "cas")));
+  });
+  test("not for someone else, not with another e-mail, not without self or terms, no extra fields", async () => {
+    await assertFails(setDoc(doc(cas, "teachers", "bob"), SELF("cas@x.be")));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), SELF("bob@x.be")));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be", { self: false })));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), { name: "Cas", email: "cas@x.be", self: true, added: 1 }));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be", { invite: "x" })));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be", { name: "x".repeat(81) })));
+  });
+  test("can't change their own entry afterwards (only the owner)", async () => {
+    await assertSucceeds(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be")));
+    await assertFails(updateDoc(doc(cas, "teachers", "cas"), { terms: "x" }));
+  });
+  test("the owner switches someone off; they can't switch themselves on again or sign up again", async () => {
+    await assertSucceeds(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be")));
+    await assertFails(setDoc(doc(cas, "teacherOff", "cas"), { at: 1 }));
+    await assertSucceeds(setDoc(doc(owner, "teacherOff", "cas"), { at: 1 }));
+    await assertSucceeds(getDoc(doc(cas, "teacherOff", "cas")));
+    await assertFails(getDocs(collection(cas, "teacherOff")));
+    await assertFails(deleteDoc(doc(cas, "teacherOff", "cas")));
+    await assertFails(setDoc(doc(cas, "students", "s2"), STUDENT("cas")));
+    // deleting the entry (as when deleting the account) doesn't let them back in
+    await assertSucceeds(deleteDoc(doc(cas, "teachers", "cas")));
+    await assertFails(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be")));
+    // the owner switches them on again
+    await assertSucceeds(deleteDoc(doc(owner, "teacherOff", "cas")));
+    await assertSucceeds(setDoc(doc(cas, "teachers", "cas"), SELF("cas@x.be")));
+    await assertSucceeds(setDoc(doc(cas, "students", "s3"), STUDENT("cas")));
+  });
+  test("teachers from a teacher link keep working; the owner lists everyone", async () => {
+    await assertSucceeds(setDoc(doc(tea, "students", "s4"), STUDENT("tea")));
+    await assertSucceeds(getDocs(collection(owner, "teachers")));
+    await assertSucceeds(getDocs(collection(owner, "teacherOff")));
+    await assertFails(getDocs(collection(tea, "teachers")));
   });
 });
