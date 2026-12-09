@@ -1,15 +1,15 @@
 // ================= the public exercise library (practime.app/library/) =================
-// Read-only, no sign-in: what is on Bewezen (and not hidden) once the owner opened the library. ?id=<id> = one item.
+// Read-only, no sign-in: everything not hidden once the owner opened the library, Bewezen first, with its 👍/👎.
+// ?id=<id> = one item.
 // It is the app's own code (the same cards, previews and notation as #/bibliotheek, screens/library.js); main.js sees
 // window.__publicPage and skips signing in. "Toevoegen aan mijn oefenlijst" opens the item in the app
-// (#/bibliotheek/<id>), where you sign in and get your copy. The rules allow exactly this query: shelf == "proven" and
-// hidden == false (two equality filters: no extra index needed).
+// (#/bibliotheek/<id>), where you sign in and get your copy (and can vote). The rules allow exactly this query:
+// hidden == false.
 import "../main.js";
 import { APP_NAME } from "../core/brand.js";
 import { app, el, put, toast } from "../core/dom.js";
-import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
-import { LEVELS, LEVEL_NAMES, levelOf } from "../core/library.js";
+import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf } from "../core/library.js";
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
@@ -49,7 +49,7 @@ async function start() {
       const d = await F.getDoc(F.doc(db, "library", ID));
       return showItem(box, Object.assign({ id: d.id }, d.data()));
     }
-    const q = await F.getDocs(F.query(F.collection(db, "library"), F.where("shelf", "==", "proven"), F.where("hidden", "==", false)));
+    const q = await F.getDocs(F.query(F.collection(db, "library"), F.where("hidden", "==", false)));
     showList(box, q.docs.map(d => Object.assign({ id: d.id }, d.data())));
   } catch (e) {
     box.textContent = "";
@@ -87,7 +87,7 @@ function showList(box, all) {
       && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)))
       && (!filters.level || levelOf(x) === filters.level)
       && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words)))
-      .sort((a, b) => (b.helped || 0) - (a.helped || 0) || (b.created || 0) - (a.created || 0));
+      .sort(byBest);
     if (!shown.length) list.append(el("p", { class: "empty" }, all.length ? "Niets voor deze keuze." : "Nog leeg. Binnenkort!"));
     shown.forEach(x => list.append(card(x, here(x.id))));
   };
@@ -97,7 +97,7 @@ function showList(box, all) {
   q.oninput = () => { filters.q = q.value; draw(); };
   put(box,
     el("h1", { class: "pub-title" }, "Oefenbibliotheek"),
-    el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie die andere muzikanten bewezen goed vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie."),
+    el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie gedeeld door muzikanten. Bewezen staat eerst; 👍 en 👎 tonen wat anderen ervan vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie."),
     el("div", { class: "lib-filters" }, el("div", { class: "lib-selects" }, ins, kind, level), q),
     list);
   draw();
@@ -112,8 +112,9 @@ function showItem(box, x) {
     el("h1", { class: "lib-title", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },
       x.type === "item" && INSTRUMENTS[x.instrument] ? el("span", { class: "chip" }, instrumentLabel(x.instrument)) : null,
+      isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
       el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
-      x.helped ? el("span", { class: "hint", style: "margin:0" }, icon("heart", 14), " " + x.helped) : null,
+      x.helped || x.down ? el("span", { class: "hint", style: "margin:0" }, "👍 " + (x.helped || 0) + " · 👎 " + (x.down || 0)) : null,
       x.author ? el("span", { class: "hint", style: "margin:0" }, "Gedeeld door ", el("span", { "data-notr": "" }, x.author)) : null),
     (x.tags || []).length ? el("p", { class: "hint", "data-notr": "" }, x.tags.map(t => "#" + t).join(" ")) : null,
     x.desc ? el("p", { class: "lib-desc", "data-notr": "" }, x.desc) : null,

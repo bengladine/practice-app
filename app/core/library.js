@@ -8,9 +8,11 @@ import { teacherOk } from "./homework.js";
 //     level: "easy" | "medium" | "hard" (the author's), tags: [..], author (a first name, or empty),
 //     item: { module config } | routine: { steps: [{ item: {config}, min } | { label, min }] } | theory: { text, abc? },
 //     uid, shelf: "new" | "proven", helped, fit: { easy, right, hard }, reports, hidden, created, updated }
-//   votes/<uid> ("helped me"), fits/<uid> { v } (too easy / just right / too hard), reports/<uid> { reason }:
+//   votes/<uid> { v: "up" | "down" } (👍 / 👎; older votes have no v and are 👍), fits/<uid> { v } (too easy / just right / too hard), reports/<uid> { reason }:
 //   one each per person; the counters on the item move by 1 in the same batch (the rules check both).
-// Bewezen = shelf "proven": set by a curator, or by the vote that makes PROVEN_AT "helped me" (it stays there).
+// 👍 are counted in helped, 👎 in down (missing on older items = 0); the score is 👍 − 👎.
+// Bewezen = shelf "proven": set by a curator, or by the vote that makes the score PROVEN_AT (it stays there).
+// Everything not hidden is public (the rules); Bewezen just comes first, then the best score.
 // hidden = HIDE_AT reports, written with the report that makes it so (a transaction, so the count is fresh); the
 // rules hide it from everyone but its author and the owner. Both are stored because the public page
 // (practime.app/library/, library/public.js) can only ask for what the rules let anyone read: shelf "proven" and not hidden.
@@ -23,7 +25,12 @@ const LEVEL_NAMES = { easy: "Makkelijk", medium: "Gemiddeld", hard: "Moeilijk" }
 const FIT_NAMES = { easy: "Te makkelijk", right: "Juist goed", hard: "Te moeilijk" };
 const ZERO_FIT = () => ({ easy: 0, right: 0, hard: 0 });
 
-const isProven = x => x.shelf === "proven" || (x.helped || 0) >= PROVEN_AT;
+const scoreOf = x => (x.helped || 0) - (x.down || 0);
+const isProven = x => x.shelf === "proven" || scoreOf(x) >= PROVEN_AT;
+// the order of the lists: Bewezen first, then the best score, then the newest
+const byBest = (a, b) => (isProven(b) ? 1 : 0) - (isProven(a) ? 1 : 0) || scoreOf(b) - scoreOf(a) || (b.created || 0) - (a.created || 0);
+// your vote ("up" | "down" | null) → what changes: { helped, down } deltas
+const voteDelta = (prev, v) => ({ helped: (v === "up") - (prev === "up"), down: (v === "down") - (prev === "down") });
 const isHidden = x => !!x.hidden || (x.reports || 0) >= HIDE_AT;
 function levelOf(x) {
   let i = Math.max(0, LEVELS.indexOf(x.level));
@@ -56,7 +63,7 @@ function fsLib() {
     async mine(id) {
       const one = async c => { try { const d = await F.getDoc(ref(id, c, myUid())); return d.exists() ? d.data() : null; } catch (e) { return null; } };
       const [v, f, r] = await Promise.all([one("votes"), one("fits"), one("reports")]);
-      return { voted: !!v, fit: f ? f.v : null, reported: !!r };
+      return { vote: v ? v.v || "up" : null, fit: f ? f.v : null, reported: !!r };
     },
     async add(x) {
       const r = F.doc(col());
@@ -65,15 +72,17 @@ function fsLib() {
     },
     async edit(id, patch) { await F.updateDoc(ref(id), Object.assign({ updated: Date.now() }, patch)); },
     async remove(id) { await F.deleteDoc(ref(id)); },
-    // returns the item's new state ({ helped, shelf })
-    async vote(id, on) {
+    // 👍 / 👎 ("up" | "down"), or null to take your vote back; prev = your vote before. Returns { helped, down, shelf }.
+    async vote(id, v, prev) {
       return F.runTransaction(db, async t => {
-        const cur = (await t.get(ref(id))).data(), v = ref(id, "votes", myUid());
-        const helped = (cur.helped || 0) + (on ? 1 : -1), patch = { helped };
-        if (on && helped >= PROVEN_AT && cur.shelf !== "proven") patch.shelf = "proven";
-        if (on) t.set(v, { created: Date.now() }); else t.delete(v);
+        const cur = (await t.get(ref(id))).data(), r = ref(id, "votes", myUid()), d = voteDelta(prev, v);
+        const now = { helped: (cur.helped || 0) + d.helped, down: (cur.down || 0) + d.down }, patch = {};
+        if (d.helped) patch.helped = now.helped;
+        if (d.down) patch.down = now.down;
+        if (now.helped - now.down >= PROVEN_AT && cur.shelf !== "proven") patch.shelf = "proven";
+        if (v) t.set(r, { created: Date.now(), v }); else t.delete(r);
         t.update(ref(id), patch);
-        return { helped, shelf: patch.shelf || cur.shelf };
+        return Object.assign(now, { shelf: patch.shelf || cur.shelf });
       });
     },
     async fit(id, v, prev) {
@@ -110,14 +119,16 @@ function demoLib() {
   return {
     async list() { return Object.entries(d.items).map(([id, x]) => Object.assign({ id }, x)).filter(x => !isHidden(x) || x.uid === "me" || isOwnerUser()); },
     async get(id) { return it(id) ? Object.assign({ id }, it(id)) : null; },
-    async mine(id) { const m = d.mine[id] || {}; return { voted: !!m.voted, fit: m.fit || null, reported: !!m.reported }; },
+    async mine(id) { const m = d.mine[id] || {}; return { vote: m.vote || null, fit: m.fit || null, reported: !!m.reported }; },
     async add(x) { const id = "l" + Date.now().toString(36); d.items[id] = Object.assign({}, x, { uid: "me", helped: 0, reports: 0, hidden: false, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }); save(); return id; },
     async edit(id, patch) { Object.assign(it(id), patch, { updated: Date.now() }); save(); },
     async remove(id) { delete d.items[id]; save(); },
-    async vote(id, on) {
-      const m = mine(id), x = it(id);
-      if (!!m.voted !== on) { m.voted = on; x.helped += on ? 1 : -1; if (on && x.helped >= PROVEN_AT) x.shelf = "proven"; save(); }
-      return { helped: x.helped, shelf: x.shelf };
+    async vote(id, v) {
+      const m = mine(id), x = it(id), d = voteDelta(m.vote || null, v);
+      x.helped = (x.helped || 0) + d.helped; x.down = (x.down || 0) + d.down; m.vote = v;
+      if (scoreOf(x) >= PROVEN_AT) x.shelf = "proven";
+      save();
+      return { helped: x.helped, down: x.down, shelf: x.shelf };
     },
     async fit(id, v, prev) { const x = it(id); x.fit[v]++; if (prev) x.fit[prev]--; mine(id).fit = v; save(); },
     async report(id, reason) { mine(id).reported = true; const x = it(id); x.reports++; x.hidden = x.reports >= HIDE_AT; (x._reasons = x._reasons || []).push({ reason }); save(); },
@@ -157,4 +168,4 @@ function setOpenState(v) { openState = v; }
 const openKnown = () => openState != null;
 const libraryOpenNow = () => openState === true;
 
-export { FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, setOpenState };
+export { FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState };

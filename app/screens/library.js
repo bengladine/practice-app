@@ -2,11 +2,12 @@ import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { isHwId } from "../core/homework.js";
-import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, setOpenState } from "../core/library.js";
+import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
 import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
 import { MODULES, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
+import { DRUMSHEET, grooveQuery } from "../modules/groove.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { routinesOf, stepTarget, stepTitle } from "./routine.js";
@@ -15,13 +16,14 @@ import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 // Everyone can share, but only what the app can build: a module item (a scale, a rudiment, a groove of a few bars…),
 // a routine of those (free steps keep their label; songs and homework stay home) or a short theory card (a few
 // paragraphs, maybe a small notation example in abc). No PDFs, photos, tabs or songs: the format keeps them out.
-// Two shelves: Bewezen (a curator put it there, or PROVEN_AT people said "helped me") and Nieuw. Levels move with
+// One list: Bewezen first (a curator put it there, or its score 👍 − 👎 reached PROVEN_AT), then the best score; or the
+// newest first. Everything not hidden is public, the votes show what others thought of it. Levels move with
 // what people answer after practising; reports hide an item until the owner looks. Data and rules: core/library.js.
 // "Toevoegen aan mijn oefenlijst" copies it into your own list (fromLib = the library id); later edits by the author
 // don't change your copy. A shared item of your own remembers where it went (libId), so you can update it.
 let cache = null, loading = null;
 const seen = {};                                  // items opened (or listed), to draw at once while refreshing
-const filters = { shelf: null, ins: null, kind: "", level: "", q: "" };
+const filters = { sort: "best", ins: null, kind: "", level: "", q: "" };
 
 async function loadList() {
   try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); }
@@ -61,8 +63,11 @@ const firstName = () => DEMO ? "" : String((user && user.displayName) || "").spl
 // otherwise the item in the app (only people with access open it)
 const appRoot = () => location.origin + location.pathname.replace(/[^/]*$/, "");
 const publicLink = id => appRoot() + "library/?id=" + encodeURIComponent(id);
-const linkTo = x => !DEMO && libraryOpenNow() && isProven(x) && !isHidden(x) ? publicLink(x.id)
+const linkTo = x => !DEMO && libraryOpenNow() && !isHidden(x) ? publicLink(x.id)
   : appRoot() + (DEMO ? location.search : "") + "#/bibliotheek/" + encodeURIComponent(x.id);
+
+// a groove item's Drumsheet link (Drumsheet shows the same library: drum grooves and fills shared there land here too)
+const grooveOf = x => x.type === "item" && x.item && typeof x.item.groove === "string" && grooveQuery(x.item.groove);
 
 // what kind of thing it is: the module's name, "Routine" or "Theorie"
 const kindLabel = x => x.type === "routine" ? "Routine" : x.type === "theory" ? "Theorie"
@@ -123,18 +128,14 @@ function libraryScreen() {
       && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)))
       && (!filters.level || levelOf(x) === filters.level)
       && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words));
-    const visible = all.filter(x => !isHidden(x) || x.uid === myUid());
-    const proven = visible.filter(x => isProven(x) && match(x)), fresh = visible.filter(x => !isProven(x) && match(x));
-    // Bewezen first; when it has nothing for these filters (the first time you look), Nieuw
-    if (!filters.shelf && cache) filters.shelf = !proven.length && fresh.length ? "new" : "proven";
-    [["proven", "Bewezen", proven.length], ["new", "Nieuw", fresh.length]].forEach(([k, t, n]) => shelves.append(
-      el("button", { type: "button", class: (filters.shelf || "proven") === k ? "on" : "", onclick: () => { filters.shelf = k; draw(); } }, t + " · " + n)));
-    const shown = (filters.shelf === "new" ? fresh : proven).slice()
-      .sort(filters.shelf === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : (a, b) => (b.helped || 0) - (a.helped || 0) || (b.created || 0) - (a.created || 0));
+    const shown = all.filter(x => (!isHidden(x) || x.uid === myUid()) && match(x))
+      .sort(filters.sort === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : byBest);
+    [["best", "Beste eerst"], ["new", "Nieuwste eerst"]].forEach(([k, t]) => shelves.append(
+      el("button", { type: "button", class: filters.sort === k ? "on" : "", onclick: () => { filters.sort = k; draw(); } }, t)));
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
-    else if (!shown.length) list.append(el("p", { class: "empty" }, filters.shelf === "new" ? "Hier komt wat net gedeeld is. Nog niets voor deze keuze." : "Nog niets bewezen voor deze keuze. Kijk bij Nieuw."));
+    else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
     shown.forEach(x => list.append(card(x)));
-    if (filters.shelf === "new" && shown.length) list.append(el("p", { class: "hint" }, "Na " + PROVEN_AT + " keer ‘heeft me geholpen’ gaat een oefening naar Bewezen."));
+    if (shown.length) list.append(el("p", { class: "hint" }, "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
     if (admin) drawAdmin(admin, all, draw);
   }
   draw();
@@ -146,11 +147,15 @@ function card(x, href) {
     el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
     el("div", { class: "t", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },
+      isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
       el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
-      x.helped ? el("span", { class: "hint", style: "margin:0" }, icon("heart", 14), " " + x.helped) : null,
+      votesText(x) ? el("span", { class: "hint", style: "margin:0" }, votesText(x)) : null,
       (x.tags || []).length ? el("span", { class: "hint lib-tags", style: "margin:0", "data-notr": "" }, x.tags.map(t => "#" + t).join(" ")) : null,
       isHidden(x) ? el("span", { class: "chip warn" }, "Verborgen na meldingen") : x.reports && isOwnerUser() ? el("span", { class: "chip warn" }, x.reports + " gemeld") : null));
 }
+
+// 👍 3 · 👎 1 (nothing when nobody voted yet)
+const votesText = x => (x.helped || x.down) ? "👍 " + (x.helped || 0) + " · 👎 " + (x.down || 0) : "";
 
 // ---- curators: open the library, look at reports, put your own material on the shelf ----
 function drawAdmin(box, all, redraw) {
@@ -224,7 +229,7 @@ function libraryItemScreen(id) {
   app.className = "";
   const box = el("div");
   app.append(el("div", { class: "row", style: "margin:4px 0 12px" }, el("a", { class: "btn small", href: "#/bibliotheek" }, "← Bibliotheek")), box);
-  let mine = { voted: false, fit: null, reported: false };
+  let mine = { vote: null, fit: null, reported: false };
   const draw = x => {
     box.textContent = "";
     if (!x) return box.append(el("p", { class: "error" }, "Dit staat niet (meer) in de bibliotheek."));
@@ -239,19 +244,16 @@ function libraryItemScreen(id) {
         el("span", { class: "chip" + (isProven(x) ? " ok" : "") }, isProven(x) ? "Bewezen" : "Nieuw"),
         x.author ? el("span", { class: "hint", style: "margin:0" }, "Gedeeld door ", el("span", { "data-notr": "" }, x.author)) : null),
       (x.tags || []).length ? el("div", { class: "lib-meta" }, x.tags.map(t => el("a", { class: "hint lib-tag", href: "#/bibliotheek", "data-notr": "",
-        onclick: () => { filters.q = t; filters.shelf = null; } }, "#" + t))) : null,
+        onclick: () => { filters.q = t; } }, "#" + t))) : null,
       isHidden(x) ? el("p", { class: "note warn" }, own && !owner ? "Verborgen: een paar mensen hebben dit gemeld. De eigenaar kijkt ernaar." : "Verborgen na " + x.reports + " meldingen.") : null,
       x.desc ? el("p", { class: "lib-desc", "data-notr": "" }, x.desc) : null,
       body(x),
       el("div", { class: "row lib-actions" },
         added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
           : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
-        own ? null : el("button", { class: "lib-help" + (mine.voted ? " on" : ""), "aria-pressed": mine.voted ? "true" : "false", onclick: async () => {
-          const on = !mine.voted;
-          mine.voted = on; x.helped = (x.helped || 0) + (on ? 1 : -1); draw(x);
-          try { const now = await lib().vote(id, on); Object.assign(x, now); if (box.isConnected) draw(x); } catch (e) { mine.voted = !on; x.helped += on ? -1 : 1; draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
-        } }, icon("heart", 16), mine.voted ? "Heeft me geholpen" : "Heeft me geholpen?", el("b", null, " " + (x.helped || 0))),
-        el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link")),
+        own ? null : thumbs(x),
+        el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link"),
+        grooveOf(x) ? el("a", { class: "btn small", href: DRUMSHEET + "/?" + grooveOf(x), target: "_blank", rel: "noopener" }, "🥁 Openen in Drumsheet") : null),
       own ? null : fitBlock(x),
       own || owner ? authorTools(x) : null,
       isCurator() && !own ? shelfTools(x, draw) : null,
@@ -259,6 +261,18 @@ function libraryItemScreen(id) {
       own || mine.reported ? (mine.reported ? el("p", { class: "hint" }, "Je hebt dit gemeld. Bedankt.") : null)
         : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; x.hidden = x.reports >= HIDE_AT; draw(x); }) }, "Melden"));
   };
+  // 👍 / 👎: tap again to take it back; switching moves your vote
+  const thumbs = x => el("span", { class: "seg lib-thumbs", style: "margin:0" }, [["up", "👍", "Goed"], ["down", "👎", "Niet goed"]].map(([v, sym, label]) => {
+    const on = mine.vote === v;
+    return el("button", { type: "button", class: on ? "on" : "", "aria-pressed": on ? "true" : "false", title: label, onclick: async () => {
+      const prev = mine.vote, next = on ? null : v, before = { helped: x.helped || 0, down: x.down || 0, shelf: x.shelf };
+      mine.vote = next;
+      x.helped = before.helped + (next === "up") - (prev === "up"); x.down = before.down + (next === "down") - (prev === "down");
+      draw(x);
+      try { const now = await lib().vote(id, next, prev); Object.assign(x, now); if (box.isConnected) draw(x); }
+      catch (e) { mine.vote = prev; Object.assign(x, before); draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
+    } }, sym + " " + (v === "up" ? x.helped || 0 : x.down || 0));
+  }));
   // after practising: too easy / just right / too hard (changing your answer is fine)
   const fitBlock = x => el("div", { class: "lib-fit" },
     el("span", { class: "hint", style: "margin:0" }, "Geoefend? Hoe was het?"),
@@ -390,7 +404,7 @@ function reportTools(x) {
 }
 function shelfTools(x, draw) {
   const to = x.shelf === "proven" ? "new" : "proven";
-  if (to === "new" && (x.helped || 0) >= PROVEN_AT) return null;      // proven by votes: stays
+  if (to === "new" && scoreOf(x) >= PROVEN_AT) return null;      // proven by votes: stays
   return el("div", { class: "row" }, el("button", { class: "small", onclick: async () => {
     try { await lib().setShelf(x.id, to); x.shelf = to; draw(x); toast(to === "proven" ? "Staat nu bij Bewezen" : "Terug bij Nieuw"); }
     catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }

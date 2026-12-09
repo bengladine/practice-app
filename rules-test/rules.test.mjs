@@ -32,6 +32,16 @@ const ITEM = (uid, extra = {}) => Object.assign({
   fit: { easy: 0, right: 0, hard: 0 }, reports: 0, hidden: false, created: 1, updated: 1 }, extra);
 const put = (id, data) => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "library", id), data));
 const vote = (db, id, uid, on) => { const b = writeBatch(db); if (on) b.set(doc(db, "library", id, "votes", uid), { created: 1 }); else b.delete(doc(db, "library", id, "votes", uid)); b.update(doc(db, "library", id), { helped: increment(on ? 1 : -1) }); return b.commit(); };
+// 👍 / 👎: v = "up" | "down" | null (take it back), prev = your vote before; the counters move together with it
+const thumb = (db, id, uid, v, prev, extra = {}) => {
+  const b = writeBatch(db), r = doc(db, "library", id, "votes", uid), p = {};
+  if (v) b.set(r, { created: 1, v }); else b.delete(r);
+  const d = k => (v === k ? 1 : 0) - (prev === k ? 1 : 0);
+  if (d("up")) p.helped = increment(d("up"));
+  if (d("down")) p.down = increment(d("down"));
+  b.update(doc(db, "library", id), Object.assign(p, extra));
+  return b.commit();
+};
 const fit = (db, id, uid, v, prev) => { const b = writeBatch(db); b.set(doc(db, "library", id, "fits", uid), { v, at: 1 }); const p = { ["fit." + v]: increment(1) }; if (prev) p["fit." + prev] = increment(-1); b.update(doc(db, "library", id), p); return b.commit(); };
 // n = the number of reports after this one (the 3rd hides it)
 const report = (db, id, uid, n) => { const b = writeBatch(db); b.set(doc(db, "library", id, "reports", uid), { reason: "song", at: 1 }); b.update(doc(db, "library", id), { reports: increment(1), hidden: n >= 3 }); return b.commit(); };
@@ -142,6 +152,31 @@ describe("library: votes", () => {
     await assertSucceeds(voteUp(cas, "cas"));                    // 5 votes
     await assertFails(updateDoc(doc(cas, "library", "a"), { shelf: "new" }));
   });
+  test("👍 or 👎, switch or take back: both counters follow exactly", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(thumb(bob, "a", "bob", "down", null));
+    await assertFails(thumb(bob, "a", "bob", "down", "down"));                       // the same vote again
+    await assertSucceeds(thumb(bob, "a", "bob", "up", "down"));                      // switch: 👎 −1, 👍 +1
+    await assertSucceeds(thumb(bob, "a", "bob", null, "up"));                        // take back
+    await assertSucceeds(thumb(cas, "a", "cas", "down", null));
+    await assertFails(thumb(ann, "a", "ann", "down", null));                         // not on your own
+    await assertFails(thumb(tea, "a", "tea", "down", null, { down: 3 }));            // wrong count
+    await assertFails(setDoc(doc(tea, "library", "a", "votes", "tea"), { created: 1, v: "meh" }));
+    let d;
+    await env.withSecurityRulesDisabled(async c => { d = (await getDoc(doc(c.firestore(), "library", "a"))).data(); });
+    if (d.helped !== 0 || d.down !== 1) throw new Error("counters " + JSON.stringify(d));
+  });
+  test("a vote from before 👎 (no v) is a 👍 and can still be taken back", async () => {
+    await put("a", ITEM("ann"));
+    await assertSucceeds(vote(bob, "a", "bob", true));
+    await assertSucceeds(thumb(bob, "a", "bob", "down", "up"));
+  });
+  test("Bewezen at a score (👍 − 👎) of 5, not before", async () => {
+    await put("a", ITEM("ann", { helped: 5, down: 2 }));
+    await assertFails(thumb(bob, "a", "bob", "up", null, { shelf: "proven" }));      // 6 − 2 = 4
+    await assertSucceeds(thumb(bob, "a", "bob", "up", null));
+    await assertSucceeds(thumb(cas, "a", "cas", "up", null, { shelf: "proven" }));   // 7 − 2 = 5
+  });
   test("you can read your own vote only", async () => {
     await put("a", ITEM("ann"));
     await vote(bob, "a", "bob", true);
@@ -213,11 +248,11 @@ describe("library: settings", () => {
 });
 
 describe("library: the public page", () => {
-  test("anyone reads Bewezen once the library is open, nothing else", async () => {
+  test("anyone reads everything not hidden once the library is open, nothing else", async () => {
     await put("p", ITEM("own", { shelf: "proven" }));
     await put("n", ITEM("ann"));
     await put("h", ITEM("own", { shelf: "proven", reports: 3, hidden: true }));
-    const q = db => query(collection(db, "library"), where("shelf", "==", "proven"), where("hidden", "==", false));
+    const q = db => query(collection(db, "library"), where("hidden", "==", false));
     await open(false);
     await assertFails(getDoc(doc(anon(), "library", "p")));
     await assertFails(getDocs(q(anon())));
@@ -225,10 +260,11 @@ describe("library: the public page", () => {
     await assertSucceeds(getDoc(doc(anon(), "library", "p")));
     await assertSucceeds(getDocs(q(anon())));
     await assertSucceeds(getDocs(q(stranger)));                  // signed in, never invited: like anyone
-    await assertFails(getDoc(doc(anon(), "library", "n")));
+    await assertSucceeds(getDoc(doc(anon(), "library", "n")));      // New too: 👍/👎 tell you what others thought
     await assertFails(getDoc(doc(anon(), "library", "h")));
     await assertFails(getDocs(collection(anon(), "library")));
     await assertFails(getDocs(query(collection(anon(), "library"), where("shelf", "==", "proven"))));
+    await assertSucceeds(getDocs(query(collection(anon(), "library"), where("shelf", "==", "proven"), where("hidden", "==", false))));   // older page
     await assertFails(getDoc(doc(anon(), "library", "p", "votes", "x")));
     await assertFails(updateDoc(doc(anon(), "library", "p"), { title: "Van mij" }));
   });
