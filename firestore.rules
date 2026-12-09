@@ -205,7 +205,9 @@ service cloud.firestore {
     // Curators (the owner and teachers/<uid>) may put an item on the "Bewezen" shelf straight away; the 5th "helped me"
     // vote may put it there too. hidden = reports >= 3, kept in the same write as the report.
     // libraryConfig/main { open }: whether the library shows for everyone yet (the owner fills it first). Once open,
-    // what is on Bewezen and not hidden can be read by anyone, signed in or not: the public page practime.app/library/.
+    // everything not hidden can be read by anyone, signed in or not: the public page practime.app/library/ and
+    // Drumsheet's Library (drumsheet.app, js/library.js there), which also shares drum grooves into it.
+    // Votes are 👍 (helped) or 👎 (down); Bewezen comes first in the lists, it's not a gate.
     function libraryOpen() {
       return get(/databases/$(database)/documents/libraryConfig/main).data.open == true;
     }
@@ -225,18 +227,41 @@ service cloud.firestore {
         && (d.type != "theory" || (d.theory is map && d.theory.text is string && d.theory.text.size() <= 3000
           && (!("abc" in d.theory) || (d.theory.abc is string && d.theory.abc.size() <= 600))));
     }
+    // 👍 / 👎 (library/<id>/votes/<uid> { v: "up" | "down" }; a vote from before 👎 existed has no v and is a 👍):
+    // your vote before and after this write ("none" = no vote), and the counters helped (👍) and down (👎, missing on
+    // older items = 0) moving by exactly that change, in the same write
+    function libVotePath(id) {
+      return /databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid);
+    }
+    function libVoteBefore(id) {
+      return exists(libVotePath(id)) ? get(libVotePath(id)).data.get("v", "up") : "none";
+    }
+    function libVoteAfter(id) {
+      return existsAfter(libVotePath(id)) ? getAfter(libVotePath(id)).data.get("v", "up") : "none";
+    }
+    function libVoteDelta(b, a, v) {
+      return (a == v ? 1 : 0) - (b == v ? 1 : 0);
+    }
+    function libVoteCounted(id) {
+      return libVoteBefore(id) != libVoteAfter(id)
+        && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped + libVoteDelta(libVoteBefore(id), libVoteAfter(id), "up")
+        && getAfter(libDoc(id)).data.get("down", 0) == get(libDoc(id)).data.get("down", 0) + libVoteDelta(libVoteBefore(id), libVoteAfter(id), "down");
+    }
     function libCounterOnly(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
     match /library/{id} {
+      // everything that isn't hidden by reports is public once the library is open (signed in or not: the public page
+      // practime.app/library/ and Drumsheet's Library ask for hidden == false); 👍/👎 show what people thought of it
       allow read: if (gitaarAllowed()
           && (resource.data.reports < 3 || resource.data.uid == request.auth.uid || isTeacher()))
-        || (resource.data.shelf == "proven" && resource.data.hidden == false && libraryOpen());
+        || (resource.data.hidden == false && libraryOpen());
       allow create: if gitaarAllowed() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(["type", "title", "desc", "instrument", "kind", "level", "tags", "author",
-             "item", "routine", "theory", "uid", "shelf", "helped", "fit", "reports", "hidden", "created", "updated"])
+             "item", "routine", "theory", "uid", "shelf", "helped", "down", "fit", "reports", "hidden", "created", "updated"])
         && libContentOk(request.resource.data)
-        && request.resource.data.helped == 0 && request.resource.data.reports == 0 && request.resource.data.hidden == false
+        && request.resource.data.helped == 0 && request.resource.data.get("down", 0) == 0
+        && request.resource.data.reports == 0 && request.resource.data.hidden == false
         && request.resource.data.fit == {"easy": 0, "right": 0, "hard": 0}
         && (request.resource.data.shelf == "new" || (request.resource.data.shelf == "proven" && isTeacherUser()));
       // the author edits the content (not the counters, the shelf or who wrote it)
@@ -247,19 +272,12 @@ service cloud.firestore {
       allow update: if isTeacherUser() && libCounterOnly(["shelf"]) && request.resource.data.shelf in ["new", "proven"];
       allow update: if isTeacher() && libCounterOnly(["reports", "hidden", "shelf"]) && request.resource.data.reports == 0
         && request.resource.data.hidden == false && request.resource.data.shelf in ["new", "proven"];
-      // "helped me": +1 with your new vote, -1 when you take it back (not on your own item); from 5 votes on the vote
-      // may also put it on Bewezen (where it then stays)
-      allow update: if gitaarAllowed() && libCounterOnly(["helped", "shelf"])
+      // a vote: 👍 or 👎, changed or taken back (not on your own item; checked on votes/<uid>); both counters move by
+      // exactly what changed. When the score (👍 − 👎) reaches 5 the vote may also put it on Bewezen (where it stays).
+      allow update: if gitaarAllowed() && libCounterOnly(["helped", "down", "shelf"])
+        && libVoteCounted(id)
         && (request.resource.data.shelf == resource.data.shelf
-          || (request.resource.data.shelf == "proven" && request.resource.data.helped >= 5))
-        && (
-          (request.resource.data.helped == resource.data.helped + 1
-            && !exists(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid))
-            && existsAfter(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid)))
-          || (request.resource.data.helped == resource.data.helped - 1
-            && exists(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid))
-            && !existsAfter(/databases/$(database)/documents/library/$(id)/votes/$(request.auth.uid)))
-        );
+          || (request.resource.data.shelf == "proven" && request.resource.data.helped - request.resource.data.get("down", 0) >= 5));
       // level after practising: one answer per person; a first answer adds 1, a changed answer moves 1 across
       allow update: if gitaarAllowed() && libCounterOnly(["fit"])
         && existsAfter(/databases/$(database)/documents/library/$(id)/fits/$(request.auth.uid))
@@ -288,12 +306,12 @@ service cloud.firestore {
 
       match /votes/{uid} {
         allow get: if gitaarAllowed() && request.auth.uid == uid;
-        allow create: if gitaarAllowed() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(["created"])
+        allow create, update: if gitaarAllowed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["created", "v"])
+          && request.resource.data.get("v", "up") in ["up", "down"]
           && get(libDoc(id)).data.uid != request.auth.uid
-          && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped + 1;
-        allow delete: if gitaarAllowed() && request.auth.uid == uid
-          && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped - 1;
+          && libVoteCounted(id);
+        allow delete: if gitaarAllowed() && request.auth.uid == uid && libVoteCounted(id);
       }
       match /fits/{uid} {
         allow get: if gitaarAllowed() && request.auth.uid == uid;
