@@ -16,9 +16,13 @@ import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
 import { body, card, instrumentName, kindLabel, publicLink } from "../screens/library.js";
 
 const params = new URLSearchParams(location.search);
-const ID = params.get("id");
+// one item: ?id=<id> (older links), or its own page /library/<id>/ (/en/library/<id>/ …, tools/build-pages.mjs)
+const ID = params.get("id") || (location.pathname.match(/\/library\/([\w-]+)\/?$/) || [])[1] || null;
+// the built site has a page per item; locally (app/ as it is) only ?id= exists
+const BUILT = !!document.querySelector('link[rel="alternate"][hreflang]');
+const libRoot = () => location.pathname.replace(/library\/.*$/, "library/");
 const inApp = id => "./" + (id ? "#/bibliotheek/" + encodeURIComponent(id) : "");
-const here = id => "library/?id=" + encodeURIComponent(id) + (params.has("emu") ? "&emu" : "");
+const here = id => BUILT ? libRoot() + id + "/" : "library/?id=" + encodeURIComponent(id) + (params.has("emu") ? "&emu" : "");
 
 async function database() {
   const { initializeApp } = await import(FB + "firebase-app.js");
@@ -30,7 +34,7 @@ async function database() {
 
 function header() {
   return el("div", { class: "top" },
-    el("a", { class: "grow app-name pub-brand", href: ID ? "library/" + (params.has("emu") ? "?emu" : "") : "./" }, APP_NAME, el("span", null, " · Bibliotheek")),
+    el("a", { class: "grow app-name pub-brand", href: ID ? (BUILT ? libRoot() : "library/" + (params.has("emu") ? "?emu" : "")) : "./" }, APP_NAME, el("span", null, " · Bibliotheek")),
     el("a", { class: "btn small primary", href: "./" }, "Open de app"));
 }
 const footer = () => el("p", { class: "hint pub-foot" }, "Gedeeld door muzikanten in " + APP_NAME + ". Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.");
@@ -107,7 +111,7 @@ function showItem(box, x) {
   document.title = x.title + " – " + APP_NAME;
   box.textContent = "";
   put(box,
-    el("a", { class: "btn small", href: "library/" + (params.has("emu") ? "?emu" : "") }, "← Bibliotheek"),
+    el("a", { class: "btn small", href: BUILT ? libRoot() : "library/" + (params.has("emu") ? "?emu" : "") }, "← Bibliotheek"),
     el("div", { class: "kicker", style: "margin-top:14px" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
     el("h1", { class: "lib-title", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },

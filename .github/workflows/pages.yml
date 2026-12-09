@@ -33,6 +33,14 @@ jobs:
           mkdir -p _site/app
           cp .github/pages/app-redirect.html _site/app/index.html
           cp .github/pages/app-redirect.html _site/404.html
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # static pages per language for search engines and link previews (start page, /leraren/, the library and each
+      # library item), and sitemap.xml: tools/build-pages.mjs. No packages needed; it reads the public library from Firestore.
+      - name: Static pages per language
+        continue-on-error: true   # the app itself is already in _site; never block a deploy on this
+        run: node tools/build-pages.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

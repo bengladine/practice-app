@@ -1,0 +1,273 @@
+// Static pages for search engines and link previews, written at build time (.github/workflows/pages.yml) into the
+// site folder after app/ is copied there. Without JavaScript every page of the app shows only "Laden…"; these pages
+// carry the real text, per language, with their own <title>, description, og: tags and hreflang links:
+//   /            /en/            /fr/            /es/            /de/             the app's start page + what Practime is
+//   /leraren/    /en/leraren/    …                                                for teachers (from app/leraren/index.html)
+//   /library/    /en/library/    …                                                the public exercise library
+//   /library/<id>/  /en/library/<id>/  …                                          each public library item
+//   /sitemap.xml                                                                  all of the above, with their languages
+// Every page is still the app (or the public library): the script starts as always and replaces the static text, which
+// is hidden as soon as scripts run (html.js .prerender), so a visitor sees the app and a search engine sees the text.
+// A language page sets the app's language when the visitor hasn't chosen one yet.
+// The library items are read from Firestore (the public query the rules allow: hidden == false). If that fails, the
+// build goes on without item pages. An item can carry translations: i18n: { en: { title, desc }, … } (screens/library.js).
+// Run: node tools/build-pages.mjs _site     (locally: cp -r app/. /tmp/site && node tools/build-pages.mjs /tmp/site)
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const SITE = process.argv[2] || "_site";
+const ORIGIN = "https://practime.app";
+const LANGS = ["nl", "en", "fr", "es", "de"];
+const pre = l => l === "nl" ? "/" : "/" + l + "/";           // a language's root path
+const OG_LOCALE = { nl: "nl_BE", en: "en_GB", fr: "fr_BE", es: "es_ES", de: "de_DE" };
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const read = p => readFileSync(join(SITE, p), "utf8");
+const write = (p, s) => { mkdirSync(join(SITE, p, ".."), { recursive: true }); writeFileSync(join(SITE, p), s); };
+const pages = [];   // [{ path (per language), langs }] for the sitemap
+
+// ---- the app's own translations (core/i18n*.js), loaded with a few stand-ins for the browser ----
+const mem = {};
+globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+globalThis.sessionStorage = globalThis.localStorage;
+globalThis.location = { search: "", pathname: "/", href: ORIGIN + "/", hash: "" };
+Object.defineProperty(globalThis, "navigator", { value: { language: "nl", userAgent: "node" }, configurable: true });
+const stub = () => ({ setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }, classList: { add() {}, remove() {}, toggle() {} }, append() {}, style: {} });
+globalThis.document = { getElementById: () => null, createElement: stub, querySelector: () => null, querySelectorAll: () => [], documentElement: stub(), addEventListener() {} };
+globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+const APP = new URL("../app/", import.meta.url).href;
+const { tr } = await import(APP + "core/i18n.js");
+const { prefs } = await import(APP + "core/dom.js");
+const inLang = (l, f) => { prefs.lang = l; try { return f(); } finally { prefs.lang = "nl"; } };
+const T = (l, nl) => inLang(l, () => tr(nl));
+// which instruments are still "beta" (core/instruments.js BETA; read from the source, it can't be imported here)
+const BETA = (() => { const m = read("core/instruments.js").match(/const BETA = \{([^}]*)\}/); return m ? Object.fromEntries([...m[1].matchAll(/(\w+): (true|false)/g)].map(x => [x[1], x[2] === "true"])) : {}; })();
+
+// ---- the texts of these pages (the app's dictionaries don't have them) ----
+const TXT = {
+  nl: { title: "Practime – oefenapp voor elk instrument, voor leerlingen en leraren",
+    desc: "Gratis oefenapp voor drums, gitaar, bas, ukelele, piano, orgel, cello en zang: metronoom en tempo-ladder, grooves, rudimenten, toonladders, gehoortraining en huiswerk van je leraar.",
+    h1: "Practime: oefenen met een plan", lead: "Een oefenapp voor elk instrument, voor leerlingen en hun leraar. Gratis voor leerlingen, zonder iets te installeren.",
+    stuH: "Voor leerlingen", stu: "Kies je instrument en oefen met metronoom en tempo-ladder: grooves en rudimenten, toonladders en akkoorden, gehoortraining en bladlezen. Je ziet je oefendagen, en wat je kan, komt na een tijdje terug om te checken.",
+    teaH: "Voor leraren", tea: "Geef huiswerk in de app en zie vóór de les wat je leerlingen oefenden: de dagen, wat afgevinkt is, opnames en vragen. Met lesadministratie en Google Agenda erbij. Gemaakt door een leraar die het zelf in zijn lessen gebruikt.",
+    teaLink: "Practime voor leraren", insH: "Instrumenten", open: "Open de app", lib: "Bibliotheek", privacy: "Privacy",
+    libTitle: "Oefenbibliotheek – Practime", libH1: "Oefenbibliotheek", libDesc: "Oefeningen, routines en theorie gedeeld door muzikanten en leraren in Practime: grooves, rudimenten, toonladders en meer.",
+    libLead: "Oefeningen, routines en theorie gedeeld door muzikanten en leraren. Neem mee wat je helpt: in de app wordt het je eigen oefening.",
+    empty: "Nog leeg. Binnenkort!", add: "Toevoegen aan mijn oefenlijst", back: "← Bibliotheek", by: "Gedeeld door", proven: "Bewezen", steps: "Stappen", min: "min",
+    itemDesc: (t, k) => t + ": " + k + " in de oefenbibliotheek van Practime. Gratis oefenen met metronoom en tempo-ladder." },
+  en: { title: "Practime – practice app for every instrument, for students and teachers",
+    desc: "Free practice app for drums, guitar, bass, ukulele, piano, organ, cello and voice: metronome and tempo ladder, grooves, rudiments, scales, ear training and homework from your teacher.",
+    h1: "Practime: practise with a plan", lead: "A practice app for every instrument, for students and their teacher. Free for students, nothing to install.",
+    stuH: "For students", stu: "Pick your instrument and practise with a metronome and tempo ladder: grooves and rudiments, scales and chords, ear training and sight-reading. You see your practice days, and what you can play comes back now and then for a check-up.",
+    teaH: "For teachers", tea: "Give homework in the app and see before the lesson what your students practised: the days, what's ticked off, recordings and questions. With lesson bookkeeping and Google Calendar built in. Made by a working teacher who uses it in his own lessons.",
+    teaLink: "Practime for teachers", insH: "Instruments", open: "Open the app", lib: "Library", privacy: "Privacy",
+    libTitle: "Practice library – Practime", libH1: "Practice library", libDesc: "Exercises, routines and theory shared by musicians and teachers in Practime: grooves, rudiments, scales and more.",
+    libLead: "Exercises, routines and theory shared by musicians and teachers. Take what helps you: in the app it becomes your own exercise.",
+    empty: "Empty for now. Coming soon!", add: "Add to my practice list", back: "← Library", by: "Shared by", proven: "Proven", steps: "Steps", min: "min",
+    itemDesc: (t, k) => t + ": " + k + " in the Practime practice library. Practise free with a metronome and tempo ladder." },
+  fr: { title: "Practime – appli d'entraînement pour tous les instruments, pour élèves et profs",
+    desc: "Appli d'entraînement gratuite pour batterie, guitare, basse, ukulélé, piano, orgue, violoncelle et chant : métronome et échelle de tempo, grooves, rudiments, gammes, oreille et devoirs de ton prof.",
+    h1: "Practime : s'entraîner avec un plan", lead: "Une appli d'entraînement pour tous les instruments, pour les élèves et leur prof. Gratuite pour les élèves, rien à installer.",
+    stuH: "Pour les élèves", stu: "Choisis ton instrument et entraîne-toi avec métronome et échelle de tempo : grooves et rudiments, gammes et accords, oreille et lecture à vue. Tu vois tes jours d'entraînement, et ce que tu sais jouer revient de temps en temps pour une vérification.",
+    teaH: "Pour les profs", tea: "Donne des devoirs dans l'appli et vois avant le cours ce que tes élèves ont travaillé : les jours, ce qui est coché, les enregistrements et les questions. Avec la gestion des cours et Google Agenda intégrés. Faite par un prof en activité qui l'utilise dans ses propres cours.",
+    teaLink: "Practime pour les profs", insH: "Instruments", open: "Ouvrir l'appli", lib: "Bibliothèque", privacy: "Confidentialité",
+    libTitle: "Bibliothèque d'exercices – Practime", libH1: "Bibliothèque d'exercices", libDesc: "Exercices, routines et théorie partagés par des musiciens et des profs dans Practime : grooves, rudiments, gammes et plus.",
+    libLead: "Exercices, routines et théorie partagés par des musiciens et des profs. Prends ce qui t'aide : dans l'appli, ça devient ton propre exercice.",
+    empty: "Encore vide. Bientôt !", add: "Ajouter à ma liste", back: "← Bibliothèque", by: "Partagé par", proven: "Éprouvé", steps: "Étapes", min: "min",
+    itemDesc: (t, k) => t + " : " + k + " dans la bibliothèque d'exercices de Practime. Entraîne-toi gratuitement avec métronome et échelle de tempo." },
+  es: { title: "Practime – app de práctica para cualquier instrumento, para alumnos y profes",
+    desc: "App de práctica gratuita para batería, guitarra, bajo, ukelele, piano, órgano, violonchelo y voz: metrónomo y escalera de tempo, grooves, rudimentos, escalas, oído y deberes de tu profe.",
+    h1: "Practime: practicar con un plan", lead: "Una app de práctica para cualquier instrumento, para alumnos y su profe. Gratis para alumnos, sin instalar nada.",
+    stuH: "Para alumnos", stu: "Elige tu instrumento y practica con metrónomo y escalera de tempo: grooves y rudimentos, escalas y acordes, oído y lectura a primera vista. Ves tus días de práctica, y lo que ya sabes vuelve de vez en cuando para repasarlo.",
+    teaH: "Para profes", tea: "Pon deberes en la app y mira antes de la clase qué practicaron tus alumnos: los días, lo marcado, grabaciones y preguntas. Con la administración de clases y Google Calendar incluidos. Hecha por un profe en activo que la usa en sus propias clases.",
+    teaLink: "Practime para profes", insH: "Instrumentos", open: "Abrir la app", lib: "Biblioteca", privacy: "Privacidad",
+    libTitle: "Biblioteca de ejercicios – Practime", libH1: "Biblioteca de ejercicios", libDesc: "Ejercicios, rutinas y teoría compartidos por músicos y profes en Practime: grooves, rudimentos, escalas y más.",
+    libLead: "Ejercicios, rutinas y teoría compartidos por músicos y profes. Llévate lo que te ayude: en la app se convierte en tu propio ejercicio.",
+    empty: "Vacía por ahora. ¡Pronto!", add: "Añadir a mi lista", back: "← Biblioteca", by: "Compartido por", proven: "Probado", steps: "Pasos", min: "min",
+    itemDesc: (t, k) => t + ": " + k + " en la biblioteca de ejercicios de Practime. Practica gratis con metrónomo y escalera de tempo." },
+  de: { title: "Practime – Übe-App für jedes Instrument, für Schüler und Lehrkräfte",
+    desc: "Kostenlose Übe-App für Schlagzeug, Gitarre, Bass, Ukulele, Klavier, Orgel, Cello und Gesang: Metronom und Tempoleiter, Grooves, Rudiments, Tonleitern, Gehörbildung und Hausaufgaben von deiner Lehrkraft.",
+    h1: "Practime: üben mit Plan", lead: "Eine Übe-App für jedes Instrument, für Schüler und ihre Lehrkraft. Kostenlos für Schüler, ohne Installation.",
+    stuH: "Für Schüler", stu: "Wähle dein Instrument und übe mit Metronom und Tempoleiter: Grooves und Rudiments, Tonleitern und Akkorde, Gehörbildung und Blattlesen. Du siehst deine Übungstage, und was du kannst, kommt ab und zu zum Überprüfen zurück.",
+    teaH: "Für Lehrkräfte", tea: "Gib Hausaufgaben in der App und sieh vor der Stunde, was deine Schüler geübt haben: die Tage, was abgehakt ist, Aufnahmen und Fragen. Mit Unterrichtsverwaltung und Google Kalender. Gemacht von einem aktiven Lehrer, der sie in seinem eigenen Unterricht nutzt.",
+    teaLink: "Practime für Lehrkräfte", insH: "Instrumente", open: "App öffnen", lib: "Bibliothek", privacy: "Datenschutz",
+    libTitle: "Übungsbibliothek – Practime", libH1: "Übungsbibliothek", libDesc: "Übungen, Routinen und Theorie, geteilt von Musikern und Lehrkräften in Practime: Grooves, Rudiments, Tonleitern und mehr.",
+    libLead: "Übungen, Routinen und Theorie, geteilt von Musikern und Lehrkräften. Nimm mit, was dir hilft: In der App wird es deine eigene Übung.",
+    empty: "Noch leer. Bald!", add: "Zu meiner Übungsliste hinzufügen", back: "← Bibliothek", by: "Geteilt von", proven: "Bewährt", steps: "Schritte", min: "Min.",
+    itemDesc: (t, k) => t + ": " + k + " in der Übungsbibliothek von Practime. Kostenlos üben mit Metronom und Tempoleiter." }
+};
+// instruments in the order of the app's picker (Dutch names, translated by the app's dictionaries)
+const INSTR = [["drums", "Drums"], ["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["piano", "Piano"], ["organ", "Orgel"], ["cello", "Cello"], ["voice", "Zang"]];
+// a library item's kind, as the app's kicker says it (modules/*.js kicker; screens/library.js kindLabel)
+const KIND = { groove: "Groove · drums", rudiment: "Rudiment · drums", polyritme: "Polyritme · drums", onafhankelijkheid: "Onafhankelijkheid · drums",
+  lezen: "Lezen · drums", toonladder: "Toonladder", akkoorden: "Akkoorden", noten: "Noten op de hals" };
+const LEVEL = { easy: "Makkelijk", medium: "Gemiddeld", hard: "Moeilijk" };
+const kindOf = (l, x) => T(l, x.type === "routine" ? "Routine" : x.type === "theory" ? "Theorie" : KIND[x.kind] || x.kind || "");
+const instrName = (l, k) => T(l, (INSTR.find(i => i[0] === k) || [k, k])[1]);
+
+// ---- <head>: title, description, canonical, languages, link previews ----
+function head(html, { lang, title, desc, path, alts, base }) {
+  const url = ORIGIN + path;
+  html = html.replace(/<html lang="[^"]*"/, '<html lang="' + lang + '"');
+  html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + "</title>");
+  // drop what this page sets itself, then add it again
+  html = html.replace(/\s*<link rel="canonical"[^>]*>/g, "").replace(/\s*<link rel="alternate" hreflang[^>]*>/g, "")
+    .replace(/\s*<meta name="description"[^>]*>/g, "").replace(/\s*<meta property="og:(title|description|url|locale|type|site_name|image|image:width|image:height|image:alt)"[^>]*>/g, "")
+    .replace(/\s*<meta name="twitter:card"[^>]*>/g, "");
+  if (base != null) html = /<base href=/.test(html) ? html.replace(/<base href="[^"]*">/, '<base href="' + base + '">') : html.replace(/<head>/, '<head>\n<base href="' + base + '">');
+  const tags = [
+    '<link rel="canonical" href="' + url + '">',
+    ...alts.map(([l, p]) => '<link rel="alternate" hreflang="' + l + '" href="' + ORIGIN + p + '">'),
+    alts.length > 1 ? '<link rel="alternate" hreflang="x-default" href="' + ORIGIN + alts[0][1] + '">' : "",
+    '<meta name="description" content="' + esc(desc) + '">',
+    '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Practime">',
+    '<meta property="og:title" content="' + esc(title) + '">', '<meta property="og:description" content="' + esc(desc) + '">',
+    '<meta property="og:url" content="' + url + '">', '<meta property="og:locale" content="' + OG_LOCALE[lang] + '">',
+    '<meta property="og:image" content="' + ORIGIN + '/img/og-image.jpg">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="Practime">', '<meta name="twitter:card" content="summary_large_image">',
+    // the static text is for search engines and browsers without scripts: hidden as soon as scripts run
+    '<style>html.js .prerender{display:none}</style><script>document.documentElement.classList.add("js")</script>',
+    // a language page: the app in that language, unless the visitor chose one before
+    lang !== "nl" ? '<script>try{var p=JSON.parse(localStorage.getItem("gitaar-prefs")||"{}");if(!p.lang){p.lang="' + lang + '";localStorage.setItem("gitaar-prefs",JSON.stringify(p))}}catch(e){}</script>' : ""
+  ].filter(Boolean).join("\n");
+  return html.replace(/<\/title>/, "</title>\n" + tags);
+}
+// fills <main id="app">…</main> with the static text (and the spinner the app shows while it starts)
+const fillMain = (html, inner) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
+  '<main id="app"><p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>\n<div class="prerender">\n' + inner + "\n</div></main>");
+const langNav = (l, pathOf) => '<p class="links prerender-langs">' + LANGS.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
+
+// ---- the start page per language ----
+function homePages() {
+  const src = read("index.html");
+  const alts = LANGS.map(l => [l, pre(l)]);
+  for (const l of LANGS) {
+    const t = TXT[l];
+    const instruments = INSTR.map(([k, nl]) => "<li>" + esc(T(l, nl)) + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : "") + "</li>").join("");
+    const inner = [
+      "<h1>" + esc(t.h1) + "</h1>", "<p>" + esc(t.lead) + "</p>",
+      '<p><a class="btn primary" href="' + pre(l) + '">' + esc(t.open) + "</a></p>",
+      "<h2>" + esc(t.stuH) + "</h2>", "<p>" + esc(t.stu) + "</p>",
+      "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
+      "<h2>" + esc(t.insH) + "</h2>", "<ul>" + instruments + "</ul>",
+      '<p class="links"><a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + '</a> · <a href="' + pre(l) + 'library/">' + esc(t.lib) + '</a> · <a href="/privacy/#' + l + '">' + esc(t.privacy) + "</a></p>",
+      langNav(l, pre)].join("\n");
+    let html = head(src, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: l === "nl" ? null : "../" });
+    html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner);
+    write(l === "nl" ? "index.html" : l + "/index.html", html);
+  }
+  pages.push({ alts });
+}
+
+// ---- the teacher page per language (app/leraren/index.html has all five; each page keeps one) ----
+const LERAREN_META = {
+  nl: ["Practime voor leraren – huiswerk dat je leerlingen echt openen", "Zie vóór de les wat je leerlingen oefenden: dagen, afgevinkt huiswerk, opnames en vragen. Lesadministratie en Google Agenda erbij. Gratis tijdens de pilot."],
+  en: ["Practime for teachers – homework your students actually open", "See before the lesson what your students practised: days, ticked-off homework, recordings and questions. Lesson bookkeeping and Google Calendar built in. Free during the pilot."],
+  fr: ["Practime pour les profs – des devoirs que tes élèves ouvrent vraiment", "Vois avant le cours ce que tes élèves ont travaillé : jours, devoirs cochés, enregistrements et questions. Gestion des cours et Google Agenda intégrés. Gratuit pendant le pilote."],
+  es: ["Practime para profes – deberes que tus alumnos de verdad abren", "Mira antes de la clase qué practicaron tus alumnos: días, deberes marcados, grabaciones y preguntas. Administración de clases y Google Calendar incluidos. Gratis durante el piloto."],
+  de: ["Practime für Lehrkräfte – Hausaufgaben, die deine Schüler wirklich öffnen", "Sieh vor der Stunde, was deine Schüler geübt haben: Tage, abgehakte Hausaufgaben, Aufnahmen und Fragen. Unterrichtsverwaltung und Google Kalender inklusive. Kostenlos während des Pilots."]
+};
+function teacherPages() {
+  const src = read("leraren/index.html");
+  const alts = LANGS.map(l => [l, pre(l) + "leraren/"]);
+  for (const l of LANGS) {
+    let html = head(src, { lang: l, title: LERAREN_META[l][0], desc: LERAREN_META[l][1], path: pre(l) + "leraren/", alts, base: l === "nl" ? "../" : "../../" });
+    // only this language's section
+    html = html.replace(/<!-- =+ [^=]+ =+ -->\n?/g, "").replace(/<section data-l="(\w+)"[\s\S]*?<\/section>\n?/g, (m, x) => x === l ? m : "");
+    html = html.replace(/<html lang="(\w+)"/, '<html lang="$1" data-lang="' + l + '"');
+    // the language buttons become links to the other pages; the app's start page and sign-up in this language
+    html = html.replace(/<button type="button" data-set="(\w+)">([^<]*)<\/button>/g, (m, x, name) =>
+      '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + 'leraren/" hreflang="' + x + '">' + name + "</a>");
+    html = html.replace(/href="\.\/\?rol=leraar"/g, 'href="' + pre(l) + '?rol=leraar"').replace(/href="\.\/"/g, 'href="' + pre(l) + '"');
+    // beta labels on the instruments (<span data-ins="bass">…</span> in the source)
+    html = html.replace(/<span data-ins="(\w+)">([^<]*)<\/span>/g, (m, k, name) => name + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : ""));
+    // the page's own script switched languages with #nl/#en…: here, an old link /leraren/#en goes to /en/leraren/
+    html = html.replace(/<script>\n\(function \(\) \{\n  var L =[\s\S]*?<\/script>/, l === "nl"
+      ? '<script>(function(){var h=(location.hash||"").slice(1);if(/^(en|fr|es|de)$/.test(h))location.replace("/"+h+"/leraren/");})();</script>' : "");
+    html = html.replace(/\.langs button\.on/g, ".langs .btn.on");
+    write(l === "nl" ? "leraren/index.html" : l + "/leraren/index.html", html);
+  }
+  pages.push({ alts });
+}
+
+// ---- the public library ----
+function fromFs(v) {   // Firestore REST values → plain values
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return +v.integerValue;
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) return Date.parse(v.timestampValue);
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fromFs);
+  if ("mapValue" in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, fromFs(x)]));
+  return null;
+}
+async function libraryItems() {
+  const cfg = read("firebase-config.js"), key = (cfg.match(/apiKey: "([^"]+)"/) || [])[1], project = (cfg.match(/projectId: "([^"]+)"/) || [])[1];
+  const base = "https://firestore.googleapis.com/v1/projects/" + project + "/databases/(default)/documents";
+  const open = await fetch(base + "/libraryConfig/main?key=" + key).then(r => r.ok ? r.json() : null);
+  if (!open || !fromFs((open.fields || {}).open)) { console.log("library: not open, no item pages"); return []; }
+  const r = await fetch(base + ":runQuery?key=" + key, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "library" }], where: { fieldFilter: { field: { fieldPath: "hidden" }, op: "EQUAL", value: { booleanValue: false } } } } }) });
+  if (!r.ok) throw new Error("library query: " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => Object.assign({ id: x.document.name.split("/").pop() }, fromFs({ mapValue: x.document })))
+    .filter(x => /^[\w-]+$/.test(x.id));
+}
+// an item's words in a language: its translation (i18n.<lang>, see screens/library.js), else as written
+const words = (x, l) => Object.assign({ title: x.title, desc: x.desc || "" }, ((x.i18n || {})[l]) || {});
+const score = x => (x.helped || 0) - (x.down || 0);
+const sortBest = (a, b) => (b.shelf === "proven") - (a.shelf === "proven") || score(b) - score(a) || (b.created || 0) - (a.created || 0);
+
+function libraryPages(items) {
+  const src = read("library/index.html");
+  const alts = LANGS.map(l => [l, pre(l) + "library/"]);
+  for (const l of LANGS) {
+    const t = TXT[l];
+    const list = items.slice().sort(sortBest).map(x => { const w = words(x, l);
+      return '<li><a href="' + pre(l) + "library/" + x.id + '/">' + esc(w.title) + "</a> · " + esc(kindOf(l, x)) + (x.type === "item" ? "" : " · " + esc(instrName(l, x.instrument))) +
+        " · " + esc(T(l, LEVEL[x.level] || "Gemiddeld")) + (x.shelf === "proven" ? " · <b>" + esc(t.proven) + "</b>" : "") + (w.desc ? "<br>" + esc(w.desc) : "") + "</li>"; }).join("\n");
+    const inner = ["<h1>" + esc(t.libH1) + "</h1>", "<p>" + esc(t.libLead) + "</p>", list ? "<ul>" + list + "</ul>" : "<p>" + esc(t.empty) + "</p>",
+      '<p class="links"><a href="' + pre(l) + '">' + esc(t.open) + '</a> · <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>", langNav(l, x => pre(x) + "library/")].join("\n");
+    let html = head(src, { lang: l, title: t.libTitle, desc: t.libDesc, path: pre(l) + "library/", alts, base: l === "nl" ? "../" : "../../" });
+    write(l === "nl" ? "library/index.html" : l + "/library/index.html", fillMain(html, inner));
+  }
+  pages.push({ alts });
+  for (const x of items) {
+    const ialts = LANGS.map(l => [l, pre(l) + "library/" + x.id + "/"]);
+    for (const l of LANGS) {
+      const t = TXT[l], w = words(x, l), kind = kindOf(l, x);
+      const steps = x.type === "routine" && x.routine && (x.routine.steps || []).length ? "<h2>" + esc(t.steps) + "</h2><ol>" + x.routine.steps.map(s =>
+        "<li>" + esc(s.label || (s.item && (KIND[s.item.kind] ? T(l, KIND[s.item.kind]) : s.item.kind)) || "") + " · " + (s.min || 0) + " " + esc(t.min) + "</li>").join("") + "</ol>" : "";
+      const theory = x.type === "theory" && x.theory && x.theory.text ? x.theory.text.split(/\n\n+/).map(p => "<p>" + esc(p) + "</p>").join("\n") : "";
+      const inner = [
+        '<p><a href="' + pre(l) + 'library/">' + esc(t.back) + "</a></p>",
+        '<p class="kicker">' + esc(kind) + (x.type === "item" ? "" : " · " + esc(instrName(l, x.instrument))) + "</p>",
+        "<h1>" + esc(w.title) + "</h1>",
+        "<p>" + esc(T(l, LEVEL[x.level] || "Gemiddeld")) + (x.shelf === "proven" ? " · <b>" + esc(t.proven) + "</b>" : "") + (x.author ? " · " + esc(t.by) + " " + esc(x.author) : "") + "</p>",
+        w.desc ? "<p>" + esc(w.desc) + "</p>" : "", theory, steps,
+        (x.tags || []).length ? "<p>" + x.tags.map(g => "#" + esc(g)).join(" ") + "</p>" : "",
+        '<p><a class="btn primary" href="' + pre(l) + "#/bibliotheek/" + encodeURIComponent(x.id) + '">' + esc(t.add) + "</a></p>",
+        langNav(l, y => pre(y) + "library/" + x.id + "/")].filter(Boolean).join("\n");
+      let html = head(src, { lang: l, title: w.title + " – Practime", desc: t.itemDesc(w.title, kind), path: pre(l) + "library/" + x.id + "/", alts: ialts, base: l === "nl" ? "../../" : "../../../" });
+      write((l === "nl" ? "" : l + "/") + "library/" + x.id + "/index.html", fillMain(html, inner));
+    }
+    pages.push({ alts: ialts });
+  }
+}
+
+// ---- sitemap.xml (each page with its languages) ----
+function sitemap() {
+  pages.push({ alts: [["nl", "/privacy/"]] });
+  const urls = pages.flatMap(({ alts }) => alts.map(([, p]) => "  <url><loc>" + ORIGIN + p + "</loc>" +
+    (alts.length > 1 ? alts.map(([l, q]) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + ORIGIN + q + '"/>').join("") +
+      '<xhtml:link rel="alternate" hreflang="x-default" href="' + ORIGIN + alts[0][1] + '"/>' : "") + "</url>"));
+  write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join("\n") + "\n</urlset>\n");
+  return urls.length;
+}
+
+homePages();
+teacherPages();
+let items = [];
+try { items = await libraryItems(); } catch (e) { console.warn("library items not read (" + e.message + "): no item pages this time"); }
+libraryPages(items);
+console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");

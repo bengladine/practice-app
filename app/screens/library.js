@@ -62,7 +62,8 @@ const firstName = () => DEMO ? "" : String((user && user.displayName) || "").spl
 // on Bewezen in an open library: the public page (practime.app/library/?id=…, readable without signing in);
 // otherwise the item in the app (only people with access open it)
 const appRoot = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-const publicLink = id => appRoot() + "library/?id=" + encodeURIComponent(id);
+// an item's own public page (tools/build-pages.mjs writes one per item; older ?id= links keep working)
+const publicLink = id => appRoot() + "library/" + encodeURIComponent(id) + "/";
 const linkTo = x => !DEMO && libraryOpenNow() && !isHidden(x) ? publicLink(x.id)
   : appRoot() + (DEMO ? location.search : "") + "#/bibliotheek/" + encodeURIComponent(x.id);
 
