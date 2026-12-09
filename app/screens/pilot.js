@@ -1,9 +1,11 @@
 // ================= pilot numbers (#/pilot, owner only; ⚙︎ → Delen → 📊 Pilotcijfers) =================
 // Do students keep practising with a teacher? Per teacher: how many students are linked, how many practised or
 // opened the app this week, and for week 1, 2, 3 … after joining: how many of the students who got that far
-// practised that week. Week 3 is the number to watch. Data: pilotWeeks/ (core/pilot-stats.js), no names or content.
+// practised that week, and per student (no names): weeks and days practised and the newest homework ticked.
+// Week 3 is the number to watch. Data: pilotWeeks/ (core/pilot-stats.js), no names or content.
 import { WEEKS, pilotStats } from "../core/pilot-stats.js";
 import { app, el } from "../core/dom.js";
+import { locale } from "../core/i18n.js";
 import { store } from "../core/store.js";
 
 function pilotScreen() {
@@ -56,14 +58,33 @@ function draw(box, rows) {
         : [el("p", { style: "margin:6px 0 0" }, "Nog geen leerling is aan week 3 toe.")]),
       el("p", { class: "hint", style: "margin:6px 0 0" }, "Oefenen leerlingen in week 3 nog zonder dat hun leraar erom vraagt, dan werkt de app.")),
     el("div", { class: "pilot-wrap" }, el("table", { class: "pilot" },
-      el("thead", null, el("tr", null, el("th", null, "Leraar"), el("th", null, "Leerlingen"), el("th", null, "Deze week geoefend"),
+      el("thead", null, el("tr", null, el("th", null, "Leraar"), el("th", null, "Leerlingen"), el("th", null, "Actief (4 weken)"), el("th", null, "Deze week geoefend"),
         el("th", null, "Deze week geopend"), ...Array.from({ length: WEEKS }, (_, i) => el("th", null, "Week " + (i + 1))))),
       el("tbody", null, ...rows.map(r => el("tr", { class: r.teacher === "all" ? "all" : "" },
         el("td", r.own ? { "data-notr": "" } : null, r.name), el("td", null, String(r.students)),
-        cell(r.thisWeek.practised, r.students), cell(r.thisWeek.opened, r.students),
+        cell(r.active4, r.students), cell(r.thisWeek.practised, r.students), cell(r.thisWeek.opened, r.students),
         ...r.weeks.map(w => cell(w.practised, w.reached))))))),
     el("p", { class: "hint" }, "Week 1 is de week waarin de leerling de link opende. ‘2/3’ bij week 3: van de 3 leerlingen die al zo ver zijn, oefenden er 2 in hun derde week."),
-    el("p", { class: "hint" }, "Alleen weken en aantallen: geen namen, liedjes of vinkjes. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen."));
+    el("p", { class: "hint" }, "Actief = minstens één oefendag in de laatste 4 weken. Een dag telt vanaf 3 minuten spelen of een vinkje."),
+    el("h2", { style: "font-size:1.1em;margin:22px 0 4px" }, "Per leerling"),
+    ...rows.slice(1).map(perStudent),
+    el("p", { class: "hint" }, "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. "
+      + "Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend."));
+}
+
+// one teacher's students, without names: since when, weeks practised, days in the last 28 days, the newest homework
+const shortDate = ms => new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "short" });
+function perStudent(r) {
+  return el("details", { class: "card pilot-students" },
+    el("summary", null, el("b", r.own ? { "data-notr": "" } : null, r.name), " · ", el("span", null, r.active4 + " van " + r.students + " actief")),
+    el("div", { class: "pilot-wrap" }, el("table", { class: "pilot" },
+      el("thead", null, el("tr", null, el("th", null, "Sinds"), el("th", null, "Weken geoefend"), el("th", null, "Dagen (28 d)"), el("th", null, "Laatste huiswerk"))),
+      el("tbody", null, ...r.list.map(x => el("tr", null,
+        el("td", { "data-notr": "" }, x.joined ? shortDate(x.joined) : "–"),
+        cell(x.weeksActive, x.weeksSince),
+        x.days28 == null ? el("td", { class: "pc none" }, "–") : el("td", { class: "pc " + (x.days28 >= 8 ? "good" : x.days28 >= 3 ? "mid" : "low"), "data-notr": "" }, String(x.days28)),
+        x.hw ? el("td", { class: "pc " + (x.hw.of && x.hw.ticked / x.hw.of >= .6 ? "good" : x.hw.ticked ? "mid" : "low"), title: x.hw.date, "data-notr": "" },
+          x.hw.ticked + "/" + x.hw.of + " · " + shortDate(new Date(x.hw.date + "T12:00:00"))) : el("td", { class: "pc none" }, "–")))))));
 }
 
 export { pilotScreen };

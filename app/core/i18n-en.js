@@ -1030,6 +1030,15 @@ const EN = {
   "🌐 Vertalingen": "🌐 Translations",
   "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Leave empty = as written. If the author changes it later, check here too.",
   "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "These are examples. With an account you see the real library: what teachers picked and what helped others comes first.",
+  "Actief (4 weken)": "Active (4 weeks)",
+  "Actief = minstens één oefendag in de laatste 4 weken. Een dag telt vanaf 3 minuten spelen of een vinkje.": "Active = at least one practice day in the last 4 weeks. A day counts from 3 minutes of playing or a tick.",
+  "Per leerling": "Per student",
+  "{#} van {#} actief": "{#} of {#} active",
+  "Sinds": "Since",
+  "Weken geoefend": "Weeks practised",
+  "Dagen ({#} d)": "Days ({#} d)",
+  "Laatste huiswerk": "Latest homework",
+  "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Only dates and counts: no names, songs or what was ticked. Students count from the first time they open the app. Practice days and homework come from students with a recent version of the app; – = not known yet.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

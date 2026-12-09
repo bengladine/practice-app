@@ -946,6 +946,15 @@ const FR = {
   "🌐 Vertalingen": "🌐 Traductions",
   "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Laisser vide = tel qu'écrit. Si l'auteur le modifie plus tard, regarde aussi ici.",
   "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "Ce sont des exemples. Avec un compte, tu vois la vraie bibliothèque : ce que les profs ont choisi et ce qui a aidé les autres vient en premier.",
+  "Actief (4 weken)": "Actifs (4 semaines)",
+  "Actief = minstens één oefendag in de laatste 4 weken. Een dag telt vanaf 3 minuten spelen of een vinkje.": "Actif = au moins un jour d'entraînement dans les 4 dernières semaines. Un jour compte dès 3 minutes de jeu ou une coche.",
+  "Per leerling": "Par élève",
+  "{#} van {#} actief": "{#} sur {#} actifs",
+  "Sinds": "Depuis",
+  "Weken geoefend": "Semaines d'entraînement",
+  "Dagen ({#} d)": "Jours ({#} j)",
+  "Laatste huiswerk": "Derniers devoirs",
+  "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Seulement des dates et des nombres : ni noms, ni morceaux, ni ce qui a été coché. Les élèves comptent dès qu'ils ouvrent l'app pour la première fois. Les jours d'entraînement et les devoirs viennent des élèves ayant une version récente de l'app ; – = pas encore connu.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

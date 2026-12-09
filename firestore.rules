@@ -59,11 +59,16 @@ service cloud.firestore {
       allow list: if isTeacher();
       allow get: if isTeacher() || studies(sid);
       allow create, update: if studies(sid)
-        && request.resource.data.keys().hasOnly(["teacher", "joined", "opened", "practised"])
+        && request.resource.data.keys().hasOnly(["teacher", "joined", "opened", "practised", "days", "hw"])
         && request.resource.data.teacher == get(/databases/$(database)/documents/students/$(sid)).data.teacher
         && request.resource.data.joined is number
         && request.resource.data.opened is list && request.resource.data.opened.size() <= 60
-        && request.resource.data.practised is list && request.resource.data.practised.size() <= 60;
+        && request.resource.data.practised is list && request.resource.data.practised.size() <= 60
+        // newer apps: the practice dates and the newest homework's {date, of, ticked} (core/homework.js pilotWeeks)
+        && (!("days" in request.resource.data) || (request.resource.data.days is list && request.resource.data.days.size() <= 60))
+        && (!("hw" in request.resource.data) || (request.resource.data.hw is map
+          && request.resource.data.hw.keys().hasOnly(["date", "of", "ticked"])
+          && request.resource.data.hw.of is int && request.resource.data.hw.ticked is int));
       allow delete: if studies(sid) || teaches(sid) || isTeacher();
     }
     // who is a teacher besides the owner: teachers/<uid>, managed by the owner

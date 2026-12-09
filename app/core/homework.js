@@ -168,8 +168,8 @@ async function saveProgress(id, key, sec) {
   const practised = JSON.stringify(prev.ticks || []) !== JSON.stringify(sec.ticks || []) || !!prev.done !== !!sec.done;
   if (practised && !(meta.days || []).includes(todayKey)) {
     meta.days = (meta.days || []).concat(todayKey);
-    store.saveMeta({ days: meta.days }).catch(() => {});
-  }
+    store.saveMeta({ days: meta.days }).catch(() => {});   // → copyDays → pilotWeeks
+  } else if (practised && (!(prev.ticks || []).length && !prev.done) !== (!(sec.ticks || []).length && !sec.done)) pilotWeeks(entry, meta.days);
 }
 // your streak, copied to every teacher you have (they can't read your own folder)
 async function copyDays(days) {
@@ -180,12 +180,26 @@ async function copyDays(days) {
 // The owner's pilot numbers (screens/pilot.js): per student link only the weeks (their Monday) since joining in which
 // you opened the app and in which you practised. No names, songs or ticks; deleted with the student entry.
 const monday = key => { const d = new Date(key + "T12:00:00"); return ymd(addDays(d, -((d.getDay() + 6) % 7))); };
+// Also the practice days themselves (dates only, the last 60 since joining) and, for the newest homework (given at the
+// last lesson), how many of its exercises you ticked so far: hw {date, of, ticked}. Still no names or content.
 function pilotWeeks(e, days) {
   if (!e.teacher) return;
   const cut = e.joined ? ymd(new Date(e.joined)) : "";
   const weeks = list => [...new Set((list || []).filter(d => d >= cut).map(monday))].sort().slice(-60);
   const p = (e.progress && e.progress.days) || {};
-  store.F.setDoc(ref("pilotWeeks", e.id), { teacher: e.teacher, joined: e.joined || 0, opened: weeks(p.opened), practised: weeks(days) })
+  const rec = { teacher: e.teacher, joined: e.joined || 0, opened: weeks(p.opened), practised: weeks(days),
+    days: [...new Set((days || []).filter(d => d >= cut))].sort().slice(-60) };
+  const hw = (e.homework || [])[0];
+  if (hw) {
+    const secs = ((e.progress || {})[hw.id] || {}).sections || {};
+    const of = (hw.exercises || []).length;
+    const ticked = Array.from({ length: of }, (_, i) => secs[i] || {}).filter(x => x.done || (x.ticks || []).length).length;
+    rec.hw = { date: String(hw.date || hw.id).slice(0, 10), of, ticked };
+  }
+  // rules not published yet (days and hw are new): keep sending the weeks as before
+  const { days: _d, hw: _h, ...weeksOnly } = rec;
+  store.F.setDoc(ref("pilotWeeks", e.id), rec)
+    .catch(() => store.F.setDoc(ref("pilotWeeks", e.id), weeksOnly))
     .catch(err => console.warn("pilot:", err));
 }
 // joining with the invite link: get access to the app (like an invite) and connect this account to the entry

@@ -2025,6 +2025,15 @@ const DE = {
   "🌐 Vertalingen": "🌐 Übersetzungen",
   "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Leer lassen = wie geschrieben. Ändert der Autor es später, schau auch hier nach.",
   "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "Das sind Beispiele. Mit einem Konto siehst du die echte Bibliothek: Was Lehrer ausgewählt haben und was anderen geholfen hat, steht oben.",
+  "Actief (4 weken)": "Aktiv (4 Wochen)",
+  "Actief = minstens één oefendag in de laatste 4 weken. Een dag telt vanaf 3 minuten spelen of een vinkje.": "Aktiv = mindestens ein Übungstag in den letzten 4 Wochen. Ein Tag zählt ab 3 Minuten Spielen oder einem Häkchen.",
+  "Per leerling": "Pro Schüler",
+  "{#} van {#} actief": "{#} von {#} aktiv",
+  "Sinds": "Seit",
+  "Weken geoefend": "Wochen geübt",
+  "Dagen ({#} d)": "Tage ({#} T)",
+  "Laatste huiswerk": "Neueste Hausaufgaben",
+  "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Nur Daten und Zahlen: keine Namen, Songs oder was abgehakt wurde. Schüler zählen ab dem ersten Öffnen der App. Übungstage und Hausaufgaben kommen von Schülern mit einer aktuellen App-Version; – = noch nicht bekannt.",
 };
 
 const DE_RULES = [

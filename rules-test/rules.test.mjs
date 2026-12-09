@@ -355,6 +355,12 @@ describe("pilot weeks (core/homework.js, screens/pilot.js)", () => {
     await assertFails(setDoc(doc(cas, "pilotWeeks", "st1"), W()));
     await assertFails(setDoc(doc(tea, "pilotWeeks", "st1"), W()));
   });
+  test("newer apps add the practice dates and the newest homework's ticks", async () => {
+    await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W({ days: ["2026-12-01"], hw: { date: "2026-12-01", of: 4, ticked: 2 } })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ days: Array(61).fill("2026-12-01") })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ hw: { date: "2026-12-01", of: 4, ticked: 2, title: "Les 3" } })));
+    await assertFails(setDoc(doc(bob, "pilotWeeks", "st1"), W({ hw: { date: "2026-12-01", of: "4", ticked: 2 } })));
+  });
   test("only the owner lists them; the student reads their own", async () => {
     await assertSucceeds(setDoc(doc(bob, "pilotWeeks", "st1"), W()));
     await assertSucceeds(getDocs(collection(owner, "pilotWeeks")));
