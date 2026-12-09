@@ -205,9 +205,9 @@ function fromFs(v) {   // Firestore REST values → plain values
 async function libraryItems() {
   const cfg = read("firebase-config.js"), key = (cfg.match(/apiKey: "([^"]+)"/) || [])[1], project = (cfg.match(/projectId: "([^"]+)"/) || [])[1];
   const base = "https://firestore.googleapis.com/v1/projects/" + project + "/databases/(default)/documents";
-  const open = await fetch(base + "/libraryConfig/main?key=" + key).then(r => r.ok ? r.json() : null);
+  const open = await fetch(base + "/libraryConfig/main?key=" + key, { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : null);
   if (!open || !fromFs((open.fields || {}).open)) { console.log("library: not open, no item pages"); return []; }
-  const r = await fetch(base + ":runQuery?key=" + key, { method: "POST", headers: { "content-type": "application/json" },
+  const r = await fetch(base + ":runQuery?key=" + key, { signal: AbortSignal.timeout(20000), method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "library" }], where: { fieldFilter: { field: { fieldPath: "hidden" }, op: "EQUAL", value: { booleanValue: false } } } } }) });
   if (!r.ok) throw new Error("library query: " + r.status);
   return (await r.json()).filter(x => x.document).map(x => Object.assign({ id: x.document.name.split("/").pop() }, fromFs({ mapValue: x.document })))
@@ -271,3 +271,5 @@ let items = [];
 try { items = await libraryItems(); } catch (e) { console.warn("library items not read (" + e.message + "): no item pages this time"); }
 libraryPages(items);
 console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
+// the app code borrowed above leaves timers behind that would keep Node running (and the deploy waiting) forever
+process.exit(0);
