@@ -1,0 +1,2167 @@
+[
+ {
+  "slug": "basisbeat-kwartnoten",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "rock",
+   "beginner",
+   "quarter notes"
+  ],
+  "title": "Basisbeat in kwartnoten",
+  "desc": "Hi-hat op elke tel, basdrum op 1 en 3, snare op 2 en 4. De eerste beat die je leert: tel hardop mee.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x---x---x---x---|&S=|----O-------O---|&K=|o-------o-------|",
+  "source": "1aY9Marky-tyij6bbx_gqhSGWR3s9lZu0",
+  "i18n": {
+   "en": {
+    "title": "Basic beat in quarter notes",
+    "desc": "Hi-hat on every beat, bass drum on 1 and 3, snare on 2 and 4. The first beat you learn: count out loud."
+   },
+   "fr": {
+    "title": "Rythme de base en noires",
+    "desc": "Charleston sur chaque temps, grosse caisse sur 1 et 3, caisse claire sur 2 et 4. Le premier rythme qu'on apprend : compte à voix haute."
+   },
+   "es": {
+    "title": "Ritmo básico en negras",
+    "desc": "Hi-hat en cada tiempo, bombo en 1 y 3, caja en 2 y 4. El primer ritmo que aprendes: cuenta en voz alta."
+   },
+   "de": {
+    "title": "Grundbeat in Vierteln",
+    "desc": "Hi-Hat auf jedem Schlag, Bassdrum auf 1 und 3, Snare auf 2 und 4. Der erste Beat, den man lernt: zähl laut mit."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-achtsten",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "rock",
+   "beginner",
+   "8th notes"
+  ],
+  "title": "Rockbeat in achtsten",
+  "desc": "De rockbeat waar alles mee begint. Hou de hi-hat gelijkmatig; basdrum en snare vallen samen met een hi-hatslag.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-------o-------|",
+  "source": "10QbV7Nt5ZJPvBYvJ9J_n80OFcdjELZu-",
+  "i18n": {
+   "en": {
+    "title": "Rock beat in 8th notes",
+    "desc": "The rock beat everything starts with. Keep the hi-hat even; bass drum and snare land together with a hi-hat stroke."
+   },
+   "fr": {
+    "title": "Rythme rock en croches",
+    "desc": "Le rythme rock par lequel tout commence. Garde la charleston régulière ; grosse caisse et caisse claire tombent avec un coup de charleston."
+   },
+   "es": {
+    "title": "Ritmo de rock en corcheas",
+    "desc": "El ritmo de rock con el que empieza todo. Mantén el hi-hat regular; bombo y caja caen junto con un golpe de hi-hat."
+   },
+   "de": {
+    "title": "Rockbeat in Achteln",
+    "desc": "Der Rockbeat, mit dem alles anfängt. Spiel die Hi-Hat gleichmäßig; Bassdrum und Snare fallen mit einem Hi-Hat-Schlag zusammen."
+   }
+  }
+ },
+ {
+  "slug": "een-twee-beat",
+  "level": "easy",
+  "bpm": 90,
+  "proven": false,
+  "tags": [
+   "rock",
+   "punk",
+   "beginner"
+  ],
+  "title": "Een-twee-beat (snare op 1 en 3)",
+  "desc": "De snare op 1 en 3, de basdrum ertussen. Klinkt meteen snel en opgewekt.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x---x---x---x---|&S=|O-------O-------|&K=|--o---o---------|",
+  "source": "1aY9Marky-tyij6bbx_gqhSGWR3s9lZu0",
+  "i18n": {
+   "en": {
+    "title": "One-two beat (snare on 1 and 3)",
+    "desc": "Snare on 1 and 3, bass drum in between. Sounds fast and upbeat right away."
+   },
+   "fr": {
+    "title": "Rythme un-deux (caisse claire sur 1 et 3)",
+    "desc": "La caisse claire sur 1 et 3, la grosse caisse entre les deux. Ça sonne tout de suite rapide et joyeux."
+   },
+   "es": {
+    "title": "Ritmo uno-dos (caja en 1 y 3)",
+    "desc": "La caja en 1 y 3, el bombo en medio. Suena rápido y alegre desde el principio."
+   },
+   "de": {
+    "title": "Eins-zwei-Beat (Snare auf 1 und 3)",
+    "desc": "Die Snare auf 1 und 3, die Bassdrum dazwischen. Klingt sofort schnell und fröhlich."
+   }
+  }
+ },
+ {
+  "slug": "basdrum-op-1-en-4",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "rock",
+   "beginner",
+   "bass drum"
+  ],
+  "title": "Basdrum op tel 1 en 4",
+  "desc": "Een eerste stap weg van de basdrum op 1 en 3: de tweede basdrum schuift naar tel 4.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x---x---x---x---|&S=|--------O-------|&K=|o-----------o---|",
+  "source": "1FNCGRHRrOnRcUN27DBjKgrbqylEKnVPS",
+  "i18n": {
+   "en": {
+    "title": "Bass drum on beats 1 and 4",
+    "desc": "A first step away from bass drum on 1 and 3: the second bass drum moves to beat 4."
+   },
+   "fr": {
+    "title": "Grosse caisse sur 1 et 4",
+    "desc": "Un premier pas au-delà de la grosse caisse sur 1 et 3 : la deuxième grosse caisse passe au temps 4."
+   },
+   "es": {
+    "title": "Bombo en los tiempos 1 y 4",
+    "desc": "Un primer paso más allá del bombo en 1 y 3: el segundo bombo pasa al tiempo 4."
+   },
+   "de": {
+    "title": "Bassdrum auf 1 und 4",
+    "desc": "Ein erster Schritt weg von der Bassdrum auf 1 und 3: die zweite Bassdrum wandert auf Schlag 4."
+   }
+  }
+ },
+ {
+  "slug": "basdrum-op-de-en",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "rock",
+   "beginner",
+   "bass drum"
+  ],
+  "title": "Basdrum op de 'en'",
+  "desc": "De basdrum tussen de tellen, eerst op 2-en, dan op 3-en. Tel '1 en 2 en' en speel de basdrum precies op de 'en'.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x---x---x---x---|x---x---x---x---|&S=|--------O-------|--------O-------|&K=|o-----o---------|o---------o-----|",
+  "source": "1WfbjcW1a4fR9Qo0ERE2N_QVvvijPoe_7",
+  "i18n": {
+   "en": {
+    "title": "Bass drum on the \"and\"",
+    "desc": "The bass drum between the beats, first on 2-and, then on 3-and. Count \"1 and 2 and\" and play the bass drum exactly on the \"and\"."
+   },
+   "fr": {
+    "title": "Grosse caisse sur le « et »",
+    "desc": "La grosse caisse entre les temps, d'abord sur 2-et, puis sur 3-et. Compte « 1 et 2 et » et joue la grosse caisse pile sur le « et »."
+   },
+   "es": {
+    "title": "Bombo en el «y»",
+    "desc": "El bombo entre los tiempos, primero en 2-y, luego en 3-y. Cuenta «1 y 2 y» y toca el bombo justo en el «y»."
+   },
+   "de": {
+    "title": "Bassdrum auf dem „und“",
+    "desc": "Die Bassdrum zwischen den Schlägen, erst auf 2-und, dann auf 3-und. Zähl „1 und 2 und“ und spiel die Bassdrum genau auf dem „und“."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-basdrum-2-en",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "rock",
+   "8th notes",
+   "bass drum"
+  ],
+  "title": "Rockbeat met basdrum op 2-en",
+  "desc": "Een van de meest gespeelde rockbeats: basdrum op 1, 2-en en 3.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|o-----o-o-------|",
+  "source": "1E4whW9aYm_lSqkcJDCLhOm0Ssvz2zlph",
+  "i18n": {
+   "en": {
+    "title": "Rock beat with bass drum on 2-and",
+    "desc": "One of the most played rock beats: bass drum on 1, 2-and and 3."
+   },
+   "fr": {
+    "title": "Rythme rock avec grosse caisse sur 2-et",
+    "desc": "L'un des rythmes rock les plus joués : grosse caisse sur 1, 2-et et 3."
+   },
+   "es": {
+    "title": "Ritmo de rock con bombo en 2-y",
+    "desc": "Uno de los ritmos de rock más tocados: bombo en 1, 2-y y 3."
+   },
+   "de": {
+    "title": "Rockbeat mit Bassdrum auf 2-und",
+    "desc": "Einer der meistgespielten Rockbeats: Bassdrum auf 1, 2-und und 3."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-vier-basdrumvariaties",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "rock",
+   "8th notes",
+   "bass drum"
+  ],
+  "title": "Rockbeat: vier basdrumvariaties",
+  "desc": "Vier maten met telkens een andere basdrum. Speel elke maat eerst apart tot ze vanzelf gaat.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o-----o---o-----|------o---o---o-|o-o---o---o---o-|o---------o---o-|",
+  "source": "1ROl7qCWrQRmK0JzAvShcIgIiyX7Ppa_j",
+  "i18n": {
+   "en": {
+    "title": "Rock beat: four bass drum variations",
+    "desc": "Four bars, each with a different bass drum. Play each bar on its own first until it feels natural."
+   },
+   "fr": {
+    "title": "Rythme rock : quatre variations de grosse caisse",
+    "desc": "Quatre mesures, chacune avec une autre grosse caisse. Joue d'abord chaque mesure seule jusqu'à ce qu'elle vienne toute seule."
+   },
+   "es": {
+    "title": "Ritmo de rock: cuatro variaciones de bombo",
+    "desc": "Cuatro compases, cada uno con otro bombo. Toca primero cada compás por separado hasta que salga solo."
+   },
+   "de": {
+    "title": "Rockbeat: vier Bassdrum-Variationen",
+    "desc": "Vier Takte mit jeweils einer anderen Bassdrum. Spiel jeden Takt zuerst einzeln, bis er von selbst läuft."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-hihatvoet",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "rock",
+   "hi-hat foot",
+   "independence"
+  ],
+  "title": "Rockbeat met hi-hatvoet op elke tel",
+  "desc": "Je linkervoet trapt de hi-hat dicht op elke tel waar de basdrum niet speelt. Goed voor je timing en onafhankelijkheid.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----O-------O---|&K=|X---x---X---x---|",
+  "source": "15KiGzKZouFueldoYbiGxHFiejEg_apNo",
+  "i18n": {
+   "en": {
+    "title": "Rock beat with hi-hat foot on every beat",
+    "desc": "Your left foot closes the hi-hat on every beat where the bass drum doesn't play. Good for timing and independence."
+   },
+   "fr": {
+    "title": "Rythme rock avec pied de charleston sur chaque temps",
+    "desc": "Ton pied gauche ferme la charleston sur chaque temps où la grosse caisse ne joue pas. Bon pour le tempo et l'indépendance."
+   },
+   "es": {
+    "title": "Ritmo de rock con pie de hi-hat en cada tiempo",
+    "desc": "Tu pie izquierdo cierra el hi-hat en cada tiempo en que no suena el bombo. Bueno para el tempo y la independencia."
+   },
+   "de": {
+    "title": "Rockbeat mit Hi-Hat-Fuß auf jedem Schlag",
+    "desc": "Dein linker Fuß tritt die Hi-Hat auf jedem Schlag, auf dem die Bassdrum nicht spielt. Gut für Timing und Unabhängigkeit."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-fill-toms",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "rock",
+   "fill",
+   "toms"
+  ],
+  "title": "Rockbeat + fill over de toms",
+  "desc": "Een maat groove, een maat fill: snare, tom 1, tom 2 en floor tom. Kom na de fill strak terug op tel 1.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|O-O-------------|&K=|o-------o-------|----------------|&T1=|----------------|----oooo--------|&T2=|----------------|--------oooo----|&T4=|----------------|------------o-o-|",
+  "source": "1x62Gc8NaKfeN2nQvDIpyvzRC4J4cq4Rz",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + fill over the toms",
+    "desc": "One bar of groove, one bar of fill: snare, tom 1, tom 2 and floor tom. Come back in tight on beat 1 after the fill."
+   },
+   "fr": {
+    "title": "Rythme rock + break sur les toms",
+    "desc": "Une mesure de groove, une mesure de break : caisse claire, tom 1, tom 2 et tom basse. Reviens bien en place sur le 1 après le break."
+   },
+   "es": {
+    "title": "Ritmo de rock + redoble por los toms",
+    "desc": "Un compás de groove, un compás de redoble: caja, tom 1, tom 2 y tom de piso. Vuelve justo en el tiempo 1 después del redoble."
+   },
+   "de": {
+    "title": "Rockbeat + Fill über die Toms",
+    "desc": "Ein Takt Groove, ein Takt Fill: Snare, Tom 1, Tom 2 und Standtom. Komm nach dem Fill genau auf der 1 wieder rein."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-fill-achtsten",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "rock",
+   "fill",
+   "8th notes"
+  ],
+  "title": "Rockbeat + fill in achtsten",
+  "desc": "Een rustige fill in achtsten over snare, tom en floor tom. Ideaal als eerste fill.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|O-O-----O-O-----|&K=|o-------o-------|----------------|&T1=|----------------|----o-o---------|&T4=|----------------|------------o-o-|",
+  "source": "1x62Gc8NaKfeN2nQvDIpyvzRC4J4cq4Rz",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + fill in 8th notes",
+    "desc": "A calm fill in 8th notes over snare, tom and floor tom. Ideal as a first fill."
+   },
+   "fr": {
+    "title": "Rythme rock + break en croches",
+    "desc": "Un break tranquille en croches sur caisse claire, tom et tom basse. Idéal comme premier break."
+   },
+   "es": {
+    "title": "Ritmo de rock + redoble en corcheas",
+    "desc": "Un redoble tranquilo en corcheas por caja, tom y tom de piso. Ideal como primer redoble."
+   },
+   "de": {
+    "title": "Rockbeat + Fill in Achteln",
+    "desc": "Ein ruhiger Fill in Achteln über Snare, Tom und Standtom. Ideal als erster Fill."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-fill-snare-toms",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "rock",
+   "fill",
+   "toms"
+  ],
+  "title": "Rockbeat + fill: snare en toms",
+  "desc": "Vier snares, dan de toms af. Hou het tempo van de groove vast in de fill.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|OOOO------------|&K=|o-------o-------|----------------|&T1=|----------------|----o-o---------|&T2=|----------------|--------oooo----|&T4=|----------------|------------o-o-|",
+  "source": "1x62Gc8NaKfeN2nQvDIpyvzRC4J4cq4Rz",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + fill: snare and toms",
+    "desc": "Four snares, then down the toms. Keep the groove's tempo through the fill."
+   },
+   "fr": {
+    "title": "Rythme rock + break : caisse claire et toms",
+    "desc": "Quatre coups de caisse claire, puis on descend les toms. Garde le tempo du groove pendant le break."
+   },
+   "es": {
+    "title": "Ritmo de rock + redoble: caja y toms",
+    "desc": "Cuatro golpes de caja y luego bajando por los toms. Mantén el tempo del groove durante el redoble."
+   },
+   "de": {
+    "title": "Rockbeat + Fill: Snare und Toms",
+    "desc": "Vier Snareschläge, dann die Toms hinunter. Halte im Fill das Tempo des Grooves."
+   }
+  }
+ },
+ {
+  "slug": "four-to-the-floor",
+  "level": "easy",
+  "bpm": 90,
+  "proven": true,
+  "tags": [
+   "dance",
+   "disco",
+   "fill"
+  ],
+  "title": "Four to the floor + fill",
+  "desc": "Basdrum op elke tel, zoals in dance en disco, met een fill die de toms afloopt.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=90&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|OOOO------------|&K=|o---o---o---o---|o---o---o---o---|&T1=|----------------|----oooo--------|&T2=|----------------|--------oooo----|&T4=|----------------|------------oooo|",
+  "source": "1-ReI62_FyL1mYDD5x7BQVKrxTZZMH2iz",
+  "i18n": {
+   "en": {
+    "title": "Four on the floor + fill",
+    "desc": "Bass drum on every beat, like in dance and disco, with a fill running down the toms."
+   },
+   "fr": {
+    "title": "Four on the floor + break",
+    "desc": "Grosse caisse sur chaque temps, comme en dance et en disco, avec un break qui descend les toms."
+   },
+   "es": {
+    "title": "Four on the floor + redoble",
+    "desc": "Bombo en cada tiempo, como en dance y disco, con un redoble que baja por los toms."
+   },
+   "de": {
+    "title": "Four on the Floor + Fill",
+    "desc": "Bassdrum auf jedem Schlag, wie bei Dance und Disco, mit einem Fill die Toms hinunter."
+   }
+  }
+ },
+ {
+  "slug": "disco-open-hihat",
+  "level": "easy",
+  "bpm": 100,
+  "proven": true,
+  "tags": [
+   "disco",
+   "open hi-hat",
+   "dance"
+  ],
+  "title": "Discobeat met open hi-hat",
+  "desc": "Alleen open hi-hats op de 'en', basdrum op de tel. Laat de hi-hat echt open klinken en sluit hem met je voet op de tel.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|--o---o---o---o-|--o---o---o---o-|&S=|----O-------O---|----O-------O---|&K=|o-------o-------|o-o-----o-o-----|",
+  "source": "1VgsGTYYtRdmeLpb3E894mBZ3s9ihKHdP",
+  "i18n": {
+   "en": {
+    "title": "Disco beat with open hi-hat",
+    "desc": "Only open hi-hats on the \"and\", bass drum on the beat. Let the hi-hat ring open and close it with your foot on the beat."
+   },
+   "fr": {
+    "title": "Rythme disco avec charleston ouverte",
+    "desc": "Seulement des charlestons ouvertes sur le « et », grosse caisse sur le temps. Laisse sonner la charleston ouverte et ferme-la au pied sur le temps."
+   },
+   "es": {
+    "title": "Ritmo disco con hi-hat abierto",
+    "desc": "Solo hi-hats abiertos en el «y», bombo en el tiempo. Deja sonar el hi-hat abierto y ciérralo con el pie en el tiempo."
+   },
+   "de": {
+    "title": "Discobeat mit offener Hi-Hat",
+    "desc": "Nur offene Hi-Hats auf dem „und“, Bassdrum auf dem Schlag. Lass die Hi-Hat offen klingen und schließ sie mit dem Fuß auf dem Schlag."
+   }
+  }
+ },
+ {
+  "slug": "disco-basdrumvariaties",
+  "level": "medium",
+  "bpm": 100,
+  "proven": false,
+  "tags": [
+   "disco",
+   "open hi-hat",
+   "bass drum"
+  ],
+  "title": "Discobeat met basdrumvariaties",
+  "desc": "Dezelfde discobeat met de basdrum op andere plekken.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=100&Measures=2&H=|--o---o---o---o-|--o---o---o---o-|&S=|----O-------O---|----O-------O---|&K=|o-----o-------o-|o---------o-----|",
+  "source": "1VgsGTYYtRdmeLpb3E894mBZ3s9ihKHdP",
+  "i18n": {
+   "en": {
+    "title": "Disco beat with bass drum variations",
+    "desc": "The same disco beat with the bass drum in other places."
+   },
+   "fr": {
+    "title": "Rythme disco avec variations de grosse caisse",
+    "desc": "Le même rythme disco avec la grosse caisse à d'autres endroits."
+   },
+   "es": {
+    "title": "Ritmo disco con variaciones de bombo",
+    "desc": "El mismo ritmo disco con el bombo en otros lugares."
+   },
+   "de": {
+    "title": "Discobeat mit Bassdrum-Variationen",
+    "desc": "Derselbe Discobeat mit der Bassdrum an anderen Stellen."
+   }
+  }
+ },
+ {
+  "slug": "technobeat",
+  "level": "medium",
+  "bpm": 90,
+  "proven": false,
+  "tags": [
+   "dance",
+   "16th notes",
+   "hi-hat"
+  ],
+  "title": "Technobeat: hi-hat in zestienden",
+  "desc": "Hi-hat in zestienden met één hand, basdrum op elke tel. Begin traag en ontspannen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|xxxxxxxxxxxxxxxx|&S=|----O-------O---|&K=|o---o---o---o---|",
+  "source": "1r3YM8FIjKH6qdRcWt-fdYSS-a_caM5XN",
+  "i18n": {
+   "en": {
+    "title": "Techno beat: hi-hat in 16th notes",
+    "desc": "Hi-hat in 16th notes with one hand, bass drum on every beat. Start slow and stay relaxed."
+   },
+   "fr": {
+    "title": "Rythme techno : charleston en doubles croches",
+    "desc": "Charleston en doubles croches d'une main, grosse caisse sur chaque temps. Commence lentement et reste détendu."
+   },
+   "es": {
+    "title": "Ritmo techno: hi-hat en semicorcheas",
+    "desc": "Hi-hat en semicorcheas con una mano, bombo en cada tiempo. Empieza despacio y relajado."
+   },
+   "de": {
+    "title": "Technobeat: Hi-Hat in Sechzehnteln",
+    "desc": "Hi-Hat in Sechzehnteln mit einer Hand, Bassdrum auf jedem Schlag. Fang langsam an und bleib locker."
+   }
+  }
+ },
+ {
+  "slug": "halftime-basdrumvariaties",
+  "level": "easy",
+  "bpm": 70,
+  "proven": true,
+  "tags": [
+   "halftime",
+   "bass drum",
+   "rock"
+  ],
+  "title": "Halftime-beats: vier basdrumvariaties",
+  "desc": "De snare alleen op tel 3: alles voelt half zo snel. Vier maten met telkens een extra basdrum.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|--------O-------|--------O-------|--------O-------|--------O-------|&K=|o---------------|o-o-------------|o-----o---------|o-----o---o-----|",
+  "source": "1_LoN5PGBFaOJHiLGFPnEScQfMXC7KG-n",
+  "i18n": {
+   "en": {
+    "title": "Halftime beats: four bass drum variations",
+    "desc": "The snare only on beat 3: everything feels half as fast. Four bars, each adding a bass drum."
+   },
+   "fr": {
+    "title": "Rythmes halftime : quatre variations de grosse caisse",
+    "desc": "La caisse claire seulement sur le 3 : tout semble deux fois plus lent. Quatre mesures, chacune avec une grosse caisse de plus."
+   },
+   "es": {
+    "title": "Ritmos halftime: cuatro variaciones de bombo",
+    "desc": "La caja solo en el tiempo 3: todo se siente a mitad de velocidad. Cuatro compases, cada uno con un bombo más."
+   },
+   "de": {
+    "title": "Halftime-Beats: vier Bassdrum-Variationen",
+    "desc": "Die Snare nur auf Schlag 3: alles fühlt sich halb so schnell an. Vier Takte mit jeweils einer Bassdrum mehr."
+   }
+  }
+ },
+ {
+  "slug": "halftime-hihatvariaties",
+  "level": "medium",
+  "bpm": 90,
+  "proven": false,
+  "tags": [
+   "halftime",
+   "hi-hat"
+  ],
+  "title": "Halftime met hi-hatvariaties",
+  "desc": "Halftime-groove met kwarten op de hi-hat en een korte zestiende-run op het einde van de maat.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=90&Measures=2&H=|x---x---x---xxxx|x---x---x---x---|&S=|--------O-------|--------O-------|&K=|o---------------|o-----o---o-----|",
+  "source": "1rmGpM3w6QRt-bv4THQW6JurZQ30wACUK",
+  "i18n": {
+   "en": {
+    "title": "Halftime with hi-hat variations",
+    "desc": "Halftime groove with quarter notes on the hi-hat and a short 16th-note run at the end of the bar."
+   },
+   "fr": {
+    "title": "Halftime avec variations de charleston",
+    "desc": "Groove halftime avec des noires à la charleston et une courte série de doubles croches en fin de mesure."
+   },
+   "es": {
+    "title": "Halftime con variaciones de hi-hat",
+    "desc": "Groove halftime con negras en el hi-hat y una corta serie de semicorcheas al final del compás."
+   },
+   "de": {
+    "title": "Halftime mit Hi-Hat-Variationen",
+    "desc": "Halftime-Groove mit Vierteln auf der Hi-Hat und einem kurzen Sechzehntel-Lauf am Taktende."
+   }
+  }
+ },
+ {
+  "slug": "halftime-accenten",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "halftime",
+   "accents",
+   "hi-hat"
+  ],
+  "title": "Halftime met accenten op de hi-hat",
+  "desc": "Accent op de tel, zacht op de 'en'. Het verschil tussen hard en zacht maakt de groove.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|X-x-X-x-X-x-X-x-|X-x-X-x-X-x-X-x-|&S=|--------O-------|--------O-------|&K=|o-------------o-|--o-o-----------|",
+  "source": "1UL99NqPGJmypgCuthhRr8i-ApCkCs0J7",
+  "i18n": {
+   "en": {
+    "title": "Halftime with accents on the hi-hat",
+    "desc": "Accent on the beat, soft on the \"and\". The difference between loud and soft makes the groove."
+   },
+   "fr": {
+    "title": "Halftime avec accents à la charleston",
+    "desc": "Accent sur le temps, doux sur le « et ». La différence entre fort et doux fait le groove."
+   },
+   "es": {
+    "title": "Halftime con acentos en el hi-hat",
+    "desc": "Acento en el tiempo, suave en el «y». La diferencia entre fuerte y suave hace el groove."
+   },
+   "de": {
+    "title": "Halftime mit Akzenten auf der Hi-Hat",
+    "desc": "Akzent auf dem Schlag, leise auf dem „und“. Der Unterschied zwischen laut und leise macht den Groove."
+   }
+  }
+ },
+ {
+  "slug": "snare-ertussen-stap-voor-stap",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "snare",
+   "16th notes",
+   "rock"
+  ],
+  "title": "Snare ertussen: stap voor stap",
+  "desc": "Extra snareslagen op de zestienden, elke maat een stap verder. Speel de extra snares iets zachter.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O--O----O---|----O--O-O--O---|----O--O-O--O---|-O--O--O-O--O---|&K=|o-------o-------|o---------------|o---------o-----|o---------o-----|",
+  "source": "1BOxxEq-1HNlArS2RYxmFmobt8QaDd7uc",
+  "i18n": {
+   "en": {
+    "title": "Extra snares: step by step",
+    "desc": "Extra snare strokes on the 16th notes, one step further each bar. Play the extra snares a little softer."
+   },
+   "fr": {
+    "title": "Caisse claire en plus : pas à pas",
+    "desc": "Des coups de caisse claire en plus sur les doubles croches, un pas de plus à chaque mesure. Joue-les un peu plus doucement."
+   },
+   "es": {
+    "title": "Caja de más: paso a paso",
+    "desc": "Golpes de caja extra en las semicorcheas, un paso más en cada compás. Toca las cajas extra un poco más suave."
+   },
+   "de": {
+    "title": "Extra Snares: Schritt für Schritt",
+    "desc": "Zusätzliche Snareschläge auf den Sechzehnteln, mit jedem Takt ein Schritt weiter. Spiel die zusätzlichen Snares etwas leiser."
+   }
+  }
+ },
+ {
+  "slug": "snare-op-de-tel-basdrum-op-de-en",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "snare",
+   "bass drum",
+   "offbeat"
+  ],
+  "title": "Snare en basdrum wisselen tel en 'en'",
+  "desc": "Maat 1: snare op de tel, basdrum op de 'en'. Maat 2: omgekeerd. Goed om tellen en 'en' echt te voelen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|O---O---O---O---|--O---O---O---O-|&K=|--o---o---o---o-|o---o---o---o---|",
+  "source": "15rCKVsF8ythYvo9i8xhY96NAnZ0mEUe2",
+  "i18n": {
+   "en": {
+    "title": "Snare and bass drum swap beat and \"and\"",
+    "desc": "Bar 1: snare on the beat, bass drum on the \"and\". Bar 2: the other way round. Good for really feeling beat and \"and\"."
+   },
+   "fr": {
+    "title": "Caisse claire et grosse caisse échangent temps et « et »",
+    "desc": "Mesure 1 : caisse claire sur le temps, grosse caisse sur le « et ». Mesure 2 : l'inverse. Bon pour bien sentir le temps et le « et »."
+   },
+   "es": {
+    "title": "Caja y bombo intercambian tiempo e «y»",
+    "desc": "Compás 1: caja en el tiempo, bombo en el «y». Compás 2: al revés. Bueno para sentir de verdad el tiempo y el «y»."
+   },
+   "de": {
+    "title": "Snare und Bassdrum tauschen Schlag und „und“",
+    "desc": "Takt 1: Snare auf dem Schlag, Bassdrum auf dem „und“. Takt 2: umgekehrt. Gut, um Schlag und „und“ wirklich zu spüren."
+   }
+  }
+ },
+ {
+  "slug": "basdrum-ertussen-zestienden",
+  "level": "medium",
+  "bpm": 70,
+  "proven": true,
+  "tags": [
+   "bass drum",
+   "16th notes",
+   "rock"
+  ],
+  "title": "Basdrum ertussen: zestiende-plaatsingen",
+  "desc": "De basdrum op de 'e' en de 'a'. Tel '1 e en a' hardop en speel traag tot elke basdrum op zijn plek valt.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=4&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O-------O---|&K=|o--o----o--o----|o----o--o----o--|-o-------o------|-o-o-----o-o----|",
+  "source": "1HdyBKV0h5e26SqGgnfWVe3cAuypKeXJ3",
+  "i18n": {
+   "en": {
+    "title": "Bass drum in between: 16th-note placements",
+    "desc": "The bass drum on the \"e\" and the \"a\". Count \"1 e and a\" out loud and play slowly until every bass drum falls in place."
+   },
+   "fr": {
+    "title": "Grosse caisse entre les deux : placements en doubles croches",
+    "desc": "La grosse caisse sur le « e » et le « a ». Compte « 1 e et a » à voix haute et joue lentement jusqu'à ce que chaque grosse caisse soit en place."
+   },
+   "es": {
+    "title": "Bombo en medio: posiciones en semicorcheas",
+    "desc": "El bombo en la «e» y la «a». Cuenta «1 e y a» en voz alta y toca despacio hasta que cada bombo caiga en su sitio."
+   },
+   "de": {
+    "title": "Bassdrum dazwischen: Sechzehntel-Positionen",
+    "desc": "Die Bassdrum auf dem „e“ und dem „a“. Zähl „1 e und a“ laut und spiel langsam, bis jede Bassdrum sitzt."
+   }
+  }
+ },
+ {
+  "slug": "beats-basdrum-zestienden",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "bass drum",
+   "16th notes",
+   "rock"
+  ],
+  "title": "Beats met de basdrum in zestienden",
+  "desc": "Vier grooves met snelle basdrumparen en een extra snare in de laatste maat.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=4&H=|c-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|----O-------O---|----O--O-O--O---|&K=|o--o------o--o--|o--o---o-o-o----|o--o---o-o-o-o--|o--o------o-----|",
+  "source": "1ZwJaffLIbzromgWYk9m-C5dAdrx1RNda",
+  "i18n": {
+   "en": {
+    "title": "Beats with the bass drum in 16th notes",
+    "desc": "Four grooves with quick bass drum pairs and an extra snare in the last bar."
+   },
+   "fr": {
+    "title": "Rythmes avec la grosse caisse en doubles croches",
+    "desc": "Quatre grooves avec des paires rapides de grosse caisse et une caisse claire en plus dans la dernière mesure."
+   },
+   "es": {
+    "title": "Ritmos con el bombo en semicorcheas",
+    "desc": "Cuatro grooves con pares rápidos de bombo y una caja extra en el último compás."
+   },
+   "de": {
+    "title": "Beats mit der Bassdrum in Sechzehnteln",
+    "desc": "Vier Grooves mit schnellen Bassdrum-Paaren und einer zusätzlichen Snare im letzten Takt."
+   }
+  }
+ },
+ {
+  "slug": "hihat-ertussen",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "hi-hat",
+   "offbeat"
+  ],
+  "title": "Hi-hat ertussen (offbeat)",
+  "desc": "De hi-hat alleen op de 'en'. Klinkt eenvoudig, maar je handen en voet mogen niet samenvallen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|--x---x---x---x-|&S=|----O-------O---|&K=|o-------o-------|",
+  "source": "15KiGzKZouFueldoYbiGxHFiejEg_apNo",
+  "i18n": {
+   "en": {
+    "title": "Hi-hat in between (offbeat)",
+    "desc": "The hi-hat only on the \"and\". Sounds simple, but your hands and foot must not land together."
+   },
+   "fr": {
+    "title": "Charleston entre les temps (contretemps)",
+    "desc": "La charleston seulement sur le « et ». Ça a l'air simple, mais tes mains et ton pied ne doivent pas tomber ensemble."
+   },
+   "es": {
+    "title": "Hi-hat en medio (contratiempo)",
+    "desc": "El hi-hat solo en el «y». Parece fácil, pero tus manos y tu pie no deben coincidir."
+   },
+   "de": {
+    "title": "Hi-Hat dazwischen (Offbeat)",
+    "desc": "Die Hi-Hat nur auf dem „und“. Klingt einfach, aber Hände und Fuß dürfen nicht zusammenfallen."
+   }
+  }
+ },
+ {
+  "slug": "open-hihat-1-en-4-en",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "open hi-hat",
+   "hi-hat foot"
+  ],
+  "title": "Open hi-hat op 1 en 4-en",
+  "desc": "Open hi-hat op één plek in de maat; sluit hem met je voet op de volgende tel.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|o-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-o-|&S=|----O-------O---|----O-------O---|&K=|ox------o-------|X-------o-------|",
+  "source": "13OYcj8Ed7xZ8SOsqKNZB__MUseRMNFQO",
+  "i18n": {
+   "en": {
+    "title": "Open hi-hat on 1 and 4-and",
+    "desc": "Open hi-hat in one place in the bar; close it with your foot on the next beat."
+   },
+   "fr": {
+    "title": "Charleston ouverte sur 1 et 4-et",
+    "desc": "Charleston ouverte à un seul endroit de la mesure ; ferme-la au pied sur le temps suivant."
+   },
+   "es": {
+    "title": "Hi-hat abierto en 1 y 4-y",
+    "desc": "Hi-hat abierto en un solo lugar del compás; ciérralo con el pie en el tiempo siguiente."
+   },
+   "de": {
+    "title": "Offene Hi-Hat auf 1 und 4-und",
+    "desc": "Offene Hi-Hat an einer Stelle im Takt; schließ sie mit dem Fuß auf dem nächsten Schlag."
+   }
+  }
+ },
+ {
+  "slug": "open-hihat-1-en-en-2",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "open hi-hat",
+   "hi-hat foot"
+  ],
+  "title": "Open hi-hat op 1-en en op 2",
+  "desc": "De open hi-hat schuift door de maat. Let op dat je voet de hi-hat precies op tijd sluit.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-o-x-x-x-x-x-x-|x-x-o-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o---x---o-------|o-----x-o-------|",
+  "source": "13OYcj8Ed7xZ8SOsqKNZB__MUseRMNFQO",
+  "i18n": {
+   "en": {
+    "title": "Open hi-hat on 1-and and on 2",
+    "desc": "The open hi-hat moves through the bar. Make sure your foot closes the hi-hat exactly in time."
+   },
+   "fr": {
+    "title": "Charleston ouverte sur 1-et et sur 2",
+    "desc": "La charleston ouverte se déplace dans la mesure. Veille à ce que ton pied la ferme pile à temps."
+   },
+   "es": {
+    "title": "Hi-hat abierto en 1-y y en 2",
+    "desc": "El hi-hat abierto se mueve por el compás. Asegúrate de que tu pie lo cierre justo a tiempo."
+   },
+   "de": {
+    "title": "Offene Hi-Hat auf 1-und und auf 2",
+    "desc": "Die offene Hi-Hat wandert durch den Takt. Achte darauf, dass dein Fuß sie genau rechtzeitig schließt."
+   }
+  }
+ },
+ {
+  "slug": "open-hihat-alle-en-tellen",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "open hi-hat",
+   "disco",
+   "hi-hat foot"
+  ],
+  "title": "Open hi-hat op alle 'en'-tellen",
+  "desc": "Open op elke 'en', dicht met de voet op de tel. De basis van veel disco- en funkbeats.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-o-x-o-x-o-x-o-|x-o-x-o-x-o-x-o-|&S=|----O-------O---|----O-------O---|&K=|X---x---X---x---|X-o-x---X---x---|",
+  "source": "13OYcj8Ed7xZ8SOsqKNZB__MUseRMNFQO",
+  "i18n": {
+   "en": {
+    "title": "Open hi-hat on every \"and\"",
+    "desc": "Open on every \"and\", closed with the foot on the beat. The basis of many disco and funk beats."
+   },
+   "fr": {
+    "title": "Charleston ouverte sur chaque « et »",
+    "desc": "Ouverte sur chaque « et », fermée au pied sur le temps. La base de beaucoup de rythmes disco et funk."
+   },
+   "es": {
+    "title": "Hi-hat abierto en cada «y»",
+    "desc": "Abierto en cada «y», cerrado con el pie en el tiempo. La base de muchos ritmos disco y funk."
+   },
+   "de": {
+    "title": "Offene Hi-Hat auf jedem „und“",
+    "desc": "Offen auf jedem „und“, mit dem Fuß geschlossen auf dem Schlag. Die Grundlage vieler Disco- und Funkbeats."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-1",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "ghost notes",
+   "snare",
+   "funk"
+  ],
+  "title": "Rockbeat met ghost notes 1",
+  "desc": "Een zachte snare (ghost note) tussen de gewone slagen. Speel ze echt zacht, met de stok vlak boven het vel.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|-g--O-------O---|----O--g----O---|&K=|o-------o-------|o-------o-------|",
+  "source": "1Njog7YWzXMsXzok7Xvm0Qxl3fs89U_LF",
+  "i18n": {
+   "en": {
+    "title": "Rock beat with ghost notes 1",
+    "desc": "A soft snare (ghost note) between the normal strokes. Play them really soft, with the stick just above the head."
+   },
+   "fr": {
+    "title": "Rythme rock avec notes fantômes 1",
+    "desc": "Une caisse claire très douce (note fantôme) entre les coups normaux. Joue-les vraiment doucement, la baguette juste au-dessus de la peau."
+   },
+   "es": {
+    "title": "Ritmo de rock con notas fantasma 1",
+    "desc": "Una caja suave (nota fantasma) entre los golpes normales. Tócalas muy suaves, con la baqueta justo encima del parche."
+   },
+   "de": {
+    "title": "Rockbeat mit Ghost Notes 1",
+    "desc": "Eine leise Snare (Ghost Note) zwischen den normalen Schlägen. Spiel sie wirklich leise, mit dem Stick knapp über dem Fell."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-2",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "ghost notes",
+   "snare",
+   "funk"
+  ],
+  "title": "Rockbeat met ghost notes 2",
+  "desc": "Twee ghost notes na elkaar rond tel 3. Hou het verschil tussen zacht en hard groot.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O--g-g--O---|-g--O--g-g--O---|&K=|o---------------|o---------------|",
+  "source": "1Njog7YWzXMsXzok7Xvm0Qxl3fs89U_LF",
+  "i18n": {
+   "en": {
+    "title": "Rock beat with ghost notes 2",
+    "desc": "Two ghost notes in a row around beat 3. Keep the difference between soft and loud big."
+   },
+   "fr": {
+    "title": "Rythme rock avec notes fantômes 2",
+    "desc": "Deux notes fantômes d'affilée autour du temps 3. Garde une grande différence entre doux et fort."
+   },
+   "es": {
+    "title": "Ritmo de rock con notas fantasma 2",
+    "desc": "Dos notas fantasma seguidas alrededor del tiempo 3. Mantén grande la diferencia entre suave y fuerte."
+   },
+   "de": {
+    "title": "Rockbeat mit Ghost Notes 2",
+    "desc": "Zwei Ghost Notes hintereinander um Schlag 3. Halte den Unterschied zwischen leise und laut groß."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-op-de-e",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "ghost notes",
+   "snare",
+   "funk"
+  ],
+  "title": "Ghost notes voor de snare",
+  "desc": "Ghost notes vlak voor tel 2. Ze leiden de backbeat in.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|---gO-------O---|-gg-O-------O---|&K=|o-------o-------|o-------o-------|",
+  "source": "1r9NVQHF46EvVJsRidE3c9g4mt50kxF9k",
+  "i18n": {
+   "en": {
+    "title": "Ghost notes before the snare",
+    "desc": "Ghost notes just before beat 2. They lead into the backbeat."
+   },
+   "fr": {
+    "title": "Notes fantômes avant la caisse claire",
+    "desc": "Des notes fantômes juste avant le temps 2. Elles amènent le backbeat."
+   },
+   "es": {
+    "title": "Notas fantasma antes de la caja",
+    "desc": "Notas fantasma justo antes del tiempo 2. Llevan hacia el backbeat."
+   },
+   "de": {
+    "title": "Ghost Notes vor der Snare",
+    "desc": "Ghost Notes kurz vor Schlag 2. Sie führen in den Backbeat."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-door-de-maat",
+  "level": "hard",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "ghost notes",
+   "funk",
+   "16th notes"
+  ],
+  "title": "Ghost notes door de hele maat",
+  "desc": "Een funkgroove met ghost notes verspreid over de maat. Begin traag en hou de hi-hat gelijk.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g-gO--g-g-g--O-|&K=|o------------o--|",
+  "source": "1r9NVQHF46EvVJsRidE3c9g4mt50kxF9k",
+  "i18n": {
+   "en": {
+    "title": "Ghost notes through the whole bar",
+    "desc": "A funk groove with ghost notes spread over the bar. Start slow and keep the hi-hat even."
+   },
+   "fr": {
+    "title": "Notes fantômes sur toute la mesure",
+    "desc": "Un groove funk avec des notes fantômes réparties dans la mesure. Commence lentement et garde la charleston régulière."
+   },
+   "es": {
+    "title": "Notas fantasma por todo el compás",
+    "desc": "Un groove de funk con notas fantasma repartidas por el compás. Empieza despacio y mantén el hi-hat regular."
+   },
+   "de": {
+    "title": "Ghost Notes durch den ganzen Takt",
+    "desc": "Ein Funk-Groove mit Ghost Notes über den Takt verteilt. Fang langsam an und halte die Hi-Hat gleichmäßig."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-basdrum-ertussen",
+  "level": "hard",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "ghost notes",
+   "bass drum",
+   "funk"
+  ],
+  "title": "Ghost notes met de basdrum ertussen",
+  "desc": "Ghost notes en basdrum in zestienden door elkaar. Elk ledemaat op zijn eigen plek.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|-g--O--g-g--O--g|&K=|o--o----o--o----|",
+  "source": "1FSRJ02yVR6gyS9J2lcxovZ8CDCmdpUup",
+  "i18n": {
+   "en": {
+    "title": "Ghost notes with the bass drum in between",
+    "desc": "Ghost notes and bass drum mixed in 16th notes. Every limb in its own place."
+   },
+   "fr": {
+    "title": "Notes fantômes avec la grosse caisse entre les deux",
+    "desc": "Notes fantômes et grosse caisse mélangées en doubles croches. Chaque membre à sa place."
+   },
+   "es": {
+    "title": "Notas fantasma con el bombo en medio",
+    "desc": "Notas fantasma y bombo mezclados en semicorcheas. Cada extremidad en su sitio."
+   },
+   "de": {
+    "title": "Ghost Notes mit der Bassdrum dazwischen",
+    "desc": "Ghost Notes und Bassdrum gemischt in Sechzehnteln. Jedes Körperteil an seinem eigenen Platz."
+   }
+  }
+ },
+ {
+  "slug": "ghost-notes-zachte-hihat",
+  "level": "hard",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "ghost notes",
+   "funk",
+   "accents"
+  ],
+  "title": "Ghost notes met accenten op de hi-hat",
+  "desc": "Hi-hat met accent op de tel, ghost notes en een drukke basdrum: een volledige funkgroove.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=1&H=|X-x-X-x-X-x-X-x-|&S=|-g--O--g-g--O--g|&K=|o--o-o--o--o-o--|",
+  "source": "1TeRo9k7bL_MlirSo_R8v2tm-S46mNXHq",
+  "i18n": {
+   "en": {
+    "title": "Ghost notes with accents on the hi-hat",
+    "desc": "Hi-hat accented on the beat, ghost notes and a busy bass drum: a complete funk groove."
+   },
+   "fr": {
+    "title": "Notes fantômes avec accents à la charleston",
+    "desc": "Charleston accentuée sur le temps, notes fantômes et une grosse caisse chargée : un groove funk complet."
+   },
+   "es": {
+    "title": "Notas fantasma con acentos en el hi-hat",
+    "desc": "Hi-hat acentuado en el tiempo, notas fantasma y un bombo activo: un groove de funk completo."
+   },
+   "de": {
+    "title": "Ghost Notes mit Akzenten auf der Hi-Hat",
+    "desc": "Hi-Hat mit Akzent auf dem Schlag, Ghost Notes und eine volle Bassdrum: ein kompletter Funk-Groove."
+   }
+  }
+ },
+ {
+  "slug": "triolen-groove",
+  "level": "easy",
+  "bpm": 60,
+  "proven": true,
+  "tags": [
+   "triplets",
+   "shuffle",
+   "blues"
+  ],
+  "title": "Triolen-groove",
+  "desc": "Drie hi-hats per tel. Tel '1 trip let' en speel de snare op 2 en 4.",
+  "groove": "TimeSig=4/4&Div=12&Tempo=60&Measures=1&H=|xxxxxxxxxxxx|&S=|---O-----O--|&K=|o-----o-----|",
+  "source": "1r7fxALG7PvkjrjXzq42gVNNP5jo1vJya",
+  "i18n": {
+   "en": {
+    "title": "Triplet groove",
+    "desc": "Three hi-hats per beat. Count \"1 trip-let\" and play the snare on 2 and 4."
+   },
+   "fr": {
+    "title": "Groove en triolets",
+    "desc": "Trois charlestons par temps. Compte « 1 tri-o-let » et joue la caisse claire sur 2 et 4."
+   },
+   "es": {
+    "title": "Groove en tresillos",
+    "desc": "Tres hi-hats por tiempo. Cuenta «1 tre-si-llo» y toca la caja en 2 y 4."
+   },
+   "de": {
+    "title": "Triolen-Groove",
+    "desc": "Drei Hi-Hats pro Schlag. Zähl „1 Tri-o-le“ und spiel die Snare auf 2 und 4."
+   }
+  }
+ },
+ {
+  "slug": "triolen-basdrumvariaties",
+  "level": "medium",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "triplets",
+   "bass drum",
+   "blues"
+  ],
+  "title": "Triolen-groove: basdrumvariaties",
+  "desc": "Dezelfde triolen-groove met de basdrum op telkens andere triolen.",
+  "groove": "TimeSig=4/4&Div=12&Tempo=70&Measures=4&H=|xxxxxxxxxxxx|xxxxxxxxxxxx|xxxxxxxxxxxx|xxxxxxxxxxxx|&S=|---O-----O--|---O-----O--|---O-----O--|---O-----O--|&K=|oo----oo----|o-o---o-o---|o----oo-----|o--o--o--o--|",
+  "source": "1-epWTccC2rhtoIyKbgN7aGkRrejY1SQ-",
+  "i18n": {
+   "en": {
+    "title": "Triplet groove: bass drum variations",
+    "desc": "The same triplet groove with the bass drum on different triplets."
+   },
+   "fr": {
+    "title": "Groove en triolets : variations de grosse caisse",
+    "desc": "Le même groove en triolets avec la grosse caisse sur d'autres notes du triolet."
+   },
+   "es": {
+    "title": "Groove en tresillos: variaciones de bombo",
+    "desc": "El mismo groove en tresillos con el bombo en otras notas del tresillo."
+   },
+   "de": {
+    "title": "Triolen-Groove: Bassdrum-Variationen",
+    "desc": "Derselbe Triolen-Groove mit der Bassdrum auf anderen Triolen."
+   }
+  }
+ },
+ {
+  "slug": "bluesgroove-triolen",
+  "level": "medium",
+  "bpm": 60,
+  "proven": false,
+  "tags": [
+   "triplets",
+   "blues"
+  ],
+  "title": "Bluesgroove in triolen",
+  "desc": "Een slow-bluesgroove: hi-hat in triolen en een basdrum die meeschuift.",
+  "groove": "TimeSig=4/4&Div=12&Tempo=60&Measures=2&H=|xxxxxxxxxxxx|xxxxxxxxxxxx|&S=|---O-----O--|---O-----O--|&K=|o-o---o-o---|o-o--oo-o---|",
+  "source": "1OwXSDIMXpK0Iu6pgtviS3Vj0AQvBiqrz",
+  "i18n": {
+   "en": {
+    "title": "Blues groove in triplets",
+    "desc": "A slow blues groove: hi-hat in triplets and a bass drum that moves along."
+   },
+   "fr": {
+    "title": "Groove blues en triolets",
+    "desc": "Un groove de blues lent : charleston en triolets et une grosse caisse qui suit le mouvement."
+   },
+   "es": {
+    "title": "Groove de blues en tresillos",
+    "desc": "Un groove de blues lento: hi-hat en tresillos y un bombo que acompaña."
+   },
+   "de": {
+    "title": "Bluesgroove in Triolen",
+    "desc": "Ein langsamer Bluesgroove: Hi-Hat in Triolen und eine Bassdrum, die mitgeht."
+   }
+  }
+ },
+ {
+  "slug": "triolen-fill-snare-toms",
+  "level": "medium",
+  "bpm": 70,
+  "proven": true,
+  "tags": [
+   "triplets",
+   "fill",
+   "toms"
+  ],
+  "title": "Triolen-groove + fill over snare en toms",
+  "desc": "Een maat groove, een maat fill in triolen: telkens twee slagen per trommel.",
+  "groove": "TimeSig=4/4&Div=12&Tempo=70&Measures=2&H=|xxxxxxxxxxxx|------------|&S=|---O-----O--|OO----OO----|&K=|o-----o-----|------------|&T1=|------------|--oo----oo--|&T2=|------------|----oo----oo|",
+  "source": "1r7fxALG7PvkjrjXzq42gVNNP5jo1vJya",
+  "i18n": {
+   "en": {
+    "title": "Triplet groove + fill over snare and toms",
+    "desc": "One bar of groove, one bar of triplet fill: two strokes per drum."
+   },
+   "fr": {
+    "title": "Groove en triolets + break sur caisse claire et toms",
+    "desc": "Une mesure de groove, une mesure de break en triolets : deux coups par fût."
+   },
+   "es": {
+    "title": "Groove en tresillos + redoble por caja y toms",
+    "desc": "Un compás de groove, un compás de redoble en tresillos: dos golpes por tambor."
+   },
+   "de": {
+    "title": "Triolen-Groove + Fill über Snare und Toms",
+    "desc": "Ein Takt Groove, ein Takt Fill in Triolen: zwei Schläge pro Trommel."
+   }
+  }
+ },
+ {
+  "slug": "triolen-fill-floortom",
+  "level": "medium",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "triplets",
+   "fill",
+   "floor tom"
+  ],
+  "title": "Triolen-groove + fill op snare en floor tom",
+  "desc": "Een fill in triolen tussen snare en floor tom.",
+  "groove": "TimeSig=4/4&Div=12&Tempo=70&Measures=2&H=|xxxxxxxxxxxx|------------|&S=|---O-----O--|OO--OOOO--OO|&K=|o-----o-----|------------|&T4=|------------|--oo----oo--|",
+  "source": "1r7fxALG7PvkjrjXzq42gVNNP5jo1vJya",
+  "i18n": {
+   "en": {
+    "title": "Triplet groove + fill on snare and floor tom",
+    "desc": "A triplet fill between snare and floor tom."
+   },
+   "fr": {
+    "title": "Groove en triolets + break sur caisse claire et tom basse",
+    "desc": "Un break en triolets entre caisse claire et tom basse."
+   },
+   "es": {
+    "title": "Groove en tresillos + redoble en caja y tom de piso",
+    "desc": "Un redoble en tresillos entre caja y tom de piso."
+   },
+   "de": {
+    "title": "Triolen-Groove + Fill auf Snare und Standtom",
+    "desc": "Ein Fill in Triolen zwischen Snare und Standtom."
+   }
+  }
+ },
+ {
+  "slug": "zestallen-groove",
+  "level": "medium",
+  "bpm": 60,
+  "proven": false,
+  "tags": [
+   "sextuplets",
+   "rock"
+  ],
+  "title": "Zestallen-groove",
+  "desc": "Hi-hat in zestallen: zes slagen per tel, de helft gespeeld. Klinkt zwaar en breed.",
+  "groove": "TimeSig=4/4&Div=24&Tempo=60&Measures=1&H=|x-x-x-x-x-x-x-x-x-x-x-x-|&S=|------O-----------O-----|&K=|o-----------o-----------|",
+  "source": "1sHn3r_9pA7sKRM-gxNi2BxCJyOoobnST",
+  "i18n": {
+   "en": {
+    "title": "Sextuplet groove",
+    "desc": "Hi-hat in sextuplets: six notes per beat, half of them played. Sounds heavy and wide."
+   },
+   "fr": {
+    "title": "Groove en sextolets",
+    "desc": "Charleston en sextolets : six notes par temps, dont la moitié jouée. Ça sonne lourd et large."
+   },
+   "es": {
+    "title": "Groove en seisillos",
+    "desc": "Hi-hat en seisillos: seis notas por tiempo, la mitad tocadas. Suena pesado y amplio."
+   },
+   "de": {
+    "title": "Sextolen-Groove",
+    "desc": "Hi-Hat in Sextolen: sechs Noten pro Schlag, die Hälfte gespielt. Klingt schwer und breit."
+   }
+  }
+ },
+ {
+  "slug": "zestallen-groove-basdrum",
+  "level": "hard",
+  "bpm": 50,
+  "proven": false,
+  "tags": [
+   "sextuplets",
+   "bass drum",
+   "metal"
+  ],
+  "title": "Zestallen-groove met basdrum",
+  "desc": "Een drukke basdrum onder een groove in zestallen. Heel traag beginnen.",
+  "groove": "TimeSig=4/4&Div=24&Tempo=50&Measures=1&H=|xxx-x-x-xxx-xxx-x-x-xxx-|&S=|------O-----------O-----|&K=|o--o-o----o-o--o-o----o-|",
+  "source": "1Qj-HxrW5tLncUMFIPz9T2dZUHjPV3j4W",
+  "i18n": {
+   "en": {
+    "title": "Sextuplet groove with bass drum",
+    "desc": "A busy bass drum under a sextuplet groove. Start very slowly."
+   },
+   "fr": {
+    "title": "Groove en sextolets avec grosse caisse",
+    "desc": "Une grosse caisse chargée sous un groove en sextolets. Commence très lentement."
+   },
+   "es": {
+    "title": "Groove en seisillos con bombo",
+    "desc": "Un bombo activo bajo un groove en seisillos. Empieza muy despacio."
+   },
+   "de": {
+    "title": "Sextolen-Groove mit Bassdrum",
+    "desc": "Eine volle Bassdrum unter einem Sextolen-Groove. Fang sehr langsam an."
+   }
+  }
+ },
+ {
+  "slug": "zestallen-ghost-notes",
+  "level": "hard",
+  "bpm": 50,
+  "proven": false,
+  "tags": [
+   "sextuplets",
+   "ghost notes"
+  ],
+  "title": "Zestallen-groove met ghost notes",
+  "desc": "Ghost notes en basdrum in zestallen. Een uitdaging voor gevorderden.",
+  "groove": "TimeSig=4/4&Div=24&Tempo=50&Measures=2&H=|x-x-x-x-x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-x-x-x-x-|&S=|------Og---g------Og---g|-g-O--O--g-g-g-O--O--g-g|&K=|oo-o-o---o--oo-o-o---o--|o----o------o----o------|",
+  "source": "1Qj-HxrW5tLncUMFIPz9T2dZUHjPV3j4W",
+  "i18n": {
+   "en": {
+    "title": "Sextuplet groove with ghost notes",
+    "desc": "Ghost notes and bass drum in sextuplets. A challenge for advanced players."
+   },
+   "fr": {
+    "title": "Groove en sextolets avec notes fantômes",
+    "desc": "Notes fantômes et grosse caisse en sextolets. Un défi pour les avancés."
+   },
+   "es": {
+    "title": "Groove en seisillos con notas fantasma",
+    "desc": "Notas fantasma y bombo en seisillos. Un reto para avanzados."
+   },
+   "de": {
+    "title": "Sextolen-Groove mit Ghost Notes",
+    "desc": "Ghost Notes und Bassdrum in Sextolen. Eine Herausforderung für Fortgeschrittene."
+   }
+  }
+ },
+ {
+  "slug": "zestallen-dubbele-hihat",
+  "level": "hard",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "sextuplets",
+   "hi-hat"
+  ],
+  "title": "Zestallen-groove met dubbele hi-hats",
+  "desc": "Af en toe twee snelle hi-hats in plaats van één. Hou ze gelijkmatig.",
+  "groove": "TimeSig=4/4&Div=24&Tempo=70&Measures=1&H=|x-xxx-x-x-x-x-xxx-x-x-x-|&S=|------O-----------O-----|&K=|o---------o-o-----------|",
+  "source": "1KyJ_ZxBSTb1lI1bd6OgmMEIJ5nM1A5JJ",
+  "i18n": {
+   "en": {
+    "title": "Sextuplet groove with double hi-hats",
+    "desc": "Now and then two quick hi-hats instead of one. Keep them even."
+   },
+   "fr": {
+    "title": "Groove en sextolets avec doubles charlestons",
+    "desc": "De temps en temps deux charlestons rapides au lieu d'une. Garde-les régulières."
+   },
+   "es": {
+    "title": "Groove en seisillos con hi-hats dobles",
+    "desc": "De vez en cuando dos hi-hats rápidos en lugar de uno. Mantenlos parejos."
+   },
+   "de": {
+    "title": "Sextolen-Groove mit doppelten Hi-Hats",
+    "desc": "Ab und zu zwei schnelle Hi-Hats statt einer. Halte sie gleichmäßig."
+   }
+  }
+ },
+ {
+  "slug": "mini-fills-tel-4",
+  "level": "easy",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "fill",
+   "snare",
+   "beginner"
+  ],
+  "title": "Mini-fills op tel 4",
+  "desc": "Een korte fill van vier zestienden op tel 4, daarna terug in de groove. De eerste fills om in een liedje te gebruiken.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-----|x-x-x-x-x-x-----|&S=|----O-------OOOO|----O-------OOOO|&K=|o-------o-------|o-o--o----------|",
+  "source": "1ae6ej3R9VbMB6mcw7A8UkWdkvn7A2aw3",
+  "i18n": {
+   "en": {
+    "title": "Mini fills on beat 4",
+    "desc": "A short fill of four 16th notes on beat 4, then back into the groove. The first fills to use in a song."
+   },
+   "fr": {
+    "title": "Mini-breaks sur le temps 4",
+    "desc": "Un court break de quatre doubles croches sur le 4, puis retour au groove. Les premiers breaks à utiliser dans un morceau."
+   },
+   "es": {
+    "title": "Mini redobles en el tiempo 4",
+    "desc": "Un redoble corto de cuatro semicorcheas en el tiempo 4 y de vuelta al groove. Los primeros redobles para usar en una canción."
+   },
+   "de": {
+    "title": "Mini-Fills auf Schlag 4",
+    "desc": "Ein kurzer Fill aus vier Sechzehnteln auf Schlag 4, dann zurück in den Groove. Die ersten Fills für einen Song."
+   }
+  }
+ },
+ {
+  "slug": "mini-fills-tel-1",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "fill",
+   "snare"
+  ],
+  "title": "Mini-fills op tel 1",
+  "desc": "De fill staat op tel 1, aan het begin van de maat. Daarna valt de groove in op tel 2.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|----x-x-x-x-x-x-|----x-x-x-x-x-x-|&S=|OOOO--O-------O-|OOOO--O-----O---|&K=|----o-----o-----|----o---o-------|",
+  "source": "1ae6ej3R9VbMB6mcw7A8UkWdkvn7A2aw3",
+  "i18n": {
+   "en": {
+    "title": "Mini fills on beat 1",
+    "desc": "The fill is on beat 1, at the start of the bar. The groove comes in on beat 2."
+   },
+   "fr": {
+    "title": "Mini-breaks sur le temps 1",
+    "desc": "Le break est sur le 1, au début de la mesure. Le groove reprend sur le 2."
+   },
+   "es": {
+    "title": "Mini redobles en el tiempo 1",
+    "desc": "El redoble está en el tiempo 1, al principio del compás. El groove entra en el tiempo 2."
+   },
+   "de": {
+    "title": "Mini-Fills auf Schlag 1",
+    "desc": "Der Fill steht auf Schlag 1, am Anfang des Takts. Der Groove setzt auf Schlag 2 ein."
+   }
+  }
+ },
+ {
+  "slug": "mini-fills-midden",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "fill",
+   "snare",
+   "flam"
+  ],
+  "title": "Mini-fills midden in de maat",
+  "desc": "Korte fills op tel 2 en 3, met een flam op het einde.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-----x-x-x-|x-x-x---------x-|&S=|----O-OOOO--O---|----O-OO-OO-f---|&K=|o---------o-----|o----------o----|&T1=|----------------|--------o-------|",
+  "source": "1ae6ej3R9VbMB6mcw7A8UkWdkvn7A2aw3",
+  "i18n": {
+   "en": {
+    "title": "Mini fills in the middle of the bar",
+    "desc": "Short fills on beats 2 and 3, with a flam at the end."
+   },
+   "fr": {
+    "title": "Mini-breaks au milieu de la mesure",
+    "desc": "De courts breaks sur les temps 2 et 3, avec un fla à la fin."
+   },
+   "es": {
+    "title": "Mini redobles en medio del compás",
+    "desc": "Redobles cortos en los tiempos 2 y 3, con un flam al final."
+   },
+   "de": {
+    "title": "Mini-Fills in der Taktmitte",
+    "desc": "Kurze Fills auf Schlag 2 und 3, mit einem Flam am Ende."
+   }
+  }
+ },
+ {
+  "slug": "fill-accenten-niveau-1",
+  "level": "medium",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "accents",
+   "fill",
+   "16th notes"
+  ],
+  "title": "Accenten in zestienden, niveau 1",
+  "desc": "Zestienden om en om (RLRL) met accenten op wisselende plekken. Accenten hard, de rest zacht.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=4&S=|OoooOooooOooOooo|oOoooOooOooooOoo|ooOoooOooooOooOo|oooOoOoooOoooOoo|&Stickings=|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|",
+  "source": "1zcV7Jyanr10WPNkdqhYxlBjLvBjV8qYg",
+  "i18n": {
+   "en": {
+    "title": "Accents in 16th notes, level 1",
+    "desc": "Alternating 16th notes (RLRL) with accents in changing places. Accents loud, the rest soft."
+   },
+   "fr": {
+    "title": "Accents en doubles croches, niveau 1",
+    "desc": "Doubles croches alternées (RLRL) avec des accents à des endroits différents. Accents forts, le reste doux."
+   },
+   "es": {
+    "title": "Acentos en semicorcheas, nivel 1",
+    "desc": "Semicorcheas alternas (RLRL) con acentos en lugares distintos. Acentos fuertes, el resto suave."
+   },
+   "de": {
+    "title": "Akzente in Sechzehnteln, Stufe 1",
+    "desc": "Sechzehntel abwechselnd (RLRL) mit Akzenten an wechselnden Stellen. Akzente laut, der Rest leise."
+   }
+  }
+ },
+ {
+  "slug": "fill-accenten-niveau-2",
+  "level": "medium",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "accents",
+   "fill",
+   "16th notes"
+  ],
+  "title": "Accenten in zestienden, niveau 2",
+  "desc": "Moeilijkere accentpatronen. Ook mooi om als fill over de toms te spelen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=4&S=|OooooOooOooooOoo|OooooOoooOooOooo|ooOooOooooOooOoo|oooOoOoooooOoOoo|&Stickings=|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|",
+  "source": "1zcV7Jyanr10WPNkdqhYxlBjLvBjV8qYg",
+  "i18n": {
+   "en": {
+    "title": "Accents in 16th notes, level 2",
+    "desc": "Harder accent patterns. Also great played as a fill over the toms."
+   },
+   "fr": {
+    "title": "Accents en doubles croches, niveau 2",
+    "desc": "Des motifs d'accents plus difficiles. Aussi très bien joués en break sur les toms."
+   },
+   "es": {
+    "title": "Acentos en semicorcheas, nivel 2",
+    "desc": "Patrones de acentos más difíciles. También quedan muy bien como redoble por los toms."
+   },
+   "de": {
+    "title": "Akzente in Sechzehnteln, Stufe 2",
+    "desc": "Schwierigere Akzentmuster. Auch schön als Fill über die Toms."
+   }
+  }
+ },
+ {
+  "slug": "fill-accenten-niveau-3",
+  "level": "hard",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "accents",
+   "fill",
+   "16th notes"
+  ],
+  "title": "Accenten in zestienden, niveau 3",
+  "desc": "De moeilijkste accentpatronen van de reeks.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=4&S=|OoooooOoOooooOoo|ooOoooOooOooOooo|OooooOooooOooooO|oOoooooOooOoOooo|&Stickings=|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|",
+  "source": "1zcV7Jyanr10WPNkdqhYxlBjLvBjV8qYg",
+  "i18n": {
+   "en": {
+    "title": "Accents in 16th notes, level 3",
+    "desc": "The hardest accent patterns of the series."
+   },
+   "fr": {
+    "title": "Accents en doubles croches, niveau 3",
+    "desc": "Les motifs d'accents les plus difficiles de la série."
+   },
+   "es": {
+    "title": "Acentos en semicorcheas, nivel 3",
+    "desc": "Los patrones de acentos más difíciles de la serie."
+   },
+   "de": {
+    "title": "Akzente in Sechzehnteln, Stufe 3",
+    "desc": "Die schwierigsten Akzentmuster der Reihe."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-fill-toms-zestienden",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "fill",
+   "toms",
+   "16th notes"
+  ],
+  "title": "Rockbeat + fill rond de toms in zestienden",
+  "desc": "Twee slagen per trommel: floor tom, snare, tom 2, tom 1, en nog eens rond.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|--OO------OO----|&K=|o-------o-------|----------------|&T1=|----------------|------oo------oo|&T2=|----------------|----oo------oo--|&T4=|----------------|oo------oo------|",
+  "source": "10QbV7Nt5ZJPvBYvJ9J_n80OFcdjELZu-",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + fill around the toms in 16th notes",
+    "desc": "Two strokes per drum: floor tom, snare, tom 2, tom 1, and around once more."
+   },
+   "fr": {
+    "title": "Rythme rock + break autour des toms en doubles croches",
+    "desc": "Deux coups par fût : tom basse, caisse claire, tom 2, tom 1, et encore un tour."
+   },
+   "es": {
+    "title": "Ritmo de rock + redoble por los toms en semicorcheas",
+    "desc": "Dos golpes por tambor: tom de piso, caja, tom 2, tom 1, y otra vuelta."
+   },
+   "de": {
+    "title": "Rockbeat + Fill um die Toms in Sechzehnteln",
+    "desc": "Zwei Schläge pro Trommel: Standtom, Snare, Tom 2, Tom 1, und noch eine Runde."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-fill-toms-achtsten",
+  "level": "easy",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "fill",
+   "toms",
+   "8th notes"
+  ],
+  "title": "Rockbeat + fill rond de toms in achtsten",
+  "desc": "Een fill in achtsten over alle trommels, rechts en links om en om.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|O-O---O---O---O-|&K=|o-------o-------|----------------|&T1=|----------------|----o-----------|&T2=|----------------|--------o-------|&T4=|----------------|------------o---|&Stickings=|----------------|R-L-R-L-R-L-R-L-|",
+  "source": "10QbV7Nt5ZJPvBYvJ9J_n80OFcdjELZu-",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + fill around the toms in 8th notes",
+    "desc": "A fill in 8th notes over all the drums, alternating right and left."
+   },
+   "fr": {
+    "title": "Rythme rock + break autour des toms en croches",
+    "desc": "Un break en croches sur tous les fûts, en alternant droite et gauche."
+   },
+   "es": {
+    "title": "Ritmo de rock + redoble por los toms en corcheas",
+    "desc": "Un redoble en corcheas por todos los tambores, alternando derecha e izquierda."
+   },
+   "de": {
+    "title": "Rockbeat + Fill um die Toms in Achteln",
+    "desc": "Ein Fill in Achteln über alle Trommeln, rechts und links im Wechsel."
+   }
+  }
+ },
+ {
+  "slug": "dubbele-basdrumslagen-1",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "bass drum",
+   "double strokes"
+  ],
+  "title": "Dubbele basdrumslagen 1",
+  "desc": "Twee snelle basdrums na elkaar met één voet. Laat de voet terugveren in plaats van twee keer te duwen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|oo------o-------|o-----oo--------|",
+  "source": "1ppWE5UYhridVPB8iW3oJnASM2w74zRoK",
+  "i18n": {
+   "en": {
+    "title": "Bass drum doubles 1",
+    "desc": "Two quick bass drums in a row with one foot. Let the foot bounce back instead of pushing twice."
+   },
+   "fr": {
+    "title": "Doubles coups de grosse caisse 1",
+    "desc": "Deux grosses caisses rapides d'affilée avec un seul pied. Laisse le pied rebondir au lieu d'appuyer deux fois."
+   },
+   "es": {
+    "title": "Golpes dobles de bombo 1",
+    "desc": "Dos bombos rápidos seguidos con un solo pie. Deja que el pie rebote en lugar de empujar dos veces."
+   },
+   "de": {
+    "title": "Doppelschläge auf der Bassdrum 1",
+    "desc": "Zwei schnelle Bassdrums hintereinander mit einem Fuß. Lass den Fuß zurückfedern, statt zweimal zu drücken."
+   }
+  }
+ },
+ {
+  "slug": "dubbele-basdrumslagen-2",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "bass drum",
+   "double strokes"
+  ],
+  "title": "Dubbele basdrumslagen 2",
+  "desc": "Dubbele basdrums op andere plekken in de maat.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|o-oo----o-o-----|-oo----oo-------|",
+  "source": "1ppWE5UYhridVPB8iW3oJnASM2w74zRoK",
+  "i18n": {
+   "en": {
+    "title": "Bass drum doubles 2",
+    "desc": "Bass drum doubles in other places in the bar."
+   },
+   "fr": {
+    "title": "Doubles coups de grosse caisse 2",
+    "desc": "Des doubles coups de grosse caisse à d'autres endroits de la mesure."
+   },
+   "es": {
+    "title": "Golpes dobles de bombo 2",
+    "desc": "Golpes dobles de bombo en otros lugares del compás."
+   },
+   "de": {
+    "title": "Doppelschläge auf der Bassdrum 2",
+    "desc": "Bassdrum-Doppelschläge an anderen Stellen im Takt."
+   }
+  }
+ },
+ {
+  "slug": "dubbele-basdrum-een-voet",
+  "level": "hard",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "bass drum",
+   "double strokes",
+   "metal"
+  ],
+  "title": "Dubbele basdrum met één voet",
+  "desc": "Veel dubbele basdrums onder een gewone rockbeat. Ontspannen enkel, niet te hard.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|oo-o----oo-o----|-oo--o---oo-----|",
+  "source": "1ntXCU_WxA4LXmjAik4O68gv_l89mXDaB",
+  "i18n": {
+   "en": {
+    "title": "Bass drum doubles with one foot",
+    "desc": "Lots of bass drum doubles under a normal rock beat. Relaxed ankle, not too hard."
+   },
+   "fr": {
+    "title": "Doubles grosses caisses avec un seul pied",
+    "desc": "Beaucoup de doubles coups de grosse caisse sous un rythme rock normal. Cheville détendue, pas trop fort."
+   },
+   "es": {
+    "title": "Bombo doble con un solo pie",
+    "desc": "Muchos golpes dobles de bombo bajo un ritmo de rock normal. Tobillo relajado, no demasiado fuerte."
+   },
+   "de": {
+    "title": "Doppelte Bassdrum mit einem Fuß",
+    "desc": "Viele Bassdrum-Doppelschläge unter einem normalen Rockbeat. Lockeres Fußgelenk, nicht zu fest."
+   }
+  }
+ },
+ {
+  "slug": "punkbeat-dubbele-basdrum",
+  "level": "medium",
+  "bpm": 120,
+  "proven": false,
+  "tags": [
+   "punk",
+   "bass drum",
+   "double strokes"
+  ],
+  "title": "Punkbeat met dubbele basdrum",
+  "desc": "Snare op elke 'en', twee basdrums op elke tel. Snel en energiek.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=120&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|--O---O---O---O-|&K=|oo--oo--oo--oo--|",
+  "source": "1cO3UjAGv0AkAM1xQZCI0iIYPk6NiBb9Z",
+  "i18n": {
+   "en": {
+    "title": "Punk beat with bass drum doubles",
+    "desc": "Snare on every \"and\", two bass drums on every beat. Fast and energetic."
+   },
+   "fr": {
+    "title": "Rythme punk avec doubles grosses caisses",
+    "desc": "Caisse claire sur chaque « et », deux grosses caisses sur chaque temps. Rapide et plein d'énergie."
+   },
+   "es": {
+    "title": "Ritmo punk con bombo doble",
+    "desc": "Caja en cada «y», dos bombos en cada tiempo. Rápido y con energía."
+   },
+   "de": {
+    "title": "Punkbeat mit doppelter Bassdrum",
+    "desc": "Snare auf jedem „und“, zwei Bassdrums auf jedem Schlag. Schnell und energiegeladen."
+   }
+  }
+ },
+ {
+  "slug": "basdrum-triples",
+  "level": "hard",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "bass drum",
+   "metal"
+  ],
+  "title": "Basdrum-triples",
+  "desc": "Drie basdrums na elkaar met één voet. Voor gevorderden: begin echt traag.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|x-x-x-x-x-x-x-x-|&S=|----O-------O---|----O-------O---|&K=|-oo--oo--oo--oo-|o-oo-oo--oo--oo-|",
+  "source": "11_QfKaF6901QAJ4SwyYY4GuUTMCwbXG_",
+  "i18n": {
+   "en": {
+    "title": "Bass drum triples",
+    "desc": "Three bass drums in a row with one foot. For advanced players: start really slowly."
+   },
+   "fr": {
+    "title": "Triples coups de grosse caisse",
+    "desc": "Trois grosses caisses d'affilée avec un seul pied. Pour les avancés : commence vraiment lentement."
+   },
+   "es": {
+    "title": "Triples de bombo",
+    "desc": "Tres bombos seguidos con un solo pie. Para avanzados: empieza muy despacio."
+   },
+   "de": {
+    "title": "Bassdrum-Triples",
+    "desc": "Drei Bassdrums hintereinander mit einem Fuß. Für Fortgeschrittene: fang wirklich langsam an."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-accenten-rechts",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "accents",
+   "16th notes",
+   "snare"
+  ],
+  "title": "Rockbeat + accenten op rechts",
+  "desc": "Een maat groove, een maat zestienden met accenten op rechts.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|OoOoOoOoOoOoOoOo|&K=|o-------o-------|----------------|&Stickings=|----------------|RLRLRLRLRLRLRLRL|",
+  "source": "1v5swY_hsIHo1lnKRfc2Aka3UgAS29JUO",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + accents on the right hand",
+    "desc": "One bar of groove, one bar of 16th notes with accents on the right hand."
+   },
+   "fr": {
+    "title": "Rythme rock + accents à droite",
+    "desc": "Une mesure de groove, une mesure de doubles croches avec les accents à la main droite."
+   },
+   "es": {
+    "title": "Ritmo de rock + acentos con la derecha",
+    "desc": "Un compás de groove, un compás de semicorcheas con acentos en la mano derecha."
+   },
+   "de": {
+    "title": "Rockbeat + Akzente rechts",
+    "desc": "Ein Takt Groove, ein Takt Sechzehntel mit Akzenten auf der rechten Hand."
+   }
+  }
+ },
+ {
+  "slug": "rockbeat-dubbele-accenten",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "accents",
+   "16th notes",
+   "snare"
+  ],
+  "title": "Rockbeat + dubbele accenten",
+  "desc": "Twee accenten na elkaar (R L) in zestienden, na een maat groove.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|----------------|&S=|----O-------O---|OOooOOooOOooOOoo|&K=|o-------o-------|----------------|&Stickings=|----------------|RLRLRLRLRLRLRLRL|",
+  "source": "1v5swY_hsIHo1lnKRfc2Aka3UgAS29JUO",
+  "i18n": {
+   "en": {
+    "title": "Rock beat + double accents",
+    "desc": "Two accents in a row (R L) in 16th notes, after a bar of groove."
+   },
+   "fr": {
+    "title": "Rythme rock + doubles accents",
+    "desc": "Deux accents d'affilée (R L) en doubles croches, après une mesure de groove."
+   },
+   "es": {
+    "title": "Ritmo de rock + acentos dobles",
+    "desc": "Dos acentos seguidos (R L) en semicorcheas, después de un compás de groove."
+   },
+   "de": {
+    "title": "Rockbeat + Doppelakzente",
+    "desc": "Zwei Akzente hintereinander (R L) in Sechzehnteln, nach einem Takt Groove."
+   }
+  }
+ },
+ {
+  "slug": "accenten-verschuiven",
+  "level": "easy",
+  "bpm": 70,
+  "proven": true,
+  "tags": [
+   "accents",
+   "16th notes",
+   "snare"
+  ],
+  "title": "Accenten verschuiven in zestienden",
+  "desc": "Het accent op de tel, dan op de 'en', dan op de 'a'. De sticking blijft altijd RLRL.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=3&S=|OoooOoooOoooOooo|ooOoooOoooOoooOo|oooOoooOoooOoooO|&Stickings=|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|RLRLRLRLRLRLRLRL|",
+  "source": "1wEgxM9b-oRyiAcyqkpPl2bx1CDzlb_3W",
+  "i18n": {
+   "en": {
+    "title": "Moving accents in 16th notes",
+    "desc": "The accent on the beat, then on the \"and\", then on the \"a\". The sticking always stays RLRL."
+   },
+   "fr": {
+    "title": "Déplacer les accents en doubles croches",
+    "desc": "L'accent sur le temps, puis sur le « et », puis sur le « a ». Le doigté reste toujours RLRL."
+   },
+   "es": {
+    "title": "Mover los acentos en semicorcheas",
+    "desc": "El acento en el tiempo, luego en el «y», luego en la «a». El sticking siempre es RLRL."
+   },
+   "de": {
+    "title": "Akzente verschieben in Sechzehnteln",
+    "desc": "Der Akzent auf dem Schlag, dann auf dem „und“, dann auf dem „a“. Das Sticking bleibt immer RLRL."
+   }
+  }
+ },
+ {
+  "slug": "stickings-enkel-en-dubbel",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "stickings",
+   "snare",
+   "beginner"
+  ],
+  "title": "Stickings: RRRR LLLL en RLRL",
+  "desc": "Vier keer rechts, vier keer links, dan om en om. Gelijke slagen met beide handen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&S=|O-O-O-O-O-O-O-O-|O-O-O-O-O-O-O-O-|&Stickings=|R-R-R-R-L-L-L-L-|R-L-R-L-R-L-R-L-|",
+  "source": "1J04s439GcZyGwDoCEYJhrrfpnzg_6DiA",
+  "i18n": {
+   "en": {
+    "title": "Stickings: RRRR LLLL and RLRL",
+    "desc": "Four times right, four times left, then alternating. Even strokes with both hands."
+   },
+   "fr": {
+    "title": "Doigtés : RRRR LLLL et RLRL",
+    "desc": "Quatre fois droite, quatre fois gauche, puis en alternance. Des coups égaux des deux mains."
+   },
+   "es": {
+    "title": "Stickings: RRRR LLLL y RLRL",
+    "desc": "Cuatro veces derecha, cuatro veces izquierda, luego alternando. Golpes iguales con las dos manos."
+   },
+   "de": {
+    "title": "Stickings: RRRR LLLL und RLRL",
+    "desc": "Viermal rechts, viermal links, dann im Wechsel. Gleichmäßige Schläge mit beiden Händen."
+   }
+  }
+ },
+ {
+  "slug": "stickings-wisselen",
+  "level": "easy",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "stickings",
+   "snare"
+  ],
+  "title": "Stickings: RLRL RRRR en LRLR LLLL",
+  "desc": "Wisselen tussen om en om en vier keer dezelfde hand. De tweede maat begint links.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&S=|O-O-O-O-O-O-O-O-|O-O-O-O-O-O-O-O-|&Stickings=|R-L-R-L-R-R-R-R-|L-R-L-R-L-L-L-L-|",
+  "source": "1J04s439GcZyGwDoCEYJhrrfpnzg_6DiA",
+  "i18n": {
+   "en": {
+    "title": "Stickings: RLRL RRRR and LRLR LLLL",
+    "desc": "Switching between alternating and four times the same hand. The second bar starts with the left."
+   },
+   "fr": {
+    "title": "Doigtés : RLRL RRRR et LRLR LLLL",
+    "desc": "Alterner entre main par main et quatre fois la même main. La deuxième mesure commence à gauche."
+   },
+   "es": {
+    "title": "Stickings: RLRL RRRR y LRLR LLLL",
+    "desc": "Cambiar entre alternado y cuatro veces la misma mano. El segundo compás empieza con la izquierda."
+   },
+   "de": {
+    "title": "Stickings: RLRL RRRR und LRLR LLLL",
+    "desc": "Wechsel zwischen abwechselnd und viermal derselben Hand. Der zweite Takt beginnt links."
+   }
+  }
+ },
+ {
+  "slug": "paradiddle-achtsten",
+  "level": "easy",
+  "bpm": 70,
+  "proven": true,
+  "tags": [
+   "paradiddle",
+   "rudiment",
+   "snare"
+  ],
+  "title": "Paradiddle in achtsten",
+  "desc": "R L R R  L R L L. Het belangrijkste rudiment na enkele slagen.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=70&Measures=1&S=|O-O-O-O-O-O-O-O-|&Stickings=|R-L-R-R-L-R-L-L-|",
+  "source": "1GW2JUGIUZh32UmvTiHjshHZPRqj_RSa5",
+  "i18n": {
+   "en": {
+    "title": "Paradiddle in 8th notes",
+    "desc": "R L R R  L R L L. The most important rudiment after single strokes."
+   },
+   "fr": {
+    "title": "Paradiddle en croches",
+    "desc": "R L R R  L R L L. Le rudiment le plus important après les coups simples."
+   },
+   "es": {
+    "title": "Paradiddle en corcheas",
+    "desc": "R L R R  L R L L. El rudimento más importante después de los golpes simples."
+   },
+   "de": {
+    "title": "Paradiddle in Achteln",
+    "desc": "R L R R  L R L L. Das wichtigste Rudiment nach den Einzelschlägen."
+   }
+  }
+ },
+ {
+  "slug": "paradiddle-hihat",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "paradiddle",
+   "groove",
+   "hi-hat"
+  ],
+  "title": "Paradiddle op de hi-hat",
+  "desc": "Eerst een gewone beat, dan de paradiddle als groove: rechts op de hi-hat, de linkse slagen zacht op de snare of hi-hat.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|x-x-x-x-x-x-x-x-|xxxx-xxxxxxx-xxx|&S=|----O-------O---|----O-------O---|&K=|o-------o-------|o-------o-------|&Stickings=|----------------|RLRRLRLLRLRRLRLL|",
+  "source": "1Bnsy9oU5jxCSwKlzsQ7Mn6yCaV8cFRd7",
+  "i18n": {
+   "en": {
+    "title": "Paradiddle on the hi-hat",
+    "desc": "First a normal beat, then the paradiddle as a groove: right on the hi-hat, the left strokes soft on the snare or hi-hat."
+   },
+   "fr": {
+    "title": "Paradiddle à la charleston",
+    "desc": "D'abord un rythme normal, puis le paradiddle en groove : la droite à la charleston, les coups de gauche doux sur la caisse claire ou la charleston."
+   },
+   "es": {
+    "title": "Paradiddle en el hi-hat",
+    "desc": "Primero un ritmo normal, luego el paradiddle como groove: la derecha en el hi-hat, los golpes de la izquierda suaves en la caja o el hi-hat."
+   },
+   "de": {
+    "title": "Paradiddle auf der Hi-Hat",
+    "desc": "Erst ein normaler Beat, dann der Paradiddle als Groove: rechts auf der Hi-Hat, die linken Schläge leise auf Snare oder Hi-Hat."
+   }
+  }
+ },
+ {
+  "slug": "dubbele-paradiddle-zestallen",
+  "level": "hard",
+  "bpm": 70,
+  "proven": false,
+  "tags": [
+   "paradiddle",
+   "sextuplets",
+   "rudiment"
+  ],
+  "title": "Dubbele paradiddle in zestallen",
+  "desc": "RLRLRR LRLRLL in zestallen, met de basdrum op elke tel.",
+  "groove": "TimeSig=4/4&Div=24&Tempo=70&Measures=1&S=|OOOOOOOOOOOOOOOOOOOOOOOO|&K=|o-----o-----o-----o-----|&Stickings=|RLRLRRLRLRLLRLRLRRLRLRLL|",
+  "source": "16nws6wsGutwyNib8wFpPdogpscPT9Gja",
+  "i18n": {
+   "en": {
+    "title": "Double paradiddle in sextuplets",
+    "desc": "RLRLRR LRLRLL in sextuplets, with the bass drum on every beat."
+   },
+   "fr": {
+    "title": "Double paradiddle en sextolets",
+    "desc": "RLRLRR LRLRLL en sextolets, avec la grosse caisse sur chaque temps."
+   },
+   "es": {
+    "title": "Paradiddle doble en seisillos",
+    "desc": "RLRLRR LRLRLL en seisillos, con el bombo en cada tiempo."
+   },
+   "de": {
+    "title": "Doppel-Paradiddle in Sextolen",
+    "desc": "RLRLRR LRLRLL in Sextolen, mit der Bassdrum auf jedem Schlag."
+   }
+  }
+ },
+ {
+  "slug": "lineaire-groove",
+  "level": "hard",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "linear",
+   "funk",
+   "toms"
+  ],
+  "title": "Lineaire groove",
+  "desc": "Snare, basdrum en tom spelen nooit tegelijk. Elke slag op zijn eigen plek.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=1&S=|O---O-O---O-O---|&K=|oo-oo-oo-oo-oo--|&T1=|--o-----o-----o-|",
+  "source": "1xU84_826FDFytIV4gP47SSZouO0y_brf",
+  "i18n": {
+   "en": {
+    "title": "Linear groove",
+    "desc": "Snare, bass drum and tom never play together. Every stroke in its own place."
+   },
+   "fr": {
+    "title": "Groove linéaire",
+    "desc": "Caisse claire, grosse caisse et tom ne jouent jamais ensemble. Chaque coup à sa propre place."
+   },
+   "es": {
+    "title": "Groove lineal",
+    "desc": "Caja, bombo y tom nunca suenan juntos. Cada golpe en su propio lugar."
+   },
+   "de": {
+    "title": "Linearer Groove",
+    "desc": "Snare, Bassdrum und Tom spielen nie gleichzeitig. Jeder Schlag an seinem eigenen Platz."
+   }
+  }
+ },
+ {
+  "slug": "tweehandige-hihat-beat",
+  "level": "medium",
+  "bpm": 80,
+  "proven": false,
+  "tags": [
+   "hi-hat",
+   "accents",
+   "funk"
+  ],
+  "title": "Tweehandige hi-hat-beat",
+  "desc": "De hi-hat met twee handen (RLRL) en accenten op de 'en'.",
+  "groove": "TimeSig=4/4&Div=16&Tempo=80&Measures=2&H=|cxXx-xXxxxXx-xXx|xxxx-xxxxxxx-xxx|&S=|----O-------O---|----O-------O---|&K=|o-------o-------|o-o-----o-------|",
+  "source": "1s1Q9fWLBMTvbrLLajY0UPXs-YPb4MFKo",
+  "i18n": {
+   "en": {
+    "title": "Two-handed hi-hat beat",
+    "desc": "The hi-hat with both hands (RLRL) and accents on the \"and\"."
+   },
+   "fr": {
+    "title": "Rythme à la charleston à deux mains",
+    "desc": "La charleston aux deux mains (RLRL) avec des accents sur le « et »."
+   },
+   "es": {
+    "title": "Ritmo de hi-hat a dos manos",
+    "desc": "El hi-hat con las dos manos (RLRL) y acentos en el «y»."
+   },
+   "de": {
+    "title": "Zweihändiger Hi-Hat-Beat",
+    "desc": "Die Hi-Hat mit beiden Händen (RLRL) und Akzenten auf dem „und“."
+   }
+  }
+ },
+ {
+  "slug": "hihatvoet-offbeat",
+  "level": "medium",
+  "bpm": 90,
+  "proven": false,
+  "tags": [
+   "hi-hat foot",
+   "offbeat",
+   "independence"
+  ],
+  "title": "Hi-hatvoet op de offbeat",
+  "desc": "Je linkervoet speelt de hi-hat tussen de basdrums. Drie basdrumvariaties.",
+  "groove": "TimeSig=4/4&Div=8&Tempo=90&Measures=3&H=|xxxxxxxx|xxxxxxxx|xxxxxxxx|&S=|--O---O-|--O---O-|--O---O-|&K=|ox-xox-x|oX-xox-x|ox-X-x-x|",
+  "source": "1MecJrRCKUfin4lOUCg_a_0B7zzwRDgpM",
+  "i18n": {
+   "en": {
+    "title": "Hi-hat foot on the offbeat",
+    "desc": "Your left foot plays the hi-hat between the bass drums. Three bass drum variations."
+   },
+   "fr": {
+    "title": "Pied de charleston sur le contretemps",
+    "desc": "Ton pied gauche joue la charleston entre les grosses caisses. Trois variations de grosse caisse."
+   },
+   "es": {
+    "title": "Pie de hi-hat a contratiempo",
+    "desc": "Tu pie izquierdo toca el hi-hat entre los bombos. Tres variaciones de bombo."
+   },
+   "de": {
+    "title": "Hi-Hat-Fuß auf dem Offbeat",
+    "desc": "Dein linker Fuß spielt die Hi-Hat zwischen den Bassdrums. Drei Bassdrum-Variationen."
+   }
+  }
+ },
+ {
+  "slug": "driekwartsmaat-grooves",
+  "level": "medium",
+  "bpm": 80,
+  "proven": true,
+  "tags": [
+   "3/4",
+   "bass drum",
+   "waltz"
+  ],
+  "title": "Grooves in driekwartsmaat",
+  "desc": "Drie tellen per maat. Vier grooves met telkens een andere basdrum.",
+  "groove": "TimeSig=3/4&Div=16&Tempo=80&Measures=4&H=|x-x-x-x-x-x-|x-x-x-x-x-x-|x-x-x-x-x-x-|x---x---x---|&S=|----O-------|----O-----O-|----O-------|----O-------|&K=|o-------o---|o----o--o---|-o-o----oo--|o--o--o-o---|",
+  "source": "1TeRo9k7bL_MlirSo_R8v2tm-S46mNXHq",
+  "i18n": {
+   "en": {
+    "title": "Grooves in 3/4 time",
+    "desc": "Three beats per bar. Four grooves, each with a different bass drum."
+   },
+   "fr": {
+    "title": "Grooves à trois temps",
+    "desc": "Trois temps par mesure. Quatre grooves, chacun avec une autre grosse caisse."
+   },
+   "es": {
+    "title": "Grooves en compás de 3/4",
+    "desc": "Tres tiempos por compás. Cuatro grooves, cada uno con otro bombo."
+   },
+   "de": {
+    "title": "Grooves im Dreivierteltakt",
+    "desc": "Drei Schläge pro Takt. Vier Grooves mit jeweils einer anderen Bassdrum."
+   }
+  }
+ }
+]
