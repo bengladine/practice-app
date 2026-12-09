@@ -1602,6 +1602,7 @@ const ES = {
   "Zoeken": "Buscar",
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "Aquí llega lo que se acaba de compartir. Aún nada para esta selección.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Aún nada probado para esta selección. Mira en Nuevos.",
+  "Beluisteren": "Escuchar",
   "Beste eerst": "Los mejores primero",
   "Nieuwste eerst": "Los más nuevos primero",
   "Nog niets voor deze keuze.": "Todavía nada para esta elección.",

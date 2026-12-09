@@ -1602,6 +1602,7 @@ const DE = {
   "Zoeken": "Suchen",
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "Hier kommt, was gerade geteilt wurde. Noch nichts für diese Auswahl.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Noch nichts Bewährtes für diese Auswahl. Schau bei Neu.",
+  "Beluisteren": "Anhören",
   "Beste eerst": "Beste zuerst",
   "Nieuwste eerst": "Neueste zuerst",
   "Nog niets voor deze keuze.": "Noch nichts für diese Auswahl.",

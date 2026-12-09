@@ -7,7 +7,7 @@ import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
 import { MODULES, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
-import { DRUMSHEET, grooveQuery } from "../modules/groove.js";
+import { DRUMSHEET, grooveCardPreview, grooveQuery } from "../modules/groove.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { routinesOf, stepTarget, stepTitle } from "./routine.js";
@@ -148,6 +148,7 @@ function card(x, href) {
   return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: href || "#/bibliotheek/" + encodeURIComponent(x.id) },
     el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase())),
     el("div", { class: "t", "data-notr": "" }, x.title),
+    grooveOf(x) ? grooveCardPreview(grooveOf(x), x.id) : null,
     el("div", { class: "lib-meta" },
       example(x) ? el("span", { class: "chip" }, "Voorbeeld") : isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
       el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),

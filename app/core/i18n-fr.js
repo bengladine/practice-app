@@ -687,6 +687,7 @@ const FR = {
   "Makkelijk": "Facile", "Gemiddeld": "Intermédiaire", "Moeilijk": "Difficile", "Zoeken of tag": "Recherche ou tag", "Zoeken": "Rechercher",
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "Ce qui vient d'être partagé arrive ici. Rien pour ce choix pour l'instant.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Rien d'éprouvé pour ce choix pour l'instant. Regarde dans Nouveau.",
+  "Beluisteren": "Écouter",
   "Beste eerst": "Les meilleurs d'abord",
   "Nieuwste eerst": "Les plus récents d'abord",
   "Nog niets voor deze keuze.": "Rien encore pour ce choix.",

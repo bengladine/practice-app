@@ -8,7 +8,8 @@ import { field } from "../screens/forms.js";
 // passes links and listens to its messages, so no Drumsheet code is copied in here.
 // The form shows the full Drumsheet editor; after every change Drumsheet posts { type: "drumsheet-groove", url }
 // to this page (js/hostBridge.js in Drumsheet, which only sends to the origins it lists). Pasting a link works too.
-const DRUMSHEET = "https://drumsheet.app";
+// testing both apps locally: localStorage.drumsheetLocal = "http://localhost:8000" (only on localhost)
+const DRUMSHEET = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem("drumsheetLocal")) || "https://drumsheet.app";
 
 // the groove part of any Drumsheet / Groove Scribe / GrooveEmbed link (or a bare query); null if it isn't one
 function grooveQuery(link) {
@@ -257,4 +258,78 @@ const grooveModule = {
   }
 };
 
-export { DRUMSHEET, pickMeasures, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };
+// ---- a small preview and ▶ for a groove in a list (the library) ----
+// One hidden Drumsheet frame (LibraryService.html, js/libraryService.js there) draws the first 2 bars of each groove
+// as notation and plays a groove on request, for the whole list: a full player per card would be dozens of frames.
+// A card asks for its preview only once it scrolls into view; previews are kept per groove while the app is open.
+// Only one groove plays; ▶ again, another ▶ or leaving the screen stops it.
+let svc = null;
+const svgs = new Map();          // groove → svg (or a promise of it)
+const asked = new Map();         // request id → resolve
+let listening = null;            // the card key that plays now
+function service() {
+  if (svc && svc.frame.isConnected) return svc;
+  let ready;
+  const frame = el("iframe", { src: DRUMSHEET + "/LibraryService.html", title: "Drumsheet", allow: "autoplay", "aria-hidden": "true", tabindex: "-1",
+    style: "position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0" });
+  svc = { frame, ready: new Promise(r => { ready = r; }) };
+  svc.setReady = ready;
+  document.body.append(frame);
+  return svc;
+}
+// the notation comes from drumsheet.app as text; only plain drawing is let in
+const safeSvg = s => typeof s === "string" && /^\s*<svg[\s>]/.test(s) && !/<script|<foreignObject|\son\w+\s*=|javascript:/i.test(s) ? s : "";
+window.addEventListener("message", e => {
+  if (!svc || e.origin !== DRUMSHEET || e.source !== svc.frame.contentWindow || !e.data) return;
+  const d = e.data;
+  if (d.type === "drumsheet-service-ready") svc.setReady();
+  else if (d.type === "drumsheet-rendered" && asked.has(d.id)) { asked.get(d.id)(safeSvg(d.svg)); asked.delete(d.id); }
+  else if (d.type === "drumsheet-listening") setListening(d.id || null);
+});
+function previewOf(q) {
+  if (!svgs.has(q)) {
+    const s = service();
+    svgs.set(q, s.ready.then(() => new Promise(resolve => {
+      const id = "p" + Math.random().toString(36).slice(2);
+      asked.set(id, resolve);
+      s.frame.contentWindow.postMessage({ type: "drumsheet-render", id, q }, DRUMSHEET);
+      setTimeout(() => { if (asked.has(id)) { asked.delete(id); resolve(""); } }, 8000);
+    })));
+  }
+  return svgs.get(q);
+}
+function setListening(key) {
+  listening = key;
+  document.querySelectorAll(".groove-listen").forEach(b => {
+    const on = b.dataset.key === key;
+    b.classList.toggle("on", on); b.textContent = on ? "■" : "▶";
+    b.title = on ? "Stoppen" : "Beluisteren"; b.setAttribute("aria-label", b.title);
+  });
+}
+function listen(key, q) {
+  const s = service(), next = listening === key ? null : key;
+  setListening(next);
+  s.ready.then(() => s.frame.contentWindow.postMessage({ type: "drumsheet-listen", id: next, q: next ? q : null }, DRUMSHEET));
+}
+// leaving the screen (or the page going to the background) stops it
+const stopListening = () => { if (listening) listen(listening, null); };
+window.addEventListener("hashchange", stopListening);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopListening(); });
+let seen = null;
+// key: what the ▶ belongs to (the library item's id); inside a link (a card), so its clicks stay in here
+function grooveCardPreview(q, key) {
+  const pic = el("div", { class: "groove-mini", "aria-hidden": "true" });
+  const btn = el("button", { type: "button", class: "groove-listen", "data-key": key, title: "Beluisteren", "aria-label": "Beluisteren",
+    onclick: e => { e.preventDefault(); e.stopPropagation(); listen(key, q); } }, "▶");
+  const draw = () => previewOf(q).then(svg => { if (svg) pic.innerHTML = svg; });
+  if ("IntersectionObserver" in window) {
+    seen = seen || new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { seen.unobserve(en.target); en.target._draw(); } }), { rootMargin: "300px 0px" });
+    pic._draw = draw;
+    requestAnimationFrame(() => seen.observe(pic));
+  } else draw();
+  const box = el("div", { class: "groove-card-prev" }, btn, pic);
+  if (listening === key) requestAnimationFrame(() => setListening(key));
+  return box;
+}
+
+export { DRUMSHEET, grooveCardPreview, pickMeasures, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };

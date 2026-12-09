@@ -758,6 +758,7 @@ const EN = {
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "What was just shared comes here. Nothing for this choice yet.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Nothing proven for this choice yet. Have a look at New.",
   "Na {#} keer ‘heeft me geholpen’ gaat een oefening naar Bewezen.": "After {#} ‘helped me’ votes an exercise moves to Proven.",
+  "Beluisteren": "Listen",
   "Beste eerst": "Best first", "Nieuwste eerst": "Newest first", "Nog niets voor deze keuze.": "Nothing for this choice yet.",
   "Bewezen komt eerst: gekozen door een leraar, of {#} keer meer 👍 dan 👎.": "Proven comes first: picked by a teacher, or {#} more 👍 than 👎.",
   "Goed": "Good", "Niet goed": "Not good",
