@@ -1,5 +1,5 @@
 import { el, toast } from "../core/dom.js";
-import { secState, temposOf } from "../core/state.js";
+import { secState, setSec, temposOf } from "../core/state.js";
 import { field } from "../screens/forms.js";
 
 // ================= module: groove (drums, played and written in Drumsheet) =================
@@ -21,6 +21,25 @@ function grooveQuery(link) {
 }
 const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); return m ? decodeURIComponent(m[1]) : null; };
 const withTempo = (q, bpm) => /(^|&)Tempo=\d+/.test(q) ? q.replace(/((?:^|&)Tempo=)\d+/, "$1" + bpm) : q + "&Tempo=" + bpm;
+// only bars ks (1-based, in order) of a Drumsheet link: notes are "|bar1|bar2|…|" per instrument, Meters and Grid per bar
+function pickMeasures(url, ks) {
+  const q = url.indexOf("?");
+  if (q < 0) return url;
+  const parts = url.slice(q + 1).split("&").filter(Boolean).map(p => { const i = p.indexOf("="); return i < 0 ? [p, ""] : [p.slice(0, i), p.slice(i + 1)]; });
+  const timeSig = decodeURIComponent((parts.find(([k]) => k === "TimeSig") || [, "4/4"])[1]);
+  const out = [];
+  for (const [key, val] of parts) {
+    if (key === "Measures") { out.push([key, String(ks.length)]); continue; }
+    if (key === "Meters") { const all = decodeURIComponent(val).split(/[,|]/), m = ks.map(k => all[k - 1] || timeSig); if (m.some(x => x !== timeSig)) out.push([key, m.join(",")]); continue; }
+    if (key === "Grid") { const all = val.split(","); if (ks.every(k => all[k - 1])) out.push([key, ks.map(k => all[k - 1]).join(",")]); continue; }
+    if (/^(H|S|K|T[1-4]|Stickings)$/.test(key)) { const bars = decodeURIComponent(val).split("|"); out.push([key, "|" + ks.map(k => bars[k] || "").join("|") + "|"]); continue; }
+    out.push([key, val]);
+  }
+  return url.slice(0, q) + "?" + out.map(([a, b]) => a + "=" + b).join("&");
+}
+// the groove without the bars the student hid (hide: 1-based bar numbers); at least one bar stays
+const keptBars = (q, hide) => { const n = +grooveParam(q, "Measures") || 1; return Array.from({ length: n }, (_, i) => i + 1).filter(k => !(hide || []).includes(k)); };
+const withoutBars = (q, hide) => { const ks = keptBars(q, hide); return ks.length && ks.length < (+grooveParam(q, "Measures") || 1) ? pickMeasures("?" + q, ks).slice(1) : q; };
 const grooveInfo = q => {
   const bars = +grooveParam(q, "Measures") || 1;
   return (grooveParam(q, "TimeSig") || "4/4") + " · " + bars + (bars === 1 ? " maat" : " maten");
@@ -81,6 +100,33 @@ function barsLine(key) {
   show();
   return line;
 }
+// "🙈 Maten verbergen": a button per bar of the sheet; tap one to hide it (tap again to bring it back). At least one
+// bar stays. The bar numbers are those of the whole sheet; the player numbers the bars that are left from 1.
+function hideLine(item, sec, total, hidden, changed) {
+  const chips = el("div", { class: "chips hide-bars", hidden: true });
+  const draw = () => {
+    const h = hidden();
+    chips.textContent = "";
+    chips.append(el("span", { class: "hint", style: "margin:0;width:100%" }, "Tik op een maat om ze te verbergen of terug te tonen."));
+    for (let k = 1; k <= total; k++) {
+      const off = h.includes(k);
+      chips.append(el("button", { class: "small" + (off ? " ghost off" : " on"), "aria-pressed": String(off), title: off ? "Toon maat " + k : "Verberg maat " + k,
+        onclick: () => {
+          const cur = hidden(), next = off ? cur.filter(x => x !== k) : cur.concat(k).sort((a, b) => a - b);
+          if (next.length >= total) return toast("Er moet minstens één maat blijven");
+          setSec(item, sec.key, { hide: next }, true);
+          draw(); changed();
+        } }, (off ? "🙈 " : "") + k));
+    }
+    if (h.length) chips.append(el("button", { class: "small ghost", onclick: () => { setSec(item, sec.key, { hide: [] }, true); draw(); changed(); } }, "Toon alle maten"));
+  };
+  const btn = el("button", { class: "small ghost", "aria-expanded": "false", onclick: () => {
+    chips.hidden = !chips.hidden;
+    btn.setAttribute("aria-expanded", String(!chips.hidden));
+    if (!chips.hidden) draw();
+  } }, "🙈 Maten verbergen");
+  return el("div", { style: "margin:6px 0 0" }, btn, chips);
+}
 // the tempo each groove was last set to on its practice screen (kept while the app is open)
 const grooveTempo = {};
 // messages from Drumsheet (js/hostMessages.js there), only from drumsheet.app:
@@ -120,17 +166,31 @@ const grooveModule = {
   practice(item, sec) {
     const tempos = temposOf(item, sec.key);
     const bpm = grooveTempo[item.id] || tempos[0];
+    const total = +grooveParam(item.groove, "Measures") || 1;
     const now = el("p", { class: "hint groove-now", style: "margin:0 0 8px" });
     const box = el("div");
+    // bars the student hid (secState .hide, saved with the exercise: for homework in their progress, so the teacher's
+    // 👀 view shows the same sheet); the frame gets the groove without them, the chosen bars start over
+    const hidden = () => (secState(item, sec.key).hide || []).filter(k => k >= 1 && k <= total);
     const show = t => {
       grooveTempo[item.id] = t;
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
-      box.textContent = ""; box.append(grooveFrame(item.groove, t, item.title, item.id));
+      box.textContent = ""; box.append(grooveFrame(withoutBars(item.groove, hidden()), t, item.title, item.id));
     };
     show(bpm);
+    const label = el("p", { class: "label" });
+    const drawLabel = () => { const h = hidden().length; label.textContent = "Groove · " + grooveInfo(item.groove) + (h ? " · " + h + " verborgen" : ""); };
+    drawLabel();
+    const bars = total > 1 ? barsLine(item.id) : null;
+    const drawBars = () => { if (bars) bars.hidden = total - hidden().length < 2; };
+    drawBars();
     const cards = [el("section", { class: "card" },
-      el("p", { class: "label" }, "Groove · " + grooveInfo(item.groove)), now, box,
-      (+grooveParam(item.groove, "Measures") || 1) > 1 ? barsLine(item.id) : null,
+      label, now, box, bars,
+      total > 1 ? hideLine(item, sec, total, hidden, () => {
+        delete barPick[item.id];
+        if (bars) bars._show();
+        drawLabel(); drawBars(); show(grooveTempo[item.id] || bpm);
+      }) : null,
       el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), drumsheetLink(item.groove)))];
     // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
     const play = (t, btn) => {
@@ -194,4 +254,4 @@ const grooveModule = {
   }
 };
 
-export { DRUMSHEET, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };
+export { DRUMSHEET, pickMeasures, withoutBars, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };
