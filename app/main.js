@@ -7,7 +7,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { completeEmailLink, emailSignIn, loadingScreen, signIn, verifyScreen } from "./screens/account.js";
 import { attach as attachHomework, studentCode } from "./core/homework.js";
 import { redeemTeacherLink, teacherCode } from "./screens/teacher-invite.js";
-import { hadAccount, localContent, markAccount, offerMove, startLocal } from "./core/local.js";
+import { hadAccount, localContent, markAccount, offerMove, startLocal, wantsSignIn } from "./core/local.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
@@ -33,8 +33,9 @@ startI18n();
       try { sessionStorage.removeItem("pa-retry"); } catch (x) {}
       window.__step = "je liedjes ophalen";
       if (u) markAccount();
-      // a first visitor: straight into the app, without an account (core/local.js); signing in is a button there
-      if (!u && !studentCode && !teacherCode && !hadAccount()) return startLocal();
+      // a first visitor, or someone with work in this browser without an account: straight to their list (core/local.js);
+      // signing in is a button there (it opens this page with ?inloggen)
+      if (!u && !studentCode && !teacherCode && !wantsSignIn() && (!hadAccount() || localContent())) return startLocal();
       if (!u) return screen(el("section", { class: "card" },
         // opened a link from your teacher (or from the owner): say what signing in is for
         studentCode ? el("p", { class: "link-note" }, "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres.")
@@ -86,7 +87,7 @@ startI18n();
     try { tried = +sessionStorage.getItem("pa-retry") || 0; sessionStorage.setItem("pa-retry", String(tried + 1)); } catch (x) {}
     if (tried < 1) return setTimeout(() => location.reload(), 1500);
     try { sessionStorage.removeItem("pa-retry"); } catch (x) {}
-    if (!hadAccount() && !studentCode && !teacherCode) return startLocal();
+    if ((!hadAccount() || localContent()) && !studentCode && !teacherCode) return startLocal();
     screen(el("p", { class: "error" }, "Laden mislukt (" + e.message + ")."),
       el("p", { class: "hint" }, "Geen internet, of blokkeert een adblocker www.gstatic.com? Probeer opnieuw, of ga verder zonder account."),
       el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),

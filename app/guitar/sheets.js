@@ -575,7 +575,7 @@ function pdLibrary(tabName) {
   PD_SONGS.forEach(p => {
     const chords = sheetChords(p.tab, 0);
     list.append(el("div", { class: "pdrow" },
-      el("div", { class: "grow" }, el("div", { style: "font-weight:700" }, p.title),
+      el("div", { class: "grow", "data-notr": "" }, el("div", { style: "font-weight:700" }, p.title),
         el("div", { class: "hint", style: "margin:0" }, p.artist + " · " + chords.join(" "))),
       have.has(p.title) ? el("span", { class: "chip ok" }, "✓ toegevoegd")
         : el("button", { class: "small primary", onclick: async e => {

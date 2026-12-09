@@ -25,6 +25,9 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  /* plain text links (no class of their own) in the app and its sheets: the app's link style, not the browser's blue;
+     low specificity (:where), so every link with its own rule keeps it */
+  :where(#app, .sheet) a:not([class]) { color: var(--accent-ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 17px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 600px; margin: 0 auto; padding: 16px 14px 64px; }

@@ -39,7 +39,7 @@ const polyrhythmModule = {
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
       const q = polyQuery(item, mode);
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
-      link.textContent = ""; link.append(drumsheetLink(q));
+      link.textContent = ""; link.append(drumsheetLink(q, t));
     };
     // what Drumsheet plays (the rest is yours); changing it doesn't change the item
     const seg = el("div", { class: "seg", style: "margin-bottom:10px;flex-wrap:wrap" });

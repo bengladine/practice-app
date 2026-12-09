@@ -50,7 +50,7 @@ const independenceModule = {
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
       const q = indepQuery(item, cur);
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
-      link.textContent = ""; link.append(drumsheetLink(q));
+      link.textContent = ""; link.append(drumsheetLink(q, t));
     };
     const go = i => { cur = (i + vs.length) % vs.length; save(); draw(); };
     tick.onclick = () => { if (done.has(cur)) done.delete(cur); else done.add(cur); save(); draw(); };

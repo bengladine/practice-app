@@ -60,12 +60,13 @@ async function setInstruments(list) {
 function setTab(k) { prefs.tab = k; savePrefs(); route(); }
 
 // toggle buttons for each instrument; onChange(list) after every tap
-function instrumentPicker(selected, onChange) {
+// labelledBy: the id of the visible question above it; the group gets that name, each button only its instrument's
+function instrumentPicker(selected, onChange, labelledBy) {
   let picked = selected.slice();
-  const box = el("div", { class: "chips instr-pick" });
+  const box = el("div", { class: "chips instr-pick", role: "group", "aria-labelledby": labelledBy || null });
   const draw = () => {
     box.textContent = "";
-    Object.entries(INSTRUMENTS).forEach(([k, v]) => box.append(el("button", { type: "button", class: picked.includes(k) ? "on" : "",
+    Object.entries(INSTRUMENTS).forEach(([k, v]) => box.append(el("button", { type: "button", class: picked.includes(k) ? "on" : "", "aria-pressed": picked.includes(k) ? "true" : "false",
       onclick: () => { picked = picked.includes(k) ? picked.filter(x => x !== k) : picked.concat(k); if (!picked.length) picked = [k]; draw(); onChange(picked); } },
       instrumentLabel(k))));
   };
@@ -78,9 +79,9 @@ function instrumentsCard() {
   if (instrumentsChosen()) return null;
   let picked = myInstruments();
   return el("section", { class: "card onboard" },
-    el("p", { class: "label" }, "Wat speel je?"),
+    el("p", { class: "label", id: "instr-q-first" }, "Wat speel je?"),
     el("p", { class: "hint", style: "margin-top:0" }, "Je ziet dan alleen wat bij jouw instrument hoort. Speel je er meer, dan kies je bovenaan welk je nu oefent. Aanpassen kan later met ⚙︎."),
-    instrumentPicker(picked, x => { picked = x; }),
+    instrumentPicker(picked, x => { picked = x; }, "instr-q-first"),
     el("div", { class: "row" }, el("button", { class: "primary", onclick: () => setInstruments(picked) }, "Klaar")));
 }
 
@@ -108,7 +109,8 @@ function settingsForm(share) {
   const langSel = el("select", { "data-notr": "" });
   Object.entries(LANGS).forEach(([k, v]) => langSel.append(el("option", { value: k, selected: k === lang() }, v)));
   const ov = overlay("Instellingen",
-    el("label", { class: "field" }, "Wat speel je?", instrumentPicker(picked, x => { picked = x; })),
+    // a <div>, not a <label>: a label around buttons names the first button with all of its text
+    el("div", { class: "field" }, el("span", { id: "instr-q" }, "Wat speel je?"), instrumentPicker(picked, x => { picked = x; }, "instr-q")),
     el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
     el("label", { class: "field" }, "Taal", langSel),
     el("div", { class: "field" }, "Weergave", themePicker()),

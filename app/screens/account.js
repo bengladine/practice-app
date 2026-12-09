@@ -43,6 +43,7 @@ function backUrl() {
   const back = new URL(location.origin + location.pathname);
   if (studentCode) back.searchParams.set("leerling", studentCode);
   if (teacherCode) back.searchParams.set("teacher", teacherCode);
+  back.searchParams.set("inloggen", "1");   // back from the e-mail: to the sign-in screen, also with work in this browser
   return back.href;
 }
 function emailSignIn(startNew) {

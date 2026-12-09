@@ -37,9 +37,10 @@ const rudimentModule = {
     if (!r) return { cards: [el("p", { class: "error" }, "Deze sticking past niet in de maat. Tik op ✏️ om ze aan te passen.")], play: () => {}, playLabel: "🥁", hint: "" };
     const tempos = temposOf(item, sec.key);
     const now = el("p", { class: "hint groove-now", style: "margin:0 0 8px" });
-    const box = el("div");
+    const box = el("div"), link = el("span");
     const show = t => {
       grooveTempo[item.id] = t;
+      link.textContent = ""; link.append(drumsheetLink(q, t));
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel mee met ▶ in de notatie.";
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
     };
@@ -48,7 +49,7 @@ const rudimentModule = {
       el("section", { class: "card" }, el("p", { class: "label" }, "Sticking · " + ({ 8: "achtsten", 12: "triolen", 16: "zestienden" }[r.div] || "")),
         stickingView(r),
         el("p", { class: "hint", style: "margin:8px 0 0" }, "Vet = accent. Klein = voorslag (flam/drag) met de andere hand. Rechts = R, links = L.")),
-      el("section", { class: "card" }, el("p", { class: "label" }, "Notatie"), now, box, drumsheetLink(q))
+      el("section", { class: "card" }, el("p", { class: "label" }, "Notatie"), now, box, link)
     ];
     const play = (t, btn) => {
       show(t);

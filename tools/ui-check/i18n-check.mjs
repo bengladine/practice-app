@@ -1,0 +1,85 @@
+// Untranslated texts: opens the app (without an account, everything in the browser) in English, French, Spanish and
+// German, walks the main screens and sheets for every instrument, and lists the Dutch texts that have no translation
+// (core/i18n.js collects them in window.__i18nMissing). Exit code 1 when there are any.
+// Run: cd tools/ui-check && npm i && npx playwright install chromium && node i18n-check.mjs [en fr …]
+// Texts the app itself fell back to English for (fr/es/de) are listed too, as a warning only.
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = fileURLToPath(new URL("../../app/", import.meta.url));
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
+  ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain" };
+const server = createServer(async (req, res) => {
+  let p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+  if (p.endsWith("/")) p += "index.html";
+  try { const body = await readFile(join(ROOT, p)); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); res.end(body); }
+  catch (e) { res.writeHead(404); res.end("not found"); }
+}).listen(0);
+const BASE = "http://localhost:" + server.address().port + "/";
+const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ["en", "fr", "es", "de"];
+// texts that are fine as they are (names, or the same in that language)
+const OK = new Set(["Practime", "Drumsheet", "Groove Scribe", "bpm", "R", "L", "Beginner", "Flam", "Drag", "Flam tap", "Flam accent", "Double paradiddle",
+  "Paradiddle-diddle", "Single stroke roll", "Double stroke roll", "Single stroke triplets", "Five stroke roll", "dim", "aug", "Rockbeat", "Rockbeat – Practime",
+  "Single paradiddle", "Practice doesn't make perfect. Perfect practice does.", "e"]);
+// chord names, roman numerals, tunings and links: the same in every language
+const NEUTRAL = [/^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$/, /^In [A-G][#b]?m?: /, /^(Drop [A-G]|DADGAD|Open [A-G])( \(.+\))?$/, /^https?:/, /^\[[^\]]+\]/, /\|-{3,}/, /^m\{#\}b\{#\}$/];
+const isOk = t => OK.has(t) || NEUTRAL.some(r => r.test(t));
+
+const browser = await chromium.launch();
+const missing = {}, fallback = {};
+const wait = (p, ms = 250) => p.waitForTimeout(ms);
+for (const lang of LANGS) {
+  const ctx = await browser.newContext({ locale: lang, viewport: { width: 1100, height: 900 }, serviceWorkers: "block" });
+  // only this site: no Firebase, no fonts or APIs from elsewhere (the app runs without an account)
+  await ctx.route(u => !String(u).startsWith(BASE), r => r.abort());
+  await ctx.addInitScript(l => { try { if (!localStorage.getItem("pa-seen")) { localStorage.clear(); localStorage.setItem("pa-seen", "1"); localStorage.setItem("pa-local", "1"); localStorage.setItem("gitaar-prefs", JSON.stringify({ lang: l })); } } catch (e) {} }, lang);
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", e => errors.push(e.message));
+  p.on("dialog", d => d.dismiss());
+  await p.goto(BASE); await p.waitForSelector(".top", { timeout: 15000 }); await wait(p, 600);
+  // every instrument, so every instrument's starters and add buttons are there
+  const chips = p.locator(".onboard .instr-pick button");
+  for (let i = 0; i < await chips.count(); i++) if (!(await chips.nth(i).getAttribute("class") || "").includes("on")) await chips.nth(i).click();
+  await p.locator(".onboard button.primary").click(); await wait(p, 1500);
+  const closeAll = () => p.evaluate(() => document.querySelectorAll(".overlay").forEach(o => o.remove()));
+  // the sheets on the list
+  const sheets = [["Instellingen", null], ["Account", null]];
+  for (const [label] of sheets) { const b = p.locator(`.top [aria-label="${label}"], .top button:has-text("${label}")`).first(); if (await b.count()) { await b.click().catch(() => {}); await wait(p); await closeAll(); } }
+  await p.evaluate(() => document.querySelector(".add-btn") && document.querySelector(".add-btn").click()); await wait(p);
+  const addButtons = await p.locator(".overlay .module-btns button").count();
+  await closeAll();
+  for (let i = 0; i < addButtons; i++) {
+    await p.evaluate(() => document.querySelector(".add-btn").click()); await wait(p, 150);
+    await p.locator(".overlay .module-btns button").nth(i).click().catch(() => {}); await wait(p, 400); await closeAll();
+  }
+  for (const txt of ["🎵", "🎯", "⏱"]) {
+    await p.evaluate(() => document.querySelector(".add-btn").click()); await wait(p, 150);
+    await p.locator(".overlay button", { hasText: txt }).first().click().catch(() => {}); await wait(p, 400); await closeAll();
+  }
+  // every exercise's practice screen, and its settings
+  const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#/oefen/"]')].map(a => a.getAttribute("href")))]);
+  for (const h of hrefs) {
+    await p.evaluate(h => { location.hash = h; }, h); await wait(p, 500);
+    const set = p.locator('button[title="Instellen"], button:has-text("Instellen"), button[aria-label="Instellen"]').first();
+    if (await set.count()) { await set.click().catch(() => {}); await wait(p); await closeAll(); }
+  }
+  for (const h of ["#/stemmen", "#/bibliotheek", "#/ideeen", "#/"]) { await p.evaluate(h => { location.hash = h; }, h); await wait(p, 700); }
+  const libItem = await p.evaluate(() => { const a = document.querySelector('a[href^="#/bibliotheek/"]'); return a && a.getAttribute("href"); });
+  if (libItem) { await p.evaluate(h => { location.hash = h; }, libItem); await wait(p, 700); }
+  const res = await p.evaluate(() => ({ miss: [...(window.__i18nMissing || [])], fb: [...(window.__i18nFallback || [])] }));
+  missing[lang] = res.miss.filter(t => !isOk(t)); fallback[lang] = res.fb;
+  if (errors.length) console.log(`[${lang}] page errors:\n  ` + errors.join("\n  "));
+  await ctx.close();
+}
+await browser.close(); server.close();
+let bad = 0;
+for (const l of LANGS) {
+  if (missing[l].length) { bad += missing[l].length; console.log(`\n[${l}] ${missing[l].length} untranslated:\n  ` + missing[l].join("\n  ")); }
+  if (l !== "en" && fallback[l].length) console.log(`\n[${l}] ${fallback[l].length} shown in English (no ${l} text yet):\n  ` + fallback[l].join("\n  "));
+}
+console.log(bad ? `\n${bad} untranslated texts` : "\nNo untranslated texts.");
+process.exit(bad ? 1 : 0);

@@ -136,6 +136,11 @@ function startI18n() {
   const t = titleProp = Object.getOwnPropertyDescriptor(Document.prototype, "title");
   Object.defineProperty(document, "title", { configurable: true, get: () => t.get.call(document), set: v => t.set.call(document, tr(v)) });
   document.title = document.title;
+  // the page's description for sharing (what a browser or a link preview reads after the app started)
+  document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[property="og:title"]').forEach(m => {
+    const v = m.getAttribute("content"), t = v && tr(v);
+    if (t && t !== v) m.setAttribute("content", t);
+  });
 }
 function setLang(l) { prefs.lang = l; savePrefs(); location.reload(); }
 

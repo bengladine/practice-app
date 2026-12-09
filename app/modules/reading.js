@@ -28,7 +28,7 @@ const readingModule = {
       now.dataset.text = now.textContent = "Tempo " + t + " bpm · lees eerst, speel dan mee met ▶.";
       head.textContent = "Reeks " + count;
       box.textContent = ""; box.append(grooveFrame(q, t, item.title));
-      link.textContent = ""; link.append(drumsheetLink(q));
+      link.textContent = ""; link.append(drumsheetLink(q, t));
     };
     const fresh = () => { bars = randomBars(d); q = readingQuery(d, bars); count++; show(grooveTempo[item.id] || tempos[0]); };
     show(grooveTempo[item.id] || tempos[0]);

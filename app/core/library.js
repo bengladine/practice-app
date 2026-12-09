@@ -1,4 +1,5 @@
 import { DEMO } from "./dom.js";
+import { lang } from "./i18n.js";
 import { OWNER, store, user } from "./store.js";
 import { teacherOk } from "./homework.js";
 
@@ -113,6 +114,7 @@ function demoLib() {
   let d;
   try { d = JSON.parse(localStorage.getItem(K)); } catch (e) { d = null; }
   if (!d) d = { items: DEMO_ITEMS(), mine: {} };
+  else localizeDemo(d.items);
   const save = () => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} };
   const mine = id => (d.mine[id] = d.mine[id] || {});
   const it = id => d.items[id];
@@ -140,21 +142,58 @@ function demoLib() {
   };
 }
 const ROCK = "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----o-------o---|&K=|o-------o-o-----|";
+// the demo's texts in the visitor's language (they're stored like anyone's items, and those aren't translated)
+const DEMO_TEXT = {
+  nl: { d1: ["Paradiddle met bassdrum op de tel", "Eerst traag en gelijk. Pas als elke slag even luid is, het tempo omhoog.", ["rudiment", "beginner"]],
+        d2: ["Rock-groove met achtsten", "De groove waar alles mee begint.", ["groove", "rock"]],
+        d3: ["A pentatonisch mineur · positie 1", "", ["solo", "blues"]],
+        d4: ["Waarom een majeurtoonladder zo klinkt", "Een majeurtoonladder heeft zeven tonen. De afstanden zijn altijd: heel, heel, half, heel, heel, heel, half.\n\nOp gitaar is een hele toon twee fretten, een halve toon één fret. Speel het op één snaar vanaf de open E: dan hoor en zie je het patroon.", ["theorie"]],
+        d5: ["Tien minuten opwarmen op de pad", "Enkele slagen, rustig", ["opwarmen"]] },
+  en: { d1: ["Paradiddle with bass drum on the beat", "Slow and even first. Only when every stroke is equally loud, raise the tempo.", ["rudiment", "beginner"]],
+        d2: ["Rock groove with eighth notes", "The groove where it all starts.", ["groove", "rock"]],
+        d3: ["A minor pentatonic · position 1", "", ["solo", "blues"]],
+        d4: ["Why a major scale sounds the way it does", "A major scale has seven notes. The steps are always: whole, whole, half, whole, whole, whole, half.\n\nOn guitar a whole step is two frets, a half step one fret. Play it on one string from the open E: then you hear and see the pattern.", ["theory"]],
+        d5: ["Ten-minute warm-up on the pad", "Single strokes, relaxed", ["warm-up"]] },
+  fr: { d1: ["Paradiddle avec grosse caisse sur le temps", "D'abord lent et régulier. Monte le tempo seulement quand chaque coup a le même volume.", ["rudiment", "débutant"]],
+        d2: ["Groove rock en croches", "Le groove par lequel tout commence.", ["groove", "rock"]],
+        d3: ["A pentatonique mineure · position 1", "", ["solo", "blues"]],
+        d4: ["Pourquoi une gamme majeure sonne ainsi", "Une gamme majeure a sept notes. Les intervalles sont toujours : ton, ton, demi-ton, ton, ton, ton, demi-ton.\n\nÀ la guitare, un ton fait deux cases, un demi-ton une case. Joue-la sur une corde à partir du mi à vide : tu entends et tu vois le motif.", ["théorie"]],
+        d5: ["Dix minutes d'échauffement sur le pad", "Coups simples, calmement", ["échauffement"]] },
+  es: { d1: ["Paradiddle con bombo en el tiempo", "Primero lento y parejo. Sube el tempo solo cuando cada golpe suene igual de fuerte.", ["rudimento", "principiante"]],
+        d2: ["Groove de rock en corcheas", "El groove con el que empieza todo.", ["groove", "rock"]],
+        d3: ["A pentatónica menor · posición 1", "", ["solo", "blues"]],
+        d4: ["Por qué una escala mayor suena así", "Una escala mayor tiene siete notas. Los intervalos son siempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nEn la guitarra, un tono son dos trastes y un semitono un traste. Tócala en una cuerda desde el mi al aire: así oyes y ves el patrón.", ["teoría"]],
+        d5: ["Diez minutos de calentamiento en el pad", "Golpes simples, con calma", ["calentamiento"]] },
+  de: { d1: ["Paradiddle mit Bassdrum auf der Zählzeit", "Erst langsam und gleichmäßig. Erst wenn jeder Schlag gleich laut ist, das Tempo erhöhen.", ["Rudiment", "Anfänger"]],
+        d2: ["Rock-Groove mit Achteln", "Der Groove, mit dem alles anfängt.", ["Groove", "Rock"]],
+        d3: ["A-Moll-Pentatonik · Position 1", "", ["Solo", "Blues"]],
+        d4: ["Warum eine Durtonleiter so klingt", "Eine Durtonleiter hat sieben Töne. Die Abstände sind immer: ganz, ganz, halb, ganz, ganz, ganz, halb.\n\nAuf der Gitarre ist ein Ganzton zwei Bünde, ein Halbton ein Bund. Spiel sie auf einer Saite ab der leeren E-Saite: dann hörst und siehst du das Muster.", ["Theorie"]],
+        d5: ["Zehn Minuten Aufwärmen auf dem Pad", "Einzelschläge, locker", ["Aufwärmen"]] }
+};
+const demoText = () => DEMO_TEXT[lang()] || DEMO_TEXT.en;
+// the demo items' own words in the language on screen (also for a demo library made earlier in another language)
+function localizeDemo(items) {
+  const t = demoText();
+  for (const [id, [title, text, tags]] of Object.entries(t)) {
+    const x = items[id];
+    if (!x || x.uid !== "ben") continue;
+    x.title = title; x.tags = tags;
+    if (x.type === "theory") x.theory = Object.assign({}, x.theory, { text });
+    else if (x.type === "routine") { if (x.routine && x.routine.steps && x.routine.steps[0] && x.routine.steps[0].label != null) x.routine.steps[0].label = text; }
+    else x.desc = text;
+  }
+  return items;
+}
 const DEMO_ITEMS = () => {
   const base = (x, helped, shelf) => Object.assign({ desc: "", tags: [], author: "Ben", uid: "ben", shelf: shelf || "new", helped, fit: ZERO_FIT(), reports: 0, hidden: false, created: helped, updated: helped }, x);
-  return {
-    d1: base({ type: "item", kind: "rudiment", instrument: "drums", level: "easy", title: "Paradiddle met bassdrum op de tel", tags: ["rudiment", "beginner"],
-      desc: "Eerst traag en gelijk. Pas als elke slag even luid is, het tempo omhoog.", item: { kind: "rudiment", rud: "paradiddle", kick: true, bpm: 90 } }, 12, "proven"),
-    d2: base({ type: "item", kind: "groove", instrument: "drums", level: "easy", title: "Rock-groove met achtsten", tags: ["groove", "rock"],
-      desc: "De groove waar alles mee begint.", item: { kind: "groove", name: "Rock", groove: ROCK, bpm: 100 } }, 7, "proven"),
-    d3: base({ type: "item", kind: "toonladder", instrument: "guitar", level: "medium", title: "A pentatonisch mineur · positie 1", tags: ["solo", "blues"],
-      item: { kind: "toonladder", root: "A", type: "pentmin", pos: "1" } }, 3),
-    d4: base({ type: "theory", kind: null, instrument: "guitar", level: "easy", title: "Waarom een majeurtoonladder zo klinkt", tags: ["theorie"],
-      theory: { text: "Een majeurtoonladder heeft zeven tonen. De afstanden zijn altijd: heel, heel, half, heel, heel, heel, half.\n\nOp gitaar is een hele toon twee fretten, een halve toon één fret. Speel het op één snaar vanaf de open E: dan hoor en zie je het patroon.",
-        abc: "X:1\nL:1/4\nK:C\nC D E F | G A B c |]" } }, 2),
-    d5: base({ type: "routine", kind: null, instrument: "drums", level: "medium", title: "Tien minuten opwarmen op de pad", tags: ["opwarmen"],
-      routine: { steps: [{ label: "Enkele slagen, rustig", min: 3 }, { item: { kind: "rudiment", rud: "paradiddle", kick: false, bpm: 80 }, min: 4 }, { item: { kind: "groove", name: "Rock", groove: ROCK, bpm: 90 }, min: 3 }] } }, 1)
-  };
+  return localizeDemo({
+    d1: base({ type: "item", kind: "rudiment", instrument: "drums", level: "easy", item: { kind: "rudiment", rud: "paradiddle", kick: true, bpm: 90 } }, 12, "proven"),
+    d2: base({ type: "item", kind: "groove", instrument: "drums", level: "easy", item: { kind: "groove", name: "Rock", groove: ROCK, bpm: 100 } }, 7, "proven"),
+    d3: base({ type: "item", kind: "toonladder", instrument: "guitar", level: "medium", item: { kind: "toonladder", root: "A", type: "pentmin", pos: "1" } }, 3),
+    d4: base({ type: "theory", kind: null, instrument: "guitar", level: "easy", theory: { text: "", abc: "X:1\nL:1/4\nK:C\nC D E F | G A B c |]" } }, 2),
+    d5: base({ type: "routine", kind: null, instrument: "drums", level: "medium",
+      routine: { steps: [{ label: "", min: 3 }, { item: { kind: "rudiment", rud: "paradiddle", kick: false, bpm: 80 }, min: 4 }, { item: { kind: "groove", name: "Rock", groove: ROCK, bpm: 90 }, min: 3 }] } }, 1)
+  });
 };
 
 let api = null;
