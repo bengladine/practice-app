@@ -9,6 +9,7 @@ import { moduleOf, unitOf, instrumentsOf } from "../modules/index.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { practiceScreen } from "./practice.js";
 import { icon } from "../core/icons.js";
+import { eur } from "../core/ledger.js";
 import { goalCards } from "./teacher-goals.js";
 import { hwRoutineId, routineById, routineHref, startStep, stepTitle, totalMin } from "./routine.js";
 
@@ -82,6 +83,11 @@ function homeworkNow() {
       el("span", { "data-notr": "" }, " · " + dateLabel(cur.date || cur.id) + " · "),
       el("span", null, goalsDone(entry, cur) + " van " + cur.exercises.length + " gehaald"),
       n ? el("span", { class: "badge inline", "aria-label": n + " nieuwe berichten" }, String(n)) : null));
+    // what's left of lessons you paid ahead, or still to pay (only when the teacher shows it: screens/teacher.js)
+    const bal = entry.balance;
+    if (bal && Math.abs(bal.amount) >= 0.005) out.push(el("p", { class: "hw-balance" }, bal.amount > 0
+      ? [el("span", null, "Tegoed: "), el("b", { "data-notr": "" }, eur(bal.amount)), bal.lessons ? el("span", null, " (" + bal.lessons + (bal.lessons === 1 ? " les" : " lessen") + ")") : null]
+      : [el("span", null, "Nog te betalen: "), el("b", { "data-notr": "" }, eur(-bal.amount))]));
     // goals the teacher set (🎯 with a target tempo and a date)
     out.push(...goalCards(entry, false));
     // the teacher's points for every week, then this week's notes

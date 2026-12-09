@@ -955,6 +955,18 @@ const FR = {
   "Dagen ({#} d)": "Jours ({#} j)",
   "Laatste huiswerk": "Derniers devoirs",
   "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Seulement des dates et des nombres : ni noms, ni morceaux, ni ce qui a été coché. Les élèves comptent dès qu'ils ouvrent l'app pour la première fois. Les jours d'entraînement et les devoirs viennent des élèves ayant une version récente de l'app ; – = pas encore connu.",
+  "Laatste 7 dagen": "7 derniers jours",
+  "Account verwijderd": "Compte supprimé",
+  "Nog niet ingelogd": "Pas encore connecté",
+  "🔥 {#} · {#}/7": "🔥 {#} · {#}/7",
+  "{#}/7": "{#}/7",
+  "Leerling ziet het saldo in de app": "L'élève voit le solde dans l'app",
+  "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen.": "Seulement le crédit ou ce qui reste à payer, pas les cours ni les paiements.",
+  "Tegoed:": "Crédit :",
+  "Nog te betalen:": "Reste à payer :",
+  "({#} les)": "({#} cours)",
+  "({#} lessen)": "({#} cours)",
+  "laatst": "dernier",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
