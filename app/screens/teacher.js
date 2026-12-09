@@ -26,10 +26,25 @@ window.addEventListener("pa-refresh", () => { if (students && /^#\/leraar/.test(
 const isWriting = () => /^#\/leraar\/drumsheet/.test(location.hash);
 async function refresh() {
   loading = true;
-  try { students = await loadTeaching(); await Promise.all(students.map(loadMoney)); await cal.load(students, calWeek); }
+  try { students = await loadTeaching(); await Promise.all(students.map(loadMoney)); syncBalances(students); await cal.load(students, calWeek); }
   catch (e) { toast("Laden mislukt: " + (e.code || e.message), 5000); students = students || []; }
   loading = false;
   if (/^#\/leraar/.test(location.hash) && (!isWriting() || !drawnWriting)) route();
+}
+// What the student sees of the bookkeeping (when you turn it on, studentForm): only the balance, on their entry as
+// balance {amount, lessons} (lessons = how many lessons the credit covers at your rate). Written when it changed;
+// null when it's off. Never for a link nobody joined yet (anyone with the link could read it).
+function syncBalances(list) {
+  list.forEach(e => {
+    if (!e.money || !e.student || e.student === "left") return;
+    let want = null;
+    if (e.showBalance) {
+      const amount = Math.round(balance(e) * 100) / 100, price = num(e.money.price);
+      want = { amount, lessons: amount > 0 && price > 0 ? Math.floor(amount / price + 1e-9) : 0 };
+    }
+    if (JSON.stringify(want) === JSON.stringify(e.balance || null)) return;
+    updateStudent(e.id, { balance: want }).then(() => { e.balance = want; }).catch(err => console.warn("saldo:", err));
+  });
 }
 let drawnWriting = false;
 function drumsheetScreen(sid) {
@@ -155,6 +170,8 @@ function studentForm(e) {
   const price = el("input", { inputmode: "decimal", value: pv.price ?? "", placeholder: "bv. 35" });
   const dur = durationSelect(pv.duration || 60);
   const opening = el("input", { inputmode: "decimal", value: pv.opening ?? "", placeholder: "0" });
+  // the student sees only what is left or still to pay (not the lessons or payments); off unless you turn it on
+  const showBal = el("input", { type: "checkbox" }); showBal.checked = !!(e && e.showBalance);
   // points that stay at the top of the student's homework every week (like the old page's "Altijd op letten")
   const always = el("textarea", { rows: 3, placeholder: "Eén per regel, bv. Rechte rug\nPolsen los" });
   always.value = ((e && e.always) || []).join("\n");
@@ -163,7 +180,7 @@ function studentForm(e) {
     if (!n) return toast("Vul een naam in");
     try {
       const sid = e ? e.id : await addStudent(n, lng.value, ins.value);
-      await updateStudent(sid, { name: n, lang: lng.value, instrument: ins.value, always: lines(always.value) });
+      await updateStudent(sid, { name: n, lang: lng.value, instrument: ins.value, always: lines(always.value), showBalance: showBal.checked });
       if (!e || e.money) await saveRate(e || { id: sid }, { price: price.value.trim() === "" ? null : num(price.value), duration: +dur.value, opening: num(opening.value) })
         .catch(err => toast("Tarief niet bewaard: publiceer de nieuwe database-regels (" + (err.code || err.message) + ")", 6000));
       ov.remove(); refresh();
@@ -182,6 +199,8 @@ function studentForm(e) {
     el("p", { class: "label" }, "Tarief · alleen voor jou"),
     el("div", { class: "grid2" }, field("Prijs per les (€)", price), field("Duur", dur)),
     field("Startsaldo (€)", opening, "Van vroeger: + = tegoed (vooraf betaald), − = moet nog betalen."),
+    el("label", { class: "check" }, showBal, el("span", null, "Leerling ziet het saldo in de app")),
+    el("p", { class: "hint", style: "margin:2px 0 10px" }, "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen."),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
@@ -189,6 +208,8 @@ function studentForm(e) {
   name.focus();
 }
 
+// <details> that stay open or shut when the screen is drawn again (refresh after saving, new messages)
+const openFolds = new Set();
 // ---- bookkeeping (core/ledger.js): only for you ----
 function durationSelect(value) {
   const opts = DURATIONS.includes(+value) ? DURATIONS : DURATIONS.concat(+value).sort((a, b) => a - b);
@@ -542,7 +563,8 @@ function practiceLine(e) {
   const last = [...days].sort().pop(), streak = streakOf([...days]);
   const chip = days.has(todayKey) ? el("span", { class: "chip ok" }, "✓ vandaag geoefend") : opened.has(todayKey) ? el("span", { class: "chip" }, "👀 vandaag geopend") : null;
   return el("div", { class: "practice" }, chip, el("span", { class: "pdots" }, dots),
-    el("span", { class: "hint", style: "margin:0" }, (streak ? "🔥 " + streak + " · " : "") + week + "/7 dagen" + (last ? " · laatst " + dateLabel(last) : "")));
+    el("span", { class: "hint", style: "margin:0" }, el("span", null, (streak ? "🔥 " + streak + " · " : "") + week + "/7 dagen"),
+      last ? [" · ", el("span", null, "laatst"), " ", el("span", { "data-notr": "" }, dateLabel(last))] : null));
 }
 function sinceLine(e) {
   const L = lastLessonDate(e), d = e.progress.days || {};
@@ -550,12 +572,31 @@ function sinceLine(e) {
   const practised = (d.days || []).filter(x => x > L).length, opened = (d.opened || []).filter(x => x > L).length;
   return el("div", { class: "since" }, el("b", null, "Sinds les " + dateLabel(L) + ": "), practised + "× geoefend · " + opened + "× geopend");
 }
+// The list: one line per student (name, new messages, the last 7 days, what they owe or have left); tap it for the
+// rest (homework, since the last lesson, 14 days, the buttons). Whoever has a new question comes first.
+function studentRow(e) {
+  const fresh = unread(e, "teacher").length, d = e.progress.days || {}, days = new Set(d.days || []), opened = new Set(d.opened || []);
+  const joined = e.student && e.student !== "left";
+  let week = 0;
+  const dots = Array.from({ length: 7 }, (_, j) => {
+    const n = 6 - j, k = ymd(addDays(today, -n)), did = days.has(k);
+    if (did) week++;
+    return el("span", { class: "pday" + (did ? " on" : opened.has(k) ? " seen" : "") + (n === 0 ? " today" : "") });
+  });
+  const b = e.money ? balance(e) : 0, streak = joined ? streakOf([...days]) : 0;
+  return foldable(el("details", { class: "card st-row" + (fresh ? " hot" : "") },
+    el("summary", null,
+      el("span", { class: "st-name", "data-notr": "" }, e.name),
+      fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null,
+      el("span", { class: "st-sum-right" },
+        joined ? [el("span", { class: "pdots", title: "Laatste 7 dagen" }, dots), el("span", { class: "hint st-wk" }, (streak ? "🔥 " + streak + " · " : "") + week + "/7")]
+          : el("span", { class: "hint st-wk" }, e.student === "left" ? "Account verwijderd" : "Nog niet ingelogd"),
+        Math.abs(b) >= 0.005 ? balanceChip(e) : null)),
+    el("div", { class: "st-body" }, studentCard(e))), "row~" + e.id, false);
+}
 function studentCard(e) {
-  const hw = e.homework[0], fresh = unread(e, "teacher").length, open = "#/leraar/" + encodeURIComponent(e.id);
-  return el("section", { class: "card st-card" },
-    el("a", { class: "st-head", href: open },
-      el("span", { class: "st-name", "data-notr": "" }, e.name), balanceChip(e),
-      fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
+  const hw = e.homework[0], open = "#/leraar/" + encodeURIComponent(e.id);
+  return el("div", { class: "st-card" },
     el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
     nextLessonLine(e),
     e.student === "left" ? el("p", { class: "hint", style: "margin:4px 0 0" }, "Account verwijderd door de leerling")
@@ -595,7 +636,8 @@ function teacherScreen() {
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
   if (!students.length && prefs.teachStartHidden) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
   put(app, startCard(), calendarCard(), overviewCard());
-  students.forEach(e => app.append(studentCard(e)));
+  const sorted = students.slice().sort((a, b) => (unread(b, "teacher").length > 0) - (unread(a, "teacher").length > 0));
+  sorted.forEach(e => app.append(studentRow(e)));
 }
 function studentScreen(sid, view, hid, i) {
   app.className = "";
@@ -636,7 +678,6 @@ function studentScreen(sid, view, hid, i) {
   markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
 }
 // <details> that stay open or shut when the screen is drawn again (💬, saving), and open by themselves when hot
-const openFolds = new Set();
 const hotHw = (e, hw) => unread(e, "teacher").some(m => m.hw === hw.id);
 function foldable(d, key, hot) {
   if (hot) openFolds.add(key);

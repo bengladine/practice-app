@@ -1039,6 +1039,18 @@ const EN = {
   "Dagen ({#} d)": "Days ({#} d)",
   "Laatste huiswerk": "Latest homework",
   "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Only dates and counts: no names, songs or what was ticked. Students count from the first time they open the app. Practice days and homework come from students with a recent version of the app; – = not known yet.",
+  "Laatste 7 dagen": "Last 7 days",
+  "Account verwijderd": "Account deleted",
+  "Nog niet ingelogd": "Not signed in yet",
+  "🔥 {#} · {#}/7": "🔥 {#} · {#}/7",
+  "{#}/7": "{#}/7",
+  "Leerling ziet het saldo in de app": "Student sees the balance in the app",
+  "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen.": "Only the credit or what's still to pay, no lessons or payments.",
+  "Tegoed:": "Credit:",
+  "Nog te betalen:": "Still to pay:",
+  "({#} les)": "({#} lesson)",
+  "({#} lessen)": "({#} lessons)",
+  "laatst": "last",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

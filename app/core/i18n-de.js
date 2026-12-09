@@ -2034,6 +2034,18 @@ const DE = {
   "Dagen ({#} d)": "Tage ({#} T)",
   "Laatste huiswerk": "Neueste Hausaufgaben",
   "Alleen data en aantallen: geen namen, liedjes of wat er afgevinkt is. Leerlingen tellen mee vanaf de eerste keer dat ze de app openen. Oefendagen en huiswerk komen van leerlingen met een recente versie van de app; – = nog niet bekend.": "Nur Daten und Zahlen: keine Namen, Songs oder was abgehakt wurde. Schüler zählen ab dem ersten Öffnen der App. Übungstage und Hausaufgaben kommen von Schülern mit einer aktuellen App-Version; – = noch nicht bekannt.",
+  "Laatste 7 dagen": "Letzte 7 Tage",
+  "Account verwijderd": "Konto gelöscht",
+  "Nog niet ingelogd": "Noch nicht angemeldet",
+  "🔥 {#} · {#}/7": "🔥 {#} · {#}/7",
+  "{#}/7": "{#}/7",
+  "Leerling ziet het saldo in de app": "Schüler sieht den Saldo in der App",
+  "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen.": "Nur das Guthaben oder was noch zu zahlen ist, keine Stunden oder Zahlungen.",
+  "Tegoed:": "Guthaben:",
+  "Nog te betalen:": "Noch zu zahlen:",
+  "({#} les)": "({#} Stunde)",
+  "({#} lessen)": "({#} Stunden)",
+  "laatst": "zuletzt",
 };
 
 const DE_RULES = [
