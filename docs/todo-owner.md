@@ -12,8 +12,9 @@ delete a line once it's done. Newest at the bottom of each list.
       "no access yet").
 - [ ] **Privacy page details** (`app/privacy/index.html`, all five languages; also the footer of `app/leraren/index.html`): check "Ben (Drumhof), Gent". Add your
       full name or company name and address.
-- [ ] **Contact address**: drumhof.gent@gmail.com is used for problem reports and privacy questions. If you want e.g.
-      hello@practime.app instead: change `CONTACT` in `app/core/brand.js` and the address on the privacy page.
+- [x] **Contact address**: hello@practime.app (Porkbun forwards it to your Gmail; Gmail sends as it via "Send mail
+      as"), in `CONTACT` (`app/core/brand.js`), the privacy page and /leraren/. Your login (the owner check in
+      `app/core/store.js`, `firestore.rules`, `agent/triage.mjs`) stays drumhof.gent@gmail.com.
 - [ ] **Spend limit** in the Anthropic console (Settings → Limits), for the request agent.
 - [ ] **Budget alert** in Google Cloud (project practice-app-503d7 → Billing → Budgets & alerts), for Firestore.
 - [ ] **Check the French** (`app/core/i18n-fr.js`) with a French-speaking teacher or friend: Claude translated it;
@@ -43,9 +44,7 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Translated drum library**: put 20–30 good drum items on Bewezen (or ask your pilot teachers to) and give each
       a title and description in the other languages with 🌐 Vertalingen on the item. They show in the app and on
       the public pages (practime.app/en/library/… after the next deploy) in the visitor's language.
-- [ ] **Practime e-mail address**: get one (e.g. hello@practime.app) to replace drumhof.gent@gmail.com, then change
-      `CONTACT` in `app/core/brand.js`, the address in `firestore.rules` (the owner check, only if the owner account
-      changes too), `app/privacy/index.html` and `app/leraren/index.html`.
+- [x] **Practime e-mail address**: hello@practime.app, done 2026-12-09 (see "Contact address" above).
 
 ## Before teachers pay
 

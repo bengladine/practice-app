@@ -906,3 +906,19 @@ button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; 
 /* library: the owner's translations form, one box per language */
 .lib-tr { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 6px 10px 2px; margin: 0 0 10px; }
 .lib-tr legend { font-weight: 600; padding: 0 4px; }
+/* teacher: the student list, one line per student (screens/teacher.js studentRow); tap for the rest */
+.st-row { padding: 0; margin-bottom: 8px; }
+.st-row > summary { display: flex; align-items: center; gap: 8px; padding: 12px 16px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.st-row > summary::-webkit-details-marker { display: none; }
+.st-row > summary::before { content: "›"; font-weight: 700; color: var(--muted); transition: transform .15s; width: .7em; }
+.st-row[open] > summary::before { transform: rotate(90deg); }
+.st-row .st-name { font-size: 1.02rem; }
+.st-sum-right { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.st-row .st-wk { margin: 0; font-size: .85rem; white-space: nowrap; }
+.st-row .pday { width: 9px; height: 9px; }
+.st-row.hot { border: 2px solid var(--accent, #e4632b); }
+.st-body { padding: 0 16px 14px; border-top: 1px solid var(--line); }
+.st-body .st-card { padding-top: 8px; }
+.hw-balance { margin: 2px 0 6px; font-size: .92rem; color: var(--muted); }
+.hw-balance b { color: var(--ink); }
+@media (max-width: 440px) { .st-row > summary .pdots { display: none; } }
