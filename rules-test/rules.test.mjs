@@ -119,6 +119,15 @@ describe("library: sharing", () => {
     await assertFails(updateDoc(doc(bob, "library", "a"), { title: "Van mij" }));
     await assertSucceeds(deleteDoc(doc(ann, "library", "a")));
   });
+  test("only the owner adds translations", async () => {
+    await put("a", ITEM("ann"));
+    const i18n = { en: { title: "Paradiddle with accents", desc: "Slow first." } };
+    await assertFails(updateDoc(doc(ann, "library", "a"), { i18n }));
+    await assertFails(updateDoc(doc(tea, "library", "a"), { i18n }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n: { xx: { title: "?" } } }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n, helped: 9 }));
+    await assertSucceeds(updateDoc(doc(owner, "library", "a"), { i18n }));
+  });
   test("only the author or the owner deletes", async () => {
     await put("a", ITEM("ann"));
     await assertFails(deleteDoc(doc(bob, "library", "a")));

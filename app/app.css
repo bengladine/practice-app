@@ -903,3 +903,6 @@ button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; 
 .pilot-terms { border: 2px solid var(--accent); border-radius: 14px; padding: 10px 14px 4px; margin: 0 0 14px; }
 .pilot-terms ul { margin: 0 0 6px; padding-left: 18px; }
 .pilot-terms li { margin: 0 0 4px; }
+/* library: the owner's translations form, one box per language */
+.lib-tr { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: 6px 10px 2px; margin: 0 0 10px; }
+.lib-tr legend { font-weight: 600; padding: 0 4px; }

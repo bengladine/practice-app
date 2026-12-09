@@ -2,7 +2,7 @@ import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { isHwId } from "../core/homework.js";
-import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
+import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, localized, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
 import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
@@ -136,7 +136,8 @@ function libraryScreen() {
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
     shown.forEach(x => list.append(card(x)));
-    if (shown.length) list.append(el("p", { class: "hint" }, "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
+    if (shown.length) list.append(el("p", { class: "hint" }, DEMO ? "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."
+      : "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
     if (admin) drawAdmin(admin, all, draw);
   }
   draw();
@@ -148,15 +149,18 @@ function card(x, href) {
     el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase())),
     el("div", { class: "t", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },
-      isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
+      example(x) ? el("span", { class: "chip" }, "Voorbeeld") : isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
       el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
       votesText(x) ? el("span", { class: "hint", style: "margin:0" }, votesText(x)) : null,
       (x.tags || []).length ? el("span", { class: "hint lib-tags", style: "margin:0", "data-notr": "" }, x.tags.map(t => "#" + t).join(" ")) : null,
       isHidden(x) ? el("span", { class: "chip warn" }, "Verborgen na meldingen") : x.reports && isOwnerUser() ? el("span", { class: "chip warn" }, x.reports + " gemeld") : null));
 }
 
+// without an account (demo) the library holds a few examples of ours: no made-up votes or "Bewezen" on those,
+// they're labelled as examples
+const example = x => DEMO && x.uid === "ben";
 // 👍 3 · 👎 1 (nothing when nobody voted yet)
-const votesText = x => (x.helped || x.down) ? "👍 " + (x.helped || 0) + " · 👎 " + (x.down || 0) : "";
+const votesText = x => !example(x) && (x.helped || x.down) ? "👍 " + (x.helped || 0) + " · 👎 " + (x.down || 0) : "";
 
 // ---- curators: open the library, look at reports, put your own material on the shelf ----
 function drawAdmin(box, all, redraw) {
@@ -242,7 +246,7 @@ function libraryItemScreen(id) {
       el("h1", { class: "lib-title", "data-notr": "" }, x.title),
       el("div", { class: "lib-meta" },
         el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
-        el("span", { class: "chip" + (isProven(x) ? " ok" : "") }, isProven(x) ? "Bewezen" : "Nieuw"),
+        example(x) ? el("span", { class: "chip" }, "Voorbeeld") : el("span", { class: "chip" + (isProven(x) ? " ok" : "") }, isProven(x) ? "Bewezen" : "Nieuw"),
         x.author ? el("span", { class: "hint", style: "margin:0" }, "Gedeeld door ", el("span", { "data-notr": "" }, x.author)) : null),
       (x.tags || []).length ? el("div", { class: "lib-meta" }, x.tags.map(t => el("a", { class: "hint lib-tag", href: "#/bibliotheek", "data-notr": "",
         onclick: () => { filters.q = t; } }, "#" + t))) : null,
@@ -258,6 +262,7 @@ function libraryItemScreen(id) {
       own ? null : fitBlock(x),
       own || owner ? authorTools(x) : null,
       isCurator() && !own ? shelfTools(x, draw) : null,
+      owner && !example(x) ? el("button", { class: "small ghost", onclick: () => translateForm(x, draw) }, "🌐 Vertalingen") : null,
       owner && x.reports > 0 ? reportTools(x) : null,
       own || mine.reported ? (mine.reported ? el("p", { class: "hint" }, "Je hebt dit gemeld. Bedankt.") : null)
         : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; x.hidden = x.reports >= HIDE_AT; draw(x); }) }, "Melden"));
@@ -272,7 +277,7 @@ function libraryItemScreen(id) {
       draw(x);
       try { const now = await lib().vote(id, next, prev); Object.assign(x, now); if (box.isConnected) draw(x); }
       catch (e) { mine.vote = prev; Object.assign(x, before); draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
-    } }, sym + " " + (v === "up" ? x.helped || 0 : x.down || 0));
+    } }, example(x) ? sym : sym + " " + (v === "up" ? x.helped || 0 : x.down || 0));
   }));
   // after practising: too easy / just right / too hard (changing your answer is fine)
   const fitBlock = x => el("div", { class: "lib-fit" },
@@ -387,6 +392,33 @@ function reportForm(x, done) {
     el("div", { class: "row" }, el("button", { class: "primary", onclick: send }, "Melden"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
+// the owner: the title and description in other languages (stored as i18n.<lang>; shown to people who use the app in
+// that language, also on the public pages). Empty = as written.
+const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch" };
+function translateForm(x, redraw) {
+  const own = x.orig || x, now = x.i18n || {};
+  const rows = Object.keys(LANG_NAMES).map(l => {
+    const t = el("input", { maxlength: 80, value: (now[l] || {}).title || "", placeholder: own.title }),
+      d = el("textarea", { rows: 2, maxlength: 1000, placeholder: own.desc || "" }, (now[l] || {}).desc || "");
+    return { l, t, d, box: el("fieldset", { class: "lib-tr" }, el("legend", { "data-notr": "" }, LANG_NAMES[l]), field("Titel", t), field("Uitleg", d)) };
+  });
+  const save = async () => {
+    const i18n = {};
+    rows.forEach(({ l, t, d }) => { const title = t.value.trim(), desc = d.value.trim(); if (title || desc) i18n[l] = Object.assign(title ? { title } : {}, desc ? { desc } : {}); });
+    try {
+      await lib().setI18n(x.id, i18n);
+      const base = Object.assign({}, x, x.orig || {}, { i18n }); delete base.orig;
+      const fresh = localized(base);
+      if (cache) cache = cache.map(y => y.id === x.id ? fresh : y);
+      ov.remove(); toast("Bewaard"); redraw(fresh);
+    } catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
+  };
+  const ov = overlay("Vertalingen",
+    el("p", { class: "hint", style: "margin-top:0" }, "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even."),
+    ...rows.map(r => r.box),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, "Bewaren"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
 // the owner, on a reported item: why, and keep it or delete it
 function reportTools(x) {
   const reasons = el("div", { class: "hint" }, "…");
@@ -467,8 +499,9 @@ async function shareRoutine(r) {
 // title, a few words on why it works, level, tags, your name; theory: the text and notation too
 function shareForm(x, opts = {}) {
   const edit = !!opts.edit, theory = x.type === "theory";
-  const title = el("input", { value: x.title || "", maxlength: 80, placeholder: theory ? "bv. Waarom een majeurtoonladder zo klinkt" : "" });
-  const desc = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Waarvoor is het goed? Een tip om het te oefenen? (mag leeg)" }, x.desc || "");
+  const own = x.orig || x;   // the words as written, not a translation (core/library.js localized)
+  const title = el("input", { value: own.title || "", maxlength: 80, placeholder: theory ? "bv. Waarom een majeurtoonladder zo klinkt" : "" });
+  const desc = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Waarvoor is het goed? Een tip om het te oefenen? (mag leeg)" }, own.desc || "");
   const tags = el("input", { value: (x.tags || []).join(", "), placeholder: "bv. rudiment, opwarmen, blues" });
   const author = el("input", { value: edit ? x.author || "" : firstName(), maxlength: 40, placeholder: "Je naam (mag leeg)" });
   let level = x.level || "medium";

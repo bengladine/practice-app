@@ -2021,6 +2021,10 @@ const ES = {
   "Staat aan: tik om uit te zetten": "Activado: toca para desactivar",
   "Aan": "Sí",
   "Uit": "No",
+  "Vertalingen": "Traducciones",
+  "🌐 Vertalingen": "🌐 Traducciones",
+  "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Vacío = tal como está escrito. Si el autor lo cambia más tarde, revisa también aquí.",
+  "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "Son ejemplos. Con una cuenta ves la biblioteca real: primero lo que eligieron los profesores y lo que ayudó a otros.",
 };
 
 const ES_RULES = [

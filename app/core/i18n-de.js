@@ -2021,6 +2021,10 @@ const DE = {
   "Staat aan: tik om uit te zetten": "An: tippen zum Ausschalten",
   "Aan": "An",
   "Uit": "Aus",
+  "Vertalingen": "Übersetzungen",
+  "🌐 Vertalingen": "🌐 Übersetzungen",
+  "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Leer lassen = wie geschrieben. Ändert der Autor es später, schau auch hier nach.",
+  "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "Das sind Beispiele. Mit einem Konto siehst du die echte Bibliothek: Was Lehrer ausgewählt haben und was anderen geholfen hat, steht oben.",
 };
 
 const DE_RULES = [

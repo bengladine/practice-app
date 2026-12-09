@@ -1026,6 +1026,10 @@ const EN = {
   "Staat aan: tik om uit te zetten": "On: tap to switch off",
   "Aan": "On",
   "Uit": "Off",
+  "Vertalingen": "Translations",
+  "🌐 Vertalingen": "🌐 Translations",
+  "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Leave empty = as written. If the author changes it later, check here too.",
+  "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "These are examples. With an account you see the real library: what teachers picked and what helped others comes first.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

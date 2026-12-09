@@ -44,12 +44,21 @@ const isOwnerUser = () => DEMO ? !!(store.isAdmin && store.isAdmin()) : !!user &
 const isCurator = () => isOwnerUser() || (!DEMO && teacherOk);
 const myUid = () => DEMO ? "me" : store.auth.currentUser.uid;
 
+// An item can carry translations next to the words it was written in: i18n: { en: { title, desc }, fr: … } (only the
+// owner writes those, in the console or later in the app). Shown in your language when there is one; the words as
+// written stay in orig, so editing always starts from those and never overwrites them with a translation.
+function localized(x) {
+  const t = x && x.i18n && x.i18n[lang()];
+  if (!t) return x;
+  return Object.assign({}, x, { orig: { title: x.title, desc: x.desc }, title: t.title || x.title, desc: t.desc != null ? t.desc : x.desc });
+}
+
 // ---- Firestore ----
 function fsLib() {
   const { F, db } = store;
   const col = () => F.collection(db, "library");
   const ref = (id, ...more) => F.doc(db, "library", id, ...more);
-  const out = d => Object.assign({ id: d.id }, d.data());
+  const out = d => localized(Object.assign({ id: d.id }, d.data()));
   return {
     // everything not hidden + your own (two queries: the rules only allow what they can prove); the owner: all
     async list() {
@@ -101,6 +110,7 @@ function fsLib() {
       });
     },
     async setShelf(id, shelf) { await F.updateDoc(ref(id), { shelf }); },
+    async setI18n(id, i18n) { await F.updateDoc(ref(id), { i18n }); },
     async clearReports(id) { await F.updateDoc(ref(id), { reports: 0, hidden: false }); },
     async reasons(id) { return (await F.getDocs(F.collection(db, "library", id, "reports"))).docs.map(d => d.data()); },
     async isOpen() { try { const d = await F.getDoc(F.doc(db, "libraryConfig", "main")); return d.exists() && !!d.data().open; } catch (e) { return false; } },
@@ -135,6 +145,7 @@ function demoLib() {
     async fit(id, v, prev) { const x = it(id); x.fit[v]++; if (prev) x.fit[prev]--; mine(id).fit = v; save(); },
     async report(id, reason) { mine(id).reported = true; const x = it(id); x.reports++; x.hidden = x.reports >= HIDE_AT; (x._reasons = x._reasons || []).push({ reason }); save(); },
     async setShelf(id, shelf) { it(id).shelf = shelf; save(); },
+    async setI18n(id, i18n) { it(id).i18n = i18n; save(); },
     async clearReports(id) { it(id).reports = 0; it(id).hidden = false; save(); },
     async reasons(id) { return it(id)._reasons || []; },
     async isOpen() { return true; },
@@ -207,4 +218,4 @@ function setOpenState(v) { openState = v; }
 const openKnown = () => openState != null;
 const libraryOpenNow = () => openState === true;
 
-export { FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState };
+export { localized, FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState };

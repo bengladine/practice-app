@@ -9,7 +9,7 @@ import "../main.js";
 import { APP_NAME } from "../core/brand.js";
 import { app, el, put, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
-import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf } from "../core/library.js";
+import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../core/library.js";
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
@@ -51,10 +51,10 @@ async function start() {
     if (!cfg.exists() || !cfg.data().open) { box.textContent = ""; box.append(el("p", { class: "empty" }, "De bibliotheek is nog niet open. Binnenkort!")); return; }
     if (ID) {
       const d = await F.getDoc(F.doc(db, "library", ID));
-      return showItem(box, Object.assign({ id: d.id }, d.data()));
+      return showItem(box, localized(Object.assign({ id: d.id }, d.data())));
     }
     const q = await F.getDocs(F.query(F.collection(db, "library"), F.where("hidden", "==", false)));
-    showList(box, q.docs.map(d => Object.assign({ id: d.id }, d.data())));
+    showList(box, q.docs.map(d => localized(Object.assign({ id: d.id }, d.data()))));
   } catch (e) {
     box.textContent = "";
     // a link to something not (or no longer) public: it may still be in the app for people with access

@@ -288,6 +288,9 @@ service cloud.firestore {
         && libContentOk(request.resource.data);
       // curators move an item between the shelves; the owner also clears the reports after looking
       allow update: if isTeacherUser() && libCounterOnly(["shelf"]) && request.resource.data.shelf in ["new", "proven"];
+      // the owner adds translations of the title and description (shown in that language; screens/library.js)
+      allow update: if isTeacher() && libCounterOnly(["i18n"]) && request.resource.data.i18n is map
+        && request.resource.data.i18n.keys().hasOnly(["nl", "en", "fr", "es", "de"]);
       allow update: if isTeacher() && libCounterOnly(["reports", "hidden", "shelf"]) && request.resource.data.reports == 0
         && request.resource.data.hidden == false && request.resource.data.shelf in ["new", "proven"];
       // a vote: 👍 or 👎, changed or taken back (not on your own item; checked on votes/<uid>); both counters move by

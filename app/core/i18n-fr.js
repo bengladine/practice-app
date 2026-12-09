@@ -942,6 +942,10 @@ const FR = {
   "Staat aan: tik om uit te zetten": "Activé : touche pour désactiver",
   "Aan": "Activé",
   "Uit": "Désactivé",
+  "Vertalingen": "Traductions",
+  "🌐 Vertalingen": "🌐 Traductions",
+  "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even.": "Laisser vide = tel qu'écrit. Si l'auteur le modifie plus tard, regarde aussi ici.",
+  "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst.": "Ce sont des exemples. Avec un compte, tu vois la vraie bibliothèque : ce que les profs ont choisi et ce qui a aidé les autres vient en premier.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
