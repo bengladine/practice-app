@@ -23,6 +23,8 @@ const SKIP = "pre, textarea, input, script, style, noscript, [data-notr], .lyric
 const ATTRS = ["placeholder", "title", "aria-label"];
 
 let englishSet = null;
+// what tr() itself produced (e.g. by a rule): seen again when it's on screen, it isn't "missing"
+const made = new Set();
 // texts already in the language on screen (e.g. a French text the app wrote itself): not "missing"
 const englishText = () => englishSet || (englishSet = new Set([...Object.values(EN), ...(OWN[lang()] ? Object.values(OWN[lang()][0]) : [])]));
 // collects what isn't translated yet (for tests: window.__i18nMissing)
@@ -91,7 +93,8 @@ function tr(text) {
   const s = String(text), lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   if (!core || !/[a-zà-ü]/i.test(core)) return text;
   const out = translate(core);
-  if (out == null) { if (!englishText().has(core) && !englishText().has(core.replace(NUM, "{#}"))) miss(core); return text; }
+  if (out == null) { if (!englishText().has(core) && !englishText().has(core.replace(NUM, "{#}")) && !made.has(core)) miss(core); return text; }
+  made.add(out);
   return lead + out + trail;
 }
 const skip = node => { const e = node.nodeType === 1 ? node : node.parentElement; return !e || !!e.closest(SKIP); };
