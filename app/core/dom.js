@@ -50,8 +50,18 @@ const put = (n, ...kids) => { n.append(...kids.flat().filter(k => k != null && k
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const today = new Date(); today.setHours(0, 0, 0, 0);
-const todayKey = ymd(today);
+// today (midnight) and its "YYYY-MM-DD". Live: a phone keeps the app open for days, so these move on to the new
+// date when it changes (checked every minute and when the app comes back to the front). Before, they stayed on
+// the day the app was opened, and practising the next morning ticked yesterday (and the reminder still came).
+let today, todayKey;
+function setToday() {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  if (ymd(t) === todayKey) return;
+  today = t; todayKey = ymd(t);
+}
+setToday();
+setInterval(setToday, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setToday(); });
 const slug = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "stuk";
 const secs = t => String(t || "").split(":").reduce((a, b) => a * 60 + (+b || 0), 0);
