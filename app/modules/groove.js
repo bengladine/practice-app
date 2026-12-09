@@ -45,10 +45,13 @@ const grooveInfo = q => {
 // 4/4 puts one bar per line, shorter meters two.
 function sizeGroove(f) {
   const q = f.dataset.q || "", ts = grooveParam(q, "TimeSig") || "4/4";
-  const bars = Math.max(1, (+grooveParam(q, "Measures") || 1) - (f.dataset.hide ? f.dataset.hide.split(",").length : 0));
+  const hide = f.dataset.hide ? f.dataset.hide.split(",").map(Number) : [];
+  const bars = Math.max(1, (+grooveParam(q, "Measures") || 1) - hide.length);
+  // every run of hidden bars is a thin stub row in the player (Drumsheet js/barSelect.js)
+  const stubs = hide.filter((k, i) => k - 1 !== hide[i - 1]).length * 26;
   const lines = /^4\//.test(ts) ? bars : Math.ceil(bars / 2);
   const extra = /[RLB]/.test(grooveParam(q, "Stickings") || "") ? 20 : 0;
-  f.style.height = Math.round(85 + (0.14 * (f.offsetWidth || 340) + extra) * lines) + "px";
+  f.style.height = Math.round(85 + (0.14 * (f.offsetWidth || 340) + extra) * lines + stubs) + "px";
 }
 window.addEventListener("resize", () => document.querySelectorAll("iframe.groove-frame").forEach(sizeGroove));
 // the bars you chose per groove (key: the item), kept while the app is open
@@ -166,7 +169,7 @@ const grooveModule = {
     drawLabel();
     const bars = total > 1 ? barsLine(item.id) : null;
     const status = el("div", { class: "row hide-bars", style: "margin:8px 0 0;align-items:center;gap:6px" });
-    // what is hidden, each bar to tap back, and "Toon alle maten"
+    // the hidden bars are small stubs on the sheet itself (tap one to bring it back); here: solo, and "Toon alle maten"
     const drawStatus = () => {
       const h = hidden(), left = total - h.length;
       status.textContent = "";
@@ -175,9 +178,6 @@ const grooveModule = {
       if (left === 1) {
         const k = Array.from({ length: total }, (_, i) => i + 1).find(x => !h.includes(x));
         status.append(el("b", null, "◎ Solo: maat " + k));
-      } else {
-        status.append(el("b", null, "Verborgen:"));
-        h.forEach(k => status.append(el("button", { class: "small off", title: "Toon maat " + k, onclick: () => change(h.filter(x => x !== k)) }, "" + k)));
       }
       status.append(el("button", { class: "small primary", onclick: () => change([]) }, "👁 Toon alle maten"));
     };

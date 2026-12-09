@@ -69,7 +69,7 @@ const EN = {
   "📌 Altijd op letten": "📌 Always watch out for", "Staat elke week bovenaan het huiswerk van je leerling.": "Shows at the top of your student's homework every week.",
   "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Tap a bar number to play only that bar, and a second one for a stretch (e.g. {#}–{#}).",
   "✕ Alle maten": "✕ All bars", "▶ Alleen maat {#}": "▶ Only bar {#}", "▶ Alleen maat {#}–{#}": "▶ Only bars {#}–{#}",
-  "{#} verborgen": "{#} hidden", "Toon maat {#}": "Show bar {#}", "Toon alle maten": "Show all bars", "Verborgen:": "Hidden:", "Solo: maat {#}": "Solo: bar {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "Next to each number: 👁 hides the bar, ◎ shows only that bar (solo).",
+  "{#} verborgen": "{#} hidden", "Toon alle maten": "Show all bars", "Solo: maat {#}": "Solo: bar {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "Next to each number: 👁 hides the bar, ◎ shows only that bar (solo).",
   "📅 Lessen uit je Google Agenda": "📅 Lessons from your Google Calendar", "Agenda verbinden": "Connect calendar", "Opnieuw verbinden": "Reconnect",
   "📅 Deze week": "📅 This week", "📅 Volgende week": "📅 Next week", "📅 Vorige week": "📅 Last week", "Vandaag": "Today", "afzeggen": "cancel",
   "📅 Volgende les:": "📅 Next lesson:", "📅 Geen volgende les gepland": "📅 No next lesson planned", "📅 Les plannen": "📅 Plan lesson",
