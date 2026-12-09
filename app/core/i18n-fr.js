@@ -67,7 +67,7 @@ const FR = {
   "📌 Altijd op letten": "📌 Toujours faire attention à", "Staat elke week bovenaan het huiswerk van je leerling.": "Apparaît chaque semaine en haut des devoirs de ton élève.",
   "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Touche un numéro de mesure pour ne jouer que cette mesure, puis un second pour un passage (p. ex. {#}–{#}).",
   "✕ Alle maten": "✕ Toutes les mesures", "▶ Alleen maat {#}": "▶ Seulement la mesure {#}", "▶ Alleen maat {#}–{#}": "▶ Seulement les mesures {#}–{#}",
-  "{#} verborgen": "{#} masquées", "Toon maat {#}": "Afficher la mesure {#}", "Toon alle maten": "Afficher toutes les mesures", "Verborgen:": "Masquées :", "Solo: maat {#}": "Solo : mesure {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "À côté de chaque numéro : 👁 masque la mesure, ◎ n'affiche que cette mesure (solo).",
+  "{#} verborgen": "{#} masquées", "Toon alle maten": "Afficher toutes les mesures", "Solo: maat {#}": "Solo : mesure {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "À côté de chaque numéro : 👁 masque la mesure, ◎ n'affiche que cette mesure (solo).",
   "📅 Lessen uit je Google Agenda": "📅 Cours depuis ton Google Agenda", "Agenda verbinden": "Connecter l'agenda", "Opnieuw verbinden": "Reconnecter",
   "📅 Deze week": "📅 Cette semaine", "📅 Volgende week": "📅 Semaine prochaine", "📅 Vorige week": "📅 Semaine dernière", "Vandaag": "Aujourd'hui",
   "afzeggen": "annuler", "📅 Volgende les:": "📅 Prochain cours :", "📅 Geen volgende les gepland": "📅 Pas de prochain cours prévu", "📅 Les plannen": "📅 Planifier un cours",
