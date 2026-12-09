@@ -1,0 +1,35 @@
+# Add the curated drum beats (migrate/library-beats.json) to the public library, as "Ben".
+# Start it by hand: Actions → "Add drum beats to the library" → Run workflow. Always "dry-run" first.
+# Safe to run again: beats that are already there are left as they are. See migrate/library.mjs.
+name: Add drum beats to the library
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (list only) or copy"
+        type: choice
+        options: [dry-run, copy]
+        default: dry-run
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: migrate
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: migrate
+      - run: node library.mjs
+        working-directory: migrate
+        env:
+          MODE: ${{ inputs.mode }}
+          NEW_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
