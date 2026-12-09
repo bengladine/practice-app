@@ -1,7 +1,7 @@
 import { APP_NAME } from "../core/brand.js";
 import { localAbout, localNote } from "../core/local.js";
 import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../core/fx.js";
-import { icon } from "../core/icons.js";
+import { icon, iconNameOf } from "../core/icons.js";
 import { lang, locale } from "../core/i18n.js";
 import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { installButton } from "../core/install.js";
@@ -26,6 +26,7 @@ import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 import { practised, showPending } from "./celebrate.js";
 import { streakInfo } from "../core/streak.js";
+import { PLAY_MIN } from "../core/playtime.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -110,7 +111,9 @@ function streakCard() {
       el("button", { class: "small ghost", "aria-label": "Volgende week", disabled: weekOffset >= 0, onclick: () => { weekOffset++; route(); } }, icon("right", 18))),
     week,
     // after two rest days: today keeps the streak alive
-    info.atRisk && weekOffset === 0 ? el("p", { class: "streak-risk" }, icon("moon", 14), " Twee rustdagen gehad: oefen vandaag om je reeks te houden.") : null);
+    info.atRisk && weekOffset === 0 ? el("p", { class: "streak-risk" }, icon("moon", 14), " Twee rustdagen gehad: oefen vandaag om je reeks te houden.") : null,
+    // what counts (core/playtime.js), until today counts
+    !info.todayDone && weekOffset === 0 ? el("p", { class: "hint streak-how" }, "Een dag telt als je " + PLAY_MIN + " minuten een oefening speelt of iets afvinkt.") : null);
 }
 
 function itemRow(s) {
@@ -175,7 +178,8 @@ function checkRow(s, sec) {
 function pinRow(s, sec, inPart) {
   const tempos = temposOf(s, sec.key), ticks = secState(s, sec.key).ticks || [];
   return el("a", { class: "prow" + (inPart ? " part" : ""), href: practiceHref(s, sec) },
-    inPart ? null : el("span", { class: "tile" }, icon(isDrill(s) ? "drill" : "note", 22)),
+    // the exercise's own icon (the one in the + menu: 🥁 groove, 🥢 rudiment…); a song gets the note
+    inPart ? null : el("span", { class: "tile" }, icon(isDrill(s) ? (moduleOf(s.kind) && iconNameOf(moduleOf(s.kind).icon)) || "drill" : "note", 22)),
     el("span", { class: "grow" },
       inPart ? null : el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
       // a whole exercise ("Solo maken" without tab): its own title, not "Heel de oefening"

@@ -872,3 +872,27 @@ button.busy::after { content: ""; display: inline-block; width: 13px; height: 13
 /* the sign-in screen after opening a student or teacher link: what signing in is for */
 .link-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 
+
+/* playing counts as practising (core/playtime.js) */
+.play-line { margin: 10px 0 0; font-size: .85rem; }
+.play-line.ok { color: var(--ok); font-weight: 600; }
+.streak-how { margin: 8px 0 0; font-size: .8rem; text-align: center; color: var(--hero-muted); }
+/* Practising | Got it on the practice screen: the state you're in is filled */
+.status-seg { margin: 0; border-radius: 999px; }
+.status-seg button { border-radius: 0; padding: 7px 14px; }
+.status-seg button + button { border-left: 1.5px solid var(--line); }
+.status-seg button.on { background: var(--ink); color: var(--bg); }
+/* the tempo ladder: the button that plays shows ■ (tap = stop) instead of its own icon; in a groove the buttons only
+   pick the tempo for the player's own ▶, the picked one filled */
+.ladder .step > button .ic-stop { display: none; }
+.ladder:not(.tempo-pick) .step > button.on .ic-stop { display: inline-flex; }
+.ladder:not(.tempo-pick) .step > button.on .ic:not(.ic-stop) { display: none; }
+.ladder:not(.tempo-pick) .step > button.on { animation: ladder-pulse 1.2s ease-in-out infinite; }
+@keyframes ladder-pulse { 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .ladder .step > button.on { animation: none; } }
+.tempo-pick .step > button { min-width: 84px; }
+/* the instrument picker: one at a time, or several with "+ Nog een instrument"; "beta" on the less tested ones */
+.instr-more { margin-top: 6px; }
+.beta-tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em;
+  background: var(--soft); color: var(--muted); vertical-align: 1px; }
+button.on .beta-tag { background: rgba(255,255,255,.18); color: inherit; }

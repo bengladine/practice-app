@@ -201,7 +201,7 @@ const grooveModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "🥁", hint: "🥁 = groove op dat tempo" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de groove", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => el("div", null,
     el("p", { class: "hint", style: "margin:0 0 6px" }, grooveInfo(item.groove) + (item.bpm ? " · " + item.bpm + " bpm" : "")),

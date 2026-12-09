@@ -56,7 +56,7 @@ const rudimentModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "🥁", hint: "🥁 = rudiment op dat tempo" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => { const r = rudimentOf(item); return r ? stickingView(r) : el("p", { class: "hint" }, "Sticking past niet in de maat"); },
   form(s, preview) {

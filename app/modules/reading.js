@@ -15,7 +15,7 @@ const readingModule = {
   id: "reading", kind: "lezen", instrument: "drums",
   addLabel: "📖 Lezen", formName: "lezen", emptyMessage: "Kies een niveau",
   icon: "📖", kicker: () => "Lezen · drums",
-  title: s => { const d = defaults(s); return "Lezen · " + label(LEVELS, d.level) + " · " + label(VOICINGS, d.voicing); },
+  title: s => { const d = defaults(s); return label(LEVELS, d.level) + " · " + label(VOICINGS, d.voicing); },   // "Lezen" is in the kicker
   defaultTempos: s => { const b = +s.bpm || 70; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
   practice(item, sec) {
     const d = defaults(item), tempos = temposOf(item, sec.key);
@@ -44,7 +44,7 @@ const readingModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "📖", hint: "📖 = de maten op dat tempo" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => grooveFrame(readingQuery(item, randomBars(item)), defaults(item).bpm, "Voorbeeld"),
   form(s, preview) {

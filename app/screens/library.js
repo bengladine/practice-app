@@ -144,7 +144,7 @@ function libraryScreen() {
 
 function card(x, href) {
   return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: href || "#/bibliotheek/" + encodeURIComponent(x.id) },
-    el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
+    el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase())),
     el("div", { class: "t", "data-notr": "" }, x.title),
     el("div", { class: "lib-meta" },
       isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
@@ -237,7 +237,7 @@ function libraryItemScreen(id) {
     const own = x.uid === myUid(), owner = isOwnerUser();
     const added = songs.some(s => s.fromLib === id || s.libId === id) || routinesOf().some(r => r.fromLib === id || r.libId === id);
     put(box,
-      el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument))),
+      el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase())),
       el("h1", { class: "lib-title", "data-notr": "" }, x.title),
       el("div", { class: "lib-meta" },
         el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),

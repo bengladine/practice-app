@@ -25,7 +25,7 @@ const polyrhythmModule = {
   id: "polyrhythm", kind: "polyritme", instrument: "drums",
   addLabel: "🔀 Polyritme", formName: "polyritme", emptyMessage: "Kies een verhouding die Drumsheet kan schrijven, en twee geluiden op een andere lijn",
   icon: "🔀", kicker: () => "Polyritme · drums",
-  title: d => { const x = defaults(d); return "Polyritme " + x.a + ":" + x.b + " · " + vName(x.voiceA) + " tegen " + vName(x.voiceB); },
+  title: d => { const x = defaults(d); return x.a + ":" + x.b + " · " + vName(x.voiceA) + " tegen " + vName(x.voiceB); },
   defaultTempos: s => { const b = +s.bpm || 80; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
   practice(item, sec) {
     const d = defaults(item);
@@ -64,7 +64,7 @@ const polyrhythmModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "🔀", hint: "🔀 = polyritme op dat tempo (de tel)" };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
   },
   preview: item => { const q = polyQuery(item, "both"); return q ? grooveFrame(q, defaults(item).bpm, "Voorbeeld") : el("p", { class: "hint" }, polyProblem(defaults(item))); },
   form(s, preview) {

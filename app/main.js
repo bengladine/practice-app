@@ -1,5 +1,5 @@
 import { APP_ICON, APP_NAME } from "./core/brand.js";
-import { DEMO, app, el, put, toast } from "./core/dom.js";
+import { DEMO, LOCAL, app, el, put, toast } from "./core/dom.js";
 import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
@@ -20,7 +20,13 @@ startI18n();
   if (/[?&]reset\b/.test(location.search)) return;   // the safety-net script is repairing
   if (window.__publicPage) return;                     // library/index.html: the public library, no sign-in
   try {
-    if (DEMO || !firebaseConfig) { setStore(demoStore()); return await reload(); }
+    if (DEMO || !firebaseConfig) {
+      setStore(demoStore()); await reload();
+      // a first visit without an account starts on drums: a groove, a rudiment and an independence exercise to play
+      const { instrumentsChosen } = await import("./core/instruments.js");
+      if (LOCAL && !instrumentsChosen()) { const { seedStarters } = await import("./core/local.js"); if (await seedStarters(["drums"])) await reload(); }
+      return;
+    }
     window.__step = "Firebase laden";
     setStore(await firebaseStore());
     attachHomework(store);

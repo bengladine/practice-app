@@ -14,6 +14,7 @@ import { partSettings } from "./forms.js";
 import { shareItem, shareable } from "./library.js";
 import { libraryVisible } from "../core/library.js";
 import { sheet } from "../piano/abc.js";
+import { playLine, trackPlaying } from "../core/playtime.js";
 
 // ================= practice screen (one part) =================
 // opts.inRoutine: shown as a step of a routine (the routine bar does next/previous, so no ← / → between pinned parts)
@@ -44,6 +45,9 @@ function practiceScreen(song, sec, opts = {}) {
     !opts.hw && shareable(song) && libraryVisible() ? el("button", { class: "small icon-btn", "aria-label": "Delen", title: "Delen", onclick: () => shareItem(song) }, icon("share", 20)) : null,
     drill && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drillForm(song.kind, song) }, icon("edit", 20)) : null);
 
+  // playing counts as practising (core/playtime.js): the line says how far today is
+  const line = opts.view ? null : playLine();
+  const started = opts.view ? () => {} : trackPlaying(head, line);
   const intro = el("section", { class: "card" });
   put(intro,
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
@@ -54,13 +58,25 @@ function practiceScreen(song, sec, opts = {}) {
     st.done && opts.view ? el("div", { class: "celebrate" }, "🎉 Je leerling kan dit!") : null,
     st.done && !opts.view ? celebrate(el("div", { class: "celebrate" }, drill ? "🎉 Zit erin!" : "🎉 Dit stuk kan je!"), song.id + "/" + sec.key) : null,
     opts.view ? null : el("div", { class: "row" },
-      // homework: only an exercise from earlier homework can be pinned, to keep it under "Nu oefenen" (opts.keep)
-      opts.hw && !opts.keep ? null : el("button", { class: "small" + (st.pin ? " pin-on" : ""), onclick: () => setSec(song, sec.key, { pin: !st.pin }) },
-        icon("pin", 16), opts.keep ? (st.pin ? "Blijft in Nu oefenen" : "Blijven oefenen") : st.pin ? "Aan het oefenen" : "Oefenen"),
-      st.done
-        ? el("button", { class: "small", onclick: () => setSec(song, sec.key, { done: false }) }, "↺ Toch nog oefenen")
-        : el("button", { class: "small primary", onclick: () => { mark("done:" + song.id + "/" + sec.key); setSec(song, sec.key, { done: true, pin: false }); } }, icon("check", 16), "Kan ik"),
-      opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, icon("settings", 16), "Instellen")));
+      // where you are with it, as one switch: the state you're in is filled, the other one outlined.
+      // "Aan het oefenen" = pinned under "Nu oefenen" (tap again: off the list); "Kan ik" = done.
+      // Homework is always on the list: there the first one just means "not done yet" (only earlier homework, opts.keep, is pinned)
+      statusSwitch(),
+      opts.hw ? null : el("button", { class: "small", onclick: () => partSettings(song, sec) }, icon("settings", 16), "Instellen")),
+    line);
+  function statusSwitch() {
+    const listed = !(opts.hw && !opts.keep);          // the first state is "on your list" (pinned)
+    const first = st.done ? false : listed ? !!st.pin : true;
+    const b1 = el("button", { type: "button", class: "small" + (first ? " on" : ""), "aria-pressed": String(first), onclick: () => {
+      if (!listed) return st.done ? setSec(song, sec.key, { done: false }) : null;
+      return setSec(song, sec.key, first ? { pin: false } : { pin: true, done: false });
+    } }, icon("pin", 16), "Aan het oefenen");
+    const b2 = el("button", { type: "button", class: "small" + (st.done ? " on" : ""), "aria-pressed": String(!!st.done), onclick: () => {
+      if (st.done) return;
+      mark("done:" + song.id + "/" + sec.key); return setSec(song, sec.key, { done: true, pin: false });
+    } }, icon("check", 16), "Kan ik");
+    return el("div", { class: "seg status-seg", role: "group", "aria-label": "Waar sta je?" }, b1, b2);
+  }
   const introCard = intro.childNodes.length ? intro : null;   // nothing to say (e.g. the teacher's read-only look): no empty card
 
   // tab text, with a size switch (remembered on this device)
@@ -77,7 +93,10 @@ function practiceScreen(song, sec, opts = {}) {
   }
 
   // tempo ladder
-  const steps = el("section", { class: "card" }, el("p", { class: "label" }, (drill && drill.unit === "s" ? "Tijd-trap · " : "Tempo-trap · ") + (drill ? drill.hint : "🥁 = metronoom")));
+  // the ladder's buttons: play at that tempo (■ on the one playing: tap to stop); for a groove in the Drumsheet player
+  // (tempoOnly) they only choose the tempo (the player is another site, with its own ▶), so the chosen one is marked
+  const tempoOnly = !!(drill && drill.tempoOnly);
+  const steps = el("section", { class: "card ladder" + (tempoOnly ? " tempo-pick" : "") }, el("p", { class: "label" }, (drill && drill.unit === "s" ? "Tijd-trap · " : "Tempo-trap · ") + (drill ? drill.hint : "🥁 = metronoom")));
   tempos.forEach(t => {
     const tickTxt = drill && drill.tick ? drill.tick(t) : "Lukt op " + t;
     const box = el("input", { type: "checkbox", checked: ticks.includes(t), "data-step": t, disabled: !!opts.view });
@@ -95,11 +114,16 @@ function practiceScreen(song, sec, opts = {}) {
       if (tempos.every(x => cur.includes(x)) && !secState(song, sec.key).done) toast("🎉 Alle tempo's gelukt! Tik op ‘✓ Kan ik’ als het erin zit.", 3500);
     };
     const btn = el("button", { onclick: () => {
+      started();
       if (metro && metro.bpm === t) return stopMetronome();
       if (drill) return drill.play(t, btn);
       startMetronome(t, () => btn.classList.remove("on"), maatOf(song, sec.key));
       btn.classList.add("on");
-    } }, (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""));
+    } }, tempoOnly ? t + " bpm" : (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""), tempoOnly ? null : icon("stop", 16));
+    if (tempoOnly && (drill.current() || tempos[0]) === t) btn.classList.add("on");
+    // the state for screen readers follows the look ("on" = playing, or the chosen tempo)
+    const pressed = () => btn.setAttribute("aria-pressed", String(btn.classList.contains("on")));
+    pressed(); new MutationObserver(pressed).observe(btn, { attributes: true, attributeFilter: ["class"] });
     steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt), box.checked || opts.view || (drill && drill.unit === "s") ? null : cleanCounter(t, box)));
   });
   // "Lukt al op …": a tempo between the steps (90 · 100 · 110 → 95). Saved as the best tempo (sections.<part>.reached,
@@ -158,6 +182,8 @@ function practiceScreen(song, sec, opts = {}) {
   // record yourself and listen back (not for the games that time you in seconds)
   const recCard = opts.view || (drill && drill.unit === "s") ? null : recordCard(song, sec);
   // a module exercise can carry a sheet too (homework from the teacher, e.g. a groove with its PDF)
+  // a play button in the exercise itself (▶ in the notation, the scale, the chords…) starts it too
+  if (drill) [].concat(drill.cards || []).forEach(c => c && c.addEventListener && c.addEventListener("click", e => { if (e.target.closest("button")) started(); }));
   if (drill) put(app, head, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, recCard, drill.after || [], nav);
   else put(app, head, introCard, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);

@@ -16,7 +16,8 @@ function meterOf(maat) {
 // options for the click (⚙︎ in the metronome bar; per device, in prefs.metro), read at every bar so changes apply at once:
 // speed: +step bpm every `every` bars, up to `upTo` bpm above where you started (0 = no limit, max 300);
 // gap: `on` bars of click, then `off` bars of silence: keep the time yourself (the dots keep going, dimmed).
-const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2 };
+// countIn: one bar of higher clicks before the real start (the pendulum waits, the bar says "Aftellen…")
+const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2, countIn: false };
 const metroOpts = () => Object.assign({}, METRO_DEFAULTS, prefs.metro || {});
 const maatOf = (song, key) => (key && secState(song, key).maat) || song.maat || "4/4";
 function startMetronome(bpm, onStop, maat) {
@@ -25,6 +26,13 @@ function startMetronome(bpm, onStop, maat) {
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
   let next = audio.currentTime + 0.1, beat = 0, cur = bpm, silent = false;
+  const counting = metroOpts().countIn;
+  if (counting) for (let i = 0; i < bar; i++, next += 60 / bpm) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = i === 0 ? 2200 : 1800;
+    g.gain.setValueAtTime(0.45, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.04);
+    o.connect(g).connect(audio.destination); o.start(next); o.stop(next + 0.05);
+  }
   const timers = [];
   // what the metronome bar shows follows the sound: changed when that bar starts, not when it's scheduled
   const showAt = (t, patch) => timers.push(setTimeout(() => { if (metro && metro.timer === timer) Object.assign(metro.visual, patch); },
@@ -55,7 +63,7 @@ function startMetronome(bpm, onStop, maat) {
   tick();
   const timer = setInterval(tick, 50);
   // metro.bpm stays the tempo you started (the ladder button that's "on"); visual.bpm is what plays now
-  metro = { bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar, groups, maat: maat || "4/4", gap: false, click: true } };
+  metro = { bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar, groups, maat: maat || "4/4", gap: false, click: true, countUntil: counting ? t0 : 0 } };
   vizStart();
 }
 function stopMetronome() {
@@ -110,7 +118,10 @@ function vizStart() {
       v.weight.setAttribute("transform", "translate(0 " + y.toFixed(1) + ")");
     }
     v.box.classList.toggle("gap", !!m.gap);
-    if (m.click) {
+    if (m.countUntil && audio.currentTime < m.countUntil) {
+      const left = Math.ceil((m.countUntil - audio.currentTime) * m.bpm / 60), txt = "Aftellen… " + left;
+      if (v.info.textContent !== txt) v.info.textContent = txt;
+    } else if (m.click) {
       const o = metroOpts(), txt = [o.speed ? "⏫ +" + o.step + " bpm per " + (o.every === 1 ? "maat" : o.every + " maten") : "", o.gap ? "🔇 " + o.on + " aan, " + o.off + " stil" : ""].filter(Boolean).join(" · ");
       if (v.info.textContent !== txt) v.info.textContent = txt;
     } else if (v.info.textContent) v.info.textContent = "";
@@ -139,13 +150,16 @@ function metroForm() {
   const upTo = el("select");
   [[10, "+10 bpm"], [20, "+20 bpm"], [40, "+40 bpm"], [0, "zonder limiet"]].forEach(([v, t]) => upTo.append(el("option", { value: v, selected: v === o.upTo }, t)));
   const gap = el("input", { type: "checkbox", checked: o.gap }), on = num(o.on, 1, 16), off = num(o.off, 1, 16);
+  const countIn = el("input", { type: "checkbox", checked: o.countIn });
   const save = () => {
     prefs.metro = { speed: speed.checked, step: +step.value || 5, every: +every.value || 4, upTo: +upTo.value,
-      gap: gap.checked, on: +on.value || 2, off: +off.value || 2 };
+      gap: gap.checked, on: +on.value || 2, off: +off.value || 2, countIn: countIn.checked };
     savePrefs();
   };
-  [speed, step, every, upTo, gap, on, off].forEach(x => { x.onchange = save; });
+  [speed, step, every, upTo, gap, on, off, countIn].forEach(x => { x.onchange = save; });
   const ov = overlay("Metronoom",
+    el("label", { class: "check" }, countIn, "Eén maat aftellen"),
+    el("p", { class: "hint", style: "margin-bottom:12px" }, "Eerst een maat hogere tikken, dan begin je samen met de klik."),
     el("label", { class: "check" }, speed, "Sneller worden"),
     el("p", { class: "row", style: "align-items:center;gap:6px;margin:4px 0 0" }, "+", step, "bpm elke", every, "maten, tot", upTo),
     el("p", { class: "hint" }, "Begin op een tempo dat lukt; de klik gaat zelf omhoog. Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag."),
