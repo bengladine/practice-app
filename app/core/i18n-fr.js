@@ -918,6 +918,30 @@ const FR = {
   "cello": "violoncelle",
   "zang": "chant",
   "Routine": "Routine",
+  "De pilot": "Le pilote",
+  "Gratis voor jou tijdens de pilot. Leerlingen betalen nooit.": "Gratuit pour toi pendant le pilote. Les élèves ne paient jamais.",
+  "Na de lancering krijg je als pilotleraar nog 6 maanden gratis. Daarna beslis je zelf of je verder doet.": "Après le lancement, les profs du pilote ont encore 6 mois gratuits. Ensuite, tu décides toi-même de continuer ou non.",
+  "Stoppen kan altijd: Account → Account verwijderen.": "Tu peux arrêter à tout moment : Compte → Supprimer le compte.",
+  "Leraar in Practime": "Prof dans Practime",
+  "Je leraarsaccount staat uit. Je leerlingen en hun huiswerk blijven bewaard.": "Ton compte prof est désactivé. Tes élèves et leurs devoirs sont conservés.",
+  "Vragen? Mail ": "Des questions ? Écris à ",
+  "Vul je naam in: zo zien je leerlingen je.": "Indique ton nom : c'est ce que voient tes élèves.",
+  "Welkom! Voeg je eerste leerling toe met ‘+ Leerling’ en stuur hem of haar de link.": "Bienvenue ! Ajoute ton premier élève avec « + Élève » et envoie-lui le lien.",
+  "Ja, ik ben leraar": "Oui, je suis prof",
+  "Leraar worden in Practime": "Devenir prof dans Practime",
+  "Je krijgt een lijst van je leerlingen. Voeg een leerling toe, stuur de link, en zie voor de les wat ze oefenden: dagen, afgevinkt huiswerk, opnames en vragen.": "Tu reçois une liste de tes élèves. Ajoute un élève, envoie le lien, et vois avant le cours ce qu'il a travaillé : les jours, les devoirs cochés, les enregistrements et les questions.",
+  "Je naam (zo zien je leerlingen je)": "Ton nom (tel que tes élèves le voient)",
+  "Ik ga akkoord met de pilotvoorwaarden hierboven.": "J'accepte les conditions du pilote ci-dessus.",
+  "Hoe het werkt voor leraren": "Comment ça marche pour les profs",
+  "Nee, ik ben leerling": "Non, je suis élève",
+  "Leraar worden in Practime: log in met Google of met je e-mailadres. Daarna kies je ‘Ja, ik ben leraar’.": "Devenir prof dans Practime : connecte-toi avec Google ou avec ton adresse e-mail. Puis choisis « Oui, je suis prof ».",
+  "👩‍🏫 Ik geef les": "👩‍🏫 Je donne des cours",
+  "Zelf aangemeld": "Inscrit·e soi-même",
+  "Met leraarlink": "Avec un lien prof",
+  "Staat uit: tik om aan te zetten": "Désactivé : touche pour activer",
+  "Staat aan: tik om uit te zetten": "Activé : touche pour désactiver",
+  "Aan": "Activé",
+  "Uit": "Désactivé",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
@@ -1033,6 +1057,7 @@ const FR_RULES = [
   [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "Téléchargement impossible" : "Déplacement impossible") + " (" + m[2] + ")."],
   [/^(.+) – instellen$/, m => m[1] + " – réglages"],
   [/^Stukken: (.+)$/, (m, tr) => "Parties : " + m[1].split(" · ").map(tr).join(" · ")],
+  [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "Ça n'a pas marché (" + m[1] + "). Réessaie plus tard, ou écris à " + m[2] + "."],
 ];
 
 export { FR, FR_RULES };

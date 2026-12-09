@@ -34,6 +34,14 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Pick 3–5 pilot teachers** (different instruments): first send the teacher page (⚙︎ → Delen → 📤 Uitleg voor
       leraren); whoever says yes gets a teacher link (⚙︎ → Delen → Leraren).
 
+- [ ] **Publish the Firestore rules again (teachers signing up themselves, 2026-12-09)**: copy all of `firestore.rules`
+      → Firebase console → Firestore Database → Rules → Publish. Until then "Ik doe mee" on /leraren/ ends in an error
+      for new teachers (existing teachers and teacher links keep working either way). The rules tests pass
+      (`cd rules-test && npm install && npm test`).
+- [ ] **Practime e-mail address**: get one (e.g. hello@practime.app) to replace drumhof.gent@gmail.com, then change
+      `CONTACT` in `app/core/brand.js`, the address in `firestore.rules` (the owner check, only if the owner account
+      changes too), `app/privacy/index.html` and `app/leraren/index.html`.
+
 ## Before teachers pay
 
 - [ ] **Enterprise number (KBO/BCE)** and VAT status; put them on the privacy page (and later the terms).

@@ -1997,6 +1997,30 @@ const ES = {
   "ukulele": "ukelele",
   "cello": "violonchelo",
   "zang": "voz",
+  "De pilot": "El piloto",
+  "Gratis voor jou tijdens de pilot. Leerlingen betalen nooit.": "Gratis para ti durante el piloto. Los alumnos nunca pagan.",
+  "Na de lancering krijg je als pilotleraar nog 6 maanden gratis. Daarna beslis je zelf of je verder doet.": "Tras el lanzamiento, los profes del piloto tienen 6 meses más gratis. Después, tú decides si sigues.",
+  "Stoppen kan altijd: Account → Account verwijderen.": "Puedes dejarlo cuando quieras: Cuenta → Eliminar cuenta.",
+  "Leraar in Practime": "Profe en Practime",
+  "Je leraarsaccount staat uit. Je leerlingen en hun huiswerk blijven bewaard.": "Tu cuenta de profe está desactivada. Tus alumnos y sus deberes se conservan.",
+  "Vragen? Mail ": "¿Preguntas? Escribe a ",
+  "Vul je naam in: zo zien je leerlingen je.": "Escribe tu nombre: así te ven tus alumnos.",
+  "Welkom! Voeg je eerste leerling toe met ‘+ Leerling’ en stuur hem of haar de link.": "¡Bienvenido! Añade tu primer alumno con ‘+ Alumno’ y envíale el enlace.",
+  "Ja, ik ben leraar": "Sí, soy profe",
+  "Leraar worden in Practime": "Hazte profe en Practime",
+  "Je krijgt een lijst van je leerlingen. Voeg een leerling toe, stuur de link, en zie voor de les wat ze oefenden: dagen, afgevinkt huiswerk, opnames en vragen.": "Tienes una lista de tus alumnos. Añade un alumno, envía el enlace y mira antes de la clase qué practicó: días, deberes marcados, grabaciones y preguntas.",
+  "Je naam (zo zien je leerlingen je)": "Tu nombre (así te ven tus alumnos)",
+  "Ik ga akkoord met de pilotvoorwaarden hierboven.": "Acepto las condiciones del piloto de arriba.",
+  "Hoe het werkt voor leraren": "Cómo funciona para profes",
+  "Nee, ik ben leerling": "No, soy alumno",
+  "Leraar worden in Practime: log in met Google of met je e-mailadres. Daarna kies je ‘Ja, ik ben leraar’.": "Hazte profe en Practime: inicia sesión con Google o con tu correo. Luego elige ‘Sí, soy profe’.",
+  "👩‍🏫 Ik geef les": "👩‍🏫 Doy clases",
+  "Zelf aangemeld": "Se apuntó solo",
+  "Met leraarlink": "Con enlace de profe",
+  "Staat uit: tik om aan te zetten": "Desactivado: toca para activar",
+  "Staat aan: tik om uit te zetten": "Activado: toca para desactivar",
+  "Aan": "Sí",
+  "Uit": "No",
 };
 
 const ES_RULES = [
@@ -2110,6 +2134,7 @@ const ES_RULES = [
   [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "No se pudo descargar" : "No se pudo trasladar") + " (" + m[2] + ")."],
   [/^(.+) – instellen$/, m => m[1] + " – ajustes"],
   [/^Stukken: (.+)$/, (m, tr) => "Partes: " + m[1].split(" · ").map(tr).join(" · ")],
+  [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "No funcionó (" + m[1] + "). Inténtalo más tarde o escribe a " + m[2] + "."],
 ];
 
 

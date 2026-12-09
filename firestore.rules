@@ -1,8 +1,9 @@
 rules_version = '2';
 // Firestore rules for the practice app (Firebase project practice-app-503d7).
 // Paste this whole file in Firebase console → Firestore Database → Rules, and press Publish.
-// Open to everyone: any signed-in account with a verified e-mail address gets its own folder. Teachers are still
-// only the owner and those the owner made one (teachers/<uid>, with a teacher link).
+// Open to everyone: any signed-in account with a verified e-mail address gets its own folder. Teachers: the owner,
+// those the owner made one with a teacher link, and those who signed up as a teacher themselves (teachers/<uid>), as
+// long as the owner hasn't switched them off (teacherOff/<uid>).
 // Anything not matched here (e.g. agentUsage/, written by the request agent with its admin key) is closed to the app.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -43,7 +44,8 @@ service cloud.firestore {
     // student's invite link. The teacher manages the entry and the homework; the student joins once (student: null →
     // their own uid, nothing else) and then writes only their progress. Each side reads both, nobody else anything.
     function isTeacherUser() {
-      return isTeacher() || (request.auth != null && exists(/databases/$(database)/documents/teachers/$(request.auth.uid)));
+      return isTeacher() || (request.auth != null && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/teacherOff/$(request.auth.uid)));
     }
     function teaches(sid) {
       return request.auth != null && get(/databases/$(database)/documents/students/$(sid)).data.teacher == request.auth.uid;
@@ -80,6 +82,22 @@ service cloud.firestore {
         && !existsAfter(/databases/$(database)/documents/teacherInvites/$(request.resource.data.invite))
         && get(/databases/$(database)/documents/teacherInvites/$(request.resource.data.invite)).data.created
           > request.time.toMillis() - 14 * 86400000;
+      // or signing up as a teacher yourself (screens/teacher-signup.js): for yourself, with the pilot terms you agreed
+      // to, and not after the owner switched you off (teacherOff/<uid> stays, also if this entry is deleted)
+      allow create: if gitaarAllowed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["name", "email", "self", "terms", "added"])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.self == true
+        && request.resource.data.terms is string && request.resource.data.terms.size() <= 40
+        && request.resource.data.added is number
+        && !exists(/databases/$(database)/documents/teacherOff/$(uid));
+    }
+    // a teacher the owner switched off (the admin list in ⚙︎ → Delen → Leraren): only the owner writes it; the teacher
+    // can read their own, so the app knows. Students they already have stay theirs; they can't add new ones.
+    match /teacherOff/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if isTeacher();
     }
     match /teacherInvites/{code} {
       allow get: if request.auth != null;    // knowing the code is the permission

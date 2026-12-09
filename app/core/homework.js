@@ -41,6 +41,7 @@ const forgetCode = () => {
 
 let mine = [];          // entries where I am the student: {id, ...entry, homework: [...newest first], progress: {hid: {...}}}
 let teacherOk = false;  // may I use the teacher screen
+let teacherSwitchedOff = false;   // a teacher the owner switched off (they see why on the sign-up sheet)
 const hwId = (sid, hid, i) => ["hw", sid, hid, i].join("~");
 const isHwId = id => typeof id === "string" && id.startsWith("hw~");
 const ref = (...p) => store.F.doc(store.db, ...p);
@@ -259,8 +260,15 @@ async function checkTeacher() {
   teacherOk = false;
   if (!user) return;
   if ((user.email || "").toLowerCase() === OWNER) return (teacherOk = true);
-  try { teacherOk = (await store.F.getDoc(ref("teachers", user.uid))).exists(); } catch (e) { teacherOk = false; }
+  // a teacher (teachers/<uid>: by link or signed up), unless the owner switched them off (teacherOff/<uid>)
+  try {
+    const [t, off] = await Promise.all([store.F.getDoc(ref("teachers", user.uid)), store.F.getDoc(ref("teacherOff", user.uid)).catch(() => null)]);
+    teacherOk = t.exists() && !(off && off.exists());
+    teacherSwitchedOff = t.exists() && !!(off && off.exists());
+  } catch (e) { teacherOk = false; }
 }
+// just signed up as a teacher (screens/teacher-signup.js)
+function setTeacherOk(v) { teacherOk = !!v; }
 async function loadTeaching() {
   const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("teacher", "==", uid())));
   const list = await Promise.all(q.docs.map(withData));
@@ -424,4 +432,4 @@ export { removeExercise, markCarried, notYet, routineLine, setVerdict };
 export { hwWord, noteBlock, noteLines };
 export { studentCode };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
-  isHwId, loadTeaching, mine, saveHomework, streakOf, teacherOk, updateStudent };
+  isHwId, loadTeaching, mine, saveHomework, setTeacherOk, streakOf, teacherOk, teacherSwitchedOff, updateStudent };

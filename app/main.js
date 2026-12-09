@@ -7,6 +7,7 @@ import { firebaseConfig } from "./firebase-config.js";
 import { completeEmailLink, emailSignIn, loadingScreen, signIn, verifyScreen } from "./screens/account.js";
 import { attach as attachHomework, studentCode } from "./core/homework.js";
 import { redeemTeacherLink, teacherCode } from "./screens/teacher-invite.js";
+import { teacherSignup, wantsTeacher } from "./screens/teacher-signup.js";
 import { hadAccount, localContent, markAccount, offerMove, startLocal, wantsSignIn } from "./core/local.js";
 
 // ================= sign-in / boot =================
@@ -41,11 +42,12 @@ startI18n();
       if (u) markAccount();
       // a first visitor, or someone with work in this browser without an account: straight to their list (core/local.js);
       // signing in is a button there (it opens this page with ?inloggen)
-      if (!u && !studentCode && !teacherCode && !wantsSignIn() && (!hadAccount() || localContent())) return startLocal();
+      if (!u && !studentCode && !teacherCode && !wantsTeacher && !wantsSignIn() && (!hadAccount() || localContent())) return startLocal();
       if (!u) return screen(el("section", { class: "card" },
         // opened a link from your teacher (or from the owner): say what signing in is for
         studentCode ? el("p", { class: "link-note" }, "Je leraar stuurde je deze link. Log in, dan staat je huiswerk meteen in de app. Dat kan met Google of met je e-mailadres.")
-          : teacherCode ? el("p", { class: "link-note" }, "Met deze link word je leraar in Practime. Log in om verder te gaan.") : null,
+          : teacherCode ? el("p", { class: "link-note" }, "Met deze link word je leraar in Practime. Log in om verder te gaan.")
+          : wantsTeacher ? el("p", { class: "link-note" }, "Leraar worden in Practime: log in met Google of met je e-mailadres. Daarna kies je ‘Ja, ik ben leraar’.") : null,
         el("p", { style: "margin-top:0" }, "Log in met Google of met je e-mailadres. Je oefeningen en vinkjes worden daaraan bewaard, zodat je ze op elk toestel terugvindt."),
         el("div", { class: "row signin" },
           el("button", { class: "primary", onclick: () => signIn() }, "Inloggen met Google"),
@@ -78,7 +80,9 @@ startI18n();
         if (teacher === "ok") toast("Welkom! Je bent nu leraar: tik bovenaan op het leerlingen-icoon om je leerlingen toe te voegen.", 6000);
         if (teacher === "bad") toast("Deze leraarlink werkt niet meer. Vraag een nieuwe.", 5000);
         if (how === "ok") offerMove(reload);   // made something without an account first? offer to move it in
-        if (store.joined) toast("Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.", 5000);
+        // came from "Ik doe mee" on practime.app/leraren/ (?rol=leraar): the teacher sign-up (screens/teacher-signup.js)
+        if (wantsTeacher && teacher !== "ok") teacherSignup();
+        if (store.joined && !wantsTeacher) toast("Welkom! Dit is je eigen oefen-app. Kies bovenaan welk instrument je speelt, en voeg je eerste oefening of liedje toe met +.", 5000);
       }
       catch (e) {
         if (e.code === "permission-denied") screen(el("p", { class: "error" }, "Geen toegang met " + u.email + "."),
@@ -93,7 +97,7 @@ startI18n();
     try { tried = +sessionStorage.getItem("pa-retry") || 0; sessionStorage.setItem("pa-retry", String(tried + 1)); } catch (x) {}
     if (tried < 1) return setTimeout(() => location.reload(), 1500);
     try { sessionStorage.removeItem("pa-retry"); } catch (x) {}
-    if ((!hadAccount() || localContent()) && !studentCode && !teacherCode) return startLocal();
+    if ((!hadAccount() || localContent()) && !studentCode && !teacherCode && !wantsTeacher) return startLocal();
     screen(el("p", { class: "error" }, "Laden mislukt (" + e.message + ")."),
       el("p", { class: "hint" }, "Geen internet, of blokkeert een adblocker www.gstatic.com? Probeer opnieuw, of ga verder zonder account."),
       el("div", { class: "row" }, el("button", { class: "primary", onclick: () => location.reload() }, "Opnieuw proberen"),

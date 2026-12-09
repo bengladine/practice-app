@@ -3,10 +3,10 @@ const NO_ICON = new Set(["option", "select", "textarea", "input", "pre", "title"
 const app = document.getElementById("app");
 // ?demo: a look around. LOCAL ("Probeer zonder account" on the start screen): the same app without an account,
 // everything in this browser (core/local.js). Both use the demo store.
-// A student or teacher link only works with an account: opening one ends "without account" (what you made stays in
+// A student or teacher link, or ?rol=leraar (signing up as a teacher), only works with an account: opening one ends "without account" (what you made stays in
 // this browser, and is offered to move into the account after signing in).
 const LOCAL = (() => { try {
-  if (/[?&](leerling|teacher)=/.test(location.search)) localStorage.removeItem("pa-local");
+  if (/[?&](leerling|teacher|rol)=/.test(location.search)) localStorage.removeItem("pa-local");
   return localStorage.getItem("pa-local") === "1";
 } catch (e) { return false; } })();
 const DEMO = new URLSearchParams(location.search).has("demo") || LOCAL;

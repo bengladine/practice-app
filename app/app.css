@@ -896,3 +896,10 @@ button.busy::after { content: ""; display: inline-block; width: 13px; height: 13
 .beta-tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em;
   background: var(--soft); color: var(--muted); vertical-align: 1px; }
 button.on .beta-tag { background: rgba(255,255,255,.18); color: inherit; }
+/* the owner's teacher list: Aan / Uit per teacher; the pilot terms on the teacher sign-up sheet */
+button.switch { min-width: 52px; }
+button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.pdrow.teacher-off .grow { opacity: .55; }
+.pilot-terms { border: 2px solid var(--accent); border-radius: 14px; padding: 10px 14px 4px; margin: 0 0 14px; }
+.pilot-terms ul { margin: 0 0 6px; padding-left: 18px; }
+.pilot-terms li { margin: 0 0 4px; }

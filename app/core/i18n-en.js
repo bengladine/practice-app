@@ -1002,6 +1002,30 @@ const EN = {
   "cello": "cello",
   "zang": "voice",
   "Routine": "Routine",
+  "De pilot": "The pilot",
+  "Gratis voor jou tijdens de pilot. Leerlingen betalen nooit.": "Free for you during the pilot. Students never pay.",
+  "Na de lancering krijg je als pilotleraar nog 6 maanden gratis. Daarna beslis je zelf of je verder doet.": "After the launch, pilot teachers get 6 more months free. After that, you decide whether to continue.",
+  "Stoppen kan altijd: Account → Account verwijderen.": "You can stop any time: Account → Delete account.",
+  "Leraar in Practime": "Teacher in Practime",
+  "Je leraarsaccount staat uit. Je leerlingen en hun huiswerk blijven bewaard.": "Your teacher account is switched off. Your students and their homework are kept.",
+  "Vragen? Mail ": "Questions? E-mail ",
+  "Vul je naam in: zo zien je leerlingen je.": "Fill in your name: that's how your students see you.",
+  "Welkom! Voeg je eerste leerling toe met ‘+ Leerling’ en stuur hem of haar de link.": "Welcome! Add your first student with ‘+ Student’ and send them the link.",
+  "Ja, ik ben leraar": "Yes, I'm a teacher",
+  "Leraar worden in Practime": "Become a teacher in Practime",
+  "Je krijgt een lijst van je leerlingen. Voeg een leerling toe, stuur de link, en zie voor de les wat ze oefenden: dagen, afgevinkt huiswerk, opnames en vragen.": "You get a list of your students. Add a student, send the link, and see before the lesson what they practised: days, ticked-off homework, recordings and questions.",
+  "Je naam (zo zien je leerlingen je)": "Your name (as your students see it)",
+  "Ik ga akkoord met de pilotvoorwaarden hierboven.": "I agree to the pilot terms above.",
+  "Hoe het werkt voor leraren": "How it works for teachers",
+  "Nee, ik ben leerling": "No, I'm a student",
+  "Leraar worden in Practime: log in met Google of met je e-mailadres. Daarna kies je ‘Ja, ik ben leraar’.": "Become a teacher in Practime: sign in with Google or with your e-mail address. Then choose ‘Yes, I'm a teacher’.",
+  "👩‍🏫 Ik geef les": "👩‍🏫 I teach",
+  "Zelf aangemeld": "Signed up themselves",
+  "Met leraarlink": "With a teacher link",
+  "Staat uit: tik om aan te zetten": "Off: tap to switch on",
+  "Staat aan: tik om uit te zetten": "On: tap to switch off",
+  "Aan": "On",
+  "Uit": "Off",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
@@ -1116,6 +1140,7 @@ const EN_RULES = [
   [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "Couldn't download" : "Couldn't move it") + " (" + m[2] + ")."],
   [/^(.+) – instellen$/, m => m[1] + " – settings"],
   [/^Stukken: (.+)$/, (m, tr) => "Parts: " + m[1].split(" · ").map(tr).join(" · ")],
+  [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "That didn't work (" + m[1] + "). Try again later, or e-mail " + m[2] + "."],
 ];
 
 export { EN, EN_RULES };

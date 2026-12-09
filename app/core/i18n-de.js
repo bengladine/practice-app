@@ -1997,6 +1997,30 @@ const DE = {
   "ukulele": "Ukulele",
   "cello": "Cello",
   "zang": "Gesang",
+  "De pilot": "Der Pilot",
+  "Gratis voor jou tijdens de pilot. Leerlingen betalen nooit.": "Kostenlos für dich während des Pilots. Schüler zahlen nie.",
+  "Na de lancering krijg je als pilotleraar nog 6 maanden gratis. Daarna beslis je zelf of je verder doet.": "Nach dem Start bekommen Pilot-Lehrkräfte noch 6 Monate kostenlos. Danach entscheidest du selbst, ob du weitermachst.",
+  "Stoppen kan altijd: Account → Account verwijderen.": "Aufhören geht jederzeit: Konto → Konto löschen.",
+  "Leraar in Practime": "Lehrkraft in Practime",
+  "Je leraarsaccount staat uit. Je leerlingen en hun huiswerk blijven bewaard.": "Dein Lehrkraft-Konto ist ausgeschaltet. Deine Schüler und ihre Hausaufgaben bleiben gespeichert.",
+  "Vragen? Mail ": "Fragen? Schreib an ",
+  "Vul je naam in: zo zien je leerlingen je.": "Gib deinen Namen ein: So sehen dich deine Schüler.",
+  "Welkom! Voeg je eerste leerling toe met ‘+ Leerling’ en stuur hem of haar de link.": "Willkommen! Füge mit ‚+ Schüler‘ deinen ersten Schüler hinzu und schick ihm den Link.",
+  "Ja, ik ben leraar": "Ja, ich unterrichte",
+  "Leraar worden in Practime": "Lehrkraft werden in Practime",
+  "Je krijgt een lijst van je leerlingen. Voeg een leerling toe, stuur de link, en zie voor de les wat ze oefenden: dagen, afgevinkt huiswerk, opnames en vragen.": "Du bekommst eine Liste deiner Schüler. Füge einen Schüler hinzu, schick den Link und sieh vor der Stunde, was geübt wurde: Tage, abgehakte Hausaufgaben, Aufnahmen und Fragen.",
+  "Je naam (zo zien je leerlingen je)": "Dein Name (so sehen dich deine Schüler)",
+  "Ik ga akkoord met de pilotvoorwaarden hierboven.": "Ich bin mit den Pilotbedingungen oben einverstanden.",
+  "Hoe het werkt voor leraren": "So funktioniert es für Lehrkräfte",
+  "Nee, ik ben leerling": "Nein, ich bin Schüler",
+  "Leraar worden in Practime: log in met Google of met je e-mailadres. Daarna kies je ‘Ja, ik ben leraar’.": "Lehrkraft werden in Practime: Melde dich mit Google oder deiner E-Mail-Adresse an. Wähle dann ‚Ja, ich unterrichte‘.",
+  "👩‍🏫 Ik geef les": "👩‍🏫 Ich unterrichte",
+  "Zelf aangemeld": "Selbst angemeldet",
+  "Met leraarlink": "Mit Lehrkraft-Link",
+  "Staat uit: tik om aan te zetten": "Aus: tippen zum Einschalten",
+  "Staat aan: tik om uit te zetten": "An: tippen zum Ausschalten",
+  "Aan": "An",
+  "Uit": "Aus",
 };
 
 const DE_RULES = [
@@ -2110,6 +2134,7 @@ const DE_RULES = [
   [/^(Downloaden|Verplaatsen) lukte niet \((.+)\)\.$/, m => (m[1] === "Downloaden" ? "Herunterladen hat nicht geklappt" : "Verschieben hat nicht geklappt") + " (" + m[2] + ")."],
   [/^(.+) – instellen$/, m => m[1] + " – Einstellungen"],
   [/^Stukken: (.+)$/, (m, tr) => "Teile: " + m[1].split(" · ").map(tr).join(" · ")],
+  [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "Das hat nicht geklappt (" + m[1] + "). Versuch es später noch einmal oder schreib an " + m[2] + "."],
 ];
 
 

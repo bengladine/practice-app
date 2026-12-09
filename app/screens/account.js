@@ -43,6 +43,7 @@ function backUrl() {
   const back = new URL(location.origin + location.pathname);
   if (studentCode) back.searchParams.set("leerling", studentCode);
   if (teacherCode) back.searchParams.set("teacher", teacherCode);
+  try { if (localStorage.getItem("pa-want-teacher") === "1") back.searchParams.set("rol", "leraar"); } catch (e) {}   // signing up as a teacher
   back.searchParams.set("inloggen", "1");   // back from the e-mail: to the sign-in screen, also with work in this browser
   return back.href;
 }
@@ -206,7 +207,7 @@ function accountButton() {
 }
 
 // for a student: send the teacher page to your own teacher (practime.app/leraren/, in the app's language); and for a
-// teacher who isn't one in the app yet: how to join (the page's "Ik doe mee" mails the owner, who sends a teacher link)
+// teacher who isn't one in the app yet: "Ik geef les" signs them up (screens/teacher-signup.js)
 function teacherShare() {
   if (teacherOk) return null;
   const page = new URL("./leraren/#" + lang(), location.href.split("#")[0].split("?")[0]).href;
@@ -218,7 +219,13 @@ function teacherShare() {
       if (navigator.share) { try { await navigator.share({ title: "Practime", text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
       try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
     } }, "📤 Stuur naar je leraar"),
-    el("p", { class: "hint", style: "margin:12px 0 0" }, "Ben je zelf leraar? ", el("a", { href: page, target: "_blank", rel: "noopener" }, "Zo werkt het voor leraren")));
+    el("p", { class: "hint", style: "margin:12px 0 0" }, "Ben je zelf leraar? ", el("a", { href: page, target: "_blank", rel: "noopener" }, "Zo werkt het voor leraren")),
+    // signing up as a teacher (screens/teacher-signup.js); without an account first to the sign-in screen
+    el("div", { class: "row", style: "margin-top:8px" }, el("button", { onclick: () => {
+      if (LOCAL || !user) return location.assign(location.pathname + "?rol=leraar&inloggen=1");
+      document.querySelectorAll(".overlay").forEach(o => o.remove());
+      import("./teacher-signup.js").then(m => m.teacherSignup());
+    } }, "👩‍🏫 Ik geef les")));
 }
 
 function accountSheet() {

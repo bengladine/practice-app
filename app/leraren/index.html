@@ -7,6 +7,8 @@
 <!-- practime.app/leraren/: what Practime does for a teacher and what the pilot asks, in Dutch, English, French, Spanish
      and German. Sent along with a pilot invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
      page: no sign-in, no Firebase. Keep the feature list in step with what app/screens/teacher.js really does.
+     "Ik doe mee" opens the app with ?rol=leraar: sign in, then the teacher sign-up (app/screens/teacher-signup.js),
+     whose pilot terms say the same as the pilot box here.
      The contact address is also CONTACT in app/core/brand.js. -->
 <base href="../">
 <title>Practime voor leraren</title>
@@ -55,7 +57,7 @@
 
 <h2>Zo werkt het</h2>
 <ol class="steps">
-<li>Je krijgt van mij een <b>leraarlink</b>. Open hem en log in met Google: je bent leraar.</li>
+<li>Tik op <b>Ik doe mee</b> en log in met Google of met je e-mailadres. Kies <b>Ja, ik ben leraar</b>: je bent meteen leraar.</li>
 <li>Voeg een leerling toe (een voornaam is genoeg) en stuur hem of haar de eigen <b>leerlinglink</b>, bv. via WhatsApp.</li>
 <li>Geef <b>huiswerk</b>: oefeningen uit de app (toonladders, akkoorden, grooves, rudimenten, gehoortraining, bladlezen…),
 een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil een routine: wat, in welke volgorde, hoe lang.</li>
@@ -90,10 +92,11 @@ per leerling kies je de taal. Op gsm, tablet en computer, zonder iets te install
 Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles staat in de <a href="privacy/#nl">privacyverklaring</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Ik doe mee</a>
+<a class="btn primary" href="./?rol=leraar">Ik doe mee</a>
 <a class="btn" href="./">Eerst zelf proberen (zonder account)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gent · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Vragen? Mail me: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gent</p>
 </section>
 
 <!-- ================= English ================= -->
@@ -103,7 +106,7 @@ Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles s
 
 <h2>How it works</h2>
 <ol class="steps">
-<li>I send you a <b>teacher link</b>. Open it and sign in with Google: you're a teacher.</li>
+<li>Tap <b>I'm in</b> and sign in with Google or with your e-mail address. Choose <b>Yes, I'm a teacher</b>: you're a teacher right away.</li>
 <li>Add a student (a first name is enough) and send them their own <b>student link</b>, e.g. on WhatsApp.</li>
 <li>Give <b>homework</b>: exercises from the app (scales, chords, grooves, rudiments, ear training, sight-reading…),
 a tab, or your own exercise with a PDF or photo. With tempos, and if you like a routine: what, in which order, for how long.</li>
@@ -138,10 +141,11 @@ you pick the language per student. On phone, tablet and computer, nothing to ins
 Students under 13 use the app with a parent's consent. It's all in the <a href="privacy/#en">privacy notice</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">I'm in</a>
+<a class="btn primary" href="./?rol=leraar">I'm in</a>
 <a class="btn" href="./">Try it first (no account)</a>
 </div>
-<p class="hint">Ben (Drumhof), Ghent, Belgium · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Questions? E-mail me: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Ghent, Belgium</p>
 </section>
 
 <!-- ================= Français ================= -->
@@ -151,7 +155,7 @@ Students under 13 use the app with a parent's consent. It's all in the <a href="
 
 <h2>Comment ça marche</h2>
 <ol class="steps">
-<li>Je t'envoie un <b>lien prof</b>. Ouvre-le et connecte-toi avec Google : tu es prof.</li>
+<li>Touche <b>Je participe</b> et connecte-toi avec Google ou avec ton adresse e-mail. Choisis <b>Oui, je suis prof</b> : tu es prof tout de suite.</li>
 <li>Ajoute un élève (un prénom suffit) et envoie-lui son propre <b>lien élève</b>, p. ex. par WhatsApp.</li>
 <li>Donne des <b>devoirs</b> : des exercices de l'app (gammes, accords, grooves, rudiments, formation de l'oreille, lecture…),
 une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos et, si tu veux, une routine : quoi, dans quel ordre, combien de temps.</li>
@@ -186,10 +190,11 @@ tu choisis la langue par élève. Sur téléphone, tablette et ordinateur, sans 
 Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout est dans la <a href="privacy/#fr">déclaration de confidentialité</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Je participe</a>
+<a class="btn primary" href="./?rol=leraar">Je participe</a>
 <a class="btn" href="./">Essayer d'abord (sans compte)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gand, Belgique · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Des questions ? Écris-moi: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gand, Belgique</p>
 </section>
 
 <!-- ================= Español ================= -->
@@ -199,7 +204,7 @@ Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout 
 
 <h2>Cómo funciona</h2>
 <ol class="steps">
-<li>Te envío un <b>enlace de profe</b>. Ábrelo e inicia sesión con Google: ya eres profe.</li>
+<li>Toca <b>Me apunto</b> e inicia sesión con Google o con tu correo electrónico. Elige <b>Sí, soy profe</b>: ya eres profe.</li>
 <li>Añade un alumno (basta con el nombre) y envíale su propio <b>enlace de alumno</b>, p. ej. por WhatsApp.</li>
 <li>Pon <b>deberes</b>: ejercicios de la app (escalas, acordes, grooves, rudimentos, entrenamiento auditivo, lectura…),
 una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si quieres, una rutina: qué, en qué orden, cuánto tiempo.</li>
@@ -234,10 +239,11 @@ eliges el idioma por alumno. En móvil, tableta y ordenador, sin instalar nada.<
 Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. Todo está en la <a href="privacy/#es">política de privacidad</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Me apunto</a>
+<a class="btn primary" href="./?rol=leraar">Me apunto</a>
 <a class="btn" href="./">Probar primero (sin cuenta)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gante, Bélgica · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">¿Preguntas? Escríbeme: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gante, Bélgica</p>
 </section>
 
 <!-- ================= Deutsch ================= -->
@@ -247,7 +253,7 @@ Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. T
 
 <h2>So funktioniert es</h2>
 <ol class="steps">
-<li>Ich schicke dir einen <b>Lehrkraft-Link</b>. Öffne ihn und melde dich mit Google an: Du bist Lehrkraft.</li>
+<li>Tippe auf <b>Ich mache mit</b> und melde dich mit Google oder deiner E-Mail-Adresse an. Wähle <b>Ja, ich unterrichte</b>: Du bist sofort Lehrkraft.</li>
 <li>Füge einen Schüler hinzu (ein Vorname reicht) und schick ihm seinen eigenen <b>Schüler-Link</b>, z. B. per WhatsApp.</li>
 <li>Gib <b>Hausaufgaben</b>: Übungen aus der App (Tonleitern, Akkorde, Grooves, Rudiments, Gehörbildung, Blattlesen…),
 eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du willst, einer Routine: was, in welcher Reihenfolge, wie lange.</li>
@@ -282,10 +288,11 @@ die Sprache wählst du pro Schüler. Auf Handy, Tablet und Computer, ohne etwas 
 Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in der <a href="privacy/#de">Datenschutzerklärung</a>.</p>
 
 <div class="cta">
-<a class="btn primary" href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">Ich mache mit</a>
+<a class="btn primary" href="./?rol=leraar">Ich mache mit</a>
 <a class="btn" href="./">Erst selbst ausprobieren (ohne Konto)</a>
 </div>
-<p class="hint">Ben (Drumhof), Gent, Belgien · <a href="mailto:drumhof.gent@gmail.com">drumhof.gent@gmail.com</a></p>
+<p class="hint">Fragen? Schreib mir: <a href="mailto:drumhof.gent@gmail.com?subject=Practime%20pilot">drumhof.gent@gmail.com</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgien</p>
 </section>
 </main>
 <script>
