@@ -1,6 +1,7 @@
 import { app, el, todayKey, toast } from "../core/dom.js";
 import { dateLabel, hwWord, saveHomework } from "../core/homework.js";
 import { route } from "../router.js";
+import { pickMeasures } from "../modules/groove.js";
 
 // ================= teacher: write grooves in Drumsheet and add them to a student's homework =================
 // #/leraar/drumsheet(/<sid>): Drumsheet (drumsheet.app) full-size, with one bar on top, like the old Drumhof teacher
@@ -18,22 +19,6 @@ window.addEventListener("message", e => {
 let onGroove = null;
 
 const measureCount = url => Math.max(1, +((url.match(/[?&]Measures=(\d+)/) || [])[1]) || 1);
-// only bars ks (1-based, in order) of a Drumsheet link: notes are "|bar1|bar2|…|" per instrument, Meters and Grid per bar
-function pickMeasures(url, ks) {
-  const q = url.indexOf("?");
-  if (q < 0) return url;
-  const parts = url.slice(q + 1).split("&").filter(Boolean).map(p => { const i = p.indexOf("="); return i < 0 ? [p, ""] : [p.slice(0, i), p.slice(i + 1)]; });
-  const timeSig = decodeURIComponent((parts.find(([k]) => k === "TimeSig") || [, "4/4"])[1]);
-  const out = [];
-  for (const [key, val] of parts) {
-    if (key === "Measures") { out.push([key, String(ks.length)]); continue; }
-    if (key === "Meters") { const all = decodeURIComponent(val).split(/[,|]/), m = ks.map(k => all[k - 1] || timeSig); if (m.some(x => x !== timeSig)) out.push([key, m.join(",")]); continue; }
-    if (key === "Grid") { const all = val.split(","); if (ks.every(k => all[k - 1])) out.push([key, ks.map(k => all[k - 1]).join(",")]); continue; }
-    if (/^(H|S|K|T[1-4]|Stickings)$/.test(key)) { const bars = decodeURIComponent(val).split("|"); out.push([key, "|" + ks.map(k => bars[k] || "").join("|") + "|"]); continue; }
-    out.push([key, val]);
-  }
-  return url.slice(0, q) + "?" + out.map(([a, b]) => a + "=" + b).join("&");
-}
 const barList = ks => { const r = []; ks.forEach(k => { const l = r[r.length - 1]; if (l && k === l[1] + 1) l[1] = k; else r.push([k, k]); }); return r.map(([a, b]) => a === b ? "" + a : a + "–" + b).join(", "); };
 // tempo steps from the link: ~70% → ~85% → the tempo in the link, rounded to 5
 const tempoSteps = url => { const t = +((url.match(/[?&]Tempo=(\d+)/) || [])[1]); if (!t) return []; const r5 = x => Math.max(30, Math.round(x / 5) * 5); return [...new Set([r5(t * 0.7), r5(t * 0.85), t])].sort((a, b) => a - b); };

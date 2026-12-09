@@ -868,3 +868,6 @@ button.busy::after { content: ""; display: inline-block; width: 13px; height: 13
   border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
 /* the sign-in screen after opening a student or teacher link: what signing in is for */
 .link-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+
+/* hidden bars under a groove (modules/groove.js): tap one to show it again */
+.hide-bars .off { text-decoration: line-through; opacity: .7; }

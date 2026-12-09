@@ -134,6 +134,7 @@ const ES = {
   "Staat elke week bovenaan het huiswerk van je leerling.": "Aparece arriba en los deberes de tu alumno cada semana.",
   "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Toca un número de compás para tocar solo ese compás, y otro más para un tramo (p. ej. {#}–{#}).",
   "✕ Alle maten": "✕ Todos los compases",
+  "{#} verborgen": "{#} ocultos", "Toon maat {#}": "Mostrar compás {#}", "Toon alle maten": "Mostrar todos los compases", "Verborgen:": "Ocultos:", "Solo: maat {#}": "Solo: compás {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "Junto a cada número: 👁 oculta el compás, ◎ muestra solo ese compás (solo).",
   "▶ Alleen maat {#}": "▶ Solo compás {#}",
   "▶ Alleen maat {#}–{#}": "▶ Solo compases {#}–{#}",
   "📅 Lessen uit je Google Agenda": "📅 Clases de tu Google Calendar",

@@ -134,6 +134,7 @@ const DE = {
   "Staat elke week bovenaan het huiswerk van je leerling.": "Steht jede Woche oben in den Hausaufgaben deines Schülers.",
   "Tik op een maatnummer om alleen die maat te spelen, en op een tweede voor een stuk (bv. {#}–{#}).": "Tippe auf eine Taktnummer, um nur diesen Takt zu spielen, und auf eine zweite für einen Abschnitt (z. B. {#}–{#}).",
   "✕ Alle maten": "✕ Alle Takte",
+  "{#} verborgen": "{#} ausgeblendet", "Toon maat {#}": "Takt {#} zeigen", "Toon alle maten": "Alle Takte zeigen", "Verborgen:": "Ausgeblendet:", "Solo: maat {#}": "Solo: Takt {#}", "Naast elk nummer: 👁 verbergt de maat, ◎ toont alleen die maat (solo).": "Neben jeder Nummer: 👁 blendet den Takt aus, ◎ zeigt nur diesen Takt (Solo).",
   "▶ Alleen maat {#}": "▶ Nur Takt {#}",
   "▶ Alleen maat {#}–{#}": "▶ Nur Takte {#}–{#}",
   "📅 Lessen uit je Google Agenda": "📅 Stunden aus deinem Google Kalender",
