@@ -1,4 +1,5 @@
 import { el, toast } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { secState, setSec, temposOf } from "../core/state.js";
 import { field } from "../screens/forms.js";
 
@@ -302,7 +303,7 @@ function setListening(key) {
   listening = key;
   document.querySelectorAll(".groove-listen").forEach(b => {
     const on = b.dataset.key === key;
-    b.classList.toggle("on", on); b.textContent = on ? "■" : "▶";
+    b.classList.toggle("on", on); b.textContent = ""; b.append(icon(on ? "stop" : "play", 16));
     b.title = on ? "Stoppen" : "Beluisteren"; b.setAttribute("aria-label", b.title);
   });
 }
@@ -320,7 +321,7 @@ let seen = null;
 function grooveCardPreview(q, key) {
   const pic = el("div", { class: "groove-mini", "aria-hidden": "true" });
   const btn = el("button", { type: "button", class: "groove-listen", "data-key": key, title: "Beluisteren", "aria-label": "Beluisteren",
-    onclick: e => { e.preventDefault(); e.stopPropagation(); listen(key, q); } }, "▶");
+    onclick: e => { e.preventDefault(); e.stopPropagation(); listen(key, q); } }, icon("play", 16));
   const draw = () => previewOf(q).then(svg => { if (svg) pic.innerHTML = svg; });
   if ("IntersectionObserver" in window) {
     seen = seen || new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { seen.unobserve(en.target); en.target._draw(); } }), { rootMargin: "300px 0px" });
