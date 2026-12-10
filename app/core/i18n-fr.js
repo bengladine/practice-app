@@ -725,7 +725,7 @@ const FR = {
   "🗑 Uit de bibliotheek": "🗑 Retirer de la bibliothèque", "Dit soort oefening kent deze versie van de app nog niet.": "Cette version de l'app ne connaît pas encore ce type d'exercice.",
   "Deze routine heeft niets dat de app kan maken": "Cette routine ne contient rien que l'app sache créer", "Dit komt al uit de bibliotheek": "Ceci vient déjà de la bibliothèque",
   "Dit staat al in de bibliotheek": "Ceci est déjà dans la bibliothèque", "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden": "Seuls les exercices créés par l'app peuvent être partagés",
-  "Te groot om te delen: een groove mag hoogstens 8 maten zijn": "Trop grand pour être partagé : un groove peut faire au maximum 8 mesures",
+  "Te groot om te delen: een groove mag hoogstens 32 maten zijn": "Trop grand pour être partagé : un groove peut faire au maximum 32 mesures",
   "Een routine deel je met minstens één oefening die de app maakt": "Une routine se partage avec au moins un exercice créé par l'app", "Delen in de bibliotheek": "Partager dans la bibliothèque",
   "Theorie delen": "Partager de la théorie",
   "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen.": "Tous les utilisateurs de l'app peuvent voir et reprendre ceci. Seulement ce que tu as créé toi-même : pas de morceaux ni de matériel d'autres personnes.",

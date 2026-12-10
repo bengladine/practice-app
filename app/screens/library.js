@@ -555,7 +555,7 @@ async function remember(what, id) {
 async function shareItem(s) {
   if (!shareable(s)) return toast(s.fromLib ? "Dit komt al uit de bibliotheek" : "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden");
   if (s.libId && (await lib().get(s.libId).catch(() => null))) { location.hash = "#/bibliotheek/" + encodeURIComponent(s.libId); return toast("Dit staat al in de bibliotheek"); }
-  if (!configOk(cleanConfig(s))) return toast("Te groot om te delen: een groove mag hoogstens 8 maten zijn");
+  if (!configOk(cleanConfig(s))) return toast("Te groot om te delen: een groove mag hoogstens 32 maten zijn");
   shareForm(recordForItem(s), { what: { song: s } });
 }
 async function shareRoutine(r) {

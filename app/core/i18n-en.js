@@ -800,7 +800,7 @@ const EN = {
   "Deze routine heeft niets dat de app kan maken": "This routine has nothing the app can make",
   "Dit komt al uit de bibliotheek": "This already comes from the library", "Dit staat al in de bibliotheek": "This is already in the library",
   "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden": "Only exercises the app makes itself can be shared",
-  "Te groot om te delen: een groove mag hoogstens 8 maten zijn": "Too big to share: a groove can be at most 8 bars",
+  "Te groot om te delen: een groove mag hoogstens 32 maten zijn": "Too big to share: a groove can be at most 32 bars",
   "Een routine deel je met minstens één oefening die de app maakt": "Share a routine with at least one exercise the app makes",
   "Delen in de bibliotheek": "Share in the library", "🥁 Openen in Drumsheet": "🥁 Open in Drumsheet", "Theorie delen": "Share theory",
   "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen.": "Everyone with the app can see this and take it. Only what you made yourself: no songs or other people's material.",

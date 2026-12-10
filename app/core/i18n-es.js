@@ -1679,7 +1679,7 @@ const ES = {
   "Dit komt al uit de bibliotheek": "Esto ya viene de la biblioteca",
   "Dit staat al in de bibliotheek": "Esto ya está en la biblioteca",
   "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden": "Solo se pueden compartir ejercicios que crea la propia app",
-  "Te groot om te delen: een groove mag hoogstens 8 maten zijn": "Demasiado grande para compartir: un groove puede tener como mucho 8 compases",
+  "Te groot om te delen: een groove mag hoogstens 32 maten zijn": "Demasiado grande para compartir: un groove puede tener como mucho 32 compases",
   "Een routine deel je met minstens één oefening die de app maakt": "Una rutina se comparte con al menos un ejercicio que cree la app",
   "Delen in de bibliotheek": "Compartir en la biblioteca",
   "Theorie delen": "Compartir teoría",

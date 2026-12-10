@@ -1679,7 +1679,7 @@ const DE = {
   "Dit komt al uit de bibliotheek": "Das kommt schon aus der Bibliothek",
   "Dit staat al in de bibliotheek": "Das ist schon in der Bibliothek",
   "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden": "Nur Übungen, die die App selbst erstellt, können geteilt werden",
-  "Te groot om te delen: een groove mag hoogstens 8 maten zijn": "Zu groß zum Teilen: Ein Groove darf höchstens 8 Takte haben",
+  "Te groot om te delen: een groove mag hoogstens 32 maten zijn": "Zu groß zum Teilen: Ein Groove darf höchstens 32 Takte haben",
   "Een routine deel je met minstens één oefening die de app maakt": "Eine Routine teilst du mit mindestens einer Übung, die die App erstellt",
   "Delen in de bibliotheek": "In der Bibliothek teilen",
   "Theorie delen": "Theorie teilen",
