@@ -145,6 +145,8 @@ function showItem(box, x) {
     body(x),
     el("div", { class: "row lib-actions" },
       el("a", { class: "btn primary", href: inApp(x.id) }, "➕ Toevoegen aan mijn oefenlijst"),
+      // a groove: also in Drumsheet, to change or print it
+      x.type === "item" && x.item && x.item.groove ? el("a", { class: "btn small", href: "https://drumsheet.app/?" + String(x.item.groove).replace(/^\?/, ""), target: "_blank", rel: "noopener" }, "Open in Drumsheet ↗") : null,
       el("button", { class: "small", onclick: async () => {
         const url = publicLink(x.id);
         if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }

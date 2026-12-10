@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch: {}
+  # every night: pages for what was shared in the library that day
+  schedule:
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -38,9 +41,19 @@ jobs:
           node-version: 22
       # static pages per language for search engines and link previews (start page, /leraren/, the library and each
       # library item), and sitemap.xml: tools/build-pages.mjs. No packages needed; it reads the public library from Firestore.
+      # Drumsheet (public repo) draws each groove's notation for its page: library/<id>/groove.svg
+      - name: Drumsheet, for the notation
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: bengladine/beatsheet
+          path: _drumsheet
+          sparse-checkout: js
       - name: Static pages per language
         continue-on-error: true
         timeout-minutes: 3   # the app itself is already in _site; never block a deploy on this
+        env:
+          DRUMSHEET_DIR: _drumsheet
         run: node tools/build-pages.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

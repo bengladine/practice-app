@@ -11,9 +11,15 @@
 // A language page sets the app's language when the visitor hasn't chosen one yet.
 // The library items are read from Firestore (the public query the rules allow: hidden == false). If that fails, the
 // build goes on without item pages. An item can carry translations: i18n: { en: { title, desc }, … } (screens/library.js).
-// Run: node tools/build-pages.mjs _site     (locally: cp -r app/. /tmp/site && node tools/build-pages.mjs /tmp/site)
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// A drum groove's page also shows its notation: /library/<id>/groove.svg, drawn here by Drumsheet's own code (abc2svg and
+// js/groove_utils.js) when DRUMSHEET_DIR points to a checkout of it (pages.yml checks out bengladine/beatsheet); without
+// it the pages are built without notation. Its title and description say what people search for: "drum beat with
+// sheet music", the time signature, bars, tempo and level.
+// Run: node tools/build-pages.mjs _site     (locally: cp -r app/. /tmp/site && DRUMSHEET_DIR=../beatsheet node tools/build-pages.mjs /tmp/site)
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import vm from "node:vm";
 
 const SITE = process.argv[2] || "_site";
 const ORIGIN = "https://practime.app";
@@ -41,6 +47,38 @@ const inLang = (l, f) => { prefs.lang = l; try { return f(); } finally { prefs.l
 const T = (l, nl) => inLang(l, () => tr(nl));
 // which instruments are still "beta" (core/instruments.js BETA; read from the source, it can't be imported here)
 const BETA = (() => { const m = read("core/instruments.js").match(/const BETA = \{([^}]*)\}/); return m ? Object.fromEntries([...m[1].matchAll(/(\w+): (true|false)/g)].map(x => [x[1], x[2] === "true"])) : {}; })();
+
+// ---- a groove's notation, drawn with Drumsheet (see the top) ----
+// one <svg> for the whole groove: abc2svg draws one per line of music, they are stacked here
+async function drumsheetDrawer() {
+  const dir = process.env.DRUMSHEET_DIR && resolve(process.env.DRUMSHEET_DIR);
+  if (!dir || !existsSync(join(dir, "js/groove_utils.js"))) { console.log("notation: no DRUMSHEET_DIR, pages without notation"); return null; }
+  vm.runInThisContext(readFileSync(join(dir, "js/abc2svg-1.js"), "utf8"));
+  const { GrooveUtils } = await import(pathToFileURL(join(dir, "js/groove_utils.js")).href);
+  const gu = new GrooveUtils();
+  return q => {
+    try {
+      const gd = gu.getGrooveDataFromUrlString("?" + String(q).replace(/^\?/, ""));
+      gd.title = gd.author = gd.comments = ""; gd.showLegend = false;
+      const out = gu.renderABCtoSVG(gu.createABCFromGrooveData(gd, 800)).svg || "";
+      const parts = out.match(/<svg\b[\s\S]*?<\/svg>/g) || [];
+      let y = 0, w = 0;
+      const stacked = parts.map(p => {
+        const vb = (p.match(/viewBox="([^"]+)"/) || [])[1];
+        if (!vb) return "";
+        const [, , vw, vh] = vb.split(/\s+/).map(Number);
+        const inner = p.replace(/<title>[^<]*<\/title>/, "").replace(/<svg\b[^>]*>/, m => m.replace(/\s(width|height|x|y)="[^"]*"/g, "").replace("<svg", '<svg x="0" y="' + y + '" width="' + vw + '" height="' + vh + '"'));
+        y += vh; w = Math.max(w, vw);
+        return inner;
+      }).join("\n");
+      if (!stacked) return null;
+      return { w, h: y, svg: '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + w + " " + y + '" width="' + w + '" height="' + y + '">\n<rect width="100%" height="100%" fill="#fff"/>\n' + stacked + "\n</svg>\n" };
+    } catch (e) { return null; }
+  };
+}
+const drawGroove = await drumsheetDrawer().catch(e => { console.warn("notation: Drumsheet not loaded (" + e.message + ")"); return null; });
+const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); return m ? decodeURIComponent(m[1]) : null; };
+const isFill = x => (x.tags || []).includes("fill");
 
 // ---- the texts of these pages (the app's dictionaries don't have them) ----
 const TXT = {
@@ -95,6 +133,21 @@ const TXT = {
     empty: "Noch leer. Bald!", add: "Zu meiner Übungsliste hinzufügen", back: "← Bibliothek", by: "Geteilt von", proven: "Bewährt", steps: "Schritte", min: "Min.",
     itemDesc: (t, k) => t + ": " + k + " in der Übungsbibliothek von Practime. Kostenlos üben mit Metronom und Tempoleiter." }
 };
+// a drum groove's page: what people search for
+const GROOVE_TXT = {
+  nl: { beat: "drumbeat met bladmuziek", fill: "drumfill met bladmuziek", Beat: "Drumbeat", Fill: "Drumfill", bar: n => n + (n === 1 ? " maat" : " maten"),
+    more: "Bekijk de bladmuziek, luister en oefen hem gratis met metronoom en tempo-ladder.", sheet: "Bladmuziek", ds: "Open in Drumsheet (bewerken en printen)" },
+  en: { beat: "drum beat with sheet music", fill: "drum fill with sheet music", Beat: "Drum beat", Fill: "Drum fill", bar: n => n + (n === 1 ? " bar" : " bars"),
+    more: "See the sheet music, listen, and practise it free with a metronome and tempo ladder.", sheet: "Sheet music", ds: "Open in Drumsheet (edit and print)" },
+  fr: { beat: "rythme de batterie avec partition", fill: "fill de batterie avec partition", Beat: "Rythme de batterie", Fill: "Fill de batterie", bar: n => n + (n === 1 ? " mesure" : " mesures"),
+    more: "Vois la partition, écoute et entraîne-toi gratuitement avec métronome et échelle de tempo.", sheet: "Partition", ds: "Ouvrir dans Drumsheet (modifier et imprimer)" },
+  es: { beat: "ritmo de batería con partitura", fill: "fill de batería con partitura", Beat: "Ritmo de batería", Fill: "Fill de batería", bar: n => n + (n === 1 ? " compás" : " compases"),
+    more: "Mira la partitura, escucha y practícalo gratis con metrónomo y escalera de tempo.", sheet: "Partitura", ds: "Abrir en Drumsheet (editar e imprimir)" },
+  de: { beat: "Schlagzeug-Groove mit Noten", fill: "Schlagzeug-Fill mit Noten", Beat: "Schlagzeug-Groove", Fill: "Schlagzeug-Fill", bar: n => n + (n === 1 ? " Takt" : " Takte"),
+    more: "Sieh dir die Noten an, hör rein und übe kostenlos mit Metronom und Tempoleiter.", sheet: "Noten", ds: "In Drumsheet öffnen (bearbeiten und drucken)" }
+};
+// "4/4 · 2 bars · 90 bpm"
+const grooveFacts = (l, q, bpm) => [grooveParam(q, "TimeSig") || "4/4", GROOVE_TXT[l].bar(+grooveParam(q, "Measures") || 1), (bpm || +grooveParam(q, "Tempo") || 80) + " bpm"].join(" · ");
 // instruments in the order of the app's picker (Dutch names, translated by the app's dictionaries)
 const INSTR = [["drums", "Drums"], ["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["piano", "Piano"], ["organ", "Orgel"], ["cello", "Cello"], ["voice", "Zang"]];
 // a library item's kind, as the app's kicker says it (modules/*.js kicker; screens/library.js kindLabel)
@@ -232,10 +285,16 @@ function libraryPages(items) {
     write(l === "nl" ? "library/index.html" : l + "/library/index.html", fillMain(html, inner));
   }
   pages.push({ alts });
+  let drawn = 0;
   for (const x of items) {
     const ialts = LANGS.map(l => [l, pre(l) + "library/" + x.id + "/"]);
+    const q = x.type === "item" && x.item && x.item.groove ? String(x.item.groove).replace(/^\?/, "") : null;
+    const pic = q && drawGroove ? drawGroove(q) : null;
+    if (pic) { write("library/" + x.id + "/groove.svg", pic.svg); drawn++; }
     for (const l of LANGS) {
-      const t = TXT[l], w = words(x, l), kind = kindOf(l, x);
+      const t = TXT[l], w = words(x, l), kind = kindOf(l, x), g = GROOVE_TXT[l];
+      const level = T(l, LEVEL[x.level] || "Gemiddeld");
+      const facts = q ? grooveFacts(l, q, x.item.bpm) : "";
       const steps = x.type === "routine" && x.routine && (x.routine.steps || []).length ? "<h2>" + esc(t.steps) + "</h2><ol>" + x.routine.steps.map(s =>
         "<li>" + esc(s.label || (s.item && (KIND[s.item.kind] ? T(l, KIND[s.item.kind]) : s.item.kind)) || "") + " · " + (s.min || 0) + " " + esc(t.min) + "</li>").join("") + "</ol>" : "";
       const theory = x.type === "theory" && x.theory && x.theory.text ? x.theory.text.split(/\n\n+/).map(p => "<p>" + esc(p) + "</p>").join("\n") : "";
@@ -244,15 +303,23 @@ function libraryPages(items) {
         '<p class="kicker">' + esc(kind) + (x.type === "item" ? "" : " · " + esc(instrName(l, x.instrument))) + "</p>",
         "<h1>" + esc(w.title) + "</h1>",
         "<p>" + esc(T(l, LEVEL[x.level] || "Gemiddeld")) + (x.shelf === "proven" ? " · <b>" + esc(t.proven) + "</b>" : "") + (x.author ? " · " + esc(t.by) + " " + esc(x.author) : "") + "</p>",
+        q ? "<p>" + esc(facts) + "</p>" : "",
+        pic ? '<figure><img src="/library/' + x.id + '/groove.svg" width="' + pic.w + '" height="' + pic.h + '" style="max-width:100%;height:auto" alt="' +
+          esc(g.sheet + ": " + w.title + " (" + facts + ")") + '"><figcaption>' + esc(g.sheet + ": " + w.title) + "</figcaption></figure>" : "",
         w.desc ? "<p>" + esc(w.desc) + "</p>" : "", theory, steps,
         (x.tags || []).length ? "<p>" + x.tags.map(g => "#" + esc(g)).join(" ") + "</p>" : "",
-        '<p><a class="btn primary" href="' + pre(l) + "#/bibliotheek/" + encodeURIComponent(x.id) + '">' + esc(t.add) + "</a></p>",
+        '<p><a class="btn primary" href="' + pre(l) + "#/bibliotheek/" + encodeURIComponent(x.id) + '">' + esc(t.add) + "</a>" +
+          (q ? ' · <a href="https://drumsheet.app/?' + esc(q) + '">' + esc(g.ds) + "</a>" : "") + "</p>",
         langNav(l, y => pre(y) + "library/" + x.id + "/")].filter(Boolean).join("\n");
-      let html = head(src, { lang: l, title: w.title + " – Practime", desc: t.itemDesc(w.title, kind), path: pre(l) + "library/" + x.id + "/", alts: ialts, base: l === "nl" ? "../../" : "../../../" });
+      // a groove: "Rock beat – drum beat with sheet music | Practime", "Drum beat in 4/4 · 2 bars · 90 bpm, easy. See the …"
+      const title = q ? w.title + " – " + (isFill(x) ? g.fill : g.beat) + " | Practime" : w.title + " – Practime";
+      const desc = q ? (isFill(x) ? g.Fill : g.Beat) + ": " + facts + " · " + level + ". " + g.more + (w.desc ? " " + w.desc : "") : t.itemDesc(w.title, kind);
+      let html = head(src, { lang: l, title, desc: desc.length > 300 ? desc.slice(0, 297) + "…" : desc, path: pre(l) + "library/" + x.id + "/", alts: ialts, base: l === "nl" ? "../../" : "../../../" });
       write((l === "nl" ? "" : l + "/") + "library/" + x.id + "/index.html", fillMain(html, inner));
     }
     pages.push({ alts: ialts });
   }
+  if (items.length) console.log("notation: " + drawn + " grooves drawn");
 }
 
 // ---- sitemap.xml (each page with its languages) ----
