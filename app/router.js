@@ -9,7 +9,7 @@ import { partsOf } from "./guitar/tab.js";
 import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
 import { pilotScreen } from "./screens/pilot.js";
-import { libraryItemScreen, libraryScreen } from "./screens/library.js";
+import { libReturn, libraryItemScreen, libraryScreen } from "./screens/library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
@@ -56,7 +56,7 @@ function route() {
   if (!songs) return;
   window.__booted = true;
   const m = location.hash.match(/^#\/oefen\/([^/]+)\/([^/]+)$/);
-  const prev = current.screen;
+  const prev = current.screen, leaveY = window.scrollY;   // before the screen is emptied
   stopMetronome();
   stopMic();
   app.textContent = "";
@@ -84,10 +84,13 @@ function route() {
   // the exercise library: #/bibliotheek = the shelves, #/bibliotheek/<id> = one item (its share link)
   const bm = location.hash.match(/^#\/bibliotheek(?:\/([^/]+))?$/);
   if (bm) {
-    if (prev !== "bibliotheek" || current.id !== (bm[1] || "")) window.scrollTo(0, 0);
+    // list → item: remember where you were in the list; item → list: back there
+    const fromList = prev === "bibliotheek" && !current.id && bm[1], toList = prev === "bibliotheek" && current.id && !bm[1];
+    if (fromList) libReturn.y = leaveY;
+    if (!toList && (prev !== "bibliotheek" || current.id !== (bm[1] || ""))) window.scrollTo(0, 0);
     current = { screen: "bibliotheek", id: bm[1] || "" };
     document.title = "Bibliotheek";
-    return bm[1] ? libraryItemScreen(decodeURIComponent(bm[1])) : libraryScreen();
+    return bm[1] ? libraryItemScreen(decodeURIComponent(bm[1])) : libraryScreen(toList);
   }
   // homework: #/huiswerk/<sid>/<hid>/<i> = an exercise from your teacher, #/leraar(/<sid>) = the teacher's screens
   const hm = location.hash.match(/^#\/huiswerk\/([^/]+)\/([^/]+)\/(\d+)$/);

@@ -13,7 +13,7 @@ import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../co
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
-import { PAGE, body, card, instrumentName, kindLabel, moreButton, publicLink } from "../screens/library.js";
+import { PAGE, backToCard, body, card, instrumentName, kindLabel, moreButton, publicLink } from "../screens/library.js";
 
 const params = new URLSearchParams(location.search);
 // one item: ?id=<id> (older links), or its own page /library/<id>/ (/en/library/<id>/ …, tools/build-pages.mjs)
@@ -84,7 +84,23 @@ function showList(box, all) {
   fillKinds();
   level.append(el("option", { value: "" }, "Elk niveau"));
   LEVELS.forEach(k => level.append(el("option", { value: k }, LEVEL_NAMES[k])));
-  let limit = PAGE;
+  // back from an item page (the browser's ←): the same choices, cards and place (kept for this tab)
+  let limit = PAGE, back = null;
+  try {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "back_forward") back = JSON.parse(sessionStorage.getItem("libPublicReturn") || "null");
+  } catch (e) { /* none */ }
+  if (back) {
+    history.scrollRestoration = "manual";   // the list comes after loading: we put you back ourselves
+    Object.assign(filters, back.filters); limit = back.limit || PAGE;
+    ins.value = filters.ins; fillKinds(); kind.value = filters.kind; level.value = filters.level; q.value = filters.q;
+  }
+  list.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    const at = { y: window.scrollY, limit, filters, href: a.getAttribute("href"), top: a.getBoundingClientRect().top };
+    try { sessionStorage.setItem("libPublicReturn", JSON.stringify(at)); } catch (err) { /* private mode */ }
+  });
   const again = () => { limit = PAGE; draw(); };
   const draw = () => {
     list.textContent = "";
@@ -108,6 +124,7 @@ function showList(box, all) {
     el("div", { class: "lib-filters" }, el("div", { class: "lib-selects" }, ins, kind, level), q),
     list);
   draw();
+  if (back) backToCard(list, back.href, back.top, back.y || 0);
 }
 
 function showItem(box, x) {

@@ -104,7 +104,26 @@ const instrumentName = k => INSTRUMENTS[k] ? INSTRUMENTS[k].name : "";
 const asItem = (x, c) => Object.assign({ id: "lib-" + x.id, title: x.title, sections: {} }, c);
 
 // ---- the list ----
-function libraryScreen() {
+// back from an item to the list: where you were (the router keeps y), the card you opened and where it was on the
+// screen, and how many cards were shown
+const libReturn = { y: 0, limit: 0, href: null, top: 0 };
+// Put the card with this link back at `top` px from the top of the screen, and keep it there for 2 s while the page
+// settles (notation from Drumsheet comes in and makes cards above it taller); stops as soon as you scroll yourself.
+// Without the card: scroll to y.
+export function backToCard(listEl, href, top, y) {
+  let stop = false;
+  const quit = () => { stop = true; };
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(t => window.addEventListener(t, quit, { once: true, passive: true }));
+  const t0 = Date.now();
+  const go = () => {
+    if (stop) return;
+    const card = href && [...listEl.querySelectorAll("a")].find(a => a.getAttribute("href") === href);
+    if (card) window.scrollBy(0, card.getBoundingClientRect().top - top); else window.scrollTo(0, y);
+    if (Date.now() - t0 < 2000) setTimeout(go, 100);
+  };
+  go();
+}
+function libraryScreen(returning) {
   app.className = "";
   const head = el("div", { class: "row", style: "justify-content:space-between;margin:4px 0 12px" },
     el("a", { class: "btn small", href: "#/" }, "← Terug"), el("h1", { style: "margin:0;font-size:1.3rem" }, "Bibliotheek"),
@@ -140,7 +159,7 @@ function libraryScreen() {
   fillKinds();
   level.append(el("option", { value: "" }, "Elk niveau"));
   LEVELS.forEach(k => level.append(el("option", { value: k, selected: filters.level === k }, LEVEL_NAMES[k])));
-  let limit = PAGE;                                       // back to the first PAGE rows when the choice changes
+  let limit = returning && libReturn.limit || PAGE;       // back to the first PAGE rows when the choice changes
   const again = () => { limit = PAGE; draw(); };
   ins.onchange = () => { filters.ins = ins.value; fillKinds(); again(); };
   kind.onchange = () => { filters.kind = kind.value; again(); };
@@ -166,14 +185,27 @@ function libraryScreen() {
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
     shown.slice(0, limit).forEach(x => list.append(card(x)));
     if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
+    libReturn.limit = limit;
     if (shown.length) list.append(el("p", { class: "hint" }, DEMO ? "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."
       : "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
     if (admin) drawAdmin(admin, all, draw);
   }
+  // back from an item: to where you were, once the cards are there
+  const restore = () => {
+    if (!returning) return;
+    returning = false;
+    backToCard(list, libReturn.href, libReturn.top, libReturn.y);
+  };
+  // the card you open: remembered for the way back
+  list.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (a) { libReturn.href = a.getAttribute("href"); libReturn.top = a.getBoundingClientRect().top; }
+  });
   if (!cache) fromDevice();
   draw();
+  if (cache) restore();
   if (fresh()) return;
-  loadList().then(() => { if (list.isConnected) draw(); }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
+  loadList().then(() => { if (list.isConnected) { const y = window.scrollY; draw(); window.scrollTo(0, y); restore(); } }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
 }
 
 function card(x, href) {
@@ -658,4 +690,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { body, card, configOk, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libReturn, body, card, configOk, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
