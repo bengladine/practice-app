@@ -688,6 +688,7 @@ const FR = {
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "Ce qui vient d'être partagé arrive ici. Rien pour ce choix pour l'instant.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Rien d'éprouvé pour ce choix pour l'instant. Regarde dans Nouveau.",
   "Beluisteren": "Écouter",
+  "Zoeken in mijn bibliotheek": "Chercher dans ma bibliothèque",
   "🌍 Online bibliotheek": "🌍 Bibliothèque en ligne",
   "👤 Mijn bibliotheek": "👤 Ma bibliothèque",
   "Gedeeld door mij": "Partagé par moi",

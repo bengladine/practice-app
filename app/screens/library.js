@@ -217,29 +217,37 @@ function libraryScreen(returning) {
 }
 
 // ---- "Mijn bibliotheek": what you shared, and (a teacher) everything you gave as homework ----
+// One search for both parts (kept while you open an item and come back).
+let mineQ = "";
 function mineScreen() {
   const shared = el("div"), given = el("div");
-  app.append(el("h2", { class: "label lib-h" }, "Gedeeld door mij"), shared);
+  const q = el("input", { type: "search", placeholder: "Zoeken in mijn bibliotheek", "aria-label": "Zoeken", class: "pick-q", value: mineQ });
+  app.append(q, el("h2", { class: "label lib-h" }, "Gedeeld door mij"), shared);
+  const words = () => mineQ.trim().toLowerCase().replace(/^#/, "");
   const drawShared = () => {
     shared.textContent = "";
     if (!cache) return shared.append(el("p", { class: "hint" }, "Laden…"));
     const mine = cache.filter(x => x.uid === myUid()).sort((a, b) => (b.created || 0) - (a.created || 0));
+    const w = words(), hits = mine.filter(x => !w || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "") + " " + kindLabel(x)).toLowerCase().includes(w));
     if (!mine.length) shared.append(el("p", { class: "empty" }, "Je deelde nog niets. Met 📤 Delen komt een oefening hier en in de online bibliotheek."));
-    mine.forEach(x => shared.append(card(x)));
+    else if (!hits.length) shared.append(el("p", { class: "empty" }, "Niets gevonden."));
+    hits.forEach(x => shared.append(card(x)));
   };
+  let drawGiven = () => {};
+  q.oninput = () => { mineQ = q.value; drawShared(); drawGiven(); };
   if (!cache) fromDevice();
   drawShared();
   if (!fresh()) loadList().then(() => { if (shared.isConnected) drawShared(); }).catch(() => {});
   if (!teacherOk) return;
-  const q = el("input", { type: "search", placeholder: "Zoeken", class: "pick-q" });
-  app.append(el("h2", { class: "label lib-h" }, "Gegeven als huiswerk"), q, given);
+  app.append(el("h2", { class: "label lib-h" }, "Gegeven als huiswerk"), given);
   given.append(el("p", { class: "hint" }, "Laden…"));
   import("./teacher.js").then(t => t.givenList().then(all => {
     let limit = PAGE;
     const draw = () => {
       given.textContent = "";
-      const words = q.value.trim().toLowerCase();
-      const hits = all.filter(({ x }) => !words || ((x.title || "") + " " + (x.type || "") + " " + (x.goal || "")).toLowerCase().includes(words));
+      const w = words();
+      const hits = all.filter(({ x, who }) => { const m = moduleOf(x.kind);
+        return !w || ((x.title || "") + " " + (x.type || "") + " " + (x.goal || "") + " " + (x.text || "") + " " + (who || "") + " " + (m ? m.kicker(x) : "")).toLowerCase().includes(w); });
       if (!hits.length) given.append(el("p", { class: "empty" }, all.length ? "Niets gevonden." : "Je gaf nog geen huiswerk."));
       hits.slice(0, limit).forEach((g, i) => {
         const m = moduleOf(g.x.kind), gq = g.x.kind === "groove" && typeof g.x.groove === "string" && grooveQuery(g.x.groove);
@@ -254,7 +262,7 @@ function mineScreen() {
       });
       if (hits.length > limit) given.append(moreButton(hits.length - limit, () => { limit += PAGE; draw(); }));
     };
-    q.oninput = () => { limit = PAGE; draw(); };
+    drawGiven = () => { limit = PAGE; draw(); };
     draw();
   })).catch(e => { given.textContent = ""; given.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); });
 }

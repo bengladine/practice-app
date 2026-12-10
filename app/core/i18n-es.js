@@ -1603,6 +1603,7 @@ const ES = {
   "Hier komt wat net gedeeld is. Nog niets voor deze keuze.": "Aquí llega lo que se acaba de compartir. Aún nada para esta selección.",
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Aún nada probado para esta selección. Mira en Nuevos.",
   "Beluisteren": "Escuchar",
+  "Zoeken in mijn bibliotheek": "Buscar en mi biblioteca",
   "🌍 Online bibliotheek": "🌍 Biblioteca en línea",
   "👤 Mijn bibliotheek": "👤 Mi biblioteca",
   "Gedeeld door mij": "Compartido por mí",

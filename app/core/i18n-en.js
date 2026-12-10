@@ -759,6 +759,7 @@ const EN = {
   "Nog niets bewezen voor deze keuze. Kijk bij Nieuw.": "Nothing proven for this choice yet. Have a look at New.",
   "Na {#} keer ‘heeft me geholpen’ gaat een oefening naar Bewezen.": "After {#} ‘helped me’ votes an exercise moves to Proven.",
   "Beluisteren": "Listen",
+  "Zoeken in mijn bibliotheek": "Search my library",
   "🌍 Online bibliotheek": "🌍 Online library",
   "👤 Mijn bibliotheek": "👤 My library",
   "Gedeeld door mij": "Shared by me",
