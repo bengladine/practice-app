@@ -11,6 +11,17 @@ import { pickMeasures } from "../modules/groove.js";
 // one for today; you can split a sheet into bars (all together, each bar apart, or bars a–b).
 const DRUMSHEET = "https://drumsheet.app";
 let latest = null;   // { url, title } the last link Drumsheet sent
+// a groove sent from Drumsheet's Share window ("Give as homework in Practime"): practime.app/?ds=<the link's query>
+// #/leraar/drumsheet. Kept (also while you sign in first) until this screen opens, which then starts with it.
+try {
+  const sp = new URLSearchParams(location.search), ds = sp.get("ds");
+  if (ds) {
+    sessionStorage.setItem("dsGroove", ds);
+    sp.delete("ds");
+    const rest = sp.toString().replace(/=(&|$)/g, "$1");   // keep other flags as they were (?emu, not ?emu=)
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  }
+} catch (e) { /* no storage: the link just opens Practime */ }
 window.addEventListener("message", e => {
   if (e.origin !== DRUMSHEET || !e.data || e.data.type !== "drumsheet-groove") return;
   latest = { url: e.data.url, title: e.data.title || "" };
@@ -76,7 +87,7 @@ function writeScreen(students, sid, homeworkForm) {
     if (!titleTouched && t && !/drumsheet|groove scribe/i.test(t)) title.value = t;
   };
   onGroove = update;
-  paste.addEventListener("change", () => { if (/[?&](H|S|K|Measures|TimeSig)=/.test(paste.value)) { latest = { url: paste.value.trim(), title: "" }; update(); paste.value = ""; } else toast("Dat is geen Drumsheet-link"); });
+  paste.addEventListener("change", () => { if (/[?&](H|S|K|Measures|TimeSig)=/.test(paste.value)) { latest = { url: paste.value.trim().replace(/%7C/gi, "|"), title: "" }; update(); paste.value = ""; } else toast("Dat is geen Drumsheet-link"); });
   bars.addEventListener("change", fillBars);
   fromBar.addEventListener("change", () => { if (+toBar.value < +fromBar.value) toBar.value = fromBar.value; });
   student.addEventListener("change", fillTarget);
@@ -114,8 +125,11 @@ function writeScreen(students, sid, homeworkForm) {
     } catch (err) { toast("Toevoegen lukte niet: " + (err.code || err.message), 5000); }
     add.disabled = false;
   });
+  let sent = null;
+  try { sent = sessionStorage.getItem("dsGroove"); sessionStorage.removeItem("dsGroove"); } catch (e) { /* none */ }
+  if (sent) latest = { url: DRUMSHEET + "/?" + sent.replace(/%7C/gi, "|"), title: "" };
   fillTarget(); update();
-  const frame = el("iframe", { class: "ds-frame", src: DRUMSHEET + "/", title: "Drumsheet", allow: "autoplay; clipboard-write" });
+  const frame = el("iframe", { class: "ds-frame", src: DRUMSHEET + "/" + (sent ? "?" + sent : ""), title: "Drumsheet", allow: "autoplay; clipboard-write" });
   app.append(el("div", { class: "ds-bar" },
     el("div", { class: "row", style: "margin:0" }, back, student, target),
     el("div", { class: "row" }, title, tempos, bars, range),

@@ -19,7 +19,8 @@ function grooveQuery(link) {
   if (!q) return null;
   const i = q.indexOf("?");
   if (i >= 0) q = q.slice(i + 1);
-  q = q.replace(/#.*$/, "");
+  // Drumsheet's Share writes "|" as %7C (chat apps cut links at a "|")
+  q = q.replace(/#.*$/, "").replace(/%7C/gi, "|");
   return /(^|&)(H|S|K|T\d|Measures|TimeSig)=/.test(q) ? q : null;
 }
 const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); return m ? decodeURIComponent(m[1]) : null; };
