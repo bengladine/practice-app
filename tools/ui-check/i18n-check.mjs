@@ -67,6 +67,11 @@ for (const lang of LANGS) {
     const set = p.locator('button[title="Instellen"], button:has-text("Instellen"), button[aria-label="Instellen"]').first();
     if (await set.count()) { await set.click().catch(() => {}); await wait(p); await closeAll(); }
   }
+  // the metronome, playing for a moment (count-in, bars, a silent bar, the speed goal)
+  await p.evaluate(() => { location.hash = "#/metronoom"; }); await wait(p, 600);
+  for (const l of ["Eén maat aftellen", "Sneller worden", "Gaten in de klik"]) await p.locator("label.check", { hasText: l }).locator("input").check().catch(() => {});
+  await p.locator(".mtr-play").click().catch(() => {}); await wait(p, 2500);
+  await p.locator(".mtr-play").click().catch(() => {}); await wait(p, 300);
   for (const h of ["#/stemmen", "#/bibliotheek", "#/ideeen", "#/"]) { await p.evaluate(h => { location.hash = h; }, h); await wait(p, 700); }
   const libItem = await p.evaluate(() => { const a = document.querySelector('a[href^="#/bibliotheek/"]'); return a && a.getAttribute("href"); });
   if (libItem) { await p.evaluate(h => { location.hash = h; }, libItem); await wait(p, 700); }
