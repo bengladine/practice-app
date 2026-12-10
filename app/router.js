@@ -11,6 +11,7 @@ import { ideasScreen } from "./screens/ideas.js";
 import { pilotScreen } from "./screens/pilot.js";
 import { libReturn, libraryItemScreen, libraryScreen } from "./screens/library.js";
 import { tunerScreen } from "./screens/tuner.js";
+import { metronomeScreen } from "./screens/metronome.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
@@ -68,6 +69,12 @@ function route() {
     current = { screen: "stemmen" };
     document.title = "Stemmen";
     return tunerScreen();
+  }
+  if (location.hash === "#/metronoom") {
+    if (prev !== "metronoom") window.scrollTo(0, 0);
+    current = { screen: "metronoom" };
+    document.title = "Metronoom";
+    return metronomeScreen();
   }
   if (location.hash === "#/pilot") {        // the owner's pilot numbers
     if (prev !== "pilot") window.scrollTo(0, 0);

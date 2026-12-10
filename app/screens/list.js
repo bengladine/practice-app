@@ -245,6 +245,8 @@ function listScreen() {
     libLink,
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
+    // the metronome, for everyone
+    el("a", { class: "btn icon-btn", title: "Metronoom", "aria-label": "Metronoom", href: "#/metronoom" }, icon("metronome", 22)),
     // the tuner, for guitar and bass
     myInstruments().some(k => ["guitar", "bass", "ukulele", "cello"].includes(k)) ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
     // the bell, the language, your instruments and (owner) who may use the app are all in the settings
