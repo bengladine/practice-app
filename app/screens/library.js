@@ -432,7 +432,7 @@ function reportForm(x, done) {
 // the owner: the title and description in other languages (stored as i18n.<lang>; shown to people who use the app in
 // that language, also on the public pages). Empty = as written.
 const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch" };
-function translateForm(x, redraw) {
+function translateForm(x, redraw, why) {
   const own = x.orig || x, now = x.i18n || {};
   const rows = Object.keys(LANG_NAMES).map(l => {
     const t = el("input", { maxlength: 80, value: (now[l] || {}).title || "", placeholder: own.title }),
@@ -451,6 +451,7 @@ function translateForm(x, redraw) {
     } catch (e) { toast("Bewaren mislukt: " + (e.code || e.message)); }
   };
   const ov = overlay("Vertalingen",
+    why ? el("p", { class: "note", style: "margin-top:0" }, why) : null,
     el("p", { class: "hint", style: "margin-top:0" }, "Leeg laten = zoals het geschreven is. Past de maker het later aan, kijk dan ook hier even."),
     ...rows.map(r => r.box),
     el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, "Bewaren"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
@@ -536,6 +537,7 @@ async function shareRoutine(r) {
 // title, a few words on why it works, level, tags, your name; theory: the text and notation too
 function shareForm(x, opts = {}) {
   const edit = !!opts.edit, theory = x.type === "theory";
+  if (edit) opts.was = { title: (x.orig || x).title, desc: (x.orig || x).desc || "" };
   const own = x.orig || x;   // the words as written, not a translation (core/library.js localized)
   const title = el("input", { value: own.title || "", maxlength: 80, placeholder: theory ? "bv. Waarom een majeurtoonladder zo klinkt" : "" });
   const desc = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Waarvoor is het goed? Een tip om het te oefenen? (mag leeg)" }, own.desc || "");
@@ -561,6 +563,9 @@ function shareForm(x, opts = {}) {
   const proven = !edit && isCurator() ? el("input", { type: "checkbox", checked: true }) : null;
   const src = opts.src;
   const refresh = edit && src ? el("input", { type: "checkbox" }) : null;
+  // a drum groove: change the notes too, in the Drumsheet editor (modules/groove.js form, without its own name field)
+  const grooveEdit = edit && x.type === "item" && x.item && x.item.groove && moduleOf(x.kind) && moduleOf(x.kind).form
+    ? moduleOf(x.kind).form(x.item, el("div", { class: "fb-wrap" })) : null;
   const save = async () => {
     const t = title.value.trim();
     if (t.length < 3) return toast("Een titel van minstens 3 letters");
@@ -571,6 +576,14 @@ function shareForm(x, opts = {}) {
       if (abc.value.trim()) rec.theory.abc = abc.value.trim().slice(0, 600);
       rec.instrument = ins.value;
     }
+    if (grooveEdit) {
+      const g = grooveEdit.read();
+      if (g && (g.groove !== x.item.groove || g.bpm !== x.item.bpm)) {
+        const item = Object.assign({}, x.item, { groove: g.groove, bpm: g.bpm });
+        if (!configOk(item)) return toast("Deze groove kan niet in de bibliotheek (hoogstens 32 maten)");
+        rec.item = item;
+      }
+    }
     if (refresh && refresh.checked) {
       const fresh = src.steps ? recordForRoutine(src) : recordForItem(src);
       if (src.steps ? !fresh.routine.steps.length : !configOk(fresh.item)) return toast("Je versie kan niet gedeeld worden");
@@ -579,9 +592,16 @@ function shareForm(x, opts = {}) {
     try {
       if (edit) {
         await lib().edit(x.id, rec);
-        Object.assign(x, rec);
-        if (cache) cache = cache.map(y => y.id === x.id ? Object.assign({}, y, rec) : y);
+        // the item as stored (the words as written, its translations) and as shown in this language
+        const stored = Object.assign({}, x, x.orig || {}, rec); delete stored.orig;
+        const fresh = localized(stored);
+        Object.assign(x, fresh);
+        if (cache) cache = cache.map(y => y.id === x.id ? fresh : y);
         ov.remove(); toast("Bewaard"); route();
+        // title or explanation changed and it has translations: they follow (the owner's 🌐 Vertalingen)
+        const changed = rec.title !== opts.was.title || rec.desc !== opts.was.desc;
+        if (changed && isOwnerUser() && stored.i18n && Object.keys(stored.i18n).length)
+          setTimeout(() => translateForm(fresh, () => route(), "Je titel of uitleg veranderde. Pas de vertalingen mee aan (of maak ze leeg)."), 300);
         return;
       }
       const id = await lib().add(Object.assign({}, x, rec, { shelf: proven && proven.checked ? "proven" : "new" }));
@@ -605,6 +625,8 @@ function shareForm(x, opts = {}) {
     el("p", { class: "label", style: "margin:4px 0 6px" }, "Niveau"), lv,
     field("Tags", tags, "Met komma's ertussen, hoogstens 6."),
     field("Gedeeld door", author),
+    grooveEdit ? el("p", { class: "label", style: "margin:8px 0 6px" }, "De groove") : null,
+    ...(grooveEdit ? grooveEdit.content.slice(1, -1) : []),   // not its name field, nor its hint about the tempo ladder
     refresh ? el("label", { class: "check" }, refresh, el("span", null, "Ook de oefening zelf bijwerken met mijn versie")) : null,
     proven ? el("label", { class: "check" }, proven, el("span", null, "Meteen bij Bewezen")) : null,
     el("div", { class: "row" },

@@ -130,6 +130,16 @@ describe("library: sharing", () => {
     await assertFails(updateDoc(doc(bob, "library", "a"), { title: "Van mij" }));
     await assertSucceeds(deleteDoc(doc(ann, "library", "a")));
   });
+  test("changing a groove (Drumsheet ✏️, Practime ✏️ Bewerken): notes, level, tags; then the English words", async () => {
+    const G = "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----o-------o---|&K=|o-------o-------|";
+    await put("g", ITEM("own", { kind: "groove", item: { kind: "groove", groove: G, bpm: 90 }, i18n: { en: { title: "Rock", desc: "" } } }));
+    const changed = { kind: "groove", groove: G.replace("Tempo=90", "Tempo=100").replace("o-------o-------", "o-------o-o-----"), bpm: 100 };
+    await assertSucceeds(updateDoc(doc(owner, "library", "g"), { level: "hard", tags: ["groove", "rock"], author: "Ben", item: changed, updated: 3 }));
+    await assertSucceeds(updateDoc(doc(owner, "library", "g"), { i18n: { en: { title: "Rock with an extra kick", desc: "Feel the 3-and." } } }));
+    await assertFails(updateDoc(doc(ann, "library", "g"), { item: changed }));          // not hers
+    await put("a", ITEM("ann", { kind: "groove", item: { kind: "groove", groove: G, bpm: 90 } }));
+    await assertSucceeds(updateDoc(doc(ann, "library", "a"), { title: "Mijn rock", desc: "", item: changed, updated: 3 }));
+  });
   test("only the owner adds translations", async () => {
     await put("a", ITEM("ann"));
     const i18n = { en: { title: "Paradiddle with accents", desc: "Slow first." } };
