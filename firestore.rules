@@ -299,8 +299,10 @@ service cloud.firestore {
         || (resource.data.hidden == false && libraryOpen());
       allow create: if gitaarAllowed() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(["type", "title", "desc", "instrument", "kind", "level", "tags", "author",
-             "item", "routine", "theory", "uid", "shelf", "helped", "down", "fit", "reports", "hidden", "created", "updated"])
+             "item", "routine", "theory", "uid", "shelf", "helped", "down", "fit", "reports", "hidden", "created", "updated", "basedOn"])
         && libContentOk(request.resource.data)
+        // a variation: the id of the library item it was made from (screens/library.js shows them on each other's page)
+        && (!("basedOn" in request.resource.data) || (request.resource.data.basedOn is string && request.resource.data.basedOn.size() <= 40))
         && request.resource.data.helped == 0 && request.resource.data.get("down", 0) == 0
         && request.resource.data.reports == 0 && request.resource.data.hidden == false
         && request.resource.data.fit == {"easy": 0, "right": 0, "hard": 0}

@@ -89,6 +89,8 @@ function fsLib() {
         });
       } catch (e) {
         if (e.code === "permission-denied" && n > SHARES_A_DAY) throw Object.assign(new Error("limit"), { code: "limit" });
+        // a variation, while the rules that know "basedOn" aren't published yet: share it without the link
+        if (e.code === "permission-denied" && x.basedOn) { const { basedOn, ...rest } = x; return this.add(rest); }
         throw e;
       }
       return r.id;

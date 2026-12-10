@@ -1,10 +1,11 @@
-import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
+import { addDays, app, el, prefs, put, rid, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
 import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { pickFromLibrary, pickRow, shareExercise } from "./library.js";
-import { grooveCardPreview, grooveQuery } from "../modules/groove.js";
+import { grooveCardPreview, grooveQuery, previewOf } from "../modules/groove.js";
 import { locale } from "../core/i18n.js";
-import { readB64, shrinkImage } from "../core/store.js";
+import { readB64, shrinkImage, store } from "../core/store.js";
+import { meta } from "../core/state.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
@@ -506,21 +507,106 @@ async function giveAsHomework(x) {
     el("p", { class: "hint" }, "Je krijgt nieuw huiswerk met deze oefening erin; voeg er gerust nog wat aan toe."),
     el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
+// ---- 🖨 a homework on paper (or as PDF from the print dialog): notes, routine, each exercise with its goal, what to
+// watch, the tempo steps and the notation (grooves, drawn by Drumsheet). Only this sheet is printed (app.css @media print).
+async function printHomework(e, hw) {
+  toast("Afdruk klaarmaken…");
+  const sheet = el("div", { id: "print-sheet" });
+  const pics = await Promise.all(hw.exercises.map(x => x.kind === "groove" && typeof x.groove === "string"
+    ? Promise.race([previewOf(grooveQuery(x.groove)), new Promise(r => setTimeout(() => r(""), 9000))]).catch(() => "") : ""));
+  const rl = routineLine(hw);
+  put(sheet,
+    el("div", { class: "ps-head" }, el("div", null, el("div", { class: "ps-kicker" }, "Huiswerk · ", el("span", { "data-notr": "" }, e.name)),
+      el("h1", { "data-notr": "" }, hw.title)), el("div", { class: "ps-date" }, dateLabel(hw.date || hw.id))),
+    (hw.notes || []).length ? noteBlock(hw.notes) : null,
+    rl ? el("p", { class: "ps-routine" }, el("b", null, "Routine · " + rl.min + " min: "), el("span", { "data-notr": "" }, rl.text)) : null,
+    hw.exercises.map((x, i) => {
+      const m = moduleOf(x.kind), box = el("div", { class: "ps-ex" },
+        el("div", { class: "ps-kicker" }, (i + 1) + ". " + (m ? m.kicker(x) : (x.type || "Oefening"))),
+        el("h2", { "data-notr": "" }, x.title),
+        x.goal ? el("p", null, "🎯 ", el("span", { "data-notr": "" }, x.goal)) : null,
+        (x.focus || []).length ? noteBlock(x.focus) : null,
+        (x.tempos || []).length ? el("p", null, "Tempo's: ", el("span", { "data-notr": "" }, x.tempos.join(" · ") + " bpm")) : null);
+      if (pics[i]) { const pic = el("div", { class: "ps-notation" }); pic.innerHTML = pics[i]; box.append(pic); }
+      if (x.text) box.append(el("pre", { class: "ps-text", "data-notr": "" }, x.text));
+      if ((x.files || []).length) box.append(el("p", { class: "hint" }, "In de app: ", el("span", { "data-notr": "" }, x.files.map(f => f.name).join(", "))));
+      if (x.video) box.append(el("p", { class: "hint", "data-notr": "" }, "▶ " + x.video));
+      return box;
+    }),
+    el("p", { class: "ps-foot" }, "Practime · practime.app"));
+  document.getElementById("print-sheet")?.remove();
+  document.body.append(sheet);
+  document.documentElement.classList.add("printing");
+  const done = () => { document.documentElement.classList.remove("printing"); sheet.remove(); removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 300);
+}
+
+// ---- lesson sets: homework to give again and again ("Beginners les 3"), kept in your own meta as lessonSets ----
+// {id, title, notes, exercises, routine}; a free exercise's PDF points to the student it was first given to and is
+// copied to whoever gets the set (copyFiles)
+const setsOf = () => (meta && meta.lessonSets) || [];
+async function saveSets(list) { meta.lessonSets = list; await store.saveMeta({ lessonSets: list }); }
+function saveSetForm(set) {
+  const name = el("input", { value: set.title || "", maxlength: 60, placeholder: "bv. Beginners · les 3" });
+  const save = async () => {
+    const t = name.value.trim();
+    if (t.length < 2) return toast("Geef de lesset een naam");
+    const old = setsOf().find(x => x.title.toLowerCase() === t.toLowerCase());
+    if (old && !confirm("Er is al een lesset ‘" + old.title + "’. Vervangen?")) return;
+    const rec = { id: old ? old.id : rid(), title: t, notes: set.notes || [], exercises: set.exercises, updated: Date.now() };
+    if (set.routine) rec.routine = set.routine;
+    try { await saveSets(setsOf().filter(x => x !== old).concat([rec])); ov.remove(); toast("Lesset bewaard ✓"); }
+    catch (err) { toast("Bewaren mislukt: " + (err.code || err.message)); }
+  };
+  const ov = overlay("Bewaar als lesset",
+    el("p", { class: "hint", style: "margin-top:0" }, "Met de oefeningen, opmerkingen en routine. Geef ze later in één keer via 📦 Uit een lesset, of vanuit je bibliotheek."),
+    field("Naam", name), el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, "Bewaren"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
+  name.focus();
+}
+const setRow = (st, onpick) => pickRow(onpick, el("div", { class: "kicker" }, "📦 Lesset · " + (st.exercises || []).length + " oefeningen"),
+  el("div", { class: "t", "data-notr": "" }, st.title), el("div", { class: "p", "data-notr": "" }, (st.exercises || []).map(x => x.title).join(" · ")));
+function pickSet(onPick) {
+  const ov = overlay("Uit een lesset",
+    el("div", { class: "hw-exlist pick-list" }, setsOf().slice().sort((a, b) => a.title.localeCompare(b.title)).map(st => setRow(st, () => { ov.remove(); onPick(st); }))),
+    el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+}
+// "Mijn bibliotheek": give a set to a student (new homework opens with it), or delete it
+async function giveSet(st) {
+  const list = await ensureStudents();
+  if (!list.length) return toast("Voeg eerst een leerling toe (👩‍🏫 → + Leerling)", 4000);
+  const ov = overlay("Geef als huiswerk aan…",
+    el("div", { class: "hw-exlist pick-list" }, list.map(e => pickRow(async () => {
+      ov.remove();
+      const ex = [];
+      for (const x of st.exercises || []) { const c = Object.assign({}, x); if ((c.files || []).length) c.files = await copyFiles(c, e).catch(() => c.files); ex.push(c); }
+      homeworkForm(e, null, { exercises: ex, notes: st.notes, routine: st.routine });
+    }, el("div", { class: "t", "data-notr": "" }, e.name)))),
+    el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+async function deleteSet(st) {
+  if (!confirm("Lesset ‘" + st.title + "’ verwijderen? Het huiswerk dat je ermee gaf, blijft.")) return false;
+  await saveSets(setsOf().filter(x => x.id !== st.id));
+  return true;
+}
+
 // what you gave before, for "Mijn bibliotheek" (screens/library.js)
 async function givenList() { await ensureStudents(); return givenBefore(); }
 
 // ---- homework: date, title, notes, exercises ----
-// start: exercises for new homework (from the library or what you gave before: giveAsHomework)
+// start: what new homework begins with: exercises (from the library or what you gave before: giveAsHomework), or a
+// lesson set {exercises, notes, routine} (giveSet)
 function homeworkForm(e, hw, start) {
-  const exercises = ((hw && hw.exercises) || start || []).map(x => Object.assign({}, x));
+  const from = Array.isArray(start) ? { exercises: start } : start || null;
+  const exercises = ((hw && hw.exercises) || (from && from.exercises) || []).map(x => Object.assign({}, x));
   const date = el("input", { type: "date", value: (hw && hw.date) || todayKey });
   const title = el("input", { value: (hw && hw.title) || "", placeholder: "Leeg = ‘Huiswerk’ + de datum" });
   const notes = el("textarea", { rows: 3, placeholder: "Opmerkingen voor je leerling (optioneel). Begin een regel met - voor een opsomming." });
-  notes.value = ((hw && hw.notes) || []).join("\n");
+  notes.value = ((hw && hw.notes) || (from && from.notes) || []).join("\n");
   const list = el("div", { class: "hw-exlist" });
   // the routine (optional): steps in order, each an exercise of this homework or a free one, with minutes. While
   // editing a step points at the exercise itself (moving or removing exercises keeps it right); saved as its number.
-  const rsteps = ((hw && hw.routine && hw.routine.steps) || []).map(s => s.ex != null ? { ref: exercises[s.ex], min: s.min } : { ref: null, label: s.label || "", min: s.min })
+  const rsteps = ((hw && hw.routine && hw.routine.steps) || (from && from.routine && from.routine.steps) || []).map(s => s.ex != null ? { ref: exercises[s.ex], min: s.min } : { ref: null, label: s.label || "", min: s.min })
     .filter(s => s.ref !== undefined);
   const rlist = el("div", { class: "rsteps" }), rtotal = el("p", { class: "hint", style: "margin:4px 0 8px" });
   const drawRoutine = () => {
@@ -579,6 +665,13 @@ function homeworkForm(e, hw, start) {
     return el("label", { class: "check", style: "display:flex;gap:10px;align-items:center;margin:6px 0" }, box,
       el("span", null, el("span", { "data-notr": "" }, src.ex.title), el("span", { class: "hint", style: "margin:0 0 0 6px", "data-notr": "" }, dateLabel(src.hw.date || src.hw.id))));
   })) : null;
+  // new homework: also to other students (each gets their own copy: ticks, questions and verdicts stay per student)
+  const others = hw ? [] : (students || []).filter(o => o.id !== e.id && o.student !== "left");
+  const alsoTo = new Set();
+  const alsoBox = others.length ? el("details", { class: "also-to" }, el("summary", { class: "hint", style: "cursor:pointer;margin:0" }, "Ook aan andere leerlingen geven"),
+    el("div", null, others.map(o => el("label", { class: "check", style: "display:flex;gap:10px;align-items:center;margin:6px 0" },
+      el("input", { type: "checkbox", onchange: ev => { if (ev.target.checked) alsoTo.add(o); else alsoTo.delete(o); } }),
+      el("span", { "data-notr": "" }, o.name))))) : null;
   // the lesson of this homework in the bookkeeping (entry "hw-<homework id>"), like the old teacher page
   const linked = hw && e.ledger ? e.ledger.find(x => x.id === "hw-" + hw.id) : null;
   const money = e.money ? lessonFields(e, linked, !hw || !!linked, "hw") : null;
@@ -594,6 +687,15 @@ function homeworkForm(e, hw, start) {
     if (routine.length) data.routine = { steps: routine };
     try {
       await saveHomework(e.id, hid, data);
+      // the same homework for the students ticked under "Ook aan andere leerlingen geven" (their PDFs copied to them)
+      for (const o of alsoTo) {
+        let oid = d;
+        const used = new Set((o.homework || []).map(h => h.id));
+        for (let n = 2; used.has(oid); n++) oid = d + "-" + n;
+        const ex2 = [];
+        for (const x of exercises) { const { verdict, carried, ...c } = x; if ((c.files || []).length) c.files = await copyFiles(c, o); ex2.push(c); }
+        await saveHomework(o.id, oid, Object.assign({}, data, { exercises: ex2, title: title.value.trim() || hwWord(o.lang) + dateLabel(d, o.lang) }));
+      }
       const taken = [...carry].filter(([, c]) => exercises.includes(c)).map(([src]) => src);
       if (taken.length) await markCarried(e, taken, hid);
       if (money) {
@@ -601,7 +703,7 @@ function homeworkForm(e, hw, start) {
         if (money.on.checked && (v.price || v.paid)) await saveEntry(e, "hw-" + hid, Object.assign(v, { date: d, hw: hid, note: exercises.map(x => x.title).join(", ").slice(0, 120) }));
         else if (linked) await deleteEntry(e, linked.id);
       }
-      ov.remove(); toast(hw ? "Opgeslagen" : "Staat bij " + e.name + " ✓"); refresh();
+      ov.remove(); toast(hw ? "Opgeslagen" : "Staat bij " + [e, ...alsoTo].map(o => o.name).join(", ") + " ✓"); refresh();
     }
     catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
@@ -626,9 +728,24 @@ function homeworkForm(e, hw, start) {
     el("p", { class: "label" }, "Oefeningen"), list,
     el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, add, e) }, "＋ Oefening"),
       el("button", { onclick: () => pickGiven(e, x => exerciseForm(x, add, e, true)) }, "↺ Eerder gegeven"),
+      setsOf().length ? el("button", { onclick: () => pickSet(async st => {
+        const base = exercises.length;
+        for (const x of st.exercises || []) { const c = Object.assign({}, x); if ((c.files || []).length) c.files = await copyFiles(c, e).catch(() => c.files); exercises.push(c); }
+        if (!notes.value.trim() && (st.notes || []).length) notes.value = st.notes.join("\n");
+        ((st.routine && st.routine.steps) || []).forEach(t => rsteps.push(t.ex != null ? { ref: exercises[base + t.ex], min: t.min } : { ref: null, label: t.label || "", min: t.min }));
+        draw();
+      }) }, "📦 Uit een lesset") : null,
       libBtn),
+    el("div", { class: "row", style: "margin-top:-4px" }, el("button", { class: "small ghost", onclick: () => {
+      if (!exercises.length) return toast("Voeg eerst oefeningen toe");
+      const routine = rsteps.filter(t => t.ref ? exercises.includes(t.ref) : (t.label || "").trim())
+        .map(t => t.ref ? { ex: exercises.indexOf(t.ref), min: +t.min || 5 } : { label: t.label.trim(), min: +t.min || 5 });
+      saveSetForm({ title: title.value.trim(), notes: noteLines(notes.value), routine: routine.length ? { steps: routine } : null,
+        exercises: exercises.map(x => { const { verdict, carried, ...c } = x; return c; }) });
+    } }, "💾 Bewaar als lesset")),
     el("p", { class: "label" }, "Routine · optioneel"), rlist, rtotal,
     el("div", { class: "row" }, el("button", { onclick: addRStep }, "+ Stap"), el("button", { onclick: addAll }, "Alle oefeningen, 5 min elk")),
+    alsoBox,
     money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,
     el("div", { class: "row", style: "margin-top:16px" },
       el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
@@ -793,6 +910,7 @@ function hwBody(e, hw, folded) {
     folded ? null : el("div", { class: "row", style: "margin:0;align-items:center" },
         el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
         el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
+        el("button", { class: "small", title: "Afdrukken of als PDF bewaren", onclick: () => printHomework(e, hw) }, "🖨"),
         el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
     (hw.notes || []).length ? noteBlock(hw.notes) : null,
     routineLine(hw) ? routineRow(routineLine(hw)) : null,
@@ -809,8 +927,9 @@ function hwBody(e, hw, folded) {
         el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
         openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
     }),
-    folded ? el("div", { class: "row", style: "margin:8px 0 0" }, el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️ Bewerken")) : null];
+    folded ? el("div", { class: "row", style: "margin:8px 0 0" }, el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️ Bewerken"),
+      el("button", { class: "small", onclick: () => printHomework(e, hw) }, "🖨 Afdrukken")) : null];
 }
 const openThreads = new Set();
 
-export { drumsheetScreen, giveAsHomework, givenList, refresh as refreshTeaching, studentScreen, teacherScreen };
+export { deleteSet, drumsheetScreen, giveAsHomework, giveSet, givenList, setRow, setsOf, refresh as refreshTeaching, studentScreen, teacherScreen };

@@ -17,7 +17,7 @@ import { route } from "../router.js";
 import { overlay, songForm } from "./forms.js";
 import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
-import { shareItem, shareable } from "./library.js";
+import { shareItem, shareable, weekCard } from "./library.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { goalForm, goalsSection } from "./goals.js";
 import { accountButton } from "./account.js";
@@ -293,6 +293,7 @@ function listScreen() {
   }
   put(app, homeworkOlder());
   if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
+  app.append(weekCard());
   app.append(requestsSection());
   put(app, localAbout());
   // practised somewhere else today (a practice screen, a routine): "Goed geoefend!" now that you're back

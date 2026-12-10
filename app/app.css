@@ -395,6 +395,8 @@
 .lib-tabs { margin: 0 0 12px; }
 .lib-h { margin: 18px 0 8px; }
 .given-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.week-card { margin: 18px 0 8px; }
+.week-card a.lib-card { margin-bottom: 0; }
 .given-card .t { font-weight: 700; margin: 2px 0 6px; }
 .pick-list { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
 .pick-row { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; margin-bottom: 8px; }
@@ -940,3 +942,19 @@ button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; 
 .hw-balance { margin: 2px 0 6px; font-size: .92rem; color: var(--muted); }
 .hw-balance b { color: var(--ink); }
 @media (max-width: 440px) { .st-row > summary .pdots { display: none; } }
+
+/* 🖨 a homework on paper (screens/teacher.js printHomework): only #print-sheet is printed */
+#print-sheet { display: none; }
+@media print {
+  html.printing body > *:not(#print-sheet) { display: none !important; }
+  html.printing #print-sheet { display: block; color: #000; background: #fff; font-size: 11pt; }
+  html.printing, html.printing body { background: #fff !important; }
+  #print-sheet .ps-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+  #print-sheet h1 { font-size: 18pt; margin: 2px 0 0; }
+  #print-sheet h2 { font-size: 13pt; margin: 2px 0 4px; }
+  #print-sheet .ps-kicker, #print-sheet .ps-date { color: #555; font-size: 9pt; }
+  #print-sheet .ps-ex { break-inside: avoid; border-top: 1px solid #bbb; padding: 8px 0; }
+  #print-sheet .ps-notation svg { max-width: 100%; height: auto; }
+  #print-sheet .ps-text { white-space: pre-wrap; font: inherit; }
+  #print-sheet .ps-foot { color: #777; font-size: 8pt; margin-top: 14px; }
+}

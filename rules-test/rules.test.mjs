@@ -140,6 +140,12 @@ describe("library: sharing", () => {
     await put("a", ITEM("ann", { kind: "groove", item: { kind: "groove", groove: G, bpm: 90 } }));
     await assertSucceeds(updateDoc(doc(ann, "library", "a"), { title: "Mijn rock", desc: "", item: changed, updated: 3 }));
   });
+  test("a variation says what it was made from (basedOn: an id), and can't change that later", async () => {
+    await assertSucceeds(share(ann, "ann", "v1", ITEM("ann", { basedOn: "orig1" })));
+    await assertFails(share(bob, "bob", "v2", ITEM("bob", { basedOn: 42 })));
+    await assertFails(share(bob, "bob", "v3", ITEM("bob", { basedOn: "x".repeat(41) })));
+    await assertFails(updateDoc(doc(ann, "library", "v1"), { basedOn: "other" }));
+  });
   test("only the owner adds translations", async () => {
     await put("a", ITEM("ann"));
     const i18n = { en: { title: "Paradiddle with accents", desc: "Slow first." } };

@@ -340,4 +340,4 @@ function grooveCardPreview(q, key) {
   return box;
 }
 
-export { DRUMSHEET, grooveCardPreview, pickMeasures, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };
+export { DRUMSHEET, grooveCardPreview, previewOf, pickMeasures, drumsheetLink, grooveFrame, grooveInfo, grooveModule, grooveParam, grooveQuery, grooveTempo, onDrumsheet, sizeGroove, withTempo };

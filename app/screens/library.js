@@ -46,6 +46,8 @@ function toDevice() {
 addEventListener("pagehide", () => toDevice());
 addEventListener("hashchange", () => toDevice());
 const fresh = () => cache && loadedFor === whoami() && Date.now() - loadedAt < FRESH_MS;
+// after sharing: load again (also not from this device's copy, which doesn't have it yet)
+function forgetList() { cache = null; loadedAt = 0; try { localStorage.removeItem(DEVICE_KEY); } catch (e) { /* none */ } }
 
 async function loadList() {
   try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); loadedAt = Date.now(); loadedFor = whoami(); toDevice(); }
@@ -74,7 +76,8 @@ function configOk(c) {
   const bars = String(c.groove || "").match(/(?:^|&)Measures=(\d+)/);
   return !bars || +bars[1] <= 32;
 }
-const shareable = s => isDrill(s) && !isHwId(s.id) && !s.fromLib;
+// (one you took from the library too: changed, it is shared as a variation of it; unchanged, shareItem says so)
+const shareable = s => isDrill(s) && !isHwId(s.id);
 // a routine's steps for the library: module items go along, free steps keep their label; the rest is left out
 function routineSteps(r) {
   const steps = [], left = [];
@@ -216,6 +219,38 @@ function libraryScreen(returning) {
   loadList().then(() => { if (list.isConnected) { const y = window.scrollY; draw(); window.scrollTo(0, y); restore(); } }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
 }
 
+// ---- "Van de week": one exercise of the library, quietly at the bottom of the main screen ----
+// For the instrument on screen, one you don't have yet, from Bewezen when there is any; the same for everyone all week.
+// ✕ hides it until next week. The list comes from this device's copy; it is fetched again at most once a day for this.
+const weekNo = () => Math.floor((Date.now() / 86400000 + 3) / 7);   // weeks since 1 Jan 1970, starting on Monday
+function weekCard() {
+  const box = el("div"), wk = weekNo();
+  try { if (+localStorage.getItem("weekHide") === wk) return box; } catch (e) { /* no storage: show it */ }
+  const fill = () => {
+    box.textContent = "";
+    if (!libraryVisible() || !cache) return;
+    const k = currentTab() === "all" ? myInstruments()[0] : currentTab();
+    const have = new Set(songs.map(s => s.fromLib).filter(Boolean));
+    const pool = cache.filter(x => x.type === "item" && moduleOf(x.kind) && !isHidden(x) && (!k || x.instrument === k) && !have.has(x.id) && x.uid !== myUid());
+    const proven = pool.filter(isProven), list = (proven.length ? proven : pool).sort((a, b) => a.id < b.id ? -1 : 1);
+    if (!list.length) return;
+    const x = list[wk % list.length];
+    box.append(el("section", { class: "week-card" },
+      el("div", { class: "row", style: "margin:0 0 6px;align-items:center" },
+        el("p", { class: "label grow", style: "margin:0" }, "⭐ Van de week uit de bibliotheek"),
+        el("button", { class: "small ghost", title: "Verbergen tot volgende week", "aria-label": "Verbergen tot volgende week",
+          onclick: () => { try { localStorage.setItem("weekHide", String(wk)); } catch (e) {} box.remove(); } }, "✕")),
+      card(x)));
+  };
+  if (!cache) fromDevice();
+  fill();
+  loadOpen().then(() => {
+    if (box.isConnected) fill();
+    if (libraryVisible() && (!cache || Date.now() - loadedAt > 24 * 3600 * 1000)) loadList().then(() => { if (box.isConnected) fill(); }).catch(() => {});
+  }).catch(() => {});
+  return box;
+}
+
 // ---- "Mijn bibliotheek": what you shared, and (a teacher) everything you gave as homework ----
 // One search for both parts (kept while you open an item and come back).
 let mineQ = "";
@@ -239,9 +274,29 @@ function mineScreen() {
   drawShared();
   if (!fresh()) loadList().then(() => { if (shared.isConnected) drawShared(); }).catch(() => {});
   if (!teacherOk) return;
-  app.append(el("h2", { class: "label lib-h" }, "Gegeven als huiswerk"), given);
+  const sets = el("div");
+  app.append(el("h2", { class: "label lib-h" }, "Lessets"), sets, el("h2", { class: "label lib-h" }, "Gegeven als huiswerk"), given);
   given.append(el("p", { class: "hint" }, "Laden…"));
-  import("./teacher.js").then(t => t.givenList().then(all => {
+  import("./teacher.js").then(t => {
+    const drawSets = () => {
+      sets.textContent = "";
+      const w = words(), list = t.setsOf().filter(st => !w || (st.title + " " + (st.exercises || []).map(x => x.title).join(" ")).toLowerCase().includes(w))
+        .sort((a, b) => a.title.localeCompare(b.title));
+      if (!t.setsOf().length) sets.append(el("p", { class: "empty" }, "Nog geen lessets. Maak er een met 💾 Bewaar als lesset in het huiswerkformulier."));
+      else if (!list.length) sets.append(el("p", { class: "empty" }, "Niets gevonden."));
+      list.forEach(st => sets.append(el("div", { class: "lib-card given-card" },
+        el("div", { class: "kicker" }, "📦 Lesset · " + (st.exercises || []).length + " oefeningen"),
+        el("div", { class: "t", "data-notr": "" }, st.title),
+        el("div", { class: "hint", style: "margin:0", "data-notr": "" }, (st.exercises || []).map(x => x.title).join(" · ")),
+        el("div", { class: "row", style: "margin-top:8px" },
+          el("button", { class: "small primary", onclick: () => t.giveSet(st) }, "📝 Geef als huiswerk"),
+          el("button", { class: "small ghost", onclick: async () => { try { if (await t.deleteSet(st)) drawSets(); } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); } } }, "🗑")))));
+    };
+    const old = drawGiven;
+    drawGiven = () => { drawSets(); old(); };
+    drawSets();
+    return t;
+  }).then(t => t.givenList().then(all => {
     let limit = PAGE;
     const draw = () => {
       given.textContent = "";
@@ -262,7 +317,8 @@ function mineScreen() {
       });
       if (hits.length > limit) given.append(moreButton(hits.length - limit, () => { limit += PAGE; draw(); }));
     };
-    drawGiven = () => { limit = PAGE; draw(); };
+    const alsoSets = drawGiven;
+    drawGiven = () => { alsoSets(); limit = PAGE; draw(); };
     draw();
   })).catch(e => { given.textContent = ""; given.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); });
 }
@@ -354,6 +410,25 @@ function seedPanel(redraw) {
 }
 
 // ---- one item ----
+// variations: "Gebaseerd op" the item it was made from, and the variations others made of this one (from the list
+// on this device; the original is fetched when it isn't there)
+function family(x) {
+  const box = el("div", { class: "lib-family" });
+  const kids = (cache || []).filter(y => y.basedOn === x.id && !isHidden(y));
+  const show = orig => {
+    box.textContent = "";
+    if (orig) box.append(el("p", { class: "hint", style: "margin:8px 0" }, "Gebaseerd op ",
+      el("a", { href: "#/bibliotheek/" + encodeURIComponent(orig.id), "data-notr": "" }, orig.title)));
+    if (kids.length) {
+      box.append(el("p", { class: "label", style: "margin:12px 0 6px" }, kids.length === 1 ? "1 variatie" : kids.length + " variaties"));
+      kids.forEach(y => box.append(card(y)));
+    }
+  };
+  const known = x.basedOn && ((cache || []).find(y => y.id === x.basedOn) || seen[x.basedOn]);
+  show(known || null);
+  if (x.basedOn && !known) lib().get(x.basedOn).then(o => { if (o && !isHidden(o)) show(o); }).catch(() => {});
+  return box;
+}
 function libraryItemScreen(id) {
   app.className = "";
   const box = el("div");
@@ -377,6 +452,7 @@ function libraryItemScreen(id) {
       isHidden(x) ? el("p", { class: "note warn" }, own && !owner ? "Verborgen: een paar mensen hebben dit gemeld. De eigenaar kijkt ernaar." : "Verborgen na " + x.reports + " meldingen.") : null,
       x.desc ? el("p", { class: "lib-desc", "data-notr": "" }, x.desc) : null,
       body(x),
+      family(x),
       el("div", { class: "row lib-actions" },
         added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
           : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
@@ -636,10 +712,18 @@ async function remember(what, id) {
 }
 
 async function shareItem(s) {
-  if (!shareable(s)) return toast(s.fromLib ? "Dit komt al uit de bibliotheek" : "Alleen oefeningen die de app zelf maakt kunnen gedeeld worden");
+  if (!shareable(s)) return toast("Alleen oefeningen die de app zelf maakt kunnen gedeeld worden");
   if (s.libId && (await lib().get(s.libId).catch(() => null))) { location.hash = "#/bibliotheek/" + encodeURIComponent(s.libId); return toast("Dit staat al in de bibliotheek"); }
   if (!configOk(cleanConfig(s))) return toast("Te groot om te delen: een groove mag hoogstens 32 maten zijn");
-  shareForm(recordForItem(s), { what: { song: s } });
+  const rec = recordForItem(s);
+  // taken from the library: the same as there, or your variation of it
+  if (s.fromLib) {
+    const orig = await lib().get(s.fromLib).catch(() => null);
+    if (orig && orig.item && sig(orig.item) === sig(rec.item))
+      return toast("Dit komt al uit de bibliotheek. Verander er iets aan, dan kan je het delen als variatie.", 4500);
+    if (orig) { rec.basedOn = s.fromLib; Object.assign(rec, { level: orig.level || rec.level, tags: (orig.tags || []).slice(0, 6) }); }
+  }
+  shareForm(rec, { what: { song: s } });
 }
 async function shareRoutine(r) {
   if (r.fromLib) return toast("Dit komt al uit de bibliotheek");
@@ -721,7 +805,7 @@ function shareForm(x, opts = {}) {
       }
       const id = await lib().add(Object.assign({}, x, rec, { shelf: proven && proven.checked ? "proven" : "new" }));
       if (opts.what) await remember(opts.what, id);
-      cache = null;
+      forgetList();
       ov.remove();
       // shared from a form that is still open (homework): stay there
       if (opts.stay) return toast("Gedeeld! Het staat nu in de bibliotheek.", 3500);
@@ -733,6 +817,7 @@ function shareForm(x, opts = {}) {
     edit ? null : el("p", { class: "hint", style: "margin-top:0" }, "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen."),
     !edit && !theory ? el("p", { class: "label", style: "margin-top:0" }, kindLabel(x)) : null,
     !edit && x.type === "item" && moduleOf(x.kind) ? el("div", { class: "fb-wrap" }, (() => { try { return moduleOf(x.kind).preview(asItem({ id: "new", title: x.title }, x.item)); } catch (e) { return null; } })()) : null,
+    !edit && x.basedOn ? el("p", { class: "note" }, "Je deelt dit als variatie: het origineel en jouw versie verwijzen naar elkaar.") : null,
     opts.left && opts.left.length ? el("p", { class: "note" }, "Gaat niet mee (liedjes en huiswerk blijven bij jou): ", el("span", { "data-notr": "" }, opts.left.join(", "))) : null,
     field("Titel", title),
     theory ? field("Voor", ins) : null,
@@ -814,4 +899,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libReturn, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
