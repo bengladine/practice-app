@@ -336,6 +336,9 @@ async function refreshAll(force) {
   lastCheck = Date.now();
   await Promise.all([loadMine(), countTeacherUnread()]);
   window.dispatchEvent(new Event("pa-refresh"));
+  // a groove made big with "⤢ Groter" (modules/groove.js): a redraw would shrink it again and stop it playing,
+  // so leave the screen as it is; the new data shows on the next screen change
+  if (document.querySelector(".groove-big")) return;
   const { route } = await import("../router.js");
   if (!location.hash || location.hash === "#/" || (/^#\/(leraar|huiswerk|berichten)/.test(location.hash) && !/drumsheet/.test(location.hash))) route();
 }
