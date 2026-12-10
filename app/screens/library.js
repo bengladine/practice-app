@@ -470,6 +470,27 @@ async function newItem(config, x, pin) {
   await store.saveSong(id, data);
   return id;
 }
+// a teacher: an exercise from a student's homework into your own list, as your own (so you can share it later too).
+// A free exercise keeps its text, video and PDFs (those stay with the student; you can read them as their teacher).
+async function addExerciseToMine(ex) {
+  try {
+    const m = moduleOf(ex.kind), now = Date.now();
+    let data;
+    if (m) {
+      data = Object.assign(cleanConfig(ex), { created: now, updated: now, sections: { main: { pin: true } } });
+      data.title = m.title(data);
+    } else {
+      data = { kind: "oefening", title: ex.title || "Oefening", artist: ex.type || "", notes: ex.text || "", files: ex.files || [],
+        instrument: newItemInstrument(), created: now, updated: now, sections: { geheel: { pin: true } } };
+      if (ex.video) data.video = ex.video;
+    }
+    await store.saveSong(slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4), data);
+    const k = m ? instrumentOf(data) : data.instrument;
+    await ensureInstrument(k);
+    await reload();
+    toast("Toegevoegd aan ‘Nu oefenen’");
+  } catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message)); }
+}
 async function addToMine(x) {
   try {
     let k = x.instrument;
@@ -793,4 +814,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libReturn, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libReturn, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

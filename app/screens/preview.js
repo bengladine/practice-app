@@ -1,5 +1,8 @@
 import { app, el, toast } from "../core/dom.js";
 import { exerciseItem, setVerdict } from "../core/homework.js";
+import { libraryVisible, loadOpen } from "../core/library.js";
+import { moduleOf } from "../modules/index.js";
+import { addExerciseToMine, shareExercise } from "./library.js";
 import { messageCard } from "./messages.js";
 import { practiceScreen } from "./practice.js";
 
@@ -35,6 +38,14 @@ function previewExercise(e, hid, i) {
       el("button", { class: v === "again" ? "primary" : "", "aria-pressed": String(v === "again"), onclick: judge("again") }, "↻ Nog niet")),
     el("p", { class: "hint", style: "margin:8px 0 0" }, v === "again" ? "Bij + Huiswerk kan je deze oefening opnieuw meegeven." : v === "ok" ? "Afgerond: ze verdwijnt uit wat je leerling blijft oefenen." : "Alleen jij ziet dit.")),
     app.children[2] || null);
+  // for yourself: into your own list, or (what the app makes) into the library
+  const ex = hw.exercises[i], share = el("span", { style: "display:contents" });
+  const showShare = () => { share.textContent = ""; if (moduleOf(ex.kind) && libraryVisible()) share.append(el("button", { onclick: () => shareExercise(ex) }, "📤 Delen in de bibliotheek")); };
+  showShare();
+  loadOpen().then(showShare).catch(() => {});
+  app.append(el("section", { class: "card" },
+    el("p", { class: "label", style: "margin-top:0" }, "Voor jezelf"),
+    el("div", { class: "row", style: "margin:0" }, el("button", { onclick: () => addExerciseToMine(ex) }, "➕ In mijn oefenlijst"), share)));
   app.append(messageCard(e, hw, i, "teacher", redraw, { student: e.name }));
 }
 export { previewExercise, routineRow };
