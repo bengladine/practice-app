@@ -1,5 +1,7 @@
 import { addDays, app, el, prefs, put, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
-import { hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
+import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
+import { libraryVisible, loadOpen } from "../core/library.js";
+import { pickFromLibrary, shareExercise } from "./library.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage } from "../core/store.js";
 import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -327,7 +329,8 @@ const numbers = v => [...new Set(String(v || "").split(/[^\d]+/).map(Number).fil
 // e: the student (files are stored in their entry)
 // the type a new exercise starts with: the one you added last (adding several of the same kind in a row)
 let lastType = null;
-function exerciseForm(ex, onDone, e) {
+// ex: the exercise to change, or (fresh) one to start from: taken from earlier homework or the library
+function exerciseForm(ex, onDone, e, fresh) {
   const choose = el("select");
   choose.append(el("option", { value: "oefening" }, "📝 Vrije oefening (tekst, PDF, video)"));
   // only the student's instrument (a drum student: grooves, rudiments, …); all of them when none is set
@@ -414,13 +417,71 @@ function exerciseForm(ex, onDone, e) {
     onDone(item);
     if (again === true) exerciseForm(null, onDone, e);   // "＋ Nog een": the next exercise right away
   };
-  const ov = overlay(ex ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
+  const changing = ex && !fresh;
+  const ov = overlay(changing ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
     field("Doel", goal), field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
     field("Video", video),
     el("div", { class: "row" },
-      el("button", { class: "primary", onclick: () => save() }, ex ? "Klaar" : "Toevoegen"),
-      ex ? null : el("button", { onclick: () => save(true) }, "＋ Nog een"),
+      el("button", { class: "primary", onclick: () => save() }, changing ? "Klaar" : "Toevoegen"),
+      changing ? null : el("button", { onclick: () => save(true) }, "＋ Nog een"),
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
+}
+
+// ---- what you gave before, to all your students: to give again ----
+// Each exercise once (the same groove, scale or free exercise given to several students or several times), newest first.
+function givenBefore() {
+  const by = new Map();
+  for (const s of students || []) for (const h of s.homework || []) (h.exercises || []).forEach(x => {
+    const { goal, focus, tempos, verdict, carried, video, files, ...core } = x;
+    const key = moduleOf(x.kind) ? JSON.stringify(Object.keys(core).sort().map(k => [k, core[k]])) : "free|" + (x.title || "") + "|" + (x.text || "");
+    const at = h.date || h.id || "", was = by.get(key);
+    if (!was) by.set(key, { x, at, who: s.name, n: 1 });
+    else { was.n++; if (at > was.at) Object.assign(was, { x, at, who: s.name }); }
+  });
+  return [...by.values()].sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+}
+// a free exercise's PDF or photo lives with the student it was given to: a copy goes along to this student
+async function copyFiles(x, e) {
+  const out = [];
+  for (const f of x.files || []) {
+    const [kind, sid] = String(f.id).split("~");
+    if (kind !== "hw" || sid === e.id) { out.push(f); continue; }
+    const d = await hwFile(f.id);
+    if (d) out.push(await putHwFile(e.id, d.name || f.name, d.mime || f.mime, d.data));
+  }
+  return out;
+}
+function pickGiven(e, onPick) {
+  const all = givenBefore().filter(({ x }) => { const m = moduleOf(x.kind); return !m || !e.instrument || !m.instruments || instrumentsOf(m).includes(e.instrument) && (!x.instrument || x.instrument === e.instrument); });
+  const q = el("input", { type: "search", placeholder: "Zoeken", class: "pick-q" });
+  const list = el("div", { class: "hw-exlist pick-list" });
+  const take = async g => {
+    const { verdict, carried, ...x } = g.x;
+    if ((x.files || []).some(f => !String(f.id).startsWith("hw~" + e.id + "~") && String(f.id).startsWith("hw~"))) {
+      list.textContent = ""; list.append(el("p", { class: "hint" }, "PDF of foto kopiëren…"));
+      try { x.files = await copyFiles(x, e); } catch (err) { toast("Kopiëren mislukt: " + (err.code || err.message), 5000); return draw(); }
+    }
+    ov.remove();
+    onPick(x);
+  };
+  const draw = () => {
+    const words = q.value.trim().toLowerCase();
+    const hits = all.filter(({ x }) => !words || ((x.title || "") + " " + (x.type || "") + " " + (x.goal || "")).toLowerCase().includes(words)).slice(0, 100);
+    list.textContent = "";
+    if (!hits.length) list.append(el("p", { class: "empty" }, all.length ? "Niets gevonden." : "Je gaf nog geen huiswerk."));
+    hits.forEach(g => {
+      const m = moduleOf(g.x.kind);
+      list.append(el("button", { type: "button", class: "rrow pick-row", onclick: () => take(g) },
+        el("span", { class: "grow" },
+          el("div", { class: "kicker" }, m ? m.icon + " " + m.kicker(g.x) : "📝 " + (g.x.type || "Oefening")),
+          el("div", { class: "t", "data-notr": "" }, g.x.title),
+          el("div", { class: "p" }, el("span", { "data-notr": "" }, g.who), " · " + dateLabel(g.at) + (g.n > 1 ? " · " + g.n + "×" : "")))));
+    });
+  };
+  const ov = overlay("Eerder gegeven", q, list, el("div", { class: "row", style: "margin-top:12px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+  q.oninput = draw;
+  draw();
+  q.focus();
 }
 
 // ---- homework: date, title, notes, exercises ----
@@ -475,6 +536,7 @@ function homeworkForm(e, hw) {
           x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null),
         i > 0 ? el("button", { class: "small", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); draw(); } }, "↑") : null,
         el("button", { class: "small", title: "Bewerken", onclick: () => exerciseForm(x, item => { exercises[i] = item; draw(); }, e) }, "✏️"),
+        m && libraryVisible() ? el("button", { class: "small", title: "Delen in de bibliotheek", onclick: () => shareExercise(x) }, "📤") : null,
         el("button", { class: "small", title: "Weg", onclick: () => { exercises.splice(i, 1); draw(); } }, "🗑")));
     });
   };
@@ -517,6 +579,16 @@ function homeworkForm(e, hw) {
     }
     catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
+  const add = item => { exercises.push(item); draw(); };
+  // the library's buttons (📚 here, 📤 on each exercise) once we know it is open (asked once, core/library.js)
+  const libBtn = el("span", { style: "display:contents" });
+  const showLib = () => {
+    libBtn.textContent = "";
+    if (libraryVisible()) libBtn.append(el("button", { onclick: () => pickFromLibrary(e.instrument, x => exerciseForm(x, add, e, true)) }, "📚 Uit de bibliotheek"));
+    draw();
+  };
+  showLib();
+  loadOpen().then(showLib).catch(() => {});
   const del = async () => {
     if (!confirm("‘" + hw.title + "’ verwijderen, met de vinkjes van " + e.name + " erbij?")) return;
     try { await deleteHomework(e.id, hw.id); ov.remove(); refresh(); }
@@ -526,7 +598,9 @@ function homeworkForm(e, hw) {
     field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
     carryBox ? el("p", { class: "label" }, "Nog niet gelukt · opnieuw meegeven?") : null, carryBox,
     el("p", { class: "label" }, "Oefeningen"), list,
-    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, item => { exercises.push(item); draw(); }, e) }, "＋ Oefening")),
+    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, add, e) }, "＋ Oefening"),
+      el("button", { onclick: () => pickGiven(e, x => exerciseForm(x, add, e, true)) }, "↺ Eerder gegeven"),
+      libBtn),
     el("p", { class: "label" }, "Routine · optioneel"), rlist, rtotal,
     el("div", { class: "row" }, el("button", { onclick: addRStep }, "+ Stap"), el("button", { onclick: addAll }, "Alle oefeningen, 5 min elk")),
     money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,

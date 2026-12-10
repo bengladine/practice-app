@@ -389,6 +389,11 @@
 .hw-exprog a.grow::after { content: " ›"; color: var(--muted); }
 .hw-exprog a.grow:hover { text-decoration: underline; }
 .hw-exlist { margin-bottom: 8px; }
+/* the pickers "Eerder gegeven" and "Uit de bibliotheek" (screens/teacher.js, screens/library.js): rows to tap */
+.pick-q { width: 100%; box-sizing: border-box; }
+.pick-list { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
+.pick-row { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; margin-bottom: 8px; }
+.pick-row:hover { outline: 2px solid var(--accent); }
 .msgs .msg { margin: 8px 0; padding: 8px 12px; border-radius: 12px; max-width: 90%; }
 .msgs .msg.mine { margin-left: auto; background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .msgs .msg.theirs { background: var(--bg); }

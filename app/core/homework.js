@@ -446,4 +446,4 @@ export { removeExercise, markCarried, notYet, routineLine, setVerdict };
 export { hwWord, noteBlock, noteLines };
 export { studentCode };
 export { addStudent, attach, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseItem, exerciseProgress, findExercise, inviteLink,
-  isHwId, loadTeaching, mine, saveHomework, setTeacherOk, streakOf, teacherOk, teacherSwitchedOff, updateStudent };
+  hwFile, isHwId, loadTeaching, mine, saveHomework, setTeacherOk, streakOf, teacherOk, teacherSwitchedOff, updateStudent };

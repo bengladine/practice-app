@@ -60,7 +60,9 @@ export function moreButton(left, onclick) {
 
 // ---- what may be shared ----
 // fields of an item that are yours, not the exercise: progress, files, your notes, where it came from
-const DROP = new Set(["id", "sections", "created", "updated", "files", "libId", "fromLib", "title", "hw", "notes", "tab", "lyrics", "video", "ug", "artwork", "noTempos"]);
+// (goal, focus, tempos, verdict, carried: what a teacher adds to an exercise in homework, for that student)
+const DROP = new Set(["id", "sections", "created", "updated", "files", "libId", "fromLib", "title", "hw", "notes", "tab", "lyrics", "video", "ug", "artwork", "noTempos",
+  "goal", "focus", "tempos", "verdict", "carried"]);
 function cleanConfig(s) {
   const o = {};
   for (const [k, v] of Object.entries(s)) if (!DROP.has(k) && !k.startsWith("_") && v !== undefined && typeof v !== "function") o[k] = v;
@@ -640,6 +642,8 @@ function shareForm(x, opts = {}) {
       if (opts.what) await remember(opts.what, id);
       cache = null;
       ov.remove();
+      // shared from a form that is still open (homework): stay there
+      if (opts.stay) return toast("Gedeeld! Het staat nu in de bibliotheek.", 3500);
       toast("Gedeeld! Dank je.");
       location.hash = "#/bibliotheek/" + encodeURIComponent(id);
     } catch (e) { toast(shareFailed(e)); }
@@ -670,6 +674,39 @@ function theoryForm() {
   shareForm({ type: "theory", kind: null, title: "", desc: "", tags: [], level: "easy", instrument: newItemInstrument(), theory: { text: "" } });
 }
 
+// ---- teachers: an exercise from homework into the library, and one from the library into homework ----
+const sig = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+async function libraryList() { if (!fresh()) await loadList(); return cache || []; }
+// 📤 on an exercise in the homework form (screens/teacher.js): only what the app makes, and not twice
+async function shareExercise(ex) {
+  if (!moduleOf(ex.kind)) return toast("Alleen oefeningen die de app zelf maakt kunnen gedeeld worden (geen PDF's, tekst of video)", 4500);
+  const rec = recordForItem(ex);
+  if (!configOk(rec.item)) return toast("Te groot om te delen: een groove mag hoogstens 32 maten zijn");
+  const same = (await libraryList().catch(() => [])).find(y => y.type === "item" && y.item && sig(y.item) === sig(rec.item));
+  if (same) return toast("Dit staat al in de bibliotheek", 3500);
+  shareForm(rec, { stay: true });
+}
+// "📚 Uit de bibliotheek" in the homework form: an exercise of the library for this student's instrument; onPick gets
+// it as an exercise (the teacher can still add a goal and tempos)
+async function pickFromLibrary(instrument, onPick) {
+  const q = el("input", { type: "search", placeholder: "Zoeken of tag", class: "pick-q" });
+  const list = el("div", { class: "hw-exlist pick-list" }, el("p", { class: "hint" }, "Laden…"));
+  const ov = overlay("Uit de bibliotheek", q, list, el("div", { class: "row", style: "margin-top:12px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+  const all = (await libraryList().catch(() => [])).filter(x => x.type === "item" && x.item && moduleOf(x.kind) && !isHidden(x) &&
+    (!instrument || !x.instrument || x.instrument === instrument)).sort(byBest);
+  const draw = () => {
+    const words = q.value.trim().toLowerCase().replace(/^#/, "");
+    const hits = all.filter(x => !words || (x.title + " " + (x.desc || "") + " " + (x.tags || []).join(" ")).toLowerCase().includes(words)).slice(0, 80);
+    list.textContent = "";
+    if (!hits.length) list.append(el("p", { class: "empty" }, all.length ? "Niets gevonden." : "Nog niets in de bibliotheek voor dit instrument."));
+    hits.forEach(x => list.append(el("button", { type: "button", class: "rrow pick-row", onclick: () => { ov.remove(); onPick(Object.assign({}, x.item, { title: (x.orig || x).title })); } },
+      el("span", { class: "grow" }, el("div", { class: "kicker" }, kindLabel(x) + " · " + LEVEL_NAMES[levelOf(x)]), el("div", { class: "t", "data-notr": "" }, x.title)))));
+  };
+  q.oninput = draw;
+  draw();
+  q.focus();
+}
+
 // "📤 Delen" on the library: pick one of your exercises or routines, or write a theory card
 function sharePicker() {
   const items = songs.filter(s => shareable(s) && !s.libId);
@@ -690,4 +727,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libReturn, body, card, configOk, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libReturn, body, card, configOk, pickFromLibrary, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
