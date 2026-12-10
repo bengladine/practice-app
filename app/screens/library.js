@@ -1,7 +1,7 @@
 import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
-import { isHwId } from "../core/homework.js";
+import { dateLabel, isHwId, teacherOk } from "../core/homework.js";
 import { FIT_NAMES, HIDE_AT, SHARES_A_DAY, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, localized, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
 const shareFailed = e => e && e.code === "limit"
   ? "Je deelde vandaag al " + SHARES_A_DAY + " dingen in de bibliotheek. Morgen kan je weer delen."
@@ -26,7 +26,7 @@ import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 // don't change your copy. A shared item of your own remembers where it went (libId), so you can update it.
 let cache = null, loading = null;
 const seen = {};                                  // items opened (or listed), to draw at once while refreshing
-const filters = { sort: "best", ins: null, kind: "", level: "", q: "" };
+const filters = { tab: "online", sort: "best", ins: null, kind: "", level: "", q: "" };
 // The list is kept for FRESH_MS (also on this device, per account): opening the library again draws it at once and
 // reads Firestore only when it's older. Sharing, editing and removing set cache = null, which loads it again.
 const FRESH_MS = 5 * 60 * 1000, DEVICE_KEY = "libList";
@@ -137,6 +137,12 @@ function libraryScreen(returning) {
     else { const wait = el("p", { class: "hint" }, "Laden…"); app.append(wait); loadOpen().then(() => { if (wait.isConnected) route(); }); }
     return;
   }
+  // two tabs: everyone's (online) and your own (what you shared; a teacher: also what you gave as homework)
+  const tabs = el("div", { class: "seg lib-tabs" });
+  [["online", "🌍 Online bibliotheek"], ["mine", "👤 Mijn bibliotheek"]].forEach(([k, t]) => tabs.append(el("button", { type: "button", class: filters.tab === k ? "on" : "",
+    onclick: () => { if (filters.tab === k) return; filters.tab = k; window.scrollTo(0, 0); route(); } }, t)));
+  app.append(tabs);
+  if (filters.tab === "mine") return mineScreen();
   app.append(el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie van andere muzikanten. Neem over wat je helpt: het wordt jouw eigen kopie."));
   if (DEMO) app.append(el("p", { class: "hint" }, "Demo: voorbeelden, en wat je doet blijft in deze browser."));
   const curator = isCurator();
@@ -208,6 +214,49 @@ function libraryScreen(returning) {
   if (cache) restore();
   if (fresh()) return;
   loadList().then(() => { if (list.isConnected) { const y = window.scrollY; draw(); window.scrollTo(0, y); restore(); } }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
+}
+
+// ---- "Mijn bibliotheek": what you shared, and (a teacher) everything you gave as homework ----
+function mineScreen() {
+  const shared = el("div"), given = el("div");
+  app.append(el("h2", { class: "label lib-h" }, "Gedeeld door mij"), shared);
+  const drawShared = () => {
+    shared.textContent = "";
+    if (!cache) return shared.append(el("p", { class: "hint" }, "Laden…"));
+    const mine = cache.filter(x => x.uid === myUid()).sort((a, b) => (b.created || 0) - (a.created || 0));
+    if (!mine.length) shared.append(el("p", { class: "empty" }, "Je deelde nog niets. Met 📤 Delen komt een oefening hier en in de online bibliotheek."));
+    mine.forEach(x => shared.append(card(x)));
+  };
+  if (!cache) fromDevice();
+  drawShared();
+  if (!fresh()) loadList().then(() => { if (shared.isConnected) drawShared(); }).catch(() => {});
+  if (!teacherOk) return;
+  const q = el("input", { type: "search", placeholder: "Zoeken", class: "pick-q" });
+  app.append(el("h2", { class: "label lib-h" }, "Gegeven als huiswerk"), q, given);
+  given.append(el("p", { class: "hint" }, "Laden…"));
+  import("./teacher.js").then(t => t.givenList().then(all => {
+    let limit = PAGE;
+    const draw = () => {
+      given.textContent = "";
+      const words = q.value.trim().toLowerCase();
+      const hits = all.filter(({ x }) => !words || ((x.title || "") + " " + (x.type || "") + " " + (x.goal || "")).toLowerCase().includes(words));
+      if (!hits.length) given.append(el("p", { class: "empty" }, all.length ? "Niets gevonden." : "Je gaf nog geen huiswerk."));
+      hits.slice(0, limit).forEach((g, i) => {
+        const m = moduleOf(g.x.kind), gq = g.x.kind === "groove" && typeof g.x.groove === "string" && grooveQuery(g.x.groove);
+        given.append(el("div", { class: "lib-card given-card" },
+          el("div", { class: "kicker" }, m ? m.icon + " " + m.kicker(g.x) : "📝 " + (g.x.type || "Oefening")),
+          el("div", { class: "t", "data-notr": "" }, g.x.title),
+          gq ? grooveCardPreview(gq, "given-" + i) : null,
+          el("div", { class: "hint", style: "margin:4px 0 0" }, el("span", { "data-notr": "" }, g.who), " · " + dateLabel(g.at) + (g.n > 1 ? " · " + g.n + "×" : "")),
+          el("div", { class: "row", style: "margin-top:8px" },
+            el("button", { class: "small primary", onclick: () => t.giveAsHomework(g.x) }, "📝 Geef als huiswerk"),
+            m ? el("button", { class: "small", onclick: () => shareExercise(g.x) }, "📤 Delen") : null)));
+      });
+      if (hits.length > limit) given.append(moreButton(hits.length - limit, () => { limit += PAGE; draw(); }));
+    };
+    q.oninput = () => { limit = PAGE; draw(); };
+    draw();
+  })).catch(e => { given.textContent = ""; given.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); });
 }
 
 function card(x, href) {
@@ -325,7 +374,10 @@ function libraryItemScreen(id) {
           : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
         own ? null : thumbs(x),
         el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link"),
-        grooveOf(x) ? el("a", { class: "btn small", href: DRUMSHEET + "/?" + grooveOf(x), target: "_blank", rel: "noopener" }, "🥁 Openen in Drumsheet") : null),
+        grooveOf(x) ? el("a", { class: "btn small", href: DRUMSHEET + "/?" + grooveOf(x), target: "_blank", rel: "noopener" }, "🥁 Openen in Drumsheet") : null,
+        // a teacher: straight into a student's homework
+        teacherOk && x.type === "item" && x.item && moduleOf(x.kind) ? el("button", { class: "small", onclick: () =>
+          import("./teacher.js").then(t => t.giveAsHomework(Object.assign({}, x.item, { title: (x.orig || x).title }))) }, "📝 Geef als huiswerk") : null),
       own ? null : fitBlock(x),
       own || owner ? authorTools(x) : null,
       isCurator() && !own ? shelfTools(x, draw) : null,
@@ -675,6 +727,11 @@ function theoryForm() {
 }
 
 // ---- teachers: an exercise from homework into the library, and one from the library into homework ----
+// a row to tap in a picker (a div: the groove preview's ▶ is a button, which can't sit inside a button)
+function pickRow(onpick, ...kids) {
+  return el("div", { class: "rrow pick-row", role: "button", tabindex: "0", onclick: onpick,
+    onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onpick(); } } }, el("div", { class: "grow" }, ...kids));
+}
 const sig = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
 async function libraryList() { if (!fresh()) await loadList(); return cache || []; }
 // 📤 on an exercise in the homework form (screens/teacher.js): only what the app makes, and not twice
@@ -699,8 +756,9 @@ async function pickFromLibrary(instrument, onPick) {
     const hits = all.filter(x => !words || (x.title + " " + (x.desc || "") + " " + (x.tags || []).join(" ")).toLowerCase().includes(words)).slice(0, 80);
     list.textContent = "";
     if (!hits.length) list.append(el("p", { class: "empty" }, all.length ? "Niets gevonden." : "Nog niets in de bibliotheek voor dit instrument."));
-    hits.forEach(x => list.append(el("button", { type: "button", class: "rrow pick-row", onclick: () => { ov.remove(); onPick(Object.assign({}, x.item, { title: (x.orig || x).title })); } },
-      el("span", { class: "grow" }, el("div", { class: "kicker" }, kindLabel(x) + " · " + LEVEL_NAMES[levelOf(x)]), el("div", { class: "t", "data-notr": "" }, x.title)))));
+    hits.forEach(x => list.append(pickRow(() => { ov.remove(); onPick(Object.assign({}, x.item, { title: (x.orig || x).title })); },
+      el("div", { class: "kicker" }, kindLabel(x) + " · " + LEVEL_NAMES[levelOf(x)]), el("div", { class: "t", "data-notr": "" }, x.title),
+      grooveOf(x) ? grooveCardPreview(grooveOf(x), "pick-" + x.id) : null)));
   };
   q.oninput = draw;
   draw();
@@ -727,4 +785,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libReturn, body, card, configOk, pickFromLibrary, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libReturn, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

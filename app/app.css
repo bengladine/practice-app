@@ -390,7 +390,12 @@
 .hw-exprog a.grow:hover { text-decoration: underline; }
 .hw-exlist { margin-bottom: 8px; }
 /* the pickers "Eerder gegeven" and "Uit de bibliotheek" (screens/teacher.js, screens/library.js): rows to tap */
-.pick-q { width: 100%; box-sizing: border-box; }
+.pick-q { width: 100%; box-sizing: border-box; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .9rem; margin-bottom: 10px; }
+/* the library's two tabs, and the headings of "Mijn bibliotheek" (screens/library.js) */
+.lib-tabs { margin: 0 0 12px; }
+.lib-h { margin: 18px 0 8px; }
+.given-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.given-card .t { font-weight: 700; margin: 2px 0 6px; }
 .pick-list { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
 .pick-row { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; margin-bottom: 8px; }
 .pick-row:hover { outline: 2px solid var(--accent); }

@@ -232,7 +232,9 @@ function instrumentButton() {
 
 function listScreen() {
   app.className = "";
-  loadOpen();   // is the exercise library open yet (for "📚 Bibliotheek" and "📤 Delen"); asked once
+  // is the exercise library open yet (for 📚 here, "📚 Bibliotheek" and "📤 Delen"); asked once
+  const libLink = el("a", { class: "btn icon-btn", title: "Bibliotheek", "aria-label": "Bibliotheek", href: "#/bibliotheek", hidden: !libraryVisible() }, icon("book", 22));
+  loadOpen().then(() => { libLink.hidden = !libraryVisible(); }).catch(() => {});
   put(app, el("div", { class: "top" },
     el("h1", { class: "grow app-name" }, APP_NAME),
     instrumentButton(),
@@ -240,6 +242,7 @@ function listScreen() {
     // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
     myTeachers.length ? el("a", { class: "btn icon-btn badge-host", title: "Berichten", "aria-label": "Berichten", href: "#/berichten" }, icon("chat", 22),
       studentUnread() ? el("span", { class: "badge" + (went("stu", studentUnread()) ? " pop-in" : ""), "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
+    libLink,
     teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
     // the tuner, for guitar and bass
