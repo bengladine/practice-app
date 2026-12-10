@@ -20,7 +20,7 @@ import { teacherOk } from "./homework.js";
 // The level is worked out when shown: the author's, one step easier/harder when at least FIT_MIN people answered and
 // most said so.
 // libraryConfig/main { open }: the owner opens the library for everyone once it's filled.
-const HIDE_AT = 3, PROVEN_AT = 5, FIT_MIN = 5;
+const HIDE_AT = 3, PROVEN_AT = 5, FIT_MIN = 5, SHARES_A_DAY = 10;   // SHARES_A_DAY: as in firestore.rules
 const LEVELS = ["easy", "medium", "hard"];
 const LEVEL_NAMES = { easy: "Makkelijk", medium: "Gemiddeld", hard: "Moeilijk" };
 const FIT_NAMES = { easy: "Te makkelijk", right: "Juist goed", hard: "Te moeilijk" };
@@ -75,24 +75,44 @@ function fsLib() {
       const [v, f, r] = await Promise.all([one("votes"), one("fits"), one("reports")]);
       return { vote: v ? v.v || "up" : null, fit: f ? f.v : null, reported: !!r };
     },
+    // a new item, counted in libraryQuota/<you> in the same write (the rules allow SHARES_A_DAY a day, teachers
+    // excepted). Over the limit it throws an error with code "limit".
     async add(x) {
-      const r = F.doc(col());
-      await F.setDoc(r, Object.assign({}, x, { uid: myUid(), helped: 0, reports: 0, hidden: false, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }));
+      const r = F.doc(col()), q = F.doc(db, "libraryQuota", myUid()), day = Math.floor(Date.now() / 86400000);
+      let n = 0;
+      try {
+        await F.runTransaction(db, async t => {
+          const was = await t.get(q);
+          n = (was.exists() && was.data().day === day ? was.data().n : 0) + 1;
+          t.set(r, Object.assign({}, x, { uid: myUid(), helped: 0, reports: 0, hidden: false, fit: ZERO_FIT(), created: Date.now(), updated: Date.now() }));
+          t.set(q, { day, n });
+        });
+      } catch (e) {
+        if (e.code === "permission-denied" && n > SHARES_A_DAY) throw Object.assign(new Error("limit"), { code: "limit" });
+        throw e;
+      }
       return r.id;
     },
     async edit(id, patch) { await F.updateDoc(ref(id), Object.assign({ updated: Date.now() }, patch)); },
     async remove(id) { await F.deleteDoc(ref(id)); },
     // 👍 / 👎 ("up" | "down"), or null to take your vote back; prev = your vote before. Returns { helped, down, shelf }.
-    async vote(id, v, prev) {
+    // v = the vote you want now ("up" | "down" | null). Your vote before is read in the same transaction (not taken
+    // from the screen, which may be stale: another device, another tab). Returns { helped, down, shelf, vote }.
+    async vote(id, v) {
       return F.runTransaction(db, async t => {
-        const cur = (await t.get(ref(id))).data(), r = ref(id, "votes", myUid()), d = voteDelta(prev, v);
-        const now = { helped: (cur.helped || 0) + d.helped, down: (cur.down || 0) + d.down }, patch = {};
-        if (d.helped) patch.helped = now.helped;
-        if (d.down) patch.down = now.down;
-        if (now.helped - now.down >= PROVEN_AT && cur.shelf !== "proven") patch.shelf = "proven";
+        const r = ref(id, "votes", myUid());
+        const [item, mineNow] = await Promise.all([t.get(ref(id)), t.get(r)]);
+        const cur = item.data(), prev = mineNow.exists() ? mineNow.data().v || "up" : null;
+        const out = { helped: cur.helped || 0, down: cur.down || 0, shelf: cur.shelf, vote: prev };
+        if (prev === v) return out;                         // already so: nothing to change
+        const d = voteDelta(prev, v), patch = {};
+        out.helped += d.helped; out.down += d.down; out.vote = v;
+        if (d.helped) patch.helped = out.helped;
+        if (d.down) patch.down = out.down;
+        if (out.helped - out.down >= PROVEN_AT && cur.shelf !== "proven") patch.shelf = out.shelf = "proven";
         if (v) t.set(r, { created: Date.now(), v }); else t.delete(r);
         t.update(ref(id), patch);
-        return Object.assign(now, { shelf: patch.shelf || cur.shelf });
+        return out;
       });
     },
     async fit(id, v, prev) {
@@ -140,7 +160,7 @@ function demoLib() {
       x.helped = (x.helped || 0) + d.helped; x.down = (x.down || 0) + d.down; m.vote = v;
       if (scoreOf(x) >= PROVEN_AT) x.shelf = "proven";
       save();
-      return { helped: x.helped, down: x.down, shelf: x.shelf };
+      return { helped: x.helped, down: x.down, shelf: x.shelf, vote: v };
     },
     async fit(id, v, prev) { const x = it(id); x.fit[v]++; if (prev) x.fit[prev]--; mine(id).fit = v; save(); },
     async report(id, reason) { mine(id).reported = true; const x = it(id); x.reports++; x.hidden = x.reports >= HIDE_AT; (x._reasons = x._reasons || []).push({ reason }); save(); },
@@ -218,4 +238,4 @@ function setOpenState(v) { openState = v; }
 const openKnown = () => openState != null;
 const libraryOpenNow = () => openState === true;
 
-export { localized, FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState };
+export { localized, SHARES_A_DAY, FIT_MIN, FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState };

@@ -547,7 +547,7 @@ details.resting[open] > summary { margin-bottom: 10px; }
 .theme-pick { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
 .theme-pick button { font-weight: 500; }
 /* things that are paper (sheet music, PDFs, Drumsheet) stay white in dark mode, with a soft edge */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet-music, :root:not([data-theme="light"]) iframe.groove-frame { box-shadow: 0 0 0 1px var(--line); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet-music, :root:not([data-theme="light"]) iframe.groove-frame, :root:not([data-theme="light"]) .groove-mini { box-shadow: 0 0 0 1px var(--line); } }
 button.pin-on { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-ink); }
 .card .label { font-size: 1.05rem; }
 .hw-line { display: block; }
@@ -757,6 +757,7 @@ body.no-scroll { overflow: hidden; }
   .groove-listen.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .groove-mini { flex: 0 1 auto; min-width: 0; height: 64px; padding: 0 6px; overflow: hidden; border-radius: 8px; background: #fff; }
   .groove-mini svg { display: block; height: 100%; width: auto; max-width: 100%; }
+  .groove-mini:empty { visibility: hidden; }   /* until its notation arrives from Drumsheet */
   .lib-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
   .lib-meta .ic { vertical-align: -2px; color: var(--accent); }
   .lib-tags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

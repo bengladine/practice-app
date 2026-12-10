@@ -1,6 +1,7 @@
 // Tests for ../firestore.rules: the exercise library, and that the existing collections still work.
 // Run: npm install, then npm test (starts the Firestore emulator; needs Java).
 import { after, before, beforeEach, describe, test } from "node:test";
+const expect = ok => { if (!ok) throw new Error("expectation failed"); };
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
@@ -30,6 +31,16 @@ const ITEM = (uid, extra = {}) => Object.assign({
   type: "item", title: "Paradiddle", desc: "", instrument: "drums", kind: "rudiment", level: "easy", tags: ["rudiment"], author: "Ann",
   item: { kind: "rudiment", rud: "paradiddle", kick: false, bpm: 90 }, uid, shelf: "new", helped: 0,
   fit: { easy: 0, right: 0, hard: 0 }, reports: 0, hidden: false, created: 1, updated: 1 }, extra);
+const today = () => Math.floor(Date.now() / 86400000);
+const quotaOf = async uid => { let q = null; await env.withSecurityRulesDisabled(async c => { q = (await getDoc(doc(c.firestore(), "libraryQuota", uid))).data() || null; }); return q; };
+// share an item the way the apps do: the item and your count for today in one write. n = the count to write
+// (default: one more than now)
+const share = async (db, uid, id, data, n) => {
+  const q = await quotaOf(uid), b = writeBatch(db);
+  b.set(doc(db, "library", id), data);
+  b.set(doc(db, "libraryQuota", uid), { day: today(), n: n ?? ((q && q.day === today() ? q.n : 0) + 1) });
+  return b.commit();
+};
 const put = (id, data) => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "library", id), data));
 const vote = (db, id, uid, on) => { const b = writeBatch(db); if (on) b.set(doc(db, "library", id, "votes", uid), { created: 1 }); else b.delete(doc(db, "library", id, "votes", uid)); b.update(doc(db, "library", id), { helped: increment(on ? 1 : -1) }); return b.commit(); };
 // 👍 / 👎: v = "up" | "down" | null (take it back), prev = your vote before; the counters move together with it
@@ -80,31 +91,31 @@ describe("existing collections keep working", () => {
 
 describe("library: sharing", () => {
   test("anyone signed in shares on the New shelf", async () => {
-    await assertSucceeds(setDoc(doc(ann, "library", "a"), ITEM("ann")));
-    await assertSucceeds(setDoc(doc(stranger, "library", "s"), ITEM("str")));
+    await assertSucceeds(share(ann, "ann", "a", ITEM("ann")));
+    await assertSucceeds(share(stranger, "str", "s", ITEM("str")));
     await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "library", "x"), ITEM("x")));
   });
   test("not as someone else, not with counters, not straight to Proven", async () => {
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("bob")));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { helped: 5 })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { reports: -3 })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { fit: { easy: 9, right: 0, hard: 0 } })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { hidden: true })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { shelf: "proven" })));
+    await assertFails(share(ann, "ann", "a", ITEM("bob")));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { helped: 5 })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { reports: -3 })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { fit: { easy: 9, right: 0, hard: 0 } })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { hidden: true })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { shelf: "proven" })));
   });
   test("only what the app can build", async () => {
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { type: "pdf" })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { files: [{ id: "x" }] })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { title: "x".repeat(81) })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { instrument: "banjo" })));
-    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann", { type: "theory", theory: { text: "x".repeat(3001) } })));
-    await assertSucceeds(setDoc(doc(ann, "library", "t"), ITEM("ann", { type: "theory", kind: null, item: null, theory: { text: "De kwintencirkel…", abc: "X:1\nK:C\nCDEF|" } })));
-    await assertSucceeds(setDoc(doc(ann, "library", "r"), ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [{ label: "Opwarmen", min: 5 }] } })));
-    await assertFails(setDoc(doc(ann, "library", "r2"), ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [] } })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { type: "pdf" })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { files: [{ id: "x" }] })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { title: "x".repeat(81) })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { instrument: "banjo" })));
+    await assertFails(share(ann, "ann", "a", ITEM("ann", { type: "theory", theory: { text: "x".repeat(3001) } })));
+    await assertSucceeds(share(ann, "ann", "t", ITEM("ann", { type: "theory", kind: null, item: null, theory: { text: "De kwintencirkel…", abc: "X:1\nK:C\nCDEF|" } })));
+    await assertSucceeds(share(ann, "ann", "r", ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [{ label: "Opwarmen", min: 5 }] } })));
+    await assertFails(share(ann, "ann", "r2", ITEM("ann", { type: "routine", kind: null, item: null, routine: { steps: [] } })));
   });
   test("curators put an item on Proven straight away", async () => {
-    await assertSucceeds(setDoc(doc(owner, "library", "o"), ITEM("own", { shelf: "proven" })));
-    await assertSucceeds(setDoc(doc(tea, "library", "t"), ITEM("tea", { shelf: "proven" })));
+    await assertSucceeds(share(owner, "own", "o", ITEM("own", { shelf: "proven" })));
+    await assertSucceeds(share(tea, "tea", "t", ITEM("tea", { shelf: "proven" })));
     await put("a", ITEM("ann"));
     await assertFails(updateDoc(doc(bob, "library", "a"), { shelf: "proven" }));
     await assertFails(updateDoc(doc(ann, "library", "a"), { shelf: "proven" }));
@@ -133,6 +144,32 @@ describe("library: sharing", () => {
     await assertFails(deleteDoc(doc(bob, "library", "a")));
     await assertFails(deleteDoc(doc(tea, "library", "a")));
     await assertSucceeds(deleteDoc(doc(owner, "library", "a")));
+  });
+});
+
+describe("library: sharing limit (10 a day)", () => {
+  test("the 11th share of the day fails, teachers excepted", async () => {
+    for (let i = 1; i <= 10; i++) await assertSucceeds(share(ann, "ann", "a" + i, ITEM("ann")));
+    await assertFails(share(ann, "ann", "a11", ITEM("ann")));
+    for (let i = 1; i <= 11; i++) await assertSucceeds(share(tea, "tea", "t" + i, ITEM("tea")));
+  });
+  test("a new day starts at 1 again", async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "libraryQuota", "ann"), { day: today() - 1, n: 10 }));
+    await assertSucceeds(share(ann, "ann", "a", ITEM("ann")));
+    expect((await quotaOf("ann")).n === 1);
+  });
+  test("no share without counting it, and the count can't be cheated", async () => {
+    await assertFails(setDoc(doc(ann, "library", "a"), ITEM("ann")));                    // item alone
+    await assertFails(share(ann, "ann", "a", ITEM("ann"), 0));                             // count not raised
+    await assertFails(share(ann, "ann", "a", ITEM("ann"), 5));                             // jumps ahead
+    await assertSucceeds(setDoc(doc(ann, "libraryQuota", "ann"), { day: today(), n: 1 })); // counting without an item only costs yourself
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "libraryQuota", "ann"), { day: today(), n: 4 }));
+    await assertFails(setDoc(doc(ann, "libraryQuota", "ann"), { day: today(), n: 0 }));   // never lowered
+    await assertFails(setDoc(doc(ann, "libraryQuota", "ann"), { day: today() - 1, n: 1 })); // or moved to another day
+    await assertFails(deleteDoc(doc(ann, "libraryQuota", "ann")));
+    await assertFails(setDoc(doc(bob, "libraryQuota", "ann"), { day: today(), n: 5 }));  // someone else's
+    await assertFails(getDoc(doc(bob, "libraryQuota", "ann")));
+    await assertSucceeds(getDoc(doc(ann, "libraryQuota", "ann")));
   });
 });
 

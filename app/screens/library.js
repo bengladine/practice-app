@@ -2,7 +2,10 @@ import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { isHwId } from "../core/homework.js";
-import { FIT_NAMES, HIDE_AT, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, localized, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
+import { FIT_NAMES, HIDE_AT, SHARES_A_DAY, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, localized, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
+const shareFailed = e => e && e.code === "limit"
+  ? "Je deelde vandaag al " + SHARES_A_DAY + " dingen in de bibliotheek. Morgen kan je weer delen."
+  : "Delen mislukt: " + ((e && (e.code || e.message)) || "");
 import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
@@ -24,11 +27,35 @@ import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 let cache = null, loading = null;
 const seen = {};                                  // items opened (or listed), to draw at once while refreshing
 const filters = { sort: "best", ins: null, kind: "", level: "", q: "" };
+// The list is kept for FRESH_MS (also on this device, per account): opening the library again draws it at once and
+// reads Firestore only when it's older. Sharing, editing and removing set cache = null, which loads it again.
+const FRESH_MS = 5 * 60 * 1000, DEVICE_KEY = "libList";
+let loadedAt = 0, loadedFor = null;
+const whoami = () => DEMO ? "demo" : myUid();
+function fromDevice() {
+  try {
+    const c = JSON.parse(localStorage.getItem(DEVICE_KEY) || "null");
+    if (c && c.uid === whoami() && Array.isArray(c.items)) { cache = c.items; loadedAt = c.at || 0; loadedFor = c.uid; cache.forEach(x => { seen[x.id] = x; }); }
+  } catch (e) { /* none, or damaged: load as usual */ }
+}
+function toDevice() {
+  try { if (cache && !DEMO) localStorage.setItem(DEVICE_KEY, JSON.stringify({ uid: loadedFor, at: loadedAt, items: cache })); }
+  catch (e) { /* too big or not allowed: it loads again next time */ }
+}
+// votes and edits change the list in place: keep that on the device when leaving the screen or the page
+addEventListener("pagehide", () => toDevice());
+addEventListener("hashchange", () => toDevice());
+const fresh = () => cache && loadedFor === whoami() && Date.now() - loadedAt < FRESH_MS;
 
 async function loadList() {
-  try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); }
+  try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); loadedAt = Date.now(); loadedFor = whoami(); toDevice(); }
   catch (e) { console.warn("library:", e); cache = cache || []; throw e; }
   return cache;
+}
+// rows drawn at a time; "Meer tonen" adds the next ones
+export const PAGE = 60;
+export function moreButton(left, onclick) {
+  return el("button", { type: "button", class: "btn ghost lib-more", onclick }, "Meer tonen (" + left + ")");
 }
 
 // ---- what may be shared ----
@@ -39,11 +66,11 @@ function cleanConfig(s) {
   for (const [k, v] of Object.entries(s)) if (!DROP.has(k) && !k.startsWith("_") && v !== undefined && typeof v !== "function") o[k] = v;
   return JSON.parse(JSON.stringify(o));
 }
-// only what a module builds, small, and a groove of at most 8 bars
+// only what a module builds, small, and a groove of at most 32 bars (as in Drumsheet)
 function configOk(c) {
   if (!c || !moduleOf(c.kind) || Object.keys(c).length > 40 || JSON.stringify(c).length > 4000) return false;
   const bars = String(c.groove || "").match(/(?:^|&)Measures=(\d+)/);
-  return !bars || +bars[1] <= 8;
+  return !bars || +bars[1] <= 32;
 }
 const shareable = s => isDrill(s) && !isHwId(s.id) && !s.fromLib;
 // a routine's steps for the library: module items go along, free steps keep their label; the rest is left out
@@ -113,10 +140,12 @@ function libraryScreen() {
   fillKinds();
   level.append(el("option", { value: "" }, "Elk niveau"));
   LEVELS.forEach(k => level.append(el("option", { value: k, selected: filters.level === k }, LEVEL_NAMES[k])));
-  ins.onchange = () => { filters.ins = ins.value; fillKinds(); draw(); };
-  kind.onchange = () => { filters.kind = kind.value; draw(); };
-  level.onchange = () => { filters.level = level.value; draw(); };
-  q.oninput = () => { filters.q = q.value; draw(); };
+  let limit = PAGE;                                       // back to the first PAGE rows when the choice changes
+  const again = () => { limit = PAGE; draw(); };
+  ins.onchange = () => { filters.ins = ins.value; fillKinds(); again(); };
+  kind.onchange = () => { filters.kind = kind.value; again(); };
+  level.onchange = () => { filters.level = level.value; again(); };
+  q.oninput = () => { filters.q = q.value; again(); };
   const shelves = el("div", { class: "seg", style: "margin:0" });
   put(bar, shelves, el("div", { class: "lib-selects" }, ins, kind, level), q);
 
@@ -132,15 +161,18 @@ function libraryScreen() {
     const shown = all.filter(x => (!isHidden(x) || x.uid === myUid()) && match(x))
       .sort(filters.sort === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : byBest);
     [["best", "Beste eerst"], ["new", "Nieuwste eerst"]].forEach(([k, t]) => shelves.append(
-      el("button", { type: "button", class: filters.sort === k ? "on" : "", onclick: () => { filters.sort = k; draw(); } }, t)));
+      el("button", { type: "button", class: filters.sort === k ? "on" : "", onclick: () => { filters.sort = k; again(); } }, t)));
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
-    shown.forEach(x => list.append(card(x)));
+    shown.slice(0, limit).forEach(x => list.append(card(x)));
+    if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
     if (shown.length) list.append(el("p", { class: "hint" }, DEMO ? "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."
       : "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
     if (admin) drawAdmin(admin, all, draw);
   }
+  if (!cache) fromDevice();
   draw();
+  if (fresh()) return;
   loadList().then(() => { if (list.isConnected) draw(); }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
 }
 
@@ -220,7 +252,7 @@ function seedPanel(redraw) {
         n++;
       }
       toast(n + (n === 1 ? " oefening gedeeld" : " oefeningen gedeeld"));
-    } catch (e) { toast("Delen mislukt: " + (e.code || e.message)); }
+    } catch (e) { toast(shareFailed(e)); }
     go.disabled = false;
     await reload();
     await loadList().catch(() => {});
@@ -269,15 +301,19 @@ function libraryItemScreen(id) {
         : el("button", { class: "small ghost lib-report", onclick: () => reportForm(x, () => { mine.reported = true; x.reports = (x.reports || 0) + 1; x.hidden = x.reports >= HIDE_AT; draw(x); }) }, "Melden"));
   };
   // 👍 / 👎: tap again to take it back; switching moves your vote
+  let voting = false;
   const thumbs = x => el("span", { class: "seg lib-thumbs", style: "margin:0" }, [["up", "👍", "Goed"], ["down", "👎", "Niet goed"]].map(([v, sym, label]) => {
     const on = mine.vote === v;
     return el("button", { type: "button", class: on ? "on" : "", "aria-pressed": on ? "true" : "false", title: label, onclick: async () => {
+      if (voting) return;                                  // a vote on its way: a second tap waits for it
+      voting = true;
       const prev = mine.vote, next = on ? null : v, before = { helped: x.helped || 0, down: x.down || 0, shelf: x.shelf };
       mine.vote = next;
       x.helped = before.helped + (next === "up") - (prev === "up"); x.down = before.down + (next === "down") - (prev === "down");
       draw(x);
-      try { const now = await lib().vote(id, next, prev); Object.assign(x, now); if (box.isConnected) draw(x); }
+      try { const { vote, ...now } = await lib().vote(id, next); mine.vote = vote; Object.assign(x, now); if (box.isConnected) draw(x); }
       catch (e) { mine.vote = prev; Object.assign(x, before); draw(x); toast("Stemmen mislukt: " + (e.code || e.message)); }
+      finally { voting = false; }
     } }, example(x) ? sym : sym + " " + (v === "up" ? x.helped || 0 : x.down || 0));
   }));
   // after practising: too easy / just right / too hard (changing your answer is fine)
@@ -554,7 +590,7 @@ function shareForm(x, opts = {}) {
       ov.remove();
       toast("Gedeeld! Dank je.");
       location.hash = "#/bibliotheek/" + encodeURIComponent(id);
-    } catch (e) { toast("Delen mislukt: " + (e.code || e.message)); }
+    } catch (e) { toast(shareFailed(e)); }
   };
   const ov = overlay(edit ? "Bewerken" : theory ? "Theorie delen" : "Delen in de bibliotheek",
     edit ? null : el("p", { class: "hint", style: "margin-top:0" }, "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen."),

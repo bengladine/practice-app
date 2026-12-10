@@ -270,6 +270,24 @@ service cloud.firestore {
         && getAfter(libDoc(id)).data.helped == get(libDoc(id)).data.helped + libVoteDelta(libVoteBefore(id), libVoteAfter(id), "up")
         && getAfter(libDoc(id)).data.get("down", 0) == get(libDoc(id)).data.get("down", 0) + libVoteDelta(libVoteBefore(id), libVoteAfter(id), "down");
     }
+    // Sharing is capped per account: at most 10 new items per (UTC) day, teachers excepted (they add material in bulk).
+    // libraryQuota/<uid> { day, n }: the day (days since 1970) and how many were shared that day. A new item has to
+    // raise it by exactly 1 in the same write; it can't be lowered, reset or deleted. Imports with the admin key
+    // (migrate/library.mjs) don't go through these rules.
+    function libToday() {
+      return math.floor(request.time.toMillis() / 86400000);
+    }
+    function libQuotaPath() {
+      return /databases/$(database)/documents/libraryQuota/$(request.auth.uid);
+    }
+    function libSharedToday() {
+      return exists(libQuotaPath()) && get(libQuotaPath()).data.day == libToday() ? get(libQuotaPath()).data.n : 0;
+    }
+    function libQuotaCounted() {
+      return existsAfter(libQuotaPath())
+        && getAfter(libQuotaPath()).data.day == libToday()
+        && getAfter(libQuotaPath()).data.n == libSharedToday() + 1;
+    }
     function libCounterOnly(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
@@ -286,7 +304,8 @@ service cloud.firestore {
         && request.resource.data.helped == 0 && request.resource.data.get("down", 0) == 0
         && request.resource.data.reports == 0 && request.resource.data.hidden == false
         && request.resource.data.fit == {"easy": 0, "right": 0, "hard": 0}
-        && (request.resource.data.shelf == "new" || (request.resource.data.shelf == "proven" && isTeacherUser()));
+        && (request.resource.data.shelf == "new" || (request.resource.data.shelf == "proven" && isTeacherUser()))
+        && libQuotaCounted();
       // the author edits the content (not the counters, the shelf or who wrote it)
       allow update: if gitaarAllowed() && resource.data.uid == request.auth.uid
         && libCounterOnly(["title", "desc", "instrument", "kind", "level", "tags", "author", "item", "routine", "theory", "updated"])
@@ -355,6 +374,14 @@ service cloud.firestore {
           && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
           && getAfter(libDoc(id)).data.reports == get(libDoc(id)).data.reports + 1;
       }
+    }
+    match /libraryQuota/{uid} {
+      allow get: if gitaarAllowed() && request.auth.uid == uid;
+      allow create, update: if gitaarAllowed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["day", "n"])
+        && request.resource.data.day == libToday()
+        && request.resource.data.n == libSharedToday() + 1
+        && (request.resource.data.n <= 10 || isTeacherUser());
     }
     match /libraryConfig/{doc} {
       allow get: if true;   // only says whether the library is open

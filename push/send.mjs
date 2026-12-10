@@ -7,14 +7,22 @@
 // tz, lang, url} (app/core/remind.js). From hour:minute (up to 3 hours later), once a day, it gets
 // "Practised yet today?" if that day isn't ticked yet in gitaar/<uid>.days. lastSent on the doc prevents a second one.
 // Subscriptions that no longer exist (404/410) are removed.
+// A device just turned on (test: true, app/core/remind.js) first gets one "🔔 Notifications work", then the flag is
+// cleared: proof that it arrives. The log below only prints counts, never names (it is public).
 //
 // Teacher ↔ student (app/core/homework.js), to every device of the other side (also "only messages", hour -1):
 //   - a new message since the last run (pushState/main.lastMsgCheck): from a student → the teacher ("💬 <name>",
 //     opens #/leraar/<sid>); from the teacher → the student ("💬 Je leraar heeft geantwoord", opens the exercise)
 //   - new homework (an id not in pushState/main.hwSeen) → the student, once the teacher stopped editing it for
 //     10 minutes (they may still be adding exercises). A student seen for the first time is only recorded.
+//
+// The library (app/core/library.js), to every device of the owner (OWNER below), so strangers' posts get looked at:
+//   - items shared by others since the last run ("📚 New in the library", opens #/bibliotheek)
+//   - an item with more reports than at the last run ("🚩 Reported", opens it; hidden once it has 3)
+//   The first run only records what is there. pushState/main keeps libCheck and libReports { id: count }.
 import fs from "node:fs";
 import { cert, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import webpush from "web-push";
 
@@ -76,6 +84,15 @@ for (const d of all) {
   const uid = d.ref.parent.parent.id;
   if (!byUser.has(uid)) byUser.set(uid, []);
   byUser.get(uid).push(d);
+}
+const TEST = { nl: { title: "🔔 Meldingen werken", body: "Zo ziet een melding van de app eruit." },
+  en: { title: "🔔 Notifications work", body: "This is what a notification from the app looks like." } };
+let tests = 0;
+for (const d of all) {
+  if (d.data().test !== true) continue;
+  const t = TEST[d.data().lang === "nl" ? "nl" : "en"];
+  if (await send(d, { title: t.title, body: t.body, url: d.data().url || DEFAULT_URL, tag: "test" })) tests++;
+  if (!gone.has(d.ref.path)) await d.ref.update({ test: false }).catch(() => {});
 }
 for (const [uid, devs] of byUser) {
   let days = null;   // read only when someone is due
@@ -143,6 +160,38 @@ for (const st of (await db.collection("students").get()).docs) {
     for (const d of devsOf(e.student)) await send(d, { title: txt(d).hw, body, url: appUrl(d) + "#/", tag: "homework-" + sid });
   }
 }
-await stateRef.set({ lastMsgCheck: newest, lastRun: new Date(now).toISOString(), hwSeen });
 
-console.log(`Done: ${all.length} devices, ${messages} new messages, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);
+// ---- the library → the owner ----
+const OWNER = "drumhof.gent@gmail.com";
+const LIB = {
+  nl: { fresh: n => n === 1 ? "📚 Nieuw in de bibliotheek" : `📚 ${n} nieuw in de bibliotheek`, report: "🚩 Gemeld in de bibliotheek", hidden: " (nu verborgen)" },
+  en: { fresh: n => n === 1 ? "📚 New in the library" : `📚 ${n} new in the library`, report: "🚩 Reported in the library", hidden: " (now hidden)" }
+};
+const libTxt = d => LIB[d.data().lang === "nl" ? "nl" : "en"];
+let libNew = 0, libReported = 0;
+const libReports = {};
+let ownerUid = null;
+try { ownerUid = (await getAuth().getUserByEmail(OWNER)).uid; } catch (e) { console.warn("library: owner account not found"); }
+const libSince = state.libCheck || null, libUntil = Date.now();   // shares up to libUntil are this run's
+for (const d of (await db.collection("library").where("reports", ">", 0).get()).docs) libReports[d.id] = d.get("reports");
+if (ownerUid && libSince) {
+  const fresh = (await db.collection("library").where("created", ">", libSince).get()).docs
+    .filter(d => d.get("uid") !== ownerUid && d.get("created") <= libUntil);
+  libNew = fresh.length;
+  if (fresh.length) {
+    const body = fresh.map(d => d.get("title")).filter(Boolean).join(", ").slice(0, 180);
+    for (const d of devsOf(ownerUid)) await send(d, { title: libTxt(d).fresh(fresh.length), body, url: appUrl(d) + "#/bibliotheek", tag: "library-new" });
+  }
+  const before = state.libReports || {};
+  for (const [id, n] of Object.entries(libReports)) {
+    if (n <= (before[id] || 0)) continue;
+    libReported++;
+    const it = (await db.doc(`library/${id}`).get()).data() || {};
+    for (const d of devsOf(ownerUid)) await send(d, { title: libTxt(d).report, body: (it.title || id) + (it.hidden ? libTxt(d).hidden : ""),
+      url: appUrl(d) + "#/bibliotheek/" + encodeURIComponent(id), tag: "library-report-" + id });
+  }
+}
+
+await stateRef.set({ lastMsgCheck: newest, lastRun: new Date(now).toISOString(), hwSeen, libCheck: libUntil, libReports });
+
+console.log(`Done: ${all.length} devices, ${messages} new messages, ${tests} test notifications, ${libNew} new in the library, ${libReported} reported, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);

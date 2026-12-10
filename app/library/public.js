@@ -13,7 +13,7 @@ import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../co
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
-import { body, card, instrumentName, kindLabel, publicLink } from "../screens/library.js";
+import { PAGE, body, card, instrumentName, kindLabel, moreButton, publicLink } from "../screens/library.js";
 
 const params = new URLSearchParams(location.search);
 // one item: ?id=<id> (older links), or its own page /library/<id>/ (/en/library/<id>/ …, tools/build-pages.mjs)
@@ -84,6 +84,8 @@ function showList(box, all) {
   fillKinds();
   level.append(el("option", { value: "" }, "Elk niveau"));
   LEVELS.forEach(k => level.append(el("option", { value: k }, LEVEL_NAMES[k])));
+  let limit = PAGE;
+  const again = () => { limit = PAGE; draw(); };
   const draw = () => {
     list.textContent = "";
     const words = filters.q.trim().toLowerCase();
@@ -93,12 +95,13 @@ function showList(box, all) {
       && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words)))
       .sort(byBest);
     if (!shown.length) list.append(el("p", { class: "empty" }, all.length ? "Niets voor deze keuze." : "Nog leeg. Binnenkort!"));
-    shown.forEach(x => list.append(card(x, here(x.id))));
+    shown.slice(0, limit).forEach(x => list.append(card(x, here(x.id))));
+    if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
   };
-  ins.onchange = () => { filters.ins = ins.value; fillKinds(); draw(); };
-  kind.onchange = () => { filters.kind = kind.value; draw(); };
-  level.onchange = () => { filters.level = level.value; draw(); };
-  q.oninput = () => { filters.q = q.value; draw(); };
+  ins.onchange = () => { filters.ins = ins.value; fillKinds(); again(); };
+  kind.onchange = () => { filters.kind = kind.value; again(); };
+  level.onchange = () => { filters.level = level.value; again(); };
+  q.oninput = () => { filters.q = q.value; again(); };
   put(box,
     el("h1", { class: "pub-title" }, "Oefenbibliotheek"),
     el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie gedeeld door muzikanten. Bewezen staat eerst; 👍 en 👎 tonen wat anderen ervan vonden. Neem mee wat je helpt: in de app wordt het je eigen kopie."),

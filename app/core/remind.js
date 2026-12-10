@@ -40,7 +40,9 @@ async function saveDevice(sub, hhmm, fresh) {
   await store.F.setDoc(await deviceRef(sub), {
     endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, hour, minute,
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Brussels", lang: lang(),
-    url: location.origin + location.pathname, updated: Date.now()
+    url: location.origin + location.pathname, updated: Date.now(),
+    // just turned on: push/send.mjs sends one "🔔 Meldingen werken" on its next run, and clears this
+    ...(fresh ? { test: true } : {})
   }, fresh ? {} : { merge: true });
 }
 
@@ -49,9 +51,14 @@ async function saveDevice(sub, hhmm, fresh) {
 let checked = false;
 async function refresh() {
   const hhmm = getLocal();
-  if (checked || !hhmm || DEMO || !user || store.legacy || !supported() || Notification.permission !== "granted") return;
+  if (checked || !hhmm || DEMO || !user || store.legacy || !supported()) return;
   checked = true;
-  try { await saveDevice(await subscription(true), hhmm, false); } catch (e) { console.warn("reminder:", e); }
+  // never trust the saved "on" alone: notifications turned off for the app, or the subscription can't be renewed →
+  // say so and show the reminder as off (turning it on again asks again)
+  const lost = msg => { setLocal(""); toast(msg, 6000); document.querySelectorAll(".remind-row").forEach(r => r.replaceWith(reminderRow())); };
+  if (Notification.permission !== "granted") return lost("Meldingen staan uit voor deze app, dus je herinnering ook. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.");
+  try { await saveDevice(await subscription(true), hhmm, false); }
+  catch (e) { console.warn("reminder:", e); lost("Je meldingen werken niet meer op dit toestel. Zet ze hier opnieuw aan."); }
 }
 
 async function apply(hhmm, row) {
@@ -92,7 +99,7 @@ function reminderRow() {
     el("option", { value: "on" }, msgs ? "🔔 Berichten, huiswerk + herinnering om" : "🔔 Herinnering: elke dag om"));
   mode.value = !cur ? "off" : daily ? "on" : "msg";
   const time = el("input", { type: "time", value: daily ? cur : "18:00", "aria-label": "Uur van je herinnering", style: "width:auto" + (daily ? "" : ";display:none") });
-  const row = el("div", { class: "row", style: "margin-top:10px;align-items:center;gap:8px" }, mode, time,
+  const row = el("div", { class: "row remind-row", style: "margin-top:10px;align-items:center;gap:8px" }, mode, time,
     daily ? el("span", { class: "hint" }, "Alleen op dagen zonder vinkje.") : null);
   mode.addEventListener("change", () => apply(mode.value === "on" ? (time.value || "18:00") : mode.value === "msg" ? "msg" : "", row));
   time.addEventListener("change", () => { if (mode.value === "on" && time.value) apply(time.value, row); });

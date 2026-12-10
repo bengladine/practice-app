@@ -1,5 +1,6 @@
 import { el, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
+import { isIOS } from "../core/install.js";
 import { secState, setSec, temposOf } from "../core/state.js";
 import { field } from "../screens/forms.js";
 
@@ -285,7 +286,7 @@ window.addEventListener("message", e => {
   const d = e.data;
   if (d.type === "drumsheet-service-ready") svc.setReady();
   else if (d.type === "drumsheet-rendered" && asked.has(d.id)) { asked.get(d.id)(safeSvg(d.svg)); asked.delete(d.id); }
-  else if (d.type === "drumsheet-listening") setListening(d.id || null);
+  else if (d.type === "drumsheet-listening") { clearTimeout(noAnswer); setListening(d.id || null); }
 });
 function previewOf(q) {
   if (!svgs.has(q)) {
@@ -295,7 +296,7 @@ function previewOf(q) {
       asked.set(id, resolve);
       s.frame.contentWindow.postMessage({ type: "drumsheet-render", id, q }, DRUMSHEET);
       setTimeout(() => { if (asked.has(id)) { asked.delete(id); resolve(""); } }, 8000);
-    })));
+    })).then(svg => { if (!svg) svgs.delete(q); return svg; }));   // not drawn: ask again next time
   }
   return svgs.get(q);
 }
@@ -307,10 +308,14 @@ function setListening(key) {
     b.title = on ? "Stoppen" : "Beluisteren"; b.setAttribute("aria-label", b.title);
   });
 }
+let noAnswer = null;
 function listen(key, q) {
   const s = service(), next = listening === key ? null : key;
   setListening(next);
   s.ready.then(() => s.frame.contentWindow.postMessage({ type: "drumsheet-listen", id: next, q: next ? q : null }, DRUMSHEET));
+  // no answer from Drumsheet (offline, blocked): don't leave ■ on a groove that isn't playing
+  clearTimeout(noAnswer);
+  if (next) noAnswer = setTimeout(() => { if (listening === next) { setListening(null); toast("Afspelen lukt nu niet. Open de oefening om ze te beluisteren."); } }, 10000);
 }
 // leaving the screen (or the page going to the background) stops it
 const stopListening = () => { if (listening) listen(listening, null); };
@@ -321,7 +326,9 @@ let seen = null;
 function grooveCardPreview(q, key) {
   const pic = el("div", { class: "groove-mini", "aria-hidden": "true" });
   const btn = el("button", { type: "button", class: "groove-listen", "data-key": key, title: "Beluisteren", "aria-label": "Beluisteren",
-    onclick: e => { e.preventDefault(); e.stopPropagation(); listen(key, q); } }, icon("play", 16));
+    // iPhone/iPad: sound only starts from a tap in the frame that plays it, and this ▶ plays in a hidden Drumsheet
+    // frame the tap never reaches. There the tap just opens the card (its own player works on an iPhone).
+    onclick: e => { if (isIOS) return; e.preventDefault(); e.stopPropagation(); listen(key, q); } }, icon("play", 16));
   const draw = () => previewOf(q).then(svg => { if (svg) pic.innerHTML = svg; });
   if ("IntersectionObserver" in window) {
     seen = seen || new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { seen.unobserve(en.target); en.target._draw(); } }), { rootMargin: "300px 0px" });
