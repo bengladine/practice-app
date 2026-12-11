@@ -179,6 +179,24 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   (quarters and rests → eighths → simple 16ths → all 16ths → triplets → all triplets; never a bar of only rests), on
   snare, snare + bass drum mixed, or snare over hi-hat eighths; 1, 2 or 4 bars. 🎲 makes new bars (not saved: every
   visit is new reading). Read first, then ▶ to check.
+- **Timing: op de tel** (`modules/timing.js`, patterns and the analysis in `timing-data.js`, listening in
+  `core/timing.js`, kind "timing", drums for now): play along with the click and see afterwards how precisely you were
+  on the grid. A tempo button = one bar count-in, then 4–16 bars of click (optionally with silent bars: "2 on, 2
+  silent"…), while an AudioWorklet hears every attack to the sample (onset detection, instrument-neutral). Every hit
+  is matched to the nearest note of the pattern (half the distance to its neighbours, at most 150 ms) and gets an
+  offset in ms (− = in front of the beat, + = behind). Shown: % within 10 / 25 ms, the average per drum (bass drum,
+  snare, hi-hat, fill: the drum the grid step belongs to; on beats with two drums the snare, else the bass drum)
+  as a spread chart, "the 1 after the fill", "the 1 after the silence", silent bars against bars with click, whether
+  the fills speed up or slow down (last notes against the first), and the whole take on the grid (a lane per drum,
+  each hit moved from its grid line by its offset, enlarged). Patterns: quarters / eighths / sixteenths / triplets
+  (voice "x": any instrument), bass drum 1 & 3 + snare 2 & 4 (clearest for kick against snare), rock beats, four on
+  the floor, rock beat + fill (on beat 4, or a bar of eighths / sixteenths / triplets every 4th bar). **The phone's
+  delay** (output + input latency) is measured once per device under ⚙︎ Kalibreren (`prefs.timing.lat`): by ear (the
+  phone plays clicks through its speaker and hears them back, no headphones) or by tapping along (with headphones;
+  your own feel counts, so best done by the teacher). Not calibrated: the spread and the differences between drums are
+  still right, only the absolute early/late shifts. Click bleed through the speaker is ignored (a pure tone right on
+  a click, about as loud as in the calibration); headphones are best. Progress: `sections.main.tlast` (the last take:
+  offsets per expected note, extras; the teacher sees it in 👀) and `tlog` (the last 40 takes: mean, spread, % tight).
 - **Ear training** (`modules/ear.js`, data in `ear-data.js`; kinds "gehoor" guitar, "gehoor-piano" and "gehoor-zang" with
   the piano sound, one implementation `makeEar`): hear an interval (ascending,
   descending, together or mixed) or a chord (arpeggio, then strummed) in the plucked guitar sound and tap what it
