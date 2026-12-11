@@ -6,8 +6,9 @@
 <title>Practime – oefenapp voor elk instrument, voor leerlingen en leraren</title>
 <link rel="canonical" href="https://practime.app/">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="img/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- ?v=2: the new icon (Dec 2026) under a new address, so browsers and installed apps fetch it instead of keeping the old one -->
+<link rel="icon" href="img/favicon-32.png?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#f6f1ea">
 <!-- link previews (WhatsApp, Slack, Facebook, X, …): img/og-image.jpg is 1200 × 630 -->
 <meta name="description" content="Gratis oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom, tempo-ladder, toonladders, grooves, gehoortraining en huiswerk van je leraar. Practice doesn't make perfect. Perfect practice does.">
@@ -27,8 +28,78 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Practime">
 <link rel="stylesheet" href="app.css">
+<link rel="preload" href="img/splash-icon.webp" as="image">
+<!-- launch screen: the icon with a metronome count-in until the first real screen is there (script below) -->
+<style>
+  #splash { --sp-dot: #e2d9cc; --sp-on: #e8622c; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fef5e6;
+    transition: opacity .38s ease, visibility 0s .38s; }
+  #splash .sp-inner { display: flex; flex-direction: column; align-items: center; gap: 22px; transition: transform .38s cubic-bezier(.4, 0, .2, 1); }
+  #splash .sp-mark { position: relative; width: 132px; height: 132px; }
+  #splash .sp-tile { position: absolute; inset: 0; border-radius: 30px; overflow: hidden; background: #fef5e6;
+    box-shadow: 0 1px 2px rgba(80, 40, 10, .08), 0 10px 30px -8px rgba(180, 80, 30, .35);
+    animation: sp-in .7s cubic-bezier(.2, .9, .3, 1.15) both, sp-tick 2s ease-out .7s infinite; }
+  #splash .sp-tile img { width: 100%; height: 100%; display: block; }
+  #splash .sp-ring { position: absolute; inset: 0; border-radius: 30px; border: 2px solid var(--sp-on); opacity: 0;
+    animation: sp-ring 2s cubic-bezier(.2, .6, .3, 1) .7s infinite; }
+  #splash .sp-name { font: 800 1.9rem/1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -.6px; color: #1e1b18;
+    animation: sp-up .6s cubic-bezier(.2, .8, .3, 1) .18s both; }
+  #splash .sp-beats { display: flex; gap: 10px; align-items: center; height: 12px; animation: sp-up .6s ease .32s both; }
+  #splash .sp-beats i { width: 7px; height: 7px; border-radius: 50%; background: var(--sp-dot); animation: sp-beat 2s steps(1) .7s infinite; }
+  #splash .sp-beats i:first-child { width: 10px; height: 10px; }
+  #splash .sp-beats i:nth-child(2) { animation-delay: 1.2s; }
+  #splash .sp-beats i:nth-child(3) { animation-delay: 1.7s; }
+  #splash .sp-beats i:nth-child(4) { animation-delay: 2.2s; }
+  #splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash.out .sp-inner { transform: scale(1.06); }
+  @keyframes sp-in { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+  @keyframes sp-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes sp-tick { 0% { transform: scale(1.035); } 18%, 100% { transform: none; } }
+  @keyframes sp-ring { 0% { opacity: .55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.38); } }
+  @keyframes sp-beat { 0% { background: var(--sp-on); } 25%, 100% { background: var(--sp-dot); } }
+  /* dark: follows the phone or the choice in ⚙︎, like app.css */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #splash { background: #141210; --sp-dot: #3a352f; --sp-on: #f07a45; }
+    :root:not([data-theme="light"]) #splash .sp-name { color: #f3ede4; }
+    :root:not([data-theme="light"]) #splash .sp-tile { box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 34px -10px rgba(0, 0, 0, .7); }
+ }
+  :root[data-theme="dark"] #splash { background: #141210; --sp-dot: #3a352f; --sp-on: #f07a45; }
+  :root[data-theme="dark"] #splash .sp-name { color: #f3ede4; }
+  :root[data-theme="dark"] #splash .sp-tile { box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 34px -10px rgba(0, 0, 0, .7); }
+  @media (prefers-reduced-motion: reduce) { #splash *, #splash .sp-inner { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Practime wordt geladen">
+  <div class="sp-inner">
+    <div class="sp-mark"><span class="sp-ring"></span><span class="sp-tile"><img src="img/splash-icon.webp" alt="" width="132" height="132"></span></div>
+    <div class="sp-name">Practime</div>
+    <div class="sp-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+<script>
+// The launch screen goes once #app shows more than "loading" (the list, sign-in, an error…), after at least
+// 0.7 s so the icon has landed, or by hand with window.__splash(). Never longer than the 12 s safety net below.
+(function () {
+  var sp = document.getElementById("splash"), gone = false;
+  window.__splash = function () {
+    if (gone) return; gone = true;
+    setTimeout(function () {
+      sp.classList.add("out");
+      setTimeout(function () { sp.remove(); }, 450);
+    }, Math.max(0, 700 - (performance.now ? performance.now() : 700)));
+  };
+  function check() {
+    var app = document.getElementById("app");
+    if (!app) return;
+    for (var i = 0; i < app.children.length; i++) {
+      var c = app.children[i];
+      if (!c.matches(".loading, .top, noscript")) { obs.disconnect(); return window.__splash(); }
+    }
+  }
+  var obs = new MutationObserver(check);
+  // right after <main id="app"> is parsed (the script under it calls this): main.js may render before DOMContentLoaded
+  window.__splashWatch = function () { obs.observe(document.getElementById("app"), { childList: true }); check(); };
+})();
+</script>
 <main id="app"><p class="sub loading"><span class="spinner" aria-hidden="true"></span>Laden…</p>
 <!-- for search engines and browsers without scripts; the app replaces all of this when it starts -->
 <noscript><h1>Practime</h1>
@@ -38,6 +109,7 @@ grooves en rudimenten, gehoortraining en bladlezen, en huiswerk van je leraar me
 <p><a href="leraren/">Voor leraren</a> · <a href="library/">Bibliotheek</a> · <a href="privacy/">Privacy</a></p>
 <p>Practime heeft JavaScript nodig.</p></noscript></main>
 <script>
+window.__splashWatch();
 // Safety net: if the page hasn't shown anything after 12 s (Firebase or its offline copy stuck, or a script error),
 // say where it got stuck and offer a repair: clear this phone's offline copy (the data itself stays in Firebase).
 window.__booted = false; window.__step = "pagina";
@@ -52,11 +124,13 @@ async function __repair() {
 // ?reset = repair right away, then open the page normally
 if (/[?&]reset\b/.test(location.search)) {
   document.getElementById("app").innerHTML = '<p class="sub">Herstellen…</p>';
+  window.__splash();
   window.__booted = true;
   __repair().then(function () { setTimeout(function () { location.replace(location.pathname); }, 500); });
 }
 function __showStuck(why) {
   if (window.__booted) return;
+  window.__splash();
   try { localStorage.setItem("gitaar-nocache", "1"); } catch (e) {}
   var app = document.getElementById("app");
   app.innerHTML = '<div class="card"><h2 style="margin:0 0 6px">Laden lukt niet</h2>' +

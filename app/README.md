@@ -138,7 +138,7 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
 ## Name
 Placeholder name "🎵 Perfecting Practice" (short name under the home-screen icon: "Practice"). It is set in one place, `core/brand.js`, plus
 `index.html` and `manifest.webmanifest`. Storage keys, Firestore folders (`gitaar/<uid>`) and invite links keep
-"gitaar", so nothing existing breaks. Icon: a metronome in front of a guitar, piano, cello and drumstick (`img/icon-source.png`, 960 px, the PNGs are made from it; the maskable one with more margin so it stays inside the safe circle; `favicon-32.png` is the metronome alone). Link preview: `img/og-image.jpg` (1200 × 630, the og: tags in `index.html`).
+"gitaar", so nothing existing breaks. Icon: a metronome in front of a guitar, piano, cello and drumstick (`img/icon-source.png`, 960 px, the PNGs are made from it; the maskable one with more margin so it stays inside the safe circle; `favicon-32.png` is the metronome alone). The icon files are linked with `?v=2` (index.html, the other pages, the manifest, sw.js) so phones and browsers that kept the old icon fetch the new one; raise the number whenever the icon changes again. Launch screen: `#splash` in `index.html` (the icon from `img/splash-icon.webp` with a four-beat count-in, light and dark), gone once `#app` shows more than a loading line, after at least 0.7 s; the manifest's `background_color` is the icon's own cream (#fef5e6) so the phone's launch screen runs straight into it. The sign-in and loading screens show `img/icon-96.png` beside the name. Link preview: `img/og-image.jpg` (1200 × 630, the og: tags in `index.html`).
 
 ## Files
 - `index.html`: the page shell and the safety-net script (shows "Laden lukt niet" + repair if nothing loads in 12 s).

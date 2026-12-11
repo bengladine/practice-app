@@ -38,7 +38,7 @@ self.addEventListener("push", e => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     wins.forEach(w => w.postMessage({ type: "pa-push", tag: d.tag || "" }));
     await self.registration.showNotification(d.title || "🔔", {
-      body: d.body || "", icon: "img/icon-192.png", badge: "img/icon-192.png",
+      body: d.body || "", icon: "img/icon-192.png?v=2", badge: "img/icon-192.png?v=2",
       tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || self.registration.scope }
     });
   })());

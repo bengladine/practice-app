@@ -1,4 +1,4 @@
-import { APP_ICON, APP_NAME } from "./core/brand.js";
+import { APP_NAME } from "./core/brand.js";
 import { DEMO, LOCAL, app, el, put, toast } from "./core/dom.js";
 import { lang, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
@@ -13,7 +13,10 @@ import { hadAccount, localContent, markAccount, offerMove, startLocal, wantsSign
 // ================= sign-in / boot =================
 let needsRules = false;
 const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
-function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
+function screen(...kids) {
+  window.__booted = true; app.textContent = "";
+  put(app, el("div", { class: "top" }, el("h1", { class: "brand" }, el("img", { class: "brand-mark", src: "img/icon-96.png", alt: "", width: 34, height: 34 }), APP_NAME)), kids);
+}
 setSongs(null);
 startI18n();
 
