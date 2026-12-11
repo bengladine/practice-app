@@ -109,7 +109,7 @@ function voice(out, sound, t, level, sub, count) {
   o.connect(g); o.start(t); o.stop(t + len + .01);
 }
 
-let keyHandler = null;
+let keyHandler = null, freshCss = false;
 
 function metronomeScreen() {
   app.className = "";
@@ -364,6 +364,18 @@ function metronomeScreen() {
     el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, "Metronoom")), root);
   drawAll();
   requestAnimationFrame(syncWheels);
+  // the screen's styles missing (an older app.css from a cache, right after an update): fetch it fresh once
+  requestAnimationFrame(() => {
+    const w = root.querySelector(".wh");
+    if (!w || getComputedStyle(w).overflowY === "auto" || freshCss) return;
+    freshCss = true;
+    const link = document.querySelector('link[rel="stylesheet"][href*="app.css"]');
+    if (!link) return;
+    const n = link.cloneNode();
+    n.href = link.href.split("?")[0] + "?v=" + Date.now();
+    n.onload = () => { link.remove(); syncWheels(); };
+    link.after(n);
+  });
 
   if (keyHandler) document.removeEventListener("keydown", keyHandler);
   keyHandler = e => {
