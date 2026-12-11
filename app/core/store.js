@@ -43,6 +43,7 @@ function demoStore() {
     async patchSection(id, key, sec) { const s = d.songs[id]; s.sections = s.sections || {}; s.sections[key] = sec; write(d); },
     async deleteSong(id) { delete d.songs[id]; write(d); },
     async saveMeta(m) { d.meta = Object.assign({}, d.meta, m); write(d); },
+    async loadDays() { return d.meta.days || []; },
     async putFile(fid, meta, b64) { await idbDo("readwrite", s => s.put(Object.assign({ data: b64 }, meta), fid)); },
     async getFile(fid) { return idbDo("readonly", s => s.get(fid)); },
     async deleteFile(fid) { await idbDo("readwrite", s => s.delete(fid)); },
@@ -144,7 +145,16 @@ async function firebaseStore() {
     async saveSong(id, s) { await F.setDoc(F.doc(songs(), id), s, { merge: true }); },
     async patchSection(id, key, sec) { await F.updateDoc(F.doc(songs(), id), { ["sections." + key]: sec, updated: Date.now() }); },
     async deleteSong(id) { await F.deleteDoc(F.doc(songs(), id)); },
-    async saveMeta(m) { await F.setDoc(metaRef(), m, { merge: true }); },
+    // Practice days are added and removed one by one on the server (arrayUnion / arrayRemove), never written as the
+    // whole list: a copy of the list that is out of date (another device, a tab left open since yesterday, the
+    // offline copy) used to overwrite it and drop days you had practised, which then showed as rest days.
+    async saveMeta(m, o) {
+      const { days, ...rest } = m;
+      if (days) rest.days = o && o.removeDay ? F.arrayRemove(o.removeDay) : F.arrayUnion(...days);
+      if (Object.keys(rest).length) await F.setDoc(metaRef(), rest, { merge: true });
+    },
+    // the practice days on the server now (coming back to the app: days saved on another device)
+    async loadDays() { const m = await F.getDoc(metaRef()); return (m.exists() && m.data().days) || []; },
     // requests ("Mis je iets?") live in your own folder: gitaar/<uid>/requests/<id> (the existing rules cover it);
     // the agent (agent/, a GitHub Action with an admin key) reads the new ones and writes its answer back
     async listRequests() { const q = await F.getDocs(F.collection(db, ...st.base, "requests")); return q.docs.map(x => Object.assign({ id: x.id }, x.data())); },
