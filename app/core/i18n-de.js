@@ -2257,6 +2257,11 @@ const DE = {
   "Kans per tel": "Wahrscheinlichkeit pro Schlag",
   "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd.": "Jeder Schlag kann wegfallen, du weißt nicht welcher. Bleib selbst im Takt.",
   "Een timer voor je oefensessie.": "Ein Timer für deine Übungseinheit.",
+  "Per maten": "Nach Takten",
+  "Per tijd": "Nach Zeit",
+  "Elke …": "Alle …",
+  "Elke … seconden of minuten": "Alle … Sekunden oder Minuten",
+  "{#} s": "{#} s",
 };
 
 const DE_RULES = [

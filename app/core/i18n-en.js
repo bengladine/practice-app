@@ -1263,6 +1263,11 @@ const EN = {
   "Kans per tel": "Chance per beat",
   "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd.": "Any beat can drop out and you don't know which. Stay in time yourself.",
   "Een timer voor je oefensessie.": "A timer for your practice session.",
+  "Per maten": "By bars",
+  "Per tijd": "By time",
+  "Elke …": "Every …",
+  "Elke … seconden of minuten": "Every … seconds or minutes",
+  "{#} s": "{#} s",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
