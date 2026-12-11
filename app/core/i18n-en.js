@@ -1290,6 +1290,7 @@ const EN = {
   "Iets aanvragen": "Request something",
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
+  "Wijzigingen weggooien?": "Discard changes?",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

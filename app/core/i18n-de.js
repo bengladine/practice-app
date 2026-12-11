@@ -2284,6 +2284,7 @@ const DE = {
   "Iets aanvragen": "Etwas anfragen",
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
+  "Wijzigingen weggooien?": "Änderungen verwerfen?",
 };
 
 const DE_RULES = [

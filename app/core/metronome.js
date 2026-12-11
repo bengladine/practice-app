@@ -168,7 +168,7 @@ function metroForm() {
     el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?"),
     el("p", { class: "hint" }, "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo."),
     el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { save(); ov.remove(); } }, "Klaar")));
-  ov.dismiss = () => { save(); ov.remove(); };   // closing it some other way keeps what you set too
+  ov.canClose = () => { save(); return true; };   // closing it some other way keeps what you set too
 }
 
 // keep the phone screen on while practising

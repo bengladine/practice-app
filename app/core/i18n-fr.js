@@ -1206,6 +1206,7 @@ const FR = {
   "Iets aanvragen": "Demander quelque chose",
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
+  "Wijzigingen weggooien?": "Abandonner les modifications ?",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

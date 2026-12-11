@@ -15,9 +15,16 @@ function overlay(title, ...content) {
   document.querySelectorAll(".overlay").forEach(o => { if (o.dataset.title === String(title)) o.remove(); });
   const sheet = put(el("div", { class: "sheet" }, el("h2", null, title)), content);
   const ov = el("div", { class: "overlay", "data-title": String(title) }, sheet);
-  // how it closes from outside (a tap on the backdrop, swiping it down, Esc); a window that must ask or save first
-  // sets its own ov.dismiss
-  ov.dismiss = () => ov.remove();
+  // Closing it from outside (a tap on the backdrop, swiping it down, Esc) first asks ov.canClose(): once you typed or
+  // tapped something in it, "Wijzigingen weggooien?". A window that must ask more or save first sets its own.
+  // Its own buttons (Save, Cancel…) close it with ov.remove() as before, without asking.
+  let dirty = false;
+  ov.isDirty = () => dirty;
+  sheet.addEventListener("input", () => { dirty = true; });
+  sheet.addEventListener("change", () => { dirty = true; });
+  sheet.addEventListener("click", e => { if (e.target.closest('button[type="button"]:not(.sheet-close)')) dirty = true; });
+  ov.canClose = () => !dirty || confirm("Wijzigingen weggooien?");
+  ov.dismiss = () => { if (ov.canClose()) ov.remove(); };
   dismissable(ov, sheet);
   document.body.append(ov);
   return ov;
@@ -61,9 +68,9 @@ function dismissable(ov, sheet) {
     dragging = false;
     const fast = dy / Math.max(1, Date.now() - t0) > .6;
     sheet.style.transition = "transform .2s ease-out";
-    if (dy > 110 || (fast && dy > 40)) {
+    if ((dy > 110 || (fast && dy > 40)) && ov.canClose()) {
       sheet.style.transform = "translateY(100vh)";
-      setTimeout(() => { sheet.style.transform = ""; sheet.style.transition = ""; ov.dismiss(); }, 180);
+      setTimeout(() => ov.remove(), 180);
     } else {
       sheet.style.transform = "";
       setTimeout(() => { sheet.style.transition = ""; }, 220);
@@ -306,7 +313,8 @@ function songForm(song, prefill) {
   };
   saveBtn.onclick = save;
   const del = async () => { if (await deleteItem(s)) ov.remove(); };
-  const close = () => { if (added.length && !confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?")) return; ov.remove(); };
+  const unsaved = () => !added.length || confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?");
+  const close = () => { if (unsaved()) ov.remove(); };
   const ov = overlay(song ? "Bewerken" : "Nieuw",
     el("div", { class: "seg" }, segL, segO),
     instr.options.length > 1 ? field("Instrument", instr) : null,
@@ -352,7 +360,8 @@ function songForm(song, prefill) {
       saveBtn,
       el("button", { onclick: close }, "Annuleren"),
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
-  ov.dismiss = close;
+  // from outside: unsaved files ask that; otherwise what you typed asks "weggooien?"
+  ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || confirm("Wijzigingen weggooien?");
   setKind(kind);
   setInstr();
   if (!song && prefill && prefill.artist) { f.artist.value = prefill.artist; f.artist.focus(); f.artist.dispatchEvent(new Event("input")); }

@@ -2284,6 +2284,7 @@ const ES = {
   "Iets aanvragen": "Pedir algo",
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
+  "Wijzigingen weggooien?": "¿Descartar los cambios?",
 };
 
 const ES_RULES = [
