@@ -106,7 +106,10 @@ function drillForm(kind, item, ins) {
     const data = Object.assign({ kind: m.kind, updated: Date.now() }, d);
     delete data._ask; delete data._new;
     if (m.instruments) data.instrument = insSel ? insSel.value : start;
-    data.title = drillTitle(data);
+    // a title that isn't the module's own (one from the library) stays when you edit it
+    // (unless you gave it a new name in the form)
+    const keep = s.id && s.title && s.title !== drillTitle(s) && (data.name || "") === (s.name || "");
+    data.title = keep ? s.title : drillTitle(data);
     const id = s.id || slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
     if (!s.id) { data.created = Date.now(); data.sections = { main: { pin: true } }; }
     else if (m.onEdit) m.onEdit(s, data);

@@ -538,10 +538,11 @@ async function ensureInstrument(k) {
     await store.saveMeta({ instruments: meta.instruments });
   }
 }
-async function newItem(config, x, pin) {
+// title: the library item's own title (one exercise); a step of a routine gets the module's title
+async function newItem(config, x, pin, title) {
   const m = moduleOf(config.kind);
   const data = Object.assign({}, config, { created: Date.now(), updated: Date.now(), sections: { main: pin ? { pin: true } : {} }, fromLib: x.id });
-  data.title = m.title(data);
+  data.title = String(title || "").trim().slice(0, 120) || m.title(data);
   const id = slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
   await store.saveSong(id, data);
   return id;
@@ -572,7 +573,7 @@ async function addToMine(x) {
     let k = x.instrument;
     if (x.type === "item") {
       if (!configOk(x.item)) return toast("Dit soort oefening kent de app (nog) niet");
-      await newItem(x.item, x, true);
+      await newItem(x.item, x, true, x.title);
       k = instrumentOf(x.item);
     } else if (x.type === "routine") {
       const steps = [];
