@@ -143,22 +143,23 @@ function addMenu() {
   const tab = currentTab(), go = f => () => { ov.remove(); f(); };
   const mods = MODULES.filter(m => instrumentsOf(m).some(showsInstrument));
   // the exercise library: for everyone once the owner opened it (curators before that)
-  const libBtn = el("a", { class: "btn", href: "#/bibliotheek", onclick: () => ov.remove(), hidden: !libraryVisible() }, "📚 Bibliotheek");
+  const libBtn = el("a", { class: "btn", href: "#/bibliotheek", onclick: () => ov.remove(), hidden: !libraryVisible() }, "📚 Uit de bibliotheek");
   if (!libraryVisible()) loadOpen().then(() => { libBtn.hidden = !libraryVisible(); });
   const ov = overlay("Toevoegen",
     el("div", { class: "row module-btns", style: "margin:0" },
-      el("button", { onclick: go(() => songForm(null)) }, "🎵 Liedje of oefening"),
+      el("button", { onclick: go(() => songForm(null)) }, "🎵 Eigen liedje/oefening"),
       el("button", { onclick: go(() => goalForm()) }, "🎯 Doel stellen"),
       el("button", { onclick: go(() => routineForm()) }, "⏱ Routine maken"),
       showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null,
       libBtn),
-    el("p", { class: "label" }, tab === "all" && myInstruments().length > 1 ? "Oefeningen" : INSTRUMENTS[myInstruments().length > 1 ? tab : myInstruments()[0]].modules),
+    el("p", { class: "label" }, "Oefensoorten"),
     el("div", { class: "row module-btns", style: "margin:0" }, mods.map(m => el("button", { onclick: go(() => drillForm(m.kind, null, tab)) }, (m.labels && m.labels[tab]) || m.addLabel))),
     el("p", { class: "label" }, "Mis je iets?"),
-    el("div", { class: "row", style: "margin:0" },
-      el("button", { onclick: go(() => requestForm()) }, "✨ Vraag het"),
+    el("div", { class: "row module-btns", style: "margin:0" },
+      el("button", { onclick: go(() => requestForm()) }, "✨ Iets aanvragen"),
       el("a", { class: "btn", href: "#/ideeen", onclick: () => ov.remove() }, "💡 Ideeënbord")),
-    el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+    // closing: a tap outside or a swipe down does it too (screens/forms.js), so this is only a quiet link
+    el("button", { type: "button", class: "sheet-close", onclick: () => ov.remove() }, "Sluiten"));
 }
 // a check-up: something you could do, back after a while. Play it (▶), then: still good, or practise it again
 function checkRow(s, sec) {

@@ -13,10 +13,71 @@ import { route } from "../router.js";
 function overlay(title, ...content) {
   // the same window can't open twice (a second tap on + or ✏️ before the first one shows): the new one replaces it
   document.querySelectorAll(".overlay").forEach(o => { if (o.dataset.title === String(title)) o.remove(); });
-  const ov = el("div", { class: "overlay", "data-title": String(title) }, put(el("div", { class: "sheet" }, el("h2", null, title)), content));
+  const sheet = put(el("div", { class: "sheet" }, el("h2", null, title)), content);
+  const ov = el("div", { class: "overlay", "data-title": String(title) }, sheet);
+  // how it closes from outside (a tap on the backdrop, swiping it down, Esc); a window that must ask or save first
+  // sets its own ov.dismiss
+  ov.dismiss = () => ov.remove();
+  dismissable(ov, sheet);
   document.body.append(ov);
   return ov;
 }
+// A tap on the dim backdrop closes the window; only when the press also started there (a drag that ends outside a
+// text field doesn't), and the tap goes no further, so nothing behind it is pressed.
+// Swiping the sheet down (from the top of the window) closes it too; a short swipe springs back.
+const NO_SWIPE = "input, textarea, select, iframe, [contenteditable], .fb-wrap, .kb-wrap, .lib-chips, .sheet-music, .files, pre";
+function dismissable(ov, sheet) {
+  let downHere = false;
+  ov.addEventListener("pointerdown", e => { downHere = e.target === ov; });
+  ov.addEventListener("click", e => {
+    if (e.target !== ov) return;
+    e.preventDefault(); e.stopPropagation();
+    if (downHere) ov.dismiss();
+    downHere = false;
+  });
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, dragging = false;
+  sheet.addEventListener("touchstart", e => {
+    y0 = null;
+    if (e.touches.length !== 1 || ov.scrollTop > 0 || e.target.closest(NO_SWIPE)) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); dragging = false;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", e => {
+    if (y0 == null) return;
+    const d = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!dragging) {
+      if (d < 8 && dx < 8) return;
+      if (d < 8 || dx > d || ov.scrollTop > 0) { y0 = null; return; }   // sideways or up: not ours
+      dragging = true;
+      sheet.style.transition = "none";
+    }
+    e.preventDefault();
+    dy = Math.max(0, d);
+    sheet.style.transform = "translateY(" + dy + "px)";
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null;
+    if (!dragging) return;
+    dragging = false;
+    const fast = dy / Math.max(1, Date.now() - t0) > .6;
+    sheet.style.transition = "transform .2s ease-out";
+    if (dy > 110 || (fast && dy > 40)) {
+      sheet.style.transform = "translateY(100vh)";
+      setTimeout(() => { sheet.style.transform = ""; sheet.style.transition = ""; ov.dismiss(); }, 180);
+    } else {
+      sheet.style.transform = "";
+      setTimeout(() => { sheet.style.transition = ""; }, 220);
+    }
+  };
+  sheet.addEventListener("touchend", end);
+  sheet.addEventListener("touchcancel", end);
+}
+// Esc closes the window on top
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  const all = document.querySelectorAll("body > .overlay"), top = all[all.length - 1];
+  if (top && top.dismiss) { e.preventDefault(); top.dismiss(); }
+});
 const field = (label, input, hint) => el("label", { class: "field" }, label, input, hint ? el("p", { class: "hint" }, hint) : null);
 
 // prefill (a new song only): { artist } from the library's search, so the artist's songs are suggested right away
@@ -291,6 +352,7 @@ function songForm(song, prefill) {
       saveBtn,
       el("button", { onclick: close }, "Annuleren"),
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+  ov.dismiss = close;
   setKind(kind);
   setInstr();
   if (!song && prefill && prefill.artist) { f.artist.value = prefill.artist; f.artist.focus(); f.artist.dispatchEvent(new Event("input")); }

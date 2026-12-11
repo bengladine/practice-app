@@ -1199,6 +1199,13 @@ const FR = {
   "📝 Vrije oefening": "📝 Exercice libre",
   "✏️ Nieuwe oefening": "✏️ Nouvel exercice",
   "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Pas encore d'exercices. Choisis-en un des tiens (+ Exercice), crées-en un nouveau (✏️) ou demande des suggestions (✨).",
+  "🎵 Eigen liedje/oefening": "🎵 Morceau/exercice perso",
+  "Eigen liedje/oefening": "Morceau/exercice perso",
+  "Oefensoorten": "Types d'exercices",
+  "✨ Iets aanvragen": "✨ Demander quelque chose",
+  "Iets aanvragen": "Demander quelque chose",
+  "📐 Timing": "📐 Timing",
+  "Timing": "Timing",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

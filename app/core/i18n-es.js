@@ -2277,6 +2277,13 @@ const ES = {
   "📝 Vrije oefening": "📝 Ejercicio libre",
   "✏️ Nieuwe oefening": "✏️ Nuevo ejercicio",
   "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Aún no hay ejercicios. Elige uno tuyo (+ Ejercicio), crea uno nuevo (✏️) o pide sugerencias (✨).",
+  "🎵 Eigen liedje/oefening": "🎵 Canción/ejercicio propio",
+  "Eigen liedje/oefening": "Canción/ejercicio propio",
+  "Oefensoorten": "Tipos de ejercicio",
+  "✨ Iets aanvragen": "✨ Pedir algo",
+  "Iets aanvragen": "Pedir algo",
+  "📐 Timing": "📐 Timing",
+  "Timing": "Timing",
 };
 
 const ES_RULES = [

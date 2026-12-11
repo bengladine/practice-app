@@ -154,7 +154,7 @@ const micError = e => e && e.message === "no-worklet" ? "Deze browser kan niet m
 
 const timingModule = {
   id: "timing", kind: "timing", instruments: ["drums"],
-  addLabel: "📐 Timing: op de tel", formName: "timing", emptyMessage: "Kies een patroon",
+  addLabel: "📐 Timing", formName: "timing", emptyMessage: "Kies een patroon",
   icon: "📐", kicker: () => "Timing · drums",
   title: s => { const d = defaults(s), g = gapOf(d.gap); return patternOf(d.pat).name + (g ? " · " + g.on + " aan, " + g.off + " stil" : ""); },
   defaultTempos: s => { const b = defaults(s).bpm; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },

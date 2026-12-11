@@ -2277,6 +2277,13 @@ const DE = {
   "📝 Vrije oefening": "📝 Freie Übung",
   "✏️ Nieuwe oefening": "✏️ Neue Übung",
   "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Noch keine Übungen. Wähl eine von deinen (+ Übung), mach eine neue (✏️) oder lass dir welche vorschlagen (✨).",
+  "🎵 Eigen liedje/oefening": "🎵 Eigener Song/Übung",
+  "Eigen liedje/oefening": "Eigener Song/Übung",
+  "Oefensoorten": "Übungsarten",
+  "✨ Iets aanvragen": "✨ Etwas anfragen",
+  "Iets aanvragen": "Etwas anfragen",
+  "📐 Timing": "📐 Timing",
+  "Timing": "Timing",
 };
 
 const DE_RULES = [
