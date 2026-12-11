@@ -26,7 +26,7 @@ import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 // don't change your copy. A shared item of your own remembers where it went (libId), so you can update it.
 let cache = null, loading = null;
 const seen = {};                                  // items opened (or listed), to draw at once while refreshing
-const filters = { tab: "online", sort: "best", ins: null, kind: "", level: "", q: "" };
+const filters = { tab: "online", sort: "best", ins: null, kind: "", level: "", q: "", tag: "" };
 // The list is kept for FRESH_MS (also on this device, per account): opening the library again draws it at once and
 // reads Firestore only when it's older. Sharing, editing and removing set cache = null, which loads it again.
 const FRESH_MS = 5 * 60 * 1000, DEVICE_KEY = "libList";
@@ -176,30 +176,74 @@ function libraryScreen(returning) {
   kind.onchange = () => { filters.kind = kind.value; again(); };
   level.onchange = () => { filters.level = level.value; again(); };
   q.oninput = () => { filters.q = q.value; again(); };
-  const shelves = el("div", { class: "seg", style: "margin:0" });
-  put(bar, shelves, el("div", { class: "lib-selects" }, ins, kind, level), q);
+  const shelves = el("div", { class: "seg lib-sort" });
+  // the tags used most for this instrument (and kind): one tap filters on it; the row scrolls sideways
+  const tagRow = el("div", { class: "lib-chips", role: "group", "aria-label": "Tags" });
+  put(bar, shelves, el("div", { class: "lib-selects" }, ins, kind, level), q, tagRow);
 
   function draw() {
     list.textContent = "";
     shelves.textContent = "";
+    tagRow.textContent = "";
     const all = cache || [];
-    const words = filters.q.trim().toLowerCase();
-    const match = x => (!filters.ins || x.instrument === filters.ins)
-      && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)))
+    const words = filters.q.trim().toLowerCase().replace(/^#/, "");
+    const base = x => (!isHidden(x) || x.uid === myUid()) && (!filters.ins || x.instrument === filters.ins)
+      && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)));
+    const match = x => base(x)
       && (!filters.level || levelOf(x) === filters.level)
+      && (!filters.tag || (x.tags || []).includes(filters.tag))
       && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words));
-    const shown = all.filter(x => (!isHidden(x) || x.uid === myUid()) && match(x))
+    const shown = all.filter(match)
       .sort(filters.sort === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : byBest);
     [["best", "Beste eerst"], ["new", "Nieuwste eerst"]].forEach(([k, t]) => shelves.append(
       el("button", { type: "button", class: filters.sort === k ? "on" : "", onclick: () => { filters.sort = k; again(); } }, t)));
+    const counts = new Map();
+    all.filter(base).forEach(x => (x.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+    const top = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 12).map(([t]) => t);
+    if (filters.tag && !top.includes(filters.tag)) top.unshift(filters.tag);
+    top.forEach(t => { const on = filters.tag === t; tagRow.append(el("button", { type: "button", class: "lib-chip" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false",
+      "data-notr": "", onclick: () => { filters.tag = on ? "" : t; again(); } }, "#" + t)); });
+    tagRow.hidden = !top.length;
+    // nothing chosen yet: a few to start with, then a shelf per kind (a few of each, and "see all")
+    const browsing = !filters.kind && !filters.level && !filters.tag && !words;
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
-    shown.slice(0, limit).forEach(x => list.append(card(x)));
-    if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
+    else if (browsing && shown.length > 8) drawShelves(shown);
+    else {
+      shown.slice(0, limit).forEach(x => list.append(card(x)));
+      if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
+    }
     libReturn.limit = limit;
     if (shown.length) list.append(el("p", { class: "hint" }, DEMO ? "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."
       : "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
     if (admin) drawAdmin(admin, all, draw);
+  }
+  // the overview: "Aanraders" (the best ones you don't have yet), then per kind its first few
+  function drawShelves(shown) {
+    const have = new Set(songs.map(s => s.fromLib).filter(Boolean));
+    const picks = shown.filter(x => !have.has(x.id) && x.uid !== myUid()).slice(0, 3);
+    const picked = new Set(picks.map(x => x.id));
+    if (picks.length) {
+      list.append(el("h2", { class: "label lib-h" }, filters.sort === "new" ? "🆕 Net gedeeld" : "⭐ Aanraders"));
+      picks.forEach(x => list.append(card(x)));
+    }
+    const groups = new Map();
+    shown.forEach(x => {
+      const k = x.type === "item" ? (moduleOf(x.kind) || {}).kind || x.kind : x.type;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(x);
+    });
+    [...groups].sort((a, b) => b[1].length - a[1].length).forEach(([k, xs]) => {
+      const m = moduleOf(k);
+      const name = k === "routine" ? "🔁 Routines" : k === "theory" ? "📖 Theorie" : m ? (m.labels && m.labels[filters.ins]) || m.addLabel : k;
+      const rest = xs.filter(x => !picked.has(x.id)).slice(0, 2);
+      if (!rest.length) return;
+      const all = () => { filters.kind = m ? m.kind : k; fillKinds(); again(); bar.scrollIntoView({ block: "start" }); };
+      list.append(el("div", { class: "row lib-shelf" },
+        el("h2", { class: "label grow" }, name, el("span", { class: "lib-count", "data-notr": "" }, " · " + xs.length)),
+        xs.length > rest.length ? el("button", { type: "button", class: "small ghost", onclick: all }, "Alles bekijken →") : null));
+      rest.forEach(x => list.append(card(x)));
+    });
   }
   // back from an item: to where you were, once the cards are there
   const restore = () => {

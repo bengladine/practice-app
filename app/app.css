@@ -143,7 +143,10 @@
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
   /* forms */
-  .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.35); overflow: auto; padding: 16px 10px; }
+  .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.35); overflow: auto; overscroll-behavior: contain; padding: 16px 10px; }
+  /* while a window (or a full-screen view) is open, the page behind it doesn't scroll along */
+  html:has(> body > .overlay), html:has(> body > .overlay) body,
+  html:has(> body > .cele), html:has(> body > .cele) body { overflow: hidden; }
   .sheet { max-width: 680px; margin: 0 auto; background: var(--bg); border-radius: var(--radius); padding: 16px; }
   .sheet h2 { margin: 0 0 12px; font-size: 1.2rem; }
   .field { display: block; margin-bottom: 10px; font-size: .9rem; font-weight: 700; color: var(--muted); }
@@ -757,6 +760,18 @@ body.no-scroll { overflow: hidden; }
   /* exercise library (screens/library.js) */
   [hidden] { display: none !important; }
   .lib-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .lib-sort, .lib-tabs { display: flex; width: 100%; }
+  .lib-sort { margin: 0; }
+  .lib-sort button, .lib-tabs button { flex: 1 1 0; min-width: 0; }
+  .lib-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px 2px; -webkit-overflow-scrolling: touch; }
+  .lib-chips::-webkit-scrollbar { display: none; }
+  .lib-chip { flex: none; min-height: 0; padding: 6px 12px; border-radius: 999px; font-size: .88rem; font-weight: 600; white-space: nowrap; background: var(--card); border: 2px solid var(--line); color: var(--ink); }
+  .lib-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .goal-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; }
+  .goal-kinds button { justify-content: flex-start; text-align: left; }
+  .lib-shelf { align-items: center; margin: 18px 0 8px; }
+  .lib-shelf h2 { margin: 0; }
+  .lib-count { color: var(--muted); font-weight: 400; }
   .lib-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .lib-selects select, .lib-filters input[type=search] { width: 100%; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: .9rem; }
   a.lib-card { display: block; background: var(--card); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; color: var(--ink); text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.06); }

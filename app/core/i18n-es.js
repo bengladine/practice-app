@@ -2262,6 +2262,21 @@ const ES = {
   "Elke …": "Cada …",
   "Elke … seconden of minuten": "Cada … segundos o minutos",
   "{#} s": "{#} s",
+  "🆕 Net gedeeld": "🆕 Recién compartido",
+  "⭐ Aanraders": "⭐ Recomendados",
+  "🔁 Routines": "🔁 Rutinas",
+  "📖 Theorie": "📖 Teoría",
+  "Alles bekijken →": "Ver todo →",
+  "Nieuw: vrije oefening": "Nuevo: ejercicio libre",
+  "Notities": "Notas",
+  "bv. Dubbele bas in 16den": "p. ej. Doble bombo en semicorcheas",
+  "bv. op het pad, met de metronoom": "p. ej. en el pad, con el metrónomo",
+  "Geef de oefening een naam": "Ponle un nombre al ejercicio",
+  "Nieuwe oefening": "Nuevo ejercicio",
+  "Ze komt bij je oefeningen zodra je het doel bewaart.": "Se añade a tus ejercicios en cuanto guardes el objetivo.",
+  "📝 Vrije oefening": "📝 Ejercicio libre",
+  "✏️ Nieuwe oefening": "✏️ Nuevo ejercicio",
+  "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Aún no hay ejercicios. Elige uno tuyo (+ Ejercicio), crea uno nuevo (✏️) o pide sugerencias (✨).",
 };
 
 const ES_RULES = [

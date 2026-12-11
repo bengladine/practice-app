@@ -1268,6 +1268,21 @@ const EN = {
   "Elke …": "Every …",
   "Elke … seconden of minuten": "Every … seconds or minutes",
   "{#} s": "{#} s",
+  "🆕 Net gedeeld": "🆕 Just shared",
+  "⭐ Aanraders": "⭐ Recommended",
+  "🔁 Routines": "🔁 Routines",
+  "📖 Theorie": "📖 Theory",
+  "Alles bekijken →": "See all →",
+  "Nieuw: vrije oefening": "New: free exercise",
+  "Notities": "Notes",
+  "bv. Dubbele bas in 16den": "e.g. Double bass in 16ths",
+  "bv. op het pad, met de metronoom": "e.g. on the pad, with the metronome",
+  "Geef de oefening een naam": "Give the exercise a name",
+  "Nieuwe oefening": "New exercise",
+  "Ze komt bij je oefeningen zodra je het doel bewaart.": "It's added to your exercises when you save the goal.",
+  "📝 Vrije oefening": "📝 Free exercise",
+  "✏️ Nieuwe oefening": "✏️ New exercise",
+  "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "No exercises yet. Pick one of yours (+ Exercise), make a new one (✏️) or get suggestions (✨).",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

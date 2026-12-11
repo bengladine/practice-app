@@ -248,6 +248,47 @@ function ideasFor(ins, target) {
   return list.filter(([d]) => d);
 }
 
+// ---- a new exercise from inside the goal form: a module's own form, or a free one (a name and a note) ----
+// done(data) gets it as the module would save it; it becomes your own item when the goal is saved (like a ✨ one)
+function newExercise(ins, done) {
+  const label = m => (m.labels && m.labels[ins]) || m.addLabel;
+  const kinds = MODULES.filter(m => instrumentsOf(m).includes(ins));
+  const row = (ov, ok) => el("div", { class: "row" },
+    el("button", { class: "primary", onclick: ok }, "Toevoegen"),
+    el("button", { onclick: () => ov().remove() }, "Annuleren"));
+  const freeForm = () => {
+    const name = el("input", { maxlength: 120, placeholder: "bv. Dubbele bas in 16den" });
+    const notes = el("input", { placeholder: "bv. op het pad, met de metronoom" });
+    const ov = overlay("Nieuw: vrije oefening", field("Naam", name), field("Notities", notes), row(() => ov, () => {
+      const t = name.value.trim();
+      if (!t) return toast("Geef de oefening een naam");
+      ov.remove();
+      done({ kind: "oefening", title: t.slice(0, 120), artist: "", notes: notes.value.trim(), files: [], instrument: ins });
+    }));
+    name.focus();
+  };
+  const moduleForm = m => {
+    const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
+    const { content, read } = m.form({}, preview, ins);
+    const ov = overlay("Nieuw: " + m.formName, ...content, row(() => ov, () => {
+      const d = read();
+      if (!d) return toast(m.emptyMessage);
+      const data = Object.assign({ kind: m.kind }, d);
+      delete data._ask; delete data._new;
+      if (m.instruments) data.instrument = ins;
+      data.title = m.title(data);
+      ov.remove();
+      done(data);
+    }));
+  };
+  const pick = overlay("Nieuwe oefening",
+    el("p", { class: "hint", style: "margin-top:0" }, "Ze komt bij je oefeningen zodra je het doel bewaart."),
+    el("div", { class: "goal-kinds" },
+      el("button", { type: "button", onclick: () => { pick.remove(); freeForm(); } }, "📝 Vrije oefening"),
+      kinds.map(m => el("button", { type: "button", onclick: () => { pick.remove(); moduleForm(m); } }, label(m)))),
+    el("div", { class: "row" }, el("button", { onclick: () => pick.remove() }, "Annuleren")));
+}
+
 // ---- make / edit a goal ----
 function goalForm(g0) {
   const g = g0 ? JSON.parse(JSON.stringify(g0)) : null;
@@ -287,7 +328,7 @@ function goalForm(g0) {
   };
   const draw = () => {
     list.textContent = "";
-    if (!steps.length) list.append(el("p", { class: "hint" }, "Nog geen oefeningen. Kies ze zelf (+ Oefening) of laat er voorstellen (✨)."));
+    if (!steps.length) list.append(el("p", { class: "hint" }, "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨)."));
     steps.forEach((st, i) => {
       const picker = partSelect(st);
       picker.onchange = () => {
@@ -334,6 +375,7 @@ function goalForm(g0) {
   target.oninput = from.oninput = () => draw();
   startIn.onchange = endIn.onchange = drawPlan;
   const addStep = () => { steps.push({ days: [], min: 10 }); draw(); };
+  const makeStep = () => newExercise(ins, data => { steps.push({ make: data, days: [], min: 10 }); draw(); });
   const suggest = () => {
     const ideas = ideasFor(ins, +target.value || null);
     if (!ideas.length) return toast("Geen voorstel voor dit instrument. Kies zelf een oefening.");
@@ -361,8 +403,9 @@ function goalForm(g0) {
       let made = false;
       for (const st of steps) if (st.make) {
         const id = slug(st.make.title).slice(0, 40) + "-" + rid().slice(0, 4);
-        await store.saveSong(id, Object.assign({}, st.make, { created: Date.now(), updated: Date.now(), sections: {} }));
-        st.song = id; st.part = "main"; delete st.make; made = true;
+        const item = Object.assign({}, st.make, { created: Date.now(), updated: Date.now(), sections: {} });
+        await store.saveSong(id, item);
+        st.song = id; st.part = partsOf(item)[0].key; delete st.make; made = true;
       }
       if (made) await reload();
       const f = t ? (+from.value || autoFrom(t)) : null;
@@ -406,6 +449,7 @@ function goalForm(g0) {
     list, plan,
     el("div", { class: "row", style: "margin:0 0 16px" },
       el("button", { type: "button", class: "small", onclick: addStep }, "+ Oefening"),
+      el("button", { type: "button", class: "small", onclick: makeStep }, "✏️ Nieuwe oefening"),
       el("button", { type: "button", class: "small", onclick: suggest }, "✨ Stel oefeningen voor")),
     el("div", { class: "row" }, btn,
       el("button", { onclick: () => ov.remove() }, "Annuleren"),

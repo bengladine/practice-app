@@ -2262,6 +2262,21 @@ const DE = {
   "Elke …": "Alle …",
   "Elke … seconden of minuten": "Alle … Sekunden oder Minuten",
   "{#} s": "{#} s",
+  "🆕 Net gedeeld": "🆕 Gerade geteilt",
+  "⭐ Aanraders": "⭐ Empfohlen",
+  "🔁 Routines": "🔁 Routinen",
+  "📖 Theorie": "📖 Theorie",
+  "Alles bekijken →": "Alle ansehen →",
+  "Nieuw: vrije oefening": "Neu: freie Übung",
+  "Notities": "Notizen",
+  "bv. Dubbele bas in 16den": "z. B. Double Bass in Sechzehnteln",
+  "bv. op het pad, met de metronoom": "z. B. auf dem Pad, mit dem Metronom",
+  "Geef de oefening een naam": "Gib der Übung einen Namen",
+  "Nieuwe oefening": "Neue Übung",
+  "Ze komt bij je oefeningen zodra je het doel bewaart.": "Sie kommt zu deinen Übungen, sobald du das Ziel speicherst.",
+  "📝 Vrije oefening": "📝 Freie Übung",
+  "✏️ Nieuwe oefening": "✏️ Neue Übung",
+  "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Noch keine Übungen. Wähl eine von deinen (+ Übung), mach eine neue (✏️) oder lass dir welche vorschlagen (✨).",
 };
 
 const DE_RULES = [

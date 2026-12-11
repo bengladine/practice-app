@@ -1184,6 +1184,21 @@ const FR = {
   "Elke …": "Toutes les …",
   "Elke … seconden of minuten": "Toutes les … secondes ou minutes",
   "{#} s": "{#} s",
+  "🆕 Net gedeeld": "🆕 Tout juste partagé",
+  "⭐ Aanraders": "⭐ Recommandés",
+  "🔁 Routines": "🔁 Routines",
+  "📖 Theorie": "📖 Théorie",
+  "Alles bekijken →": "Tout voir →",
+  "Nieuw: vrije oefening": "Nouveau : exercice libre",
+  "Notities": "Notes",
+  "bv. Dubbele bas in 16den": "p. ex. Double pédale en doubles croches",
+  "bv. op het pad, met de metronoom": "p. ex. sur le pad, avec le métronome",
+  "Geef de oefening een naam": "Donne un nom à l'exercice",
+  "Nieuwe oefening": "Nouvel exercice",
+  "Ze komt bij je oefeningen zodra je het doel bewaart.": "Il rejoint tes exercices dès que tu enregistres l'objectif.",
+  "📝 Vrije oefening": "📝 Exercice libre",
+  "✏️ Nieuwe oefening": "✏️ Nouvel exercice",
+  "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨).": "Pas encore d'exercices. Choisis-en un des tiens (+ Exercice), crées-en un nouveau (✏️) ou demande des suggestions (✨).",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
