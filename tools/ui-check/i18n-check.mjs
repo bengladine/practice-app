@@ -69,7 +69,8 @@ for (const lang of LANGS) {
   }
   // the metronome, playing for a moment (count-in, bars, a silent bar, the speed goal)
   await p.evaluate(() => { location.hash = "#/metronoom"; }); await wait(p, 600);
-  for (const l of ["Eén maat aftellen", "Sneller worden", "Gaten in de klik"]) await p.locator("label.check", { hasText: l }).locator("input").check().catch(() => {});
+  await p.evaluate(() => document.querySelectorAll(".mtr-sw").forEach(sw => { if (!sw.checked) sw.click(); })); await wait(p, 300);
+  await p.evaluate(() => { const b = [...document.querySelectorAll(".mtr-more .mtr-chips button")].pop(); b && b.click(); }); await wait(p, 300);
   await p.locator(".mtr-play").click().catch(() => {}); await wait(p, 2500);
   await p.locator(".mtr-play").click().catch(() => {}); await wait(p, 300);
   for (const h of ["#/stemmen", "#/bibliotheek", "#/ideeen", "#/"]) { await p.evaluate(h => { location.hash = h; }, h); await wait(p, 700); }

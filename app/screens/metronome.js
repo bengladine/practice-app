@@ -4,17 +4,19 @@ import { audio, keepAwake, meterOf, setMetro, stopMetronome } from "../core/metr
 import { ensureAudio } from "../guitar/sound.js";
 
 // ================= metronome (#/metronoom) =================
-// A full metronome of its own, next to the tuner: tempo (−/+, slider, type it, tap it), time signature (1–16 beats,
-// /4 or /8), a level per beat (tap a beat: accent → middle → normal → silent), subdivisions (8ths, triplets, 16ths,
-// swing), three sounds and a volume, a count-in bar, speed training (+n bpm every n bars up to a goal), gaps in the
-// click (n bars on, n bars silent), a timer that stops after n minutes, and saved setups. Everything is kept per
+// A full metronome of its own, next to the tuner: tempo (−/+, slider, type it, tap it), time signature (two wheels:
+// 1–16 beats over 2/4/8/16), a level per beat (tap a beat: accent → middle → normal → silent), subdivisions (8ths,
+// triplets, 16ths, sextuplets, swing), three sounds and a volume, a count-in bar, speed training (+n bpm every n bars up
+// to a goal), silent bars (n bars on, n bars silent), silent beats (the beats you pick, or by chance), a timer that
+// stops after n minutes, and saved setups. Numbers are picked on scroll wheels, not typed. Everything is kept per
 // device (prefs.mt) and applies at once while it plays. It shares the app's on/off (core/metronome.js: setMetro), so
 // leaving the screen or starting another click stops it. Keys: space = start/stop, ↑/↓ = ±1 bpm (shift: ±5), T = tap.
 const MIN = 20, MAX = 300;
 const DEFAULTS = { bpm: 100, beats: 4, unit: 4, acc: {}, sub: 1, sound: "klik", vol: .8, countIn: false,
-  speed: false, step: 5, every: 4, target: 140, gap: false, on: 2, off: 2, stopAfter: 0, presets: [] };
-const QUICK = ["2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "9/8", "12/8"];
-const SUBS = [[1, "Geen"], [2, "8sten"], [3, "Triolen"], [4, "16den"], ["sw", "Swing"]];
+  speed: false, step: 5, every: 4, target: 140, gap: false, on: 2, off: 2, stopAfter: 0, presets: [],
+  missOn: false, missSel: {}, missRand: false, missPct: 30 };
+const UNITS = [2, 4, 8, 16];
+const SUBS = [[1, "Geen"], [2, "8sten"], [3, "Triolen"], [4, "16den"], [6, "Zestallen"], ["sw", "Swing"]];
 const SOUNDS = [["klik", "Klik"], ["hout", "Hout"], ["piep", "Piep"]];
 const STOPS = [0, 1, 2, 5, 10, 15, 20, 30, 45, 60];
 const TEMPI = [[24, "Larghissimo"], [40, "Grave"], [60, "Largo"], [66, "Larghetto"], [76, "Adagio"], [108, "Andante"],
@@ -24,7 +26,7 @@ const clamp = b => Math.max(MIN, Math.min(MAX, Math.round(+b) || 100));
 
 const conf = () => {
   const c = Object.assign({}, DEFAULTS, prefs.mt || {});
-  c.acc = Object.assign({}, c.acc); c.presets = (c.presets || []).slice();
+  c.acc = Object.assign({}, c.acc); c.presets = (c.presets || []).slice(); c.missSel = Object.assign({}, c.missSel);
   return c;
 };
 // the level of every beat (3 accent, 2 middle, 1 normal, 0 silent); by default the one, and in /8 the start of every
@@ -37,7 +39,44 @@ function defaultAcc(beats, unit) {
   return Array.from({ length: beats }, (_, i) => i === 0 ? 3 : groups.includes(i) ? 2 : 1);
 }
 const accOf = c => { const a = c.acc[sig(c)]; return a && a.length === c.beats ? a : defaultAcc(c.beats, c.unit); };
-const SUB_MARK = { 2: "♫", 3: "³", 4: "♬", sw: "swing" };
+const SUB_MARK = { 2: "♫", 3: "³", 4: "♬", 6: "⁶", sw: "swing" };
+// the beats that drop out in "Stille tellen" (fixed choice), per time signature
+const missOf = c => (c.missSel[sig(c)] || []).filter(i => i < c.beats);
+
+// ---- a scroll wheel to pick a number (no typing): swipe or scroll it, tap a number, or ↑/↓ with the keyboard ----
+const ROW = 36;
+function wheel(values, get, set, aria, fmt) {
+  const txt = v => fmt ? fmt(v) : String(v);
+  const items = values.map(v => el("div", { class: "wh-i", "data-notr": /^[\d%]+$/.test(txt(v)) ? "" : null }, txt(v)));
+  const box = el("div", { class: "wh", tabindex: 0, role: "spinbutton", "aria-label": aria }, el("div", { class: "wh-pad" }), items, el("div", { class: "wh-pad" }));
+  let idx = -1, timer = 0;
+  const clampI = i => Math.max(0, Math.min(values.length - 1, i));
+  const mark = i => {
+    if (i === idx) return;
+    if (items[idx]) items[idx].classList.remove("on");
+    idx = i; items[i].classList.add("on");
+    box.setAttribute("aria-valuenow", values[i]); box.setAttribute("aria-valuetext", items[i].textContent);
+  };
+  const near = () => clampI(Math.round(box.scrollTop / ROW));
+  const commit = () => { const i = near(); mark(i); if (values[i] !== get()) set(values[i]); };
+  const go = i => box.scrollTo({ top: clampI(i) * ROW, behavior: "smooth" });
+  box.addEventListener("scroll", () => { mark(near()); clearTimeout(timer); timer = setTimeout(commit, 140); }, { passive: true });
+  box.addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault(); e.stopPropagation(); go(near() + (e.key === "ArrowDown" ? 1 : -1));
+  });
+  items.forEach((it, i) => it.addEventListener("click", () => go(i)));
+  // to the current value (after it changed elsewhere, or once the wheel is on screen)
+  box.sync = () => {
+    const v = get();
+    let i = values.indexOf(v);
+    if (i < 0) i = values.reduce((b, x, j) => Math.abs(x - v) < Math.abs(values[b] - v) ? j : b, 0);
+    if (box.offsetParent) box.scrollTop = i * ROW;
+    mark(i);
+  };
+  return box;
+}
+const range = (a, b, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
 
 // ---- sound ----
 let noise = null, noiseCtx = null;
@@ -100,14 +139,16 @@ function metronomeScreen() {
           r.silent = !!c.gap && r.bar % (Math.max(1, c.on) + Math.max(1, c.off)) >= Math.max(1, c.on);
         }
         const count = r.bar < 0, lv = count ? (b === 0 ? 3 : 2) : accOf(c)[b], spb = 60 / r.cur;
-        if (!r.silent) {
+        // "Stille tellen": this beat drops out (the ones you chose, or by chance)
+        const missing = !count && !r.silent && c.missOn && (c.missRand ? Math.random() * 100 < c.missPct : missOf(c).includes(b));
+        if (!r.silent && !missing) {
           if (lv > 0) voice(r.out, c.sound, t, lv, false, count);
           if (!count) {
             const subs = c.sub === "sw" ? [2 / 3] : Array.from({ length: (+c.sub || 1) - 1 }, (_, k) => (k + 1) / c.sub);
             subs.forEach(f => voice(r.out, c.sound, t + f * spb, 1, true));
           }
         }
-        r.queue.push({ t, b, bar: r.bar, silent: r.silent, lv, bpm: r.cur });
+        r.queue.push({ t, b, bar: r.bar, silent: r.silent || missing, gap: r.silent, lv, bpm: r.cur });
         r.next += spb; r.beat++;
         if (r.beat >= c.beats) { r.beat = 0; r.bar++; }
       }
@@ -149,7 +190,7 @@ function metronomeScreen() {
     ring.classList.toggle("one", q.lv === 3 && !count);
     if (!q.silent || count) ring.animate([{ transform: "scale(" + (q.lv === 3 ? 1.12 : 1.06) + ")" }, { transform: "scale(1)" }], { duration: Math.min(260, 60000 / q.bpm * .8), easing: "ease-out" });
     [...beatsRow.children].forEach((d, i) => d.classList.toggle("now", i === q.b));
-    barInfo.textContent = count ? "Aftellen… " + (c.beats - q.b) : q.silent ? "Stil: tel zelf door · maat " + (q.bar + 1) : "Maat " + (q.bar + 1);
+    barInfo.textContent = count ? "Aftellen… " + (c.beats - q.b) : q.gap ? "Stil: tel zelf door · maat " + (q.bar + 1) : "Maat " + (q.bar + 1);
     if (q.bpm !== shownBpm) drawBpm(q.bpm);
   };
 
@@ -214,16 +255,22 @@ function metronomeScreen() {
     const a = accOf(c);
     beatsRow.textContent = "";
     beatsRow.classList.toggle("many", c.beats > 8);
-    a.forEach((lv, i) => beatsRow.append(el("button", { class: "mtr-beat l" + lv, "aria-label": "Tel " + (i + 1),
+    const miss = c.missOn && !c.missRand ? missOf(c) : [];
+    a.forEach((lv, i) => beatsRow.append(el("button", { class: "mtr-beat l" + lv + (miss.includes(i) ? " miss" : ""), "aria-label": "Tel " + (i + 1),
       title: "Tik: accent, middel, normaal of stil", onclick: () => { const n = accOf(c).slice(); n[i] = (n[i] + 3) % 4; c.acc[sig(c)] = n; save(); drawBeats(); } },
       el("i"), el("small", { "data-notr": "" }, String(i + 1)))));
-    beatsTxt.textContent = c.beats; unitSeg.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.u === c.unit));
-    quick.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.s === sig(c)));
+    drawMiss();
   };
   const setSig = (beats, unit) => { c.beats = Math.max(1, Math.min(16, beats)); c.unit = unit; save(); drawBeats(); };
-  const beatsTxt = el("b", { class: "mtr-num", "data-notr": "" });
-  const unitSeg = el("div", { class: "seg mtr-seg" }, [4, 8].map(u => el("button", { "data-u": u, "data-notr": "", onclick: () => setSig(c.beats, u) }, "/" + u)));
-  const quick = el("div", { class: "mtr-chips" }, QUICK.map(s => el("button", { class: "small", "data-s": s, "data-notr": "", onclick: () => { const [n, d] = s.split("/"); setSig(+n, +d); } }, s)));
+  // the time signature: two wheels, beats per bar over the note value
+  const wheels = [];
+  const W = (...a) => { const w = wheel(...a); wheels.push(w); return el("div", { class: "wh-wrap" }, w); };
+  const syncWheels = () => wheels.forEach(w => w.sync());
+  const field = (label, w) => el("div", { class: "wh-field" }, el("span", { class: "wh-lbl" }, label), w);
+  const sigWheels = el("div", { class: "wh-row mtr-sigw" },
+    field("Tellen", W(range(1, 16), () => c.beats, v => setSig(v, c.unit), "Tellen per maat")),
+    el("b", { class: "mtr-slash", "data-notr": "" }, "/"),
+    field("Noot", W(UNITS, () => c.unit, v => setSig(c.beats, v), "Notenwaarde")));
 
   // ---- the options ----
   const seg = (list, key, after) => {
@@ -231,14 +278,33 @@ function metronomeScreen() {
     const draw = () => { box.textContent = ""; list.forEach(([v, n]) => box.append(el("button", { class: "small" + (c[key] === v ? " on" : ""), onclick: () => { c[key] = v; save(); draw(); after && after(); } }, n))); };
     draw(); return box;
   };
-  const num = (key, min, max) => { const i = el("input", { type: "number", inputmode: "numeric", min, max, value: c[key], style: "width:4.5em" });
-    i.onchange = () => { c[key] = Math.max(min, Math.min(max, Math.round(+i.value) || DEFAULTS[key])); i.value = c[key]; save(); drawBpm(); }; return i; };
-  const check = (key, label, after) => { const i = el("input", { type: "checkbox", checked: !!c[key] }); i.onchange = () => { c[key] = i.checked; save(); drawBpm(); after && after(); }; return el("label", { class: "check" }, i, label); };
+  const num = (key, values, label, aria, fmt) => field(label, W(values, () => c[key], v => { c[key] = v; save(); drawBpm(); }, aria || label, fmt));
+  // a switch; what belongs to it folds open under it when it's on
+  const option = (key, label, hint, ...body) => {
+    const sw = el("input", { type: "checkbox", class: "mtr-sw", checked: !!c[key] });
+    const more = body.length ? el("div", { class: "mtr-more", hidden: !c[key] }, body) : null;
+    sw.onchange = () => {
+      c[key] = sw.checked; save(); drawBpm(); drawBeats();
+      if (more) { more.hidden = !sw.checked; if (sw.checked) requestAnimationFrame(syncWheels); }
+    };
+    return el("div", { class: "mtr-opt" }, el("label", { class: "mtr-optrow" }, el("span", null, el("b", null, label), hint ? el("small", null, hint) : null), sw), more);
+  };
+  // "Stille tellen": tap the beats that drop out (they follow the time signature), or let chance pick
+  const missRow = el("div", { class: "mtr-miss" });
+  const drawMiss = () => {
+    missRow.textContent = "";
+    const sel = missOf(c);
+    for (let i = 0; i < c.beats; i++) missRow.append(el("button", { class: "mtr-missb" + (sel.includes(i) ? " on" : ""), "aria-label": "Tel " + (i + 1), "aria-pressed": sel.includes(i) ? "true" : "false", "data-notr": "",
+      onclick: () => { const n = missOf(c); c.missSel[sig(c)] = n.includes(i) ? n.filter(x => x !== i) : n.concat(i).sort((a, b) => a - b); save(); drawBeats(); } }, String(i + 1)));
+    missFixed.hidden = c.missRand; missRandBox.hidden = !c.missRand;
+  };
+  const missFixed = el("div", null, missRow, el("p", { class: "hint" }, "Tik op de tellen die wegvallen. Hou ze zelf, de klik komt terug op de andere tellen."));
+  const missRandBox = el("div", null, el("div", { class: "wh-row" }, num("missPct", range(10, 90, 10), "Kans", "Kans per tel", v => v + "%")),
+    el("p", { class: "hint" }, "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd."));
+  const missMode = seg([[false, "Kies tellen"], [true, "Willekeurig"]], "missRand", () => { drawBeats(); requestAnimationFrame(syncWheels); });
   const vol = el("input", { type: "range", min: 0, max: 1, step: .05, value: c.vol, class: "mtr-slider", "aria-label": "Volume" });
   vol.oninput = () => { c.vol = +vol.value; save(); if (run) run.out.gain.setTargetAtTime(c.vol, audio.currentTime, .02); };
-  const stopSel = el("select");
-  STOPS.forEach(m => stopSel.append(el("option", { value: m, selected: m === c.stopAfter }, m ? m + " min" : "Nooit")));
-  stopSel.onchange = () => { c.stopAfter = +stopSel.value; save(); };
+  const stopWheel = W(STOPS, () => c.stopAfter, v => { c.stopAfter = v; save(); }, "Stoppen na", m => m ? m + " min" : "Nooit");
 
   // ---- saved setups ----
   const presetBox = el("div", { class: "mtr-chips" });
@@ -255,7 +321,7 @@ function metronomeScreen() {
     } }, "+ Bewaar deze"));
   };
 
-  const drawAll = () => { drawBpm(); drawBeats(); drawPlay(); drawPresets(); subSeg.replaceWith(subSeg = seg(SUBS, "sub")); };
+  const drawAll = () => { drawBpm(); drawBeats(); drawPlay(); drawPresets(); subSeg.replaceWith(subSeg = seg(SUBS, "sub")); syncWheels(); };
   let subSeg = seg(SUBS, "sub");
 
   const root = el("div", { class: "mtr" },
@@ -271,12 +337,7 @@ function metronomeScreen() {
       el("div", { class: "row mtr-actions" }, playBtn, tapBtn)),
     el("section", { class: "card" },
       el("p", { class: "label" }, "Maatsoort"),
-      el("div", { class: "row mtr-sig" },
-        el("button", { class: "small mtr-pm", "aria-label": "Minder tellen", onclick: () => setSig(c.beats - 1, c.unit) }, "−"),
-        beatsTxt,
-        el("button", { class: "small mtr-pm", "aria-label": "Meer tellen", onclick: () => setSig(c.beats + 1, c.unit) }, "+"),
-        unitSeg),
-      quick,
+      sigWheels,
       el("p", { class: "label" }, "Onderverdeling"),
       subSeg,
       el("p", { class: "label" }, "Geluid"),
@@ -284,15 +345,15 @@ function metronomeScreen() {
       el("label", { class: "field", style: "margin-top:6px" }, "Volume", vol)),
     el("section", { class: "card" },
       el("p", { class: "label" }, "Oefenen"),
-      check("countIn", "Eén maat aftellen"),
-      el("p", { class: "hint" }, "Eerst een maat hogere tikken, dan begin je samen met de klik."),
-      check("speed", "Sneller worden"),
-      el("p", { class: "row mtr-opts" }, "+", num("step", 1, 20), "bpm elke", num("every", 1, 32), "maten, tot", num("target", MIN, MAX), "bpm"),
-      el("p", { class: "hint" }, "Begin op een tempo dat lukt; de klik gaat zelf omhoog. Kies een doel lager dan je tempo om juist trager te worden."),
-      check("gap", "Gaten in de klik"),
-      el("p", { class: "row mtr-opts" }, num("on", 1, 16), "maten klik,", num("off", 1, 16), "maten stil"),
-      el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?"),
-      el("label", { class: "field", style: "margin-top:10px" }, "Stoppen na", stopSel)),
+      option("countIn", "Eén maat aftellen", "Eerst een maat hogere tikken, dan begin je samen met de klik."),
+      option("speed", "Sneller worden", "De klik gaat zelf omhoog, tot je doel.",
+        el("div", { class: "wh-row" }, num("step", range(1, 20), "+ bpm", "Stap in bpm"), num("every", range(1, 32), "Elke … maten"), num("target", range(MIN, MAX), "Doel (bpm)")),
+        el("p", { class: "hint" }, "Begin op een tempo dat lukt. Kies een doel lager dan je tempo om juist trager te worden.")),
+      option("gap", "Stille maten", "Een paar maten klik, dan een paar maten stil.",
+        el("div", { class: "wh-row" }, num("on", range(1, 16), "Maten klik"), num("off", range(1, 16), "Maten stil")),
+        el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?")),
+      option("missOn", "Stille tellen", "Tellen die wegvallen in elke maat.", missMode, missFixed, missRandBox),
+      el("div", { class: "mtr-opt" }, el("div", { class: "mtr-optrow" }, el("span", null, el("b", null, "Stoppen na"), el("small", null, "Een timer voor je oefensessie.")), stopWheel))),
     el("section", { class: "card" },
       el("p", { class: "label" }, "Bewaard"),
       presetBox,
@@ -302,6 +363,7 @@ function metronomeScreen() {
   app.append(el("div", { class: "top" }, el("a", { class: "btn small back", href: "#/" }, "← Terug"),
     el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, "Metronoom")), root);
   drawAll();
+  requestAnimationFrame(syncWheels);
 
   if (keyHandler) document.removeEventListener("keydown", keyHandler);
   keyHandler = e => {
