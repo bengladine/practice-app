@@ -36,6 +36,9 @@ jobs:
           mkdir -p _site/app
           cp .github/pages/app-redirect.html _site/app/index.html
           cp .github/pages/app-redirect.html _site/404.html
+          # app.css?v=<commit>: a page always gets the stylesheet of its own deploy, never an older copy from a cache
+          # (the CDN keeps files up to 10 minutes; new screen code with the old styles looks broken)
+          find _site -name "*.html" -exec sed -i -E "s/(href=\"[^\"]*app\.css)\"/\1?v=${GITHUB_SHA::8}\"/" {} +
       - uses: actions/setup-node@v5
         with:
           node-version: 22

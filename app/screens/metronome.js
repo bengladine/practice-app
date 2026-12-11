@@ -13,7 +13,7 @@ import { ensureAudio } from "../guitar/sound.js";
 // leaving the screen or starting another click stops it. Keys: space = start/stop, ↑/↓ = ±1 bpm (shift: ±5), T = tap.
 const MIN = 20, MAX = 300;
 const DEFAULTS = { bpm: 100, beats: 4, unit: 4, acc: {}, sub: 1, sound: "klik", vol: .8, countIn: false,
-  speed: false, step: 5, every: 4, target: 140, gap: false, on: 2, off: 2, stopAfter: 0, presets: [],
+  speed: false, step: 5, every: 4, target: 140, speedBy: "bars", everySec: 30, gap: false, on: 2, off: 2, stopAfter: 0, presets: [],
   missOn: false, missSel: {}, missRand: false, missPct: 30 };
 const UNITS = [2, 4, 8, 16];
 const SUBS = [[1, "Geen"], [2, "8sten"], [3, "Triolen"], [4, "16den"], [6, "Zestallen"], ["sw", "Swing"]];
@@ -76,6 +76,9 @@ function wheel(values, get, set, aria, fmt) {
   };
   return box;
 }
+// "Sneller worden" by time: every 10 seconds … 10 minutes
+const SECS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 600];
+const secTxt = v => v < 60 ? v + " s" : (v % 60 ? (v / 60).toFixed(1).replace(".", ",") : v / 60) + " min";
 const range = (a, b, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
 
 // ---- sound ----
@@ -109,13 +112,18 @@ function voice(out, sound, t, level, sub, count) {
   o.connect(g); o.start(t); o.stop(t + len + .01);
 }
 
-let keyHandler = null;
+let keyHandler = null, freshCss = false;
 
 function metronomeScreen() {
   app.className = "";
   let c = conf(), run = null, taps = [];
   const save = () => { prefs.mt = c; savePrefs(); };
 
+  const faster = r => {
+    if (r.cur === c.target) return;
+    const s = Math.max(1, c.step);
+    r.cur = r.cur < c.target ? Math.min(c.target, r.cur + s) : Math.max(c.target, r.cur - s);
+  };
   // ---- the engine: schedules a little ahead on the audio clock, reads the settings at every beat ----
   const start = () => {
     stopMetronome();
@@ -132,11 +140,14 @@ function metronomeScreen() {
         if (b === 0 && r.bar >= 0) {
           // a new bar: stop when the time is up, a step faster, silent or not
           if (c.stopAfter && t - r.t0 >= c.stopAfter * 60) { r.endAt = t; break; }
-          if (c.speed && r.bar > 0 && r.bar % Math.max(1, c.every) === 0 && r.cur !== c.target) {
-            const s = Math.max(1, c.step);
-            r.cur = r.cur < c.target ? Math.min(c.target, r.cur + s) : Math.max(c.target, r.cur - s);
-          }
+          // a step faster every n bars
+          if (c.speed && c.speedBy !== "time" && r.bar > 0 && r.bar % Math.max(1, c.every) === 0) faster(r);
           r.silent = !!c.gap && r.bar % (Math.max(1, c.on) + Math.max(1, c.off)) >= Math.max(1, c.on);
+        }
+        // or by time: on the first beat once the next n seconds are up (counted from the first real beat)
+        if (r.bar >= 0) {
+          if (r.stepT == null) r.stepT = t;
+          if (c.speed && c.speedBy === "time" && t - r.stepT >= c.everySec - .02) { r.stepT += c.everySec; faster(r); }
         }
         const count = r.bar < 0, lv = count ? (b === 0 ? 3 : 2) : accOf(c)[b], spb = 60 / r.cur;
         // "Stille tellen": this beat drops out (the ones you chose, or by chance)
@@ -279,6 +290,8 @@ function metronomeScreen() {
     draw(); return box;
   };
   const num = (key, values, label, aria, fmt) => field(label, W(values, () => c[key], v => { c[key] = v; save(); drawBpm(); }, aria || label, fmt));
+  const speedBars = num("every", range(1, 32), "Elke … maten"), speedTime = num("everySec", SECS, "Elke …", "Elke … seconden of minuten", secTxt);
+  speedBars.hidden = c.speedBy === "time"; speedTime.hidden = c.speedBy !== "time";
   // a switch; what belongs to it folds open under it when it's on
   const option = (key, label, hint, ...body) => {
     const sw = el("input", { type: "checkbox", class: "mtr-sw", checked: !!c[key] });
@@ -347,7 +360,9 @@ function metronomeScreen() {
       el("p", { class: "label" }, "Oefenen"),
       option("countIn", "Eén maat aftellen", "Eerst een maat hogere tikken, dan begin je samen met de klik."),
       option("speed", "Sneller worden", "De klik gaat zelf omhoog, tot je doel.",
-        el("div", { class: "wh-row" }, num("step", range(1, 20), "+ bpm", "Stap in bpm"), num("every", range(1, 32), "Elke … maten"), num("target", range(MIN, MAX), "Doel (bpm)")),
+        seg([["bars", "Per maten"], ["time", "Per tijd"]], "speedBy", () => { speedBars.hidden = c.speedBy === "time"; speedTime.hidden = c.speedBy !== "time"; requestAnimationFrame(syncWheels); }),
+        el("div", { class: "wh-row" }, num("step", range(1, 20), "+ bpm", "Stap in bpm"),
+          speedBars, speedTime, num("target", range(MIN, MAX), "Doel (bpm)")),
         el("p", { class: "hint" }, "Begin op een tempo dat lukt. Kies een doel lager dan je tempo om juist trager te worden.")),
       option("gap", "Stille maten", "Een paar maten klik, dan een paar maten stil.",
         el("div", { class: "wh-row" }, num("on", range(1, 16), "Maten klik"), num("off", range(1, 16), "Maten stil")),
@@ -364,6 +379,18 @@ function metronomeScreen() {
     el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, "Metronoom")), root);
   drawAll();
   requestAnimationFrame(syncWheels);
+  // the screen's styles missing (an older app.css from a cache, right after an update): fetch it fresh once
+  requestAnimationFrame(() => {
+    const w = root.querySelector(".wh");
+    if (!w || getComputedStyle(w).overflowY === "auto" || freshCss) return;
+    freshCss = true;
+    const link = document.querySelector('link[rel="stylesheet"][href*="app.css"]');
+    if (!link) return;
+    const n = link.cloneNode();
+    n.href = link.href.split("?")[0] + "?v=" + Date.now();
+    n.onload = () => { link.remove(); syncWheels(); };
+    link.after(n);
+  });
 
   if (keyHandler) document.removeEventListener("keydown", keyHandler);
   keyHandler = e => {

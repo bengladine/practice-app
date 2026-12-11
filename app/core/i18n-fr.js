@@ -1179,6 +1179,11 @@ const FR = {
   "Kans per tel": "Probabilité par temps",
   "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd.": "N'importe quel temps peut disparaître, sans prévenir. Restez en place.",
   "Een timer voor je oefensessie.": "Un minuteur pour votre séance.",
+  "Per maten": "Par mesures",
+  "Per tijd": "Par durée",
+  "Elke …": "Toutes les …",
+  "Elke … seconden of minuten": "Toutes les … secondes ou minutes",
+  "{#} s": "{#} s",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

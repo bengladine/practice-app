@@ -2257,6 +2257,11 @@ const ES = {
   "Kans per tel": "Probabilidad por tiempo",
   "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd.": "Cualquier tiempo puede desaparecer y no sabes cuál. Mantén tú el pulso.",
   "Een timer voor je oefensessie.": "Un temporizador para tu sesión.",
+  "Per maten": "Por compases",
+  "Per tijd": "Por tiempo",
+  "Elke …": "Cada …",
+  "Elke … seconden of minuten": "Cada … segundos o minutos",
+  "{#} s": "{#} s",
 };
 
 const ES_RULES = [
