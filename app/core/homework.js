@@ -266,7 +266,7 @@ function attach(st) {
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);
   const getFile = st.getFile.bind(st);
   st.getFile = fid => String(fid).startsWith("hw~") ? hwFile(fid) : String(fid).startsWith("url~") ? urlFile(fid.slice(4)) : getFile(fid);
-  st.saveMeta = async m => { await saveMeta(m); if (m.days && mine.length) copyDays(m.days); };
+  st.saveMeta = async (m, o) => { await saveMeta(m, o); if (m.days && mine.length) copyDays(m.days); };
 }
 
 // ---- teacher side ----

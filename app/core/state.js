@@ -16,6 +16,20 @@ async function reload() {
   for (const s of songs) { const p = OLD_PREFIX[s.kind]; if (p && typeof s.title === "string" && s.title.startsWith(p)) s.title = s.title.slice(p.length); }
   route();
 }
+// Coming back to the app: add the practice days saved meanwhile on another device (or another tab), so yesterday
+// doesn't show as a rest day here when you practised it elsewhere. Only adds days; redraws the main screen.
+let daysCheck = 0;
+async function refreshDays() {
+  if (!store || !store.loadDays || Date.now() - daysCheck < 30000) return;
+  daysCheck = Date.now();
+  try {
+    const have = new Set(meta.days || []), add = (await store.loadDays()).filter(d => !have.has(d));
+    if (!add.length) return;
+    meta.days = [...have, ...add].sort();
+    if (!location.hash || location.hash === "#/") route();
+  } catch (e) { console.warn("dagen:", e); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshDays(); });
 const secState = (song, key) => (song.sections || {})[key] || {};
 // Check-ups ("Even checken"): something you can do comes back after a week, then 2 weeks, a month, 2 and 4 months, as
 // long as it's still good (coming back after a gap makes it stick: docs/practice-research.md). checkNext = when.

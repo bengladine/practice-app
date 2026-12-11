@@ -89,7 +89,7 @@ function streakCard() {
         const list = (meta.days || []).filter(x => x !== key);
         if (!on) { list.push(key); mark("day:" + key); }
         meta.days = list.filter(x => x >= ymd(addDays(today, -400))); route();
-        try { await store.saveMeta({ days: meta.days }); } catch (e) { toast("Opslaan mislukt"); }
+        try { await store.saveMeta({ days: meta.days }, on ? { removeDay: key } : null); } catch (e) { toast("Opslaan mislukt"); }
       } }, nm, el("b", null, on ? icon("check", 16) : rest ? icon("moon", 14) : String(day.getDate())));
     // just ticked: the circle springs in and the tick draws itself
     if (on && take("day:" + key)) { b.classList.add("just"); after(() => pop(b.querySelector("b"))); }
