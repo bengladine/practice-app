@@ -2285,6 +2285,12 @@ const ES = {
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
   "Wijzigingen weggooien?": "¿Descartar los cambios?",
+  "✓ Doel afgerond": "✓ Objetivo terminado",
+  "Doel afgerond": "Objetivo terminado",
+  "Ongedaan maken": "Deshacer",
+  "Doel staat weer open": "El objetivo vuelve a estar abierto",
+  "↺ Heropenen": "↺ Reabrir",
+  "Heropenen": "Reabrir",
 };
 
 const ES_RULES = [

@@ -1207,6 +1207,12 @@ const FR = {
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
   "Wijzigingen weggooien?": "Abandonner les modifications ?",
+  "✓ Doel afgerond": "✓ Objectif terminé",
+  "Doel afgerond": "Objectif terminé",
+  "Ongedaan maken": "Annuler",
+  "Doel staat weer open": "L'objectif est rouvert",
+  "↺ Heropenen": "↺ Rouvrir",
+  "Heropenen": "Rouvrir",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

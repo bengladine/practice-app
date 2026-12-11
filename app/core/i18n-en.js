@@ -1291,6 +1291,12 @@ const EN = {
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
   "Wijzigingen weggooien?": "Discard changes?",
+  "✓ Doel afgerond": "✓ Goal finished",
+  "Doel afgerond": "Goal finished",
+  "Ongedaan maken": "Undo",
+  "Doel staat weer open": "Goal is open again",
+  "↺ Heropenen": "↺ Reopen",
+  "Heropenen": "Reopen",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

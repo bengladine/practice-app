@@ -106,6 +106,19 @@ function toggleToday(g, st) {
 }
 
 // ---- on the list ----
+// finishing: with "Ongedaan maken" for a few seconds; a finished goal can be opened again (its row, or the form)
+const setDone = (g, day) => saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { done: day }) : x));
+function finishGoal(g) {
+  setDone(g, todayKey);
+  const t = toast("✓ Doel afgerond", 6000);
+  t.classList.add("toast-act");
+  t.append(el("button", { type: "button", class: "small", onclick: () => { t.remove(); setDone(g, null); } }, "Ongedaan maken"));
+}
+function reopenGoal(g) {
+  setDone(g, null);
+  toast("Doel staat weer open");
+}
+
 function goalsSection() {
   const shown = g => { const its = g.steps.map(stepTarget).filter(Boolean); return its.length ? its.some(([it]) => shows(it)) : true; };
   const active = goalsOf().filter(g => isActive(g) && shown(g)), done = goalsOf().filter(g => !isActive(g) && shown(g));
@@ -119,7 +132,8 @@ function goalsSection() {
       el("span", { class: "tile" }, icon("target", 20)),
       el("span", { class: "grow" }, el("div", { class: "t", "data-notr": "" }, g.title),
         el("div", { class: "p" }, (g.reached ? "🎯 Bereikt op " : "Afgerond op ") + fmtDate(parse(g.reached || g.done)))),
-      el("button", { class: "small", title: "Bewerken", onclick: () => goalForm(g) }, "✏️"))));
+      el("button", { class: "small", onclick: () => reopenGoal(g) }, "↺ Heropenen"),
+      el("button", { class: "small", title: "Bewerken", "aria-label": "Bewerken", onclick: () => goalForm(g) }, "✏️"))));
     wrap.append(box);
   }
   return wrap;
@@ -165,7 +179,7 @@ function goalCard(g) {
   if (reached || g.reached) {
     const msg = el("div", { class: "celebrate" }, "🎯 Doel bereikt! Goed gedaan.");
     card.append(msg, el("div", { class: "row", style: "margin:10px 0 0" },
-      el("button", { class: "small primary", onclick: () => saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { done: todayKey }) : x)) }, "✓ Afronden"),
+      el("button", { class: "small primary", onclick: () => finishGoal(g) }, "✓ Afronden"),
       el("button", { class: "small", onclick: () => goalForm(g) }, "Hoger mikken")));
     if (take("goal:" + g.id)) after(() => { pop(msg, .6); confetti(msg, true); });
     return card;
@@ -174,7 +188,7 @@ function goalCard(g) {
     card.append(el("p", { class: "goal-plan behind" }, "De tijd is om. Bijna? Geef jezelf wat meer tijd."),
       el("div", { class: "row", style: "margin:6px 0 0" },
         el("button", { class: "small primary", onclick: () => saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { end: ymd(addDays(today, 30)) }) : x)) }, "+ 1 maand"),
-        el("button", { class: "small", onclick: () => saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { done: todayKey }) : x)) }, "Afronden")));
+        el("button", { class: "small", onclick: () => finishGoal(g) }, "Afronden")));
     return card;
   }
   // this week: one dot per day (planned, done, today), and how many planned sessions you did so far
@@ -453,7 +467,8 @@ function goalForm(g0) {
       el("button", { type: "button", class: "small", onclick: suggest }, "✨ Stel oefeningen voor")),
     el("div", { class: "row" }, btn,
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      g && !g.done ? el("button", { onclick: () => { ov.remove(); saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { done: todayKey }) : x)); } }, "✓ Afronden") : null,
+      g && !g.done ? el("button", { onclick: () => { ov.remove(); finishGoal(g); } }, "✓ Afronden") : null,
+      g && g.done ? el("button", { onclick: () => { ov.remove(); reopenGoal(g); } }, "↺ Heropenen") : null,
       g ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 

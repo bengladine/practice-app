@@ -2285,6 +2285,12 @@ const DE = {
   "📐 Timing": "📐 Timing",
   "Timing": "Timing",
   "Wijzigingen weggooien?": "Änderungen verwerfen?",
+  "✓ Doel afgerond": "✓ Ziel abgeschlossen",
+  "Doel afgerond": "Ziel abgeschlossen",
+  "Ongedaan maken": "Rückgängig",
+  "Doel staat weer open": "Ziel ist wieder offen",
+  "↺ Heropenen": "↺ Wieder öffnen",
+  "Heropenen": "Wieder öffnen",
 };
 
 const DE_RULES = [
