@@ -72,8 +72,10 @@ function setTab(k) { prefs.tab = k; savePrefs(); route(); }
 // switches one on or off); onChange(list) after every tap. labelledBy: the id of the visible question above it, which
 // names the group (each button is named by its instrument only)
 let multiPick = false;   // "+ Nog een instrument" was tapped (kept while the list redraws)
-function instrumentPicker(selected, onChange, labelledBy) {
-  let picked = selected.slice(), multi = multiPick || picked.length > 1;
+// always: every chip toggles (⚙︎ Instellingen, where you know what you play); otherwise one at a time until
+// "+ Nog een instrument" (the first-time card: a newcomer tapping Gitaar, then Drums, means to switch)
+function instrumentPicker(selected, onChange, labelledBy, always) {
+  let picked = selected.slice(), multi = always || multiPick || picked.length > 1;
   const box = el("div", { class: "instr-pick-wrap" });
   const draw = () => {
     box.textContent = "";
@@ -86,7 +88,7 @@ function instrumentPicker(selected, onChange, labelledBy) {
         draw(); onChange(picked);
       } }, instrumentLabel(k), betaTag(k)));
     });
-    box.append(chips, el("button", { type: "button", class: "small ghost instr-more", onclick: () => {
+    box.append(chips, always ? null : el("button", { type: "button", class: "small ghost instr-more", onclick: () => {
       multi = multiPick = !multi;
       if (!multi && picked.length > 1) { picked = [picked[0]]; onChange(picked); }
       draw();
@@ -134,7 +136,7 @@ function settingsForm(share) {
   Object.entries(LANGS).forEach(([k, v]) => langSel.append(el("option", { value: k, selected: k === lang() }, v)));
   const ov = overlay("Instellingen",
     // a <div>, not a <label>: a label around buttons names the first button with all of its text
-    el("div", { class: "field" }, el("span", { id: "instr-q" }, "Wat speel je?"), instrumentPicker(picked, x => { picked = x; }, "instr-q")),
+    el("div", { class: "field" }, el("span", { id: "instr-q" }, "Wat speel je?"), instrumentPicker(picked, x => { picked = x; }, "instr-q", true)),
     el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
     el("label", { class: "field" }, "Taal", langSel),
     el("div", { class: "field" }, "Weergave", themePicker()),
