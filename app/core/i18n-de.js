@@ -2291,6 +2291,11 @@ const DE = {
   "Doel staat weer open": "Ziel ist wieder offen",
   "↺ Heropenen": "↺ Wieder öffnen",
   "Heropenen": "Wieder öffnen",
+  "▶ Meescrollen": "▶ Mitscrollen",
+  "Meescrollen": "Mitscrollen",
+  "Pauze": "Pause",
+  "Langzamer": "Langsamer",
+  "Snelheid {#}": "Tempo {#}",
 };
 
 const DE_RULES = [

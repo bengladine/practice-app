@@ -1213,6 +1213,11 @@ const FR = {
   "Doel staat weer open": "L'objectif est rouvert",
   "↺ Heropenen": "↺ Rouvrir",
   "Heropenen": "Rouvrir",
+  "▶ Meescrollen": "▶ Défilement auto",
+  "Meescrollen": "Défilement auto",
+  "Pauze": "Pause",
+  "Langzamer": "Plus lent",
+  "Snelheid {#}": "Vitesse {#}",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

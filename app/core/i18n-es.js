@@ -2291,6 +2291,11 @@ const ES = {
   "Doel staat weer open": "El objetivo vuelve a estar abierto",
   "↺ Heropenen": "↺ Reabrir",
   "Heropenen": "Reabrir",
+  "▶ Meescrollen": "▶ Desplazamiento auto",
+  "Meescrollen": "Desplazamiento auto",
+  "Pauze": "Pausa",
+  "Langzamer": "Más lento",
+  "Snelheid {#}": "Velocidad {#}",
 };
 
 const ES_RULES = [

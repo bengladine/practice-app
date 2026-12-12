@@ -1297,6 +1297,11 @@ const EN = {
   "Doel staat weer open": "Goal is open again",
   "↺ Heropenen": "↺ Reopen",
   "Heropenen": "Reopen",
+  "▶ Meescrollen": "▶ Auto-scroll",
+  "Meescrollen": "Auto-scroll",
+  "Pauze": "Pause",
+  "Langzamer": "Slower",
+  "Snelheid {#}": "Speed {#}",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

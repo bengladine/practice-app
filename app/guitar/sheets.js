@@ -137,12 +137,61 @@ async function findLyricsFor(song, quiet) {
 }
 function lyricsCard(song) {
   if (!song.lyrics) return null;
+  const text = el("div", { class: "lyrics-text" }, song.lyrics);
   const d = el("details", { class: "card lyrics", open: !!prefs.lyricsOpen },
     el("summary", { class: "label", style: "margin:0;cursor:pointer" }, "📝 Songtekst"),
-    el("div", { class: "lyrics-text" }, song.lyrics),
+    scrollBar(text), text,
     song.lyricsSource ? el("p", { class: "hint", style: "margin-top:8px" }, "Bron: " + song.lyricsSource + ". Alleen voor jezelf om mee te oefenen.") : null);
-  d.addEventListener("toggle", () => { prefs.lyricsOpen = d.open; savePrefs(); });
+  d.addEventListener("toggle", () => { prefs.lyricsOpen = d.open; savePrefs(); if (!d.open) d.stopScroll(); });
+  d.stopScroll = () => text.dispatchEvent(new Event("lyrics-stop"));
   return d;
+}
+// ---- meescrollen: the page scrolls by itself through the lyrics, so you can sing along without touching it ----
+// Speed 1–10 (kept on this device). Your finger on the screen holds it; it stops at the end of the text, when the
+// card closes or you leave the screen. The bar stays at the top while it runs (sticky), the screen stays on.
+const SPEED_PX = s => 3 * s;   // pixels a second: 3 (slow ballad) … 30
+function scrollBar(text) {
+  let speed = Math.max(1, Math.min(10, +prefs.lyricsSpeed || 3)), on = false, raf = 0, last = 0, carry = 0, held = false;
+  const play = el("button", { type: "button", class: "small primary" });
+  const label = el("span", { class: "lyrics-speed" });
+  const setSpeed = v => { speed = Math.max(1, Math.min(10, v)); prefs.lyricsSpeed = speed; savePrefs(); label.textContent = "Snelheid " + speed; };
+  const awake = v => import("../core/metronome.js").then(m => { if (v || !/^#\/oefen/.test(location.hash)) m.keepAwake(v); }).catch(() => {});
+  const hold = e => { held = e.type === "touchstart"; };
+  const drawBtn = () => { play.textContent = on ? "⏸ Pauze" : "▶ Meescrollen"; play.setAttribute("aria-pressed", String(on)); };
+  const stop = () => {
+    if (!on) return;
+    on = false; cancelAnimationFrame(raf); drawBtn(); awake(false);
+    window.removeEventListener("touchstart", hold); window.removeEventListener("touchend", hold); window.removeEventListener("touchcancel", hold);
+  };
+  const step = t => {
+    if (!on) return;
+    if (!text.isConnected || !text.offsetParent) return stop();
+    const dt = Math.min(100, t - (last || t)); last = t;
+    const r = text.getBoundingClientRect(), atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (r.bottom < window.innerHeight * .6 || atBottom) return stop();     // the last lines are in view: done
+    if (!held) {
+      carry += SPEED_PX(speed) * dt / 1000;
+      const px = Math.floor(carry);
+      if (px) { window.scrollBy(0, px); carry -= px; }
+    }
+    raf = requestAnimationFrame(step);
+  };
+  const start = () => {
+    on = true; last = 0; carry = 0; drawBtn(); awake(true);
+    ["touchstart", "touchend", "touchcancel"].forEach(t => window.addEventListener(t, hold, { passive: true }));
+    // the text starts low on the screen: bring its top up first
+    const top = text.getBoundingClientRect().top;
+    if (top > window.innerHeight * .35) window.scrollBy({ top: top - 70, behavior: "smooth" });
+    setTimeout(() => { if (on) raf = requestAnimationFrame(step); }, top > window.innerHeight * .35 ? 500 : 0);
+  };
+  play.onclick = () => on ? stop() : start();
+  text.addEventListener("lyrics-stop", stop);
+  drawBtn(); setSpeed(speed);
+  return el("div", { class: "lyrics-bar" }, play,
+    el("span", { class: "lyrics-tempo" },
+      el("button", { type: "button", class: "small", "aria-label": "Langzamer", onclick: () => setSpeed(speed - 1) }, "−"),
+      label,
+      el("button", { type: "button", class: "small", "aria-label": "Sneller", onclick: () => setSpeed(speed + 1) }, "+")));
 }
 
 // ---- songs that are free to use (public domain: traditional, or old enough) ----
