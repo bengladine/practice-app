@@ -28,7 +28,6 @@ function celebrate(node, key) { if (take("done:" + key)) after(() => { pop(node,
 function practiceScreen(song, sec, opts = {}) {
   const st = secState(song, sec.key);
   const tempos = temposOf(song, sec.key);
-  const ticks = st.ticks || [];
   // a drill stores the tuning key ("dropd"): show its name, and nothing for standard
   // tuning, capo and chord tools only for guitar; the key for every instrument but drums
   const gtr = instrumentOf(song) === "guitar", tonal = instrumentOf(song) !== "drums";
@@ -103,23 +102,27 @@ function practiceScreen(song, sec, opts = {}) {
   // (tempoOnly) they only choose the tempo (the player is another site, with its own ▶), so the chosen one is marked
   const tempoOnly = !!(drill && drill.tempoOnly);
   const steps = el("section", { class: "card ladder" + (tempoOnly ? " tempo-pick" : "") }, el("p", { class: "label" }, (drill && drill.unit === "s" ? "Tijd-trap · " : "Tempo-trap · ") + (drill ? drill.hint : "🥁 = metronoom")));
-  tempos.forEach(t => {
-    const tickTxt = drill && drill.tick ? drill.tick(t) : "Lukt op " + t;
-    const box = el("input", { type: "checkbox", checked: ticks.includes(t), "data-step": t, disabled: !!opts.view });
-    // "Lukt op 80" and the ✓ as separate texts, so the first one translates ("Lukt op {#}")
-    const txt = el("span", null, tickTxt, ticks.includes(t) ? " ✓" : null);
-    const mark = on => { txt.textContent = ""; txt.append(tickTxt); if (on) txt.append(" ✓"); };
-    box.addEventListener("sync", () => mark(true));
-    box.onchange = () => {
-      const cur = (secState(song, sec.key).ticks || []).filter(x => x !== t);
-      if (box.checked) cur.push(t);
-      mark(box.checked);
-      setSec(song, sec.key, { ticks: cur }, true);
-      if (box.checked) { pop(box, 0.5); const row = box.closest(".step"); row.classList.remove("glow"); void row.offsetWidth; row.classList.add("glow"); }
-      if (box.checked && tempos.every(x => cur.includes(x))) confetti(box);
-      if (tempos.every(x => cur.includes(x)) && !secState(song, sec.key).done) toast("🎉 Alle tempo's gelukt! Tik op ‘✓ Kan ik’ als het erin zit.", 3500);
-    };
-    const btn = el("button", { onclick: () => {
+  // One control per row: the tempo (play it), then its state. The current step (the first one not done yet, or the
+  // one you tapped) counts "3× foutloos" with ✓ / ✗; the others only say "Gehaald" or "Nog niet" (a tap makes it the
+  // current one). A time ladder (seconds) has no count: there ✓ ticks the step at once.
+  const counting = !(drill && drill.unit === "s");
+  const rows = el("div", { class: "ladder-rows" });
+  steps.append(rows);
+  let pick = null;                     // the step you tapped to work on (this visit only)
+  const ticked = () => secState(song, sec.key).ticks || [];
+  function tick(t, on) {
+    const cur = ticked().filter(x => x !== t);
+    if (on) cur.push(t);
+    pick = null;
+    setSec(song, sec.key, { ticks: cur }, true);
+    drawRows();
+    const row = rows.querySelector('.step[data-t="' + t + '"]');
+    if (on && row) { row.classList.remove("glow"); void row.offsetWidth; row.classList.add("glow"); pop(row.querySelector(".lad-state") || row, .5); }
+    if (on && tempos.every(x => cur.includes(x))) confetti(row || rows);
+    if (on && tempos.every(x => cur.includes(x)) && !secState(song, sec.key).done) toast("🎉 Alle tempo's gelukt! Tik op ‘✓ Kan ik’ als het erin zit.", 3500);
+  }
+  function playBtn(t) {
+    const btn = el("button", { class: "lad-play", onclick: () => {
       started();
       if (metro && metro.bpm === t) return stopMetronome();
       if (drill) return drill.play(t, btn);
@@ -127,11 +130,56 @@ function practiceScreen(song, sec, opts = {}) {
       btn.classList.add("on");
     } }, tempoOnly ? t + " bpm" : (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""), tempoOnly ? null : icon("stop", 16));
     if (tempoOnly && (drill.current() || tempos[0]) === t) btn.classList.add("on");
+    if (!tempoOnly && metro && metro.bpm === t) btn.classList.add("on");
     // the state for screen readers follows the look ("on" = playing, or the chosen tempo)
     const pressed = () => btn.setAttribute("aria-pressed", String(btn.classList.contains("on")));
     pressed(); new MutationObserver(pressed).observe(btn, { attributes: true, attributeFilter: ["class"] });
-    steps.append(el("div", { class: "step" }, btn, el("label", { class: "check" }, box, txt), box.checked || opts.view || (drill && drill.unit === "s") ? null : cleanCounter(t, box)));
-  });
+    return btn;
+  }
+  function drawRows() {
+    const done = ticked();
+    const cur = pick != null ? pick : tempos.find(t => !done.includes(t));
+    rows.textContent = "";
+    tempos.forEach(t => {
+      const ok = done.includes(t), isCur = t === cur && !opts.view;
+      // modules that tick a step themselves (the note finder): input[data-step] + a "sync" event
+      const hook = el("input", { type: "checkbox", hidden: true, "data-step": t, checked: ok, tabindex: -1, "aria-hidden": "true" });
+      hook.addEventListener("sync", () => tick(t, true));
+      const tickTxt = drill && drill.tick ? drill.tick(t) : null;
+      let right;
+      if (isCur && counting) right = cleanCounter(t, ok);
+      else if (isCur) right = el("span", { class: "lad-cur" },
+        el("button", { class: "small clean-btn ok", title: "Gelukt", "aria-label": "Gelukt", onclick: () => tick(t, !ok) }, icon(ok ? "x" : "check", 16)));
+      else right = el("button", { type: "button", class: "lad-state" + (ok ? " ok" : ""), disabled: !!opts.view,
+        title: opts.view ? null : "Hieraan werken", onclick: () => { pick = t; drawRows(); } },
+        el("span", { class: "lad-txt" }, ok ? (tickTxt ? tickTxt : "Gehaald") : "Nog niet"), el("span", { class: "lad-dot" }, ok ? icon("check", 14) : null));
+      rows.append(el("div", { class: "step" + (isCur ? " cur" : "") + (ok ? " ok" : ""), "data-t": t }, playBtn(t), right, hook));
+    });
+  }
+  // "3× foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
+  // (practising correctly predicts next-day playing better than time or repetitions: docs/practice-research.md)
+  function cleanCounter(t, ok) {
+    const CLEAN = 3;
+    let n = ((secState(song, sec.key).clean || {})[t]) || 0;
+    const dots = el("span", { class: "clean-dots", title: "Keer foutloos na elkaar" });
+    const save = () => setSec(song, sec.key, { clean: Object.assign({}, secState(song, sec.key).clean, { [t]: n }) }, true);
+    const draw = () => { dots.textContent = ""; for (let i = 0; i < CLEAN; i++) dots.append(el("i", { class: i < n ? "f" : "" })); };
+    const good = el("button", { class: "small clean-btn ok", title: "Foutloos gespeeld", "aria-label": "Foutloos gespeeld", onclick: () => {
+      n++; draw(); pop(dots.children[n - 1], .6);
+      if (n >= CLEAN) { n = 0; save(); toast("✓ " + CLEAN + " keer foutloos op " + t + "!"); tick(t, true); }
+      else save();
+    } }, icon("check", 16));
+    const bad = el("button", { class: "small clean-btn", title: "Fout: opnieuw tellen", "aria-label": "Fout: opnieuw tellen", onclick: () => {
+      if (!n) return;
+      n = 0; draw(); save(); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+    } }, icon("x", 16));
+    const wrap = el("span", { class: "clean" },
+      el("span", { class: "lad-count" }, el("span", { class: "lad-txt" }, "3× foutloos"), dots), good, bad);
+    draw();
+    // a step you had already: you can take the tick back
+    return ok ? el("span", { class: "lad-cur" }, wrap, el("button", { type: "button", class: "linkish lad-undo", onclick: () => tick(t, false) }, "Nog niet gehaald")) : wrap;
+  }
+  drawRows();
   // "Lukt al op …": a tempo between the steps (90 · 100 · 110 → 95). Saved as the best tempo (sections.<part>.reached,
   // and a log for later), counts as practising today, and ticks the steps at or below it.
   if (opts.view) { if (st.reached) steps.append(el("div", { class: "step reach" }, el("span", { class: "reach-lbl" }, "Lukt al op"), el("b", null, st.reached.bpm + " bpm"))); }
@@ -155,28 +203,6 @@ function practiceScreen(song, sec, opts = {}) {
     return el("div", { class: "step reach" }, el("span", { class: "reach-lbl" }, "Lukt al op"), input, el("span", null, "bpm"),
       el("button", { class: "small", onclick: save }, icon("check", 16), "Bewaar"), shown);
   }
-  // "3 keer foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
-  // (practising correctly predicts next-day playing better than time or repetitions: docs/practice-research.md)
-  function cleanCounter(t, box) {
-    const CLEAN = 3;
-    let n = ((secState(song, sec.key).clean || {})[t]) || 0;
-    const dots = el("span", { class: "clean-dots", title: "Keer foutloos na elkaar" });
-    const save = () => setSec(song, sec.key, { clean: Object.assign({}, secState(song, sec.key).clean, { [t]: n }) }, true);
-    const draw = () => { dots.textContent = ""; for (let i = 0; i < CLEAN; i++) dots.append(el("i", { class: i < n ? "f" : "" })); };
-    const good = el("button", { class: "small clean-btn ok", title: "Foutloos gespeeld", "aria-label": "Foutloos gespeeld", onclick: () => {
-      n++; draw(); pop(dots.children[n - 1], .6);
-      if (n >= CLEAN) { n = 0; save(); wrap.remove(); box.checked = true; box.onchange(); toast("✓ " + CLEAN + " keer foutloos op " + t + "!"); }
-      else save();
-    } }, icon("check", 16));
-    const bad = el("button", { class: "small clean-btn", title: "Fout: opnieuw tellen", "aria-label": "Fout: opnieuw tellen", onclick: () => {
-      if (!n) return;
-      n = 0; draw(); save(); wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
-    } }, icon("x", 16));
-    const wrap = el("span", { class: "clean" }, dots, good, bad);
-    draw();
-    return wrap;
-  }
-
   const vid = videoBlock(song, st.start, "Video");
   const videoCard = vid ? el("section", { class: "card" }, el("p", { class: "label" }, "Video"), vid) : null;
 

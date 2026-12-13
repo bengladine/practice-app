@@ -1314,6 +1314,12 @@ const FR = {
   "Schrijf er een": "En écrire un",
   "Plak een link": "Coller un lien",
   "Nog geen gedeelde grooves.": "Pas encore de grooves partagés.",
+  "Gehaald": "Réussi",
+  "Nog niet": "Pas encore",
+  "3× foutloos": "3× sans faute",
+  "Nog niet gehaald": "Pas encore réussi",
+  "Hieraan werken": "Travailler celui-ci",
+  "Gelukt": "Réussi",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

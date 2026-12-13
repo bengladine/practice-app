@@ -1398,6 +1398,12 @@ const EN = {
   "Schrijf er een": "Write one",
   "Plak een link": "Paste a link",
   "Nog geen gedeelde grooves.": "No shared grooves yet.",
+  "Gehaald": "Done",
+  "Nog niet": "Not yet",
+  "3× foutloos": "3× clean",
+  "Nog niet gehaald": "Not done yet",
+  "Hieraan werken": "Work on this one",
+  "Gelukt": "Got it",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

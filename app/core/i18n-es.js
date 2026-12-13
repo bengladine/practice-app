@@ -2392,6 +2392,12 @@ const ES = {
   "Schrijf er een": "Escribe uno",
   "Plak een link": "Pegar un enlace",
   "Nog geen gedeelde grooves.": "Aún no hay grooves compartidos.",
+  "Gehaald": "Conseguido",
+  "Nog niet": "Todavía no",
+  "3× foutloos": "3× sin fallos",
+  "Nog niet gehaald": "Aún no conseguido",
+  "Hieraan werken": "Trabajar en este",
+  "Gelukt": "Conseguido",
 };
 
 const ES_RULES = [

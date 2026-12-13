@@ -2392,6 +2392,12 @@ const DE = {
   "Schrijf er een": "Einen schreiben",
   "Plak een link": "Link einfügen",
   "Nog geen gedeelde grooves.": "Noch keine geteilten Grooves.",
+  "Gehaald": "Geschafft",
+  "Nog niet": "Noch nicht",
+  "3× foutloos": "3× fehlerfrei",
+  "Nog niet gehaald": "Noch nicht geschafft",
+  "Hieraan werken": "Daran arbeiten",
+  "Gelukt": "Geschafft",
 };
 
 const DE_RULES = [
