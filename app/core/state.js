@@ -59,6 +59,8 @@ async function setSec(song, key, patch, quiet) {
 function defaultTempos(song) {
   const m = moduleOf(song.kind);
   if (m && m.defaultTempos) return m.defaultTempos(song);
+  // the ladder from start to target tempo that the drums form made (screens/drum-form.js)
+  if (Array.isArray(song.tempos) && song.tempos.length) return song.tempos;
   const b = +song.bpm;
   if (!b) return [60, 80, 100];
   return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])];

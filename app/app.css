@@ -1160,3 +1160,28 @@ a.set-row { text-decoration: none; }
 .linkish { border: 0; background: none; box-shadow: none; padding: 4px 2px; min-height: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .add-lbl { margin: 4px 4px 8px; color: var(--muted); font-size: .8em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .add-lbl + .set-list + .add-lbl { margin-top: 18px; }
+/* Eigen oefening (drums): screens/drum-form.js */
+.df-found { display: flex; align-items: center; gap: 4px; margin: -6px 4px 10px; }
+.df-found:empty { display: none; }
+.df-found .linkish { color: var(--muted); padding: 4px; }
+.df-attach { margin: 0 0 8px; }
+.df-attach button { display: inline-flex; align-items: center; gap: 6px; }
+.df-file, .df-link { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 6px 6px 12px; background: var(--card); border-radius: 12px; }
+.df-link:empty { display: none; }
+.df-file .ic, .df-link > .ic { color: var(--muted); flex: none; }
+.df-link input { flex: 1; margin: 0; min-width: 0; border: 0; background: none; padding: 6px 0; }
+.df-tempo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 14px; }
+.df-tempo .field { margin-bottom: 0; }
+.df-tap { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.df-steps { margin: 8px 4px 0; }
+.df-steps:has(> span:empty):has(> button[hidden]) { display: none; }
+.df-more { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 12px 0 4px; }
+.df-foot { position: sticky; bottom: 0; background: var(--bg); margin: 16px -16px 0; padding: 12px 16px; border-top: 1px solid var(--soft); }
+.df-foot .df-save { flex: 1; justify-content: center; }
+.df-parts { padding: 14px 16px; margin: 0 0 12px; }
+.df-parts > button { display: inline-flex; align-items: center; gap: 6px; }
+.df-parts-h { font-weight: 700; margin: 0 0 8px; }
+.df-part-list { display: flex; flex-direction: column; gap: 8px; }
+.df-part-list input { margin: 0; }
+.df-part-links { margin: 0 0 12px; box-shadow: none; border: 1px solid var(--soft); }
+.df-part-links .set-row { min-height: 46px; padding: 10px 14px; }

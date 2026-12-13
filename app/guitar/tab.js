@@ -71,7 +71,13 @@ function partsOf(item) {
   // only files, or nothing at all yet (a free exercise like "Solo maken"): one part for the whole thing, so it can
   // still be pinned to "Nu oefenen" and practised with the metronome
   if (!p.length) {
-    return [{ key: "geheel", title: item.kind === "oefening" ? "Heel de oefening" : "Heel het liedje", text: "" }];
+    const whole = { key: "geheel", title: item.kind === "oefening" ? "Heel de oefening" : "Heel het liedje", text: "" };
+    // parts named on the item ("Onderdelen toevoegen", screens/drum-form.js), next to the whole thing
+    const seen = {};
+    return [whole].concat((item.parts || []).filter(t => String(t || "").trim()).map(t => {
+      const base = "p-" + slug(t), n = seen[base] = (seen[base] || 0) + 1;
+      return { key: n > 1 ? base + "-" + n : base, title: String(t).trim(), text: "" };
+    }));
   }
   if (p.length === 1 && p[0].title === "Heel het liedje" && item.kind === "oefening") p[0].title = "Heel de oefening";
   return p;

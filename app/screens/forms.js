@@ -9,6 +9,7 @@ import { albumTracks, art, artistAlbums, cleanTrack, deezerBpm, findLyricsFor, f
 import { cleanTab, partsOf } from "../guitar/tab.js";
 import { isDrill, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
+import { drumSongForm } from "./drum-form.js";
 
 // ================= forms =================
 function overlay(title, ...content) {
@@ -114,6 +115,8 @@ const field = (label, input, hint) => el("label", { class: "field" }, label, inp
 
 // prefill (a new song only): { artist } from the library's search, so the artist's songs are suggested right away
 function songForm(song, prefill) {
+  // drums: the short form (screens/drum-form.js); a drum song that already has a pasted tab keeps this one
+  if (song ? instrumentOf(song) === "drums" && !isDrill(song) && !String(song.tab || "").trim() : newItemInstrument() === "drums") return drumSongForm(song);
   const s = song || {};
   let kind = s.kind || "liedje";
   const f = {

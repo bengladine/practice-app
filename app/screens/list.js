@@ -15,6 +15,7 @@ import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay, popMenu, songForm } from "./forms.js";
+import { partsCard } from "./drum-form.js";
 import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
 import { shareItem, shareable, weekCard } from "./library.js";
@@ -56,7 +57,9 @@ function songView(song) {
     lyricsCard(song));
 
   const parts = partsOf(song);
-  if (!parseSections(song.tab).length && !(song.files || []).length) body.append(el("p", { class: "empty" }, "Nog geen tab of blad. Tik op ✏️ Bewerken om er een toe te voegen."));
+  // drums: parts are names on the item, added here; other instruments get them from the tab
+  if (ins === "drums" && !parseSections(song.tab).length) body.append(partsCard(song));
+  else if (!parseSections(song.tab).length && !(song.files || []).length) body.append(el("p", { class: "empty" }, "Nog geen tab of blad. Tik op ✏️ Bewerken om er een toe te voegen."));
   parts.forEach(sec => {
     const st = secState(song, sec.key);
     body.append(put(el("div", { class: "sec" + (st.pin ? " pinned" : "") + (st.done ? " done" : "") }),

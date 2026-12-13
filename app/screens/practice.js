@@ -10,7 +10,9 @@ import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill } from "../modules/index.js";
 import { goBack, route } from "../router.js";
-import { partSettings } from "./forms.js";
+import { partSettings, songForm } from "./forms.js";
+import { partsCard } from "./drum-form.js";
+import { parseSections } from "../guitar/tab.js";
 import { shareItem, shareable } from "./library.js";
 import { libraryVisible } from "../core/library.js";
 import { sheet } from "../piano/abc.js";
@@ -37,13 +39,17 @@ function practiceScreen(song, sec, opts = {}) {
   const pins = opts.hw ? [] : pinnedParts().filter(([s]) => s.id === song.id);
   const idx = pins.findIndex(([s, x]) => s.id === song.id && x.key === sec.key);
   app.className = "wide";
+  // a drum song or exercise without a pasted tab (screens/drum-form.js): its whole is called by its own title, and its
+  // parts are added here
+  const drumSong = !isDrill(song) && instrumentOf(song) === "drums" && !parseSections(song.tab).length;
+  const secTitle = drumSong && sec.key === "geheel" ? song.title : sec.title;
 
   const head = el("div", { class: "top" },
     el("button", { class: "back small icon-btn", "aria-label": "Terug", title: "Terug", onclick: opts.back || goBack }, icon("left", 20)),
-    el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, kicker(song)), el("div", { class: "ttl", style: "view-transition-name:hero-title", "data-notr": !isDrill(song) }, sec.title)),
+    el("div", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(song) && song.kind !== "oefening" }, drumSong && sec.key === "geheel" && song.artist ? song.artist : kicker(song)), el("div", { class: "ttl", style: "view-transition-name:hero-title", "data-notr": !isDrill(song) }, secTitle)),
     // share it in the exercise library (only what a module builds)
     !opts.hw && shareable(song) && libraryVisible() ? el("button", { class: "small icon-btn", "aria-label": "Delen", title: "Delen", onclick: () => shareItem(song) }, icon("share", 20)) : null,
-    drill && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drillForm(song.kind, song) }, icon("edit", 20)) : null);
+    (drill || drumSong) && !opts.hw ? el("button", { class: "small icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => drill ? drillForm(song.kind, song) : songForm(song) }, icon("edit", 20)) : null);
 
   // playing counts as practising (core/playtime.js): the line says how far today is
   const line = opts.view ? null : playLine();
@@ -185,7 +191,7 @@ function practiceScreen(song, sec, opts = {}) {
   // a play button in the exercise itself (▶ in the notation, the scale, the chords…) starts it too
   if (drill) [].concat(drill.cards || []).forEach(c => c && c.addEventListener && c.addEventListener("click", e => { if (e.target.closest("button")) started(); }));
   if (drill) put(app, head, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, recCard, drill.after || [], nav);
-  else put(app, head, introCard, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
+  else put(app, head, introCard, drumSong && sec.key === "geheel" && !opts.hw && !opts.view ? partsCard(song) : null, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
     song.lyrics ? lyricsCard(song) : null, nav);
   if (!opts.view) keepAwake(true);
 }
