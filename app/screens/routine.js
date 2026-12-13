@@ -177,12 +177,13 @@ function finishScreen(r) {
 }
 
 // ---- on the list ----
-function routinesSection() {
+// resume: the "▶ Verder met …" banner of a running routine (false: the start screen shows it at the top itself)
+function routinesSection(resume = true) {
   // a routine shows when one of its steps is for an instrument on screen (or it has only free steps)
   const list = routinesOf().filter(r => { const its = r.steps.map(stepTarget).filter(Boolean); return !its.length || its.some(([it]) => shows(it)); });
   const wrap = el("div");
   const running = session && routineById(session.id);
-  if (running) wrap.append(el("a", { class: "rt-resume", href: routineHref(running, session.n) },
+  if (running && resume) wrap.append(el("a", { class: "rt-resume", href: routineHref(running, session.n) },
     "▶ Verder met " + running.title + " · stap " + (session.n + 1) + " van " + running.steps.length));
   // nothing on the start screen until you have a routine: "Routine maken" is behind + (screens/list.js)
   if (!list.length) return wrap;

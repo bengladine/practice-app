@@ -1265,3 +1265,25 @@ a.set-row { text-decoration: none; }
 .lad-cur > .clean-btn { align-self: flex-end; }
 .lad-undo { align-self: flex-end; font-size: .85rem; }
 .ladder .step .clean-btn { width: 40px; height: 40px; }
+/* the start screen (screens/list.js): today looks tappable, goal markers under the days, today's goal line */
+.streak-card .day.today:not(.on) b .ic { opacity: .35; }
+.streak-card .day.today:not(.on):hover b .ic { opacity: .7; }
+.streak-card .gmark { height: 14px; display: flex; align-items: center; justify-content: center; color: var(--hero-off); }
+.streak-card .gmark.todo { color: var(--hero-muted); }
+.streak-card .gmark.done { color: var(--accent); }
+.streak-goal { margin-top: 14px; border-top: 1px solid var(--hero-off); padding-top: 4px; }
+.sg-line { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
+.sg-ic { color: var(--accent); display: flex; flex: none; }
+.sg-line .grow { flex: 1; min-width: 0; }
+.sg-t { display: block; font-weight: 600; font-size: .92rem; }
+.sg-s { display: block; color: var(--hero-muted); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-play, .sg-tick { width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid var(--hero-off); background: none; box-shadow: none; color: var(--hero-ink);
+  display: grid; place-items: center; flex: none; padding: 0; min-height: 0; }
+.sg-play .ic svg { margin-left: 2px; }
+.sg-tick { color: var(--hero-muted); }
+.sg-tick.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.sg-line.on .sg-t { color: var(--hero-muted); }
+.start-routine { display: flex; width: 100%; box-sizing: border-box; justify-content: center; align-items: center; gap: 6px; min-height: 52px; font-size: 1rem; margin: 0 0 12px; text-decoration: none; }
+.start-routine > span:nth-child(3) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pin-list .show-all { display: block; width: 100%; border: 0; background: none; box-shadow: none; color: var(--accent-ink); font-weight: 600; min-height: 44px; }
+.hw-section { margin-top: 18px; }

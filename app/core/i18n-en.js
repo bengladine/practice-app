@@ -1404,6 +1404,13 @@ const EN = {
   "Nog niet gehaald": "Not done yet",
   "Hieraan werken": "Work on this one",
   "Gelukt": "Got it",
+  "Vandaag afvinken": "Tick off today",
+  "Doel: gedaan": "Goal: done",
+  "Doel: gepland": "Goal: planned",
+  "Vandaag voor je doel": "Today for your goal",
+  "Gedaan voor je doel": "Done for your goal",
+  "Start routine": "Start routine",
+  "Toon alle {#}": "Show all {#}",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

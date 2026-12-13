@@ -2398,6 +2398,13 @@ const DE = {
   "Nog niet gehaald": "Noch nicht geschafft",
   "Hieraan werken": "Daran arbeiten",
   "Gelukt": "Geschafft",
+  "Vandaag afvinken": "Heute abhaken",
+  "Doel: gedaan": "Ziel: erledigt",
+  "Doel: gepland": "Ziel: geplant",
+  "Vandaag voor je doel": "Heute für dein Ziel",
+  "Gedaan voor je doel": "Erledigt für dein Ziel",
+  "Start routine": "Routine starten",
+  "Toon alle {#}": "Alle {#} anzeigen",
 };
 
 const DE_RULES = [

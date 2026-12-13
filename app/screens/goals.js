@@ -106,6 +106,25 @@ function toggleToday(g, st) {
   saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { log }) : x));
 }
 
+// ---- for the streak card (screens/list.js) ----
+// the active goals on screen
+const goalShown = g => { const its = g.steps.map(stepTarget).filter(Boolean); return its.length ? its.some(([it]) => shows(it)) : true; };
+const activeGoals = () => goalsOf().filter(g => isActive(g) && goalShown(g));
+// a day of the week on the streak card: null (no goal planned anything), "todo" or "done" (all planned steps ticked)
+function goalDay(day) {
+  const k = ymd(day), wd = wdOf(day);
+  let planned = 0, done = 0;
+  activeGoals().forEach(g => {
+    if (k < g.start || k > g.end) return;
+    const log = (g.log || {})[k] || [];
+    g.steps.filter(st => (st.days || []).includes(wd)).forEach(st => { planned++; if (log.includes(stepKey(st))) done++; });
+  });
+  return !planned ? null : done >= planned ? "done" : "todo";
+}
+// today's planned steps: [{ g, st, target: [item, part] | null, on }]
+const goalToday = () => activeGoals().filter(g => g.start <= todayKey && g.end >= todayKey)
+  .flatMap(g => todaySteps(g).map(st => ({ g, st, target: stepTarget(st), on: ((g.log || {})[todayKey] || []).includes(stepKey(st)) })));
+
 // ---- on the list ----
 // finishing: with "Ongedaan maken" for a few seconds; a finished goal can be opened again (its row, or the form)
 const setDone = (g, day) => saveGoals(goalsOf().map(x => x.id === g.id ? Object.assign({}, x, { done: day }) : x));
@@ -121,7 +140,7 @@ function reopenGoal(g) {
 }
 
 function goalsSection() {
-  const shown = g => { const its = g.steps.map(stepTarget).filter(Boolean); return its.length ? its.some(([it]) => shows(it)) : true; };
+  const shown = goalShown;
   const active = goalsOf().filter(g => isActive(g) && shown(g)), done = goalsOf().filter(g => !isActive(g) && shown(g));
   if (!active.length && !done.length) return null;
   const wrap = el("div");
@@ -192,40 +211,8 @@ function goalCard(g) {
         el("button", { class: "small", onclick: () => finishGoal(g) }, "Afronden")));
     return card;
   }
-  // this week: one dot per day (planned, done, today), and how many planned sessions you did so far
-  const monday = addDays(today, -wdOf(today));
-  const week = el("div", { class: "gweek" });
-  WD.forEach((nm, i) => {
-    const d = addDays(monday, i), k = ymd(d), plan = g.steps.filter(st => (st.days || []).includes(i));
-    const inRange = d >= start && d <= end, log = (g.log || {})[k] || [];
-    const all = plan.length && plan.every(st => log.includes(stepKey(st)));
-    week.append(el("span", { class: "gday" + (k === todayKey ? " today" : "") + (plan.length && inRange ? " plan" : "") + (all && inRange ? " on" : "") + (d < today && plan.length && !all && inRange ? " miss" : "") },
-      nm, el("b", null, all && inRange ? icon("check", 12) : plan.length && inRange ? String(plan.length) : "·")));
-  });
-  const ad = adherence(g, addDays(today, -1));
-  card.append(el("div", { class: "goal-line", style: "margin-top:12px" }, el("span", null, "Deze week"),
-    ad.planned ? el("span", { class: "hint" }, ad.done + " van " + ad.planned + " keer gedaan") : null), week);
-  // today: the planned exercises, each to open (▶) and to tick
-  const tod = gone >= 0 ? todaySteps(g) : [];
-  if (tod.length) {
-    const log = (g.log || {})[todayKey] || [];
-    card.append(el("p", { class: "label", style: "margin:14px 0 6px" }, "Vandaag"));
-    tod.forEach(st => {
-      const t = stepTarget(st), on = log.includes(stepKey(st));
-      const best = countsForTempo(g, st) ? bestOf(st) : null;
-      const tick = el("button", { class: "small gtick" + (on ? " on" : ""), "aria-label": on ? "Gedaan" : "Afvinken", title: on ? "Gedaan" : "Afvinken", onclick: () => toggleToday(g, st) }, icon("check", 16));
-      if (take("gstep:" + g.id + ":" + stepKey(st))) after(() => pop(tick));
-      card.append(el("div", { class: "gstep" + (on ? " on" : "") },
-        t ? el("a", { class: "grow", href: practiceHref(t[0], t[1]) },
-          el("div", { class: "t", "data-notr": !isDrill(t[0]) }, stepTitle(st)),
-          el("div", { class: "p" }, (st.min || 10) + " min" + (best != null ? " · " + (best ? "beste " + best + " bpm" : "tempo-trap: " + temposOf(t[0], t[1].key).join(" · ")) : "")))
-          : el("span", { class: "grow" }, el("div", { class: "t" }, stepTitle(st)), el("div", { class: "p" }, "Deze oefening bestaat niet meer")),
-        tick));
-    });
-  } else if (gone >= 0 && g.steps.length) {
-    const nextDay = [1, 2, 3, 4, 5, 6, 7].map(n => addDays(today, n)).find(d => d <= end && g.steps.some(st => (st.days || []).includes(wdOf(d))));
-    card.append(el("p", { class: "hint", style: "margin:12px 0 0" }, "Vandaag niets gepland voor dit doel." + (nextDay ? " Volgende keer: " + WD[wdOf(nextDay)] + "." : "")));
-  } else if (!g.steps.length) card.append(el("p", { class: "hint", style: "margin:12px 0 0" }, "Nog geen oefeningen gepland. Tik op ✏️ om ze toe te voegen."));
+  // this week and today's exercises are on the streak card (screens/list.js: goalDay, goalToday)
+  if (!g.steps.length) card.append(el("p", { class: "hint", style: "margin:12px 0 0" }, "Nog geen oefeningen gepland. Tik op ✏️ om ze toe te voegen."));
   return card;
 }
 
@@ -462,4 +449,4 @@ function goalForm(g0) {
       g ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
-export { goalForm, goalsOf, goalsSection, ideasFor, milestones, practisedPart };
+export { goalDay, goalToday, toggleToday, goalForm, goalsOf, goalsSection, ideasFor, milestones, practisedPart };

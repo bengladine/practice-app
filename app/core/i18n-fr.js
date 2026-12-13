@@ -1320,6 +1320,13 @@ const FR = {
   "Nog niet gehaald": "Pas encore réussi",
   "Hieraan werken": "Travailler celui-ci",
   "Gelukt": "Réussi",
+  "Vandaag afvinken": "Cocher aujourd'hui",
+  "Doel: gedaan": "Objectif : fait",
+  "Doel: gepland": "Objectif : prévu",
+  "Vandaag voor je doel": "Aujourd'hui pour ton objectif",
+  "Gedaan voor je doel": "Fait pour ton objectif",
+  "Start routine": "Lancer la routine",
+  "Toon alle {#}": "Tout afficher ({#})",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

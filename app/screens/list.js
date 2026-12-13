@@ -5,7 +5,7 @@ import { icon, iconNameOf } from "../core/icons.js";
 import { lang, locale } from "../core/i18n.js";
 import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { install, standalone } from "../core/install.js";
-import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
+import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shortKicker, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
 import { checkAnswer, deleteItem, dueChecks, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
@@ -17,16 +17,15 @@ import { route } from "../router.js";
 import { overlay, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { requestForm, requestsSection } from "./requests.js";
-import { routineForm, routinesSection } from "./routine.js";
+import { routineById, routineForm, routineHref, routinesOf, routinesSection, session, startStep, stepTarget, totalMin } from "./routine.js";
 import { shareItem, shareable, weekCard } from "./library.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
-import { goalForm, goalsSection } from "./goals.js";
+import { goalDay, goalForm, goalToday, goalsSection, toggleToday } from "./goals.js";
 import { accountButton, accountSheet } from "./account.js";
 import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../core/homework.js";
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 import { practised, showPending } from "./celebrate.js";
 import { streakInfo } from "../core/streak.js";
-import { PLAY_MIN } from "../core/playtime.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -92,7 +91,10 @@ function streakCard() {
         if (!on) { list.push(key); mark("day:" + key); }
         meta.days = list.filter(x => x >= ymd(addDays(today, -400))); route();
         try { await store.saveMeta({ days: meta.days }, on ? { removeDay: key } : null); } catch (e) { toast("Opslaan mislukt"); }
-      } }, nm, el("b", null, on ? icon("check", 16) : rest ? icon("moon", 14) : String(day.getDate())));
+      } }, nm, el("b", null, on ? icon("check", 16) : rest ? icon("moon", 14) : key === todayKey ? icon("check", 16) : String(day.getDate())),
+      // a goal planned something that day: a small target, filled once it's done (screens/goals.js)
+      (g => g ? el("span", { class: "gmark " + g, title: g === "done" ? "Doel: gedaan" : "Doel: gepland" }, icon("target", 12)) : el("span", { class: "gmark" }))(goalDay(day)));
+    if (key === todayKey && !on) { b.setAttribute("aria-label", "Vandaag afvinken"); b.title = "Vandaag afvinken"; }
     // just ticked: the circle springs in and the tick draws itself
     if (on && take("day:" + key)) { b.classList.add("just"); after(() => pop(b.querySelector("b"))); }
     week.append(b);
@@ -114,8 +116,29 @@ function streakCard() {
     week,
     // after two rest days: today keeps the streak alive
     info.atRisk && weekOffset === 0 ? el("p", { class: "streak-risk" }, icon("moon", 14), " Twee rustdagen gehad: oefen vandaag om je reeks te houden.") : null,
-    // what counts (core/playtime.js), until today counts
-    !info.todayDone && weekOffset === 0 ? el("p", { class: "hint streak-how" }, "Een dag telt als je " + PLAY_MIN + " minuten een oefening speelt of iets afvinkt.") : null);
+    // today's exercises for your goal: open one (▶), or tick it yourself
+    weekOffset === 0 ? goalTodayLines() : null);
+}
+function goalTodayLines() {
+  const list = goalToday();
+  if (!list.length) return null;
+  return el("div", { class: "streak-goal" }, list.map(({ g, st, target, on }) => el("div", { class: "sg-line" + (on ? " on" : "") },
+    el("span", { class: "sg-ic" }, icon("target", 18)),
+    el("span", { class: "grow" }, el("span", { class: "sg-t" }, on ? "Gedaan voor je doel" : "Vandaag voor je doel"),
+      el("span", { class: "sg-s" }, el("span", { "data-notr": !(target && isDrill(target[0])) }, target ? (target[1].key === "geheel" || isDrill(target[0]) ? target[0].title : target[0].title + " · " + target[1].title) : "…"), " · " + (st.min || 10) + " min")),
+    target && !on ? el("a", { class: "sg-play", href: practiceHref(target[0], target[1]), "aria-label": "Oefenen" }, icon("play", 16)) : null,
+    el("button", { type: "button", class: "sg-tick" + (on ? " on" : ""), "aria-label": on ? "Gedaan" : "Afvinken", "aria-pressed": String(on), onclick: () => toggleToday(g, st) }, icon("check", 16)))));
+}
+// one big button under the streak: start your routine (the first one on screen)
+function startRoutineButton() {
+  // a routine running: "▶ Verder met …" instead
+  const running = session && routineById(session.id);
+  if (running) return el("a", { class: "rt-resume", href: routineHref(running, session.n) },
+    "▶ Verder met " + running.title + " · stap " + (session.n + 1) + " van " + running.steps.length);
+  const r = routinesOf().find(r => { const its = r.steps.map(stepTarget).filter(Boolean); return !its.length || its.some(([it]) => shows(it)); });
+  if (!r) return null;
+  return el("a", { class: "btn primary start-routine", href: routineHref(r, 0), onclick: () => startStep(r, 0, true) },
+    icon("play", 18), el("span", null, "Start routine"), el("span", { "data-notr": "" }, " · " + r.title + " · "), el("span", null, totalMin(r) + " min"));
 }
 
 function itemRow(s) {
@@ -125,7 +148,7 @@ function itemRow(s) {
   const d = el("details", { class: "song", open: openSongs.has(s.id) },
     el("summary", null,
       el("span", { class: "mark" }, done && done === parts.length ? "✓" : s.kind === "oefening" ? "•" : moduleOf(s.kind) ? moduleOf(s.kind).icon : "♪"),
-      el("span", null, el("div", { class: "kicker", "data-notr": !isDrill(s) }, isDrill(s) ? kicker(s) : (s.artist || "")),
+      el("span", null, el("div", { class: "kicker", "data-notr": !isDrill(s) }, isDrill(s) ? shortKicker(s) : (s.artist || "")),
         el("div", { style: "font-weight:700", "data-notr": !isDrill(s) }, s.title)),
       el("span", { class: "sum-right" }, pins ? el("div", { class: "chip pin" }, "📌 " + pins) : null,
         parts.length > 1 ? el("div", null, done + "/" + parts.length + " kan ik") : null)));
@@ -188,7 +211,7 @@ function checkRow(s, sec) {
   const row = el("div", { class: "check-row" },
     el("a", { class: "check-top", href: practiceHref(s, sec) },
       el("span", { class: "tile" }, icon("repeat", 20)),
-      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
+      el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, shortKicker(s)),
         el("div", { class: "t", "data-notr": !isDrill(s) }, title)),
       el("span", { class: "go" }, icon("play", 16))),
     el("div", { class: "check-ask" }, el("span", { class: "hint", style: "margin:0" }, "Kan je dit nog?"),
@@ -203,10 +226,11 @@ function pinRow(s, sec, inPart) {
     // the exercise's own icon (the one in the + menu: 🥁 groove, 🥢 rudiment…); a song gets the note
     inPart ? null : el("span", { class: "tile" }, icon(isDrill(s) ? (moduleOf(s.kind) && iconNameOf(moduleOf(s.kind).icon)) || "drill" : "note", 22)),
     el("span", { class: "grow" },
-      inPart ? null : el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, kicker(s)),
+      inPart ? null : el("div", { class: "kicker", "data-notr": !isDrill(s) && s.kind !== "oefening" }, shortKicker(s)),
       // a whole exercise ("Solo maken" without tab): its own title, not "Heel de oefening"
       el("div", { class: "t", "data-notr": !isDrill(s) && (sec.key !== "geheel" || s.kind === "oefening") }, sec.key === "geheel" && s.kind === "oefening" ? s.title : sec.title),
-      el("div", { class: "p" }, tempos.join(" · ") + (unitOf(s) === "s" ? " s" : " bpm"),
+      // the next step of the ladder (the last one once all are done), and a dot per step
+      el("div", { class: "p" }, (tempos.find(t => !ticks.includes(t)) || tempos[tempos.length - 1]) + (unitOf(s) === "s" ? " s" : " bpm"),
         el("span", { class: "dots" }, tempos.map(t => el("i", { class: ticks.includes(t) ? "f" : "" }))))),
     el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
     el("span", { class: "go" }, icon("play", 16)));
@@ -297,7 +321,7 @@ function listScreen() {
   if (LOCAL) app.append(localNote());
   else if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
-  put(app, instrumentsCard(), streakCard());
+  put(app, instrumentsCard(), streakCard(), startRoutineButton());
 
   const pins = pinnedParts().filter(([s]) => shows(s));
   const mine = songs.filter(shows);
@@ -305,24 +329,31 @@ function listScreen() {
   const parts = s => partsOf(s), pinnedAny = s => parts(s).some(p => secState(s, p.key).pin);
   const mastered = s => parts(s).length > 0 && parts(s).every(p => secState(s, p.key).done);
   const learned = mine.filter(mastered), rest = mine.filter(s => !mastered(s) && !pinnedAny(s));
-  // "Nu oefenen": your homework (🏠) first, then what you pinned yourself
-  // goals: what you're working towards, with today's planned exercises (screens/goals.js)
-  put(app, goalsSection());
-  const hw = homeworkNow();
-  if (hw.length || pins.length) app.append(el("p", { class: "label" }, "Nu oefenen"));
-  put(app, hw, homeworkEmpty());
-  // a song with several parts: one card with the song on top (tap it: all its parts, to pin more) and the parts you
-  // pinned under it; an item with one part (a drill, a whole exercise) is one row, as before
+  // "Nu oefenen": what you pinned, the first few (the rest behind "Toon alle"); a song with several parts is one card
+  // with the song on top (tap it: all its parts, to pin more) and the parts you pinned under it
   const groups = [];
   pins.forEach(([s, sec]) => { const g = groups.find(x => x[0] === s); if (g) g[1].push(sec); else groups.push([s, [sec]]); });
-  groups.forEach(([s, secs]) => app.append(isDrill(s) || partsOf(s).length < 2 ? pinRow(s, secs[0]) : songGroup(s, secs)));
+  if (groups.length) {
+    app.append(el("p", { class: "label" }, "Nu oefenen"));
+    const SHOW = 4, all = openSongs.has("_allpins");
+    const box = el("div", { class: "pin-list" });
+    groups.slice(0, all ? groups.length : SHOW).forEach(([s, secs]) => box.append(isDrill(s) || partsOf(s).length < 2 ? pinRow(s, secs[0]) : songGroup(s, secs)));
+    if (groups.length > SHOW) box.append(el("button", { type: "button", class: "show-all", onclick: () => { if (all) openSongs.delete("_allpins"); else openSongs.add("_allpins"); route(); } },
+      all ? "Minder tonen" : "Toon alle " + groups.length));
+    app.append(box);
+  }
+  // homework from your teacher: its own section (its first line says from whom and how far you are)
+  const hw = homeworkNow();
+  if (hw.length) app.append(el("div", { class: "hw-section" }, hw));
+  put(app, homeworkEmpty());
+  // goals: what you're working towards (today's exercises for it are on the streak card)
+  put(app, goalsSection());
   // check-ups: at most two a day, quietly under what you're practising
   const checks = dueChecks().filter(([s]) => shows(s)).slice(0, 2);
   if (checks.length) {
     app.append(el("p", { class: "label" }, "Even checken"));
     checks.forEach(([s, sec]) => app.append(checkRow(s, sec)));
   }
-  app.append(routinesSection());
   if (rest.length) {
     app.append(el("p", { class: "label" }, "Nog te leren"));
     rest.forEach(s => app.append(itemRow(s)));
@@ -334,6 +365,8 @@ function listScreen() {
     app.append(box);
   }
   put(app, homeworkOlder());
+  // your routines, to edit or start another one (the first one also has the big button at the top)
+  app.append(routinesSection(false));
   if (!pins.length && !rest.length && !hw.length) app.append(el("p", { class: "empty" }, "Nog niets om te oefenen. Tik op + om een oefening of liedje toe te voegen."));
   app.append(weekCard());
   app.append(requestsSection());
