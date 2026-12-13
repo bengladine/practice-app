@@ -2357,6 +2357,15 @@ const ES = {
   "bv. Couplet": "p. ej. Estrofa",
   "Onderdeel": "Parte",
   "Elk onderdeel krijgt een eigen tempo-trap. Leeg laten om er een weg te halen.": "Cada parte tiene su propia escalera de tempo. Déjala vacía para quitarla.",
+  "Hoe lang?": "¿Cuánto tiempo?",
+  "{#} mnd": "{#} meses",
+  "Nog geen oefeningen. Kies er een van jou of maak een nieuwe.": "Aún no hay ejercicios. Elige uno tuyo o crea uno nuevo.",
+  "elke dag": "cada día",
+  "geen dagen": "ningún día",
+  "Plan: {#} keer per week, {#} min.": "Plan: {#} veces por semana, {#} min.",
+  "Tussenstappen:": "Pasos intermedios:",
+  "Leeg laten: dan komt het uit je vinkjes.": "Déjalo vacío: sale de tus marcas.",
+  "Aanpassen": "Ajustar",
 };
 
 const ES_RULES = [

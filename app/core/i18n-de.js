@@ -2357,6 +2357,15 @@ const DE = {
   "bv. Couplet": "z. B. Strophe",
   "Onderdeel": "Teil",
   "Elk onderdeel krijgt een eigen tempo-trap. Leeg laten om er een weg te halen.": "Jeder Teil bekommt eine eigene Tempoleiter. Leer lassen, um einen zu entfernen.",
+  "Hoe lang?": "Wie lange?",
+  "{#} mnd": "{#} Mon.",
+  "Nog geen oefeningen. Kies er een van jou of maak een nieuwe.": "Noch keine Übungen. Wähle eine von dir oder erstelle eine neue.",
+  "elke dag": "jeden Tag",
+  "geen dagen": "keine Tage",
+  "Plan: {#} keer per week, {#} min.": "Plan: {#}-mal pro Woche, {#} Min.",
+  "Tussenstappen:": "Zwischenschritte:",
+  "Leeg laten: dan komt het uit je vinkjes.": "Leer lassen: dann kommt es aus deinen Häkchen.",
+  "Aanpassen": "Anpassen",
 };
 
 const DE_RULES = [

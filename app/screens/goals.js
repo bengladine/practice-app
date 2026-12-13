@@ -317,13 +317,22 @@ function goalForm(g0) {
   const insSel = el("select");
   myInstruments().forEach(k => insSel.append(el("option", { value: k, selected: k === ins }, INSTRUMENTS[k].name)));
   insSel.onchange = () => { ins = insSel.value; draw(); };
-  // how long: 1, 2, 3 or 6 months from the start
-  const lenBar = el("div", { class: "seg", style: "margin:0 0 6px" });
-  [[1, "1 maand"], [2, "2 maanden"], [3, "3 maanden"], [6, "6 maanden"]].forEach(([n, t]) => lenBar.append(el("button", { type: "button", class: "small", onclick: () => {
-    const s = parse(startIn.value || todayKey); s.setMonth(s.getMonth() + n); endIn.value = ymd(s); drawPlan();
+  // how long: 1, 2, 3 or 6 months from the start (the dates themselves are behind "Aanpassen")
+  const lenBar = el("div", { class: "goal-len", role: "group", "aria-label": "Hoe lang?" });
+  const months = n => { const s = parse(startIn.value || todayKey); s.setMonth(s.getMonth() + n); return ymd(s); };
+  const drawLen = () => lenBar.querySelectorAll("button").forEach(b => { const on = endIn.value === months(+b.dataset.n); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  [[1, "1 mnd"], [2, "2 mnd"], [3, "3 mnd"], [6, "6 mnd"]].forEach(([n, t]) => lenBar.append(el("button", { type: "button", class: "small", "data-n": n, onclick: () => {
+    endIn.value = months(n); drawPlan();
   } }, t)));
-  const list = el("div", { class: "rsteps" });
-  const plan = el("p", { class: "hint" });
+  const list = el("div", { class: "goal-steps" });
+  // "Aanpassen": the dates, the days and minutes per exercise, the tempo steps
+  const adv = el("div", { class: "goal-adv", hidden: true });
+  const advList = el("div", { class: "rsteps" });
+  const plan = el("span", { class: "grow" });
+  const advBtn = el("button", { type: "button", class: "linkish", "aria-expanded": "false", onclick: () => {
+    adv.hidden = !adv.hidden; advBtn.setAttribute("aria-expanded", String(!adv.hidden)); advBtn.textContent = adv.hidden ? "Aanpassen" : "Sluiten";
+  } }, "Aanpassen");
+  const milestonesLine = el("p", { class: "hint" });
 
   const value = st => st.song ? stepKey(st) : st.make ? "new:" + st.make.title : "";
   const partSelect = st => {
@@ -340,15 +349,20 @@ function goalForm(g0) {
     if (st.song && !x.querySelector("option[selected]")) x.append(el("option", { value: value(st), selected: true }, stepTitle(st)));
     return x;
   };
+  // one text per day, so each is translated
+  const daysText = st => (st.days || []).length ? (st.days.length === 7 ? el("span", null, "elke dag") : st.days.flatMap((d, i) => [i ? " · " : null, el("span", null, WD[d])]).filter(Boolean)) : el("span", null, "geen dagen");
   const draw = () => {
-    list.textContent = "";
-    if (!steps.length) list.append(el("p", { class: "hint" }, "Nog geen oefeningen. Kies er een van jou (+ Oefening), maak een nieuwe (✏️) of laat er voorstellen (✨)."));
+    list.textContent = ""; advList.textContent = "";
+    if (!steps.length) list.append(el("p", { class: "hint" }, "Nog geen oefeningen. Kies er een van jou of maak een nieuwe."));
     steps.forEach((st, i) => {
       const picker = partSelect(st);
       picker.onchange = () => {
         if (!picker.value || picker.value.startsWith("new:")) { if (!picker.value) { delete st.song; delete st.part; delete st.make; } draw(); return; }
         const [song, part] = picker.value.split("|"); st.song = song; st.part = part; delete st.make; draw();
       };
+      list.append(el("div", { class: "goal-step" },
+        el("div", { class: "grow" }, picker, el("div", { class: "hint" }, daysText(st), " · ", el("span", null, (st.min || 10) + " min"))),
+        el("button", { type: "button", class: "small ghost icon-btn", "aria-label": "Weghalen", onclick: () => { steps.splice(i, 1); draw(); } }, icon("x", 16))));
       const days = el("div", { class: "gdays" });
       WD.forEach((nm, d) => {
         const on = (st.days || []).includes(d);
@@ -361,12 +375,11 @@ function goalForm(g0) {
       const t = stepTarget(st), bpmItem = st.make ? (moduleOf(st.make.kind) || {}).unit !== "s" : t && !t[0].hw && unitOf(t[0]) === "bpm";
       const planBox = el("input", { type: "checkbox", checked: st.plan !== false });
       planBox.onchange = () => { st.plan = planBox.checked; drawPlan(); };
-      list.append(el("div", { class: "rstep" },
-        el("span", { class: "rnum" }, String(i + 1)),
-        el("div", { class: "grow" }, picker, days,
+      min.onchange = () => draw();
+      advList.append(el("div", { class: "rstep" },
+        el("div", { class: "grow" }, el("b", { "data-notr": true }, st.make ? st.make.title : st.song ? stepTitle(st) : "…"), days,
           +target.value && bpmItem ? el("label", { class: "gplan" }, planBox, "Telt voor het doeltempo") : null),
-        el("label", { class: "rminl" }, min, "min"),
-        el("span", { class: "rbtns" }, el("button", { type: "button", class: "small", onclick: () => { steps.splice(i, 1); draw(); } }, "✕"))));
+        el("label", { class: "rminl" }, min, "min")));
     });
     drawPlan();
   };
@@ -375,9 +388,11 @@ function goalForm(g0) {
     const perWeek = steps.reduce((a, st) => a + (st.days || []).length, 0), minWeek = steps.reduce((a, st) => a + (st.days || []).length * (+st.min || 10), 0);
     const t = +target.value, f = +from.value || autoFrom(t), ok = startIn.value && endIn.value && endIn.value > startIn.value;
     const weeks = ok ? Math.ceil(between(parse(startIn.value), parse(endIn.value)) / 7) : 0;
-    plan.textContent = !ok ? "Kies een einddatum na de start." :
-      (perWeek ? perWeek + " keer per week, samen " + minWeek + " min. " : "") + weeks + " weken." +
-      (t && f && f < t ? " Tempo-plan: " + milestones(f, t, startIn.value, endIn.value).join(" → ") + " bpm." : "");
+    plan.textContent = ""; milestonesLine.textContent = "";
+    if (!ok) plan.append(el("span", null, "Kies een einddatum na de start."));
+    else put(plan, perWeek ? el("span", null, "Plan: " + perWeek + " keer per week, " + minWeek + " min.") : null, " ", el("span", null, "Klaar op"), " " + fmtDate(parse(endIn.value)));
+    if (t && f && f < t && ok) put(milestonesLine, el("span", null, "Tussenstappen:"), " " + milestones(f, t, startIn.value, endIn.value).join(" → ") + " bpm");
+    drawLen();
   };
   // start tempo when left empty: the best you ticked on the tempo steps, else 70% of the target
   function autoFrom(t) {
@@ -388,20 +403,9 @@ function goalForm(g0) {
   }
   target.oninput = from.oninput = () => draw();
   startIn.onchange = endIn.onchange = drawPlan;
-  const addStep = () => { steps.push({ days: [], min: 10 }); draw(); };
-  const makeStep = () => newExercise(ins, data => { steps.push({ make: data, days: [], min: 10 }); draw(); });
-  const suggest = () => {
-    const ideas = ideasFor(ins, +target.value || null);
-    if (!ideas.length) return toast("Geen voorstel voor dit instrument. Kies zelf een oefening.");
-    const have = new Set(songs.filter(s => instrumentOf(s) === ins).map(s => s.title));
-    ideas.forEach(([data, days, min]) => {
-      // you already have this exercise: use yours
-      const mineToo = songs.find(s => s.kind === data.kind && s.title === data.title && have.has(s.title));
-      if (steps.some(st => (st.make && st.make.title === data.title) || (mineToo && st.song === mineToo.id))) return;
-      steps.push(mineToo ? { song: mineToo.id, part: partsOf(mineToo)[0].key, days, min } : { make: data, days, min });
-    });
-    draw();
-  };
+  // a new step: three days a week to start with (to change behind "Aanpassen")
+  const addStep = () => { steps.push({ days: [0, 2, 4], min: 10 }); draw(); };
+  const makeStep = () => newExercise(ins, data => { steps.push({ make: data, days: [0, 2, 4], min: 10 }); draw(); });
   draw();
 
   const save = async () => {
@@ -449,24 +453,23 @@ function goalForm(g0) {
     ov.remove();
     saveGoals(goalsOf().filter(x => x.id !== g.id));
   };
-  const btn = el("button", { class: "primary", onclick: save }, g ? "Opslaan" : "🎯 Doel zetten");
-  const ov = overlay(g ? "Doel bewerken" : "Nieuw doel",
+  const btn = el("button", { class: "primary goal-save" }, icon("target", 18), g ? "Opslaan" : "Doel zetten");
+  btn.onclick = save;
+  const ov = overlay(g ? "Doel bewerken" : "Doel stellen",
     field("Wat wil je bereiken?", title),
     myInstruments().length > 1 ? field("Instrument", insSel) : null,
-    el("div", { class: "grid2" },
-      field("Doeltempo (bpm)", target, "Leeg laten mag: dan is het plan alleen je oefendagen."),
-      field("Nu haal ik (bpm)", from)),
-    el("div", { class: "grid2" }, field("Start", startIn), field("Klaar op", endIn)),
-    lenBar,
-    el("p", { class: "label", style: "margin:14px 0 6px" }, "Oefenplan"),
-    el("p", { class: "hint", style: "margin-top:0" }, "Welke oefening op welke dag. Met een doeltempo wordt de tempo-trap van die oefeningen je plan: stap voor stap naar het doel, verdeeld over de weken."),
-    list, plan,
-    el("div", { class: "row", style: "margin:0 0 16px" },
-      el("button", { type: "button", class: "small", onclick: addStep }, "+ Oefening"),
-      el("button", { type: "button", class: "small", onclick: makeStep }, "✏️ Nieuwe oefening"),
-      el("button", { type: "button", class: "small", onclick: suggest }, "✨ Stel oefeningen voor")),
-    el("div", { class: "row" }, btn,
-      el("button", { onclick: () => ov.remove() }, "Annuleren"),
+    el("div", { class: "grid2" }, field("Doeltempo (bpm)", target), field("Nu haal ik (bpm)", from)),
+    el("p", { class: "hint goal-from" }, "Leeg laten: dan komt het uit je vinkjes."),
+    el("p", { class: "add-lbl" }, "Hoe lang?"), lenBar,
+    el("p", { class: "add-lbl" }, "Oefeningen"),
+    list,
+    el("div", { class: "row", style: "margin:8px 0 0" },
+      el("button", { type: "button", class: "small", onclick: addStep }, icon("plus", 16), "Oefening"),
+      el("button", { type: "button", class: "small", onclick: makeStep }, icon("edit", 16), "Nieuwe oefening")),
+    el("div", { class: "goal-sum" }, plan, advBtn),
+    put(adv, el("div", { class: "grid2" }, field("Start", startIn), field("Klaar op", endIn)),
+      el("p", { class: "add-lbl" }, "Oefenplan"), advList, milestonesLine),
+    el("div", { class: "row goal-foot" }, btn,
       g && !g.done ? el("button", { onclick: () => { ov.remove(); finishGoal(g); } }, "✓ Afronden") : null,
       g && g.done ? el("button", { onclick: () => { ov.remove(); reopenGoal(g); } }, "↺ Heropenen") : null,
       g ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));

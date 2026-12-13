@@ -1279,6 +1279,15 @@ const FR = {
   "bv. Couplet": "ex. Couplet",
   "Onderdeel": "Partie",
   "Elk onderdeel krijgt een eigen tempo-trap. Leeg laten om er een weg te halen.": "Chaque partie a sa propre échelle de tempo. Laisse vide pour en retirer une.",
+  "Hoe lang?": "Combien de temps ?",
+  "{#} mnd": "{#} mois",
+  "Nog geen oefeningen. Kies er een van jou of maak een nieuwe.": "Pas encore d'exercices. Choisis-en un des tiens ou crées-en un.",
+  "elke dag": "tous les jours",
+  "geen dagen": "aucun jour",
+  "Plan: {#} keer per week, {#} min.": "Plan : {#} fois par semaine, {#} min.",
+  "Tussenstappen:": "Étapes intermédiaires :",
+  "Leeg laten: dan komt het uit je vinkjes.": "Laisse vide : il vient alors de tes coches.",
+  "Aanpassen": "Modifier",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

@@ -1363,6 +1363,15 @@ const EN = {
   "bv. Couplet": "e.g. Verse",
   "Onderdeel": "Part",
   "Elk onderdeel krijgt een eigen tempo-trap. Leeg laten om er een weg te halen.": "Each part gets its own tempo ladder. Leave one empty to remove it.",
+  "Hoe lang?": "How long?",
+  "{#} mnd": "{#} mo",
+  "Nog geen oefeningen. Kies er een van jou of maak een nieuwe.": "No exercises yet. Pick one of yours or make a new one.",
+  "elke dag": "every day",
+  "geen dagen": "no days",
+  "Plan: {#} keer per week, {#} min.": "Plan: {#} times a week, {#} min.",
+  "Tussenstappen:": "Steps along the way:",
+  "Leeg laten: dan komt het uit je vinkjes.": "Leave empty: it then comes from your ticks.",
+  "Aanpassen": "Adjust",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

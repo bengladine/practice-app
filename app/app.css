@@ -1185,3 +1185,18 @@ a.set-row { text-decoration: none; }
 .df-part-list input { margin: 0; }
 .df-part-links { margin: 0 0 12px; box-shadow: none; border: 1px solid var(--soft); }
 .df-part-links .set-row { min-height: 46px; padding: 10px 14px; }
+/* Doel stellen: the short form, the rest behind "Aanpassen" (screens/goals.js) */
+.goal-from { margin: -4px 4px 4px; }
+.goal-len { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.goal-len button { justify-content: center; }
+.goal-step { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--card); border-radius: 14px; margin: 0 0 8px; }
+.goal-step .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.goal-step select { width: 100%; margin: 0; }
+.goal-step .hint { margin: 0 2px; }
+.goal-sum { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); font-size: .92rem; }
+.goal-adv { margin-top: 12px; }
+.goal-foot { margin-top: 16px; }
+.goal-foot .goal-save { flex: 1 1 100%; justify-content: center; }
+.goal-step select { font: inherit; font-weight: 600; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; appearance: auto; }
+.goal-adv .rstep b { font-weight: 700; }
+.goal-adv input.rmin { font: inherit; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
