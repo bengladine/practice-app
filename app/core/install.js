@@ -62,4 +62,4 @@ function installButton() {
 // not for ?demo (a quick look); without an account it is the real app, so it should work offline too
 if ("serviceWorker" in navigator && (!DEMO || LOCAL)) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw:", e));
 
-export { installButton, installPrompt, installSteps, isIOS, standalone };
+export { install, installButton, installPrompt, installSteps, isIOS, standalone };

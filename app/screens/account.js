@@ -7,6 +7,7 @@ import { studentCode, teacherOk } from "../core/homework.js";
 import { teacherCode } from "./teacher-invite.js";
 import { store, user } from "../core/store.js";
 import { overlay } from "./forms.js";
+import { icon } from "../core/icons.js";
 
 // ================= account =================
 // The round button in the header: your Google photo (or first letter). It shows which account you're signed in
@@ -197,13 +198,15 @@ async function completeEmailLink() {
   history.replaceState(history.state, "", location.pathname + location.hash);   // the link's codes out of the address bar
 }
 
-function accountButton() {
-  if (LOCAL) return el("button", { class: "small acct demo", title: "Zonder account", onclick: accountSheet }, "Account");
-  if (DEMO) return el("button", { class: "small acct demo", title: "Demo", onclick: accountSheet }, "Demo");
-  if (!user) return null;
-  const letter = (user.displayName || user.email || "?").trim()[0].toUpperCase();
-  return el("button", { class: "acct", title: user.email, "aria-label": "Account: " + user.email, onclick: accountSheet },
-    user.photoURL ? el("img", { src: user.photoURL, alt: "", referrerpolicy: "no-referrer" }) : el("span", null, letter));
+// the header's account button: your photo or initial (a person icon without an account) with "Account" under it.
+// onclick: what a tap does (the list's account menu); the account sheet itself is accountSheet()
+function accountButton(onclick) {
+  const go = onclick || accountSheet;
+  const face = LOCAL || DEMO || !user ? icon("user", 22)
+    : user.photoURL ? el("img", { src: user.photoURL, alt: "", referrerpolicy: "no-referrer" }) : el("span", null, (user.displayName || user.email || "?").trim()[0].toUpperCase());
+  if (!LOCAL && !DEMO && !user) return null;
+  return el("button", { type: "button", class: "hbtn acct-btn", title: user && !LOCAL && !DEMO ? user.email : "Account", "aria-label": "Account en instellingen", "aria-haspopup": "menu", "aria-expanded": "false", onclick: e => go(e.currentTarget) },
+    el("span", { class: "acct" + (LOCAL || DEMO || !user ? " none" : "") }, face), el("span", { class: "hlbl" }, "Account"));
 }
 
 // for a student: send the teacher page to your own teacher (practime.app/leraren/, in the app's language); and for a

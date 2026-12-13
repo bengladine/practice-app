@@ -1,11 +1,11 @@
 import { instrumentsOf, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
-import { LOCAL, el, prefs, savePrefs, toast } from "./dom.js";
+import { LOCAL, el, prefs, put, savePrefs, toast } from "./dom.js";
 import { LANGS, lang, setLang } from "./i18n.js";
 import { meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
-import { reminderRow } from "./remind.js";
+import { reminderSettings, reminderSummary } from "./remind.js";
 import { icon, setTheme, theme } from "./icons.js";
 
 // ================= instruments =================
@@ -88,7 +88,7 @@ function instrumentPicker(selected, onChange, labelledBy, always) {
         draw(); onChange(picked);
       } }, instrumentLabel(k), betaTag(k)));
     });
-    box.append(chips, always ? null : el("button", { type: "button", class: "small ghost instr-more", onclick: () => {
+    put(box, chips, always ? null : el("button", { type: "button", class: "small ghost instr-more", onclick: () => {
       multi = multiPick = !multi;
       if (!multi && picked.length > 1) { picked = [picked[0]]; onChange(picked); }
       draw();
@@ -106,7 +106,7 @@ function instrumentsCard() {
   onboarding = true;
   return el("section", { class: "card onboard" },
     el("p", { class: "label", id: "instr-q-first" }, "Wat speel je?"),
-    el("p", { class: "hint", style: "margin-top:0" }, "Je ziet dan alleen wat bij jouw instrument hoort. Speel je er meer, dan kies je bovenaan welk je nu oefent. Aanpassen kan later met ⚙︎."),
+    el("p", { class: "hint", style: "margin-top:0" }, "Je ziet dan alleen wat bij jouw instrument hoort. Speel je er meer, dan kies je bovenaan welk je nu oefent. Aanpassen kan later bij Account › Instellingen."),
     instrumentPicker(myInstruments(), x => setInstruments(x), "instr-q-first"),
     el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { onboarding = false; setInstruments(myInstruments()); } }, "Klaar")));
 }
@@ -130,22 +130,70 @@ function themePicker() {
   draw();
   return box;
 }
-function settingsForm(share) {
-  let picked = myInstruments();
-  const langSel = el("select", { "data-notr": "" });
-  Object.entries(LANGS).forEach(([k, v]) => langSel.append(el("option", { value: k, selected: k === lang() }, v)));
-  const ov = overlay("Instellingen",
-    // a <div>, not a <label>: a label around buttons names the first button with all of its text
-    el("div", { class: "field" }, el("span", { id: "instr-q" }, "Wat speel je?"), instrumentPicker(picked, x => { picked = x; }, "instr-q", true)),
-    el("p", { class: "hint" }, "Alleen wat bij deze instrumenten hoort komt op je lijst. Je liedjes en oefeningen blijven bewaard, ook als je een instrument uitzet."),
-    el("label", { class: "field" }, "Taal", langSel),
-    el("div", { class: "field" }, "Weergave", themePicker()),
-    el("div", { class: "field" }, "Meldingen", reminderRow() || el("p", { class: "hint" }, "Meldingen werken niet in deze browser.")),
-    typeof share === "function" ? el("div", { class: "field" }, "Wie mag de app gebruiken",
-      el("div", { class: "row", style: "margin-top:4px" }, el("button", { type: "button", onclick: () => { ov.remove(); share(); } }, "👥 Delen"))) : null,
-    el("div", { class: "row" },
-      el("button", { class: "primary", onclick: () => { ov.remove(); if (langSel.value !== lang()) { setLang(langSel.value); return; } setInstruments(picked); } }, "Opslaan"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+// ⚙︎ Instellingen: a short list (what it is · its value ›); a tap opens that setting in the same window, ‹ goes back.
+// Everything is saved the moment you change it, so there is no Opslaan / Annuleren.
+function settingsForm(start) {
+  const ov = overlay("Instellingen");
+  ov.canClose = () => true;                        // nothing to lose: every change is already saved
+  const sheet = ov.querySelector(".sheet");
+  // extra: a button next to the title (the ⓘ of Instrumenten)
+  const page = (title, extra, ...content) => {
+    sheet.replaceChildren(put(el("div", { class: "set-head" },
+      title !== "Instellingen" ? el("button", { type: "button", class: "set-back", onclick: () => show("list") }, icon("left", 18), "Instellingen") : null,
+      put(el("div", { class: "set-title" }, el("h2", null, title)), extra)), ...content.filter(Boolean)));
+  };
+  const row = (ic, label, value, go) => el("button", { type: "button", class: "set-row", onclick: go },
+    icon(ic, 20), el("span", { class: "grow" }, label), value != null ? el("span", { class: "set-val" }, value) : null, icon("right", 18));
+  const themeName = () => ({ auto: "Automatisch", light: "Licht", dark: "Donker" })[theme()] || "Automatisch";
+  function show(what) {
+    if (what === "list") return page("Instellingen", null,
+      el("div", { class: "set-list" },
+        row("drum", "Instrumenten", myInstruments().map(k => INSTRUMENTS[k].name).join(", "), () => show("instruments")),
+        row("globe", "Taal", LANGS[lang()], () => show("lang")),
+        row("sun", "Weergave", themeName(), () => show("theme")),
+        row("bell", "Meldingen", reminderSummary(), () => show("remind"))),
+      el("p", { class: "hint set-foot" }, "Wijzigingen worden meteen bewaard."));
+    if (what === "instruments") {
+      const why = el("p", { class: "hint", hidden: true }, "Je lijst toont alleen wat bij deze instrumenten hoort. Zet je er een uit, dan blijven je oefeningen bewaard.");
+      return page("Instrumenten",
+        el("button", { type: "button", class: "set-info", title: "Uitleg", "aria-label": "Uitleg", "aria-expanded": "false", onclick: e => {
+          why.hidden = !why.hidden; e.currentTarget.setAttribute("aria-expanded", String(!why.hidden)); } }, icon("info", 20)),
+        why, instrumentChooser());
+    }
+    if (what === "lang") {
+      const pick = el("div", { class: "set-list" });
+      Object.entries(LANGS).forEach(([k, v]) => pick.append(el("button", { type: "button", class: "set-row", "aria-pressed": String(k === lang()), "data-notr": "",
+        onclick: () => { if (k !== lang()) setLang(k); } }, el("span", { class: "grow" }, v), k === lang() ? icon("check", 18) : null)));
+      return page("Taal", null, pick);
+    }
+    if (what === "theme") return page("Weergave", null, themePicker());
+    if (what === "remind") return page("Meldingen", null, reminderSettings());
+  }
+  show(start || "list");
+  return ov;
+}
+// your instruments: the ones you play as chips (a tap switches one off; the last one stays), and "+ Toevoegen"
+// for the others, "beta" once over the ones still in test. Saved at once.
+function instrumentChooser() {
+  let open = false;
+  const box = el("div");
+  const draw = () => {
+    const mine = myInstruments(), others = Object.keys(INSTRUMENTS).filter(k => !mine.includes(k));
+    const set = list => { setInstruments(list); draw(); };
+    const chip = k => el("button", { type: "button", onclick: () => { open = false; set(mine.concat(k)); } }, instrumentLabel(k));
+    const ready = others.filter(k => !BETA[k]), beta = others.filter(k => BETA[k]);
+    box.replaceChildren(...[
+      el("div", { class: "chips instr-pick", role: "group", "aria-label": "Jouw instrumenten" },
+        mine.map(k => el("button", { type: "button", class: "on", "aria-pressed": "true", title: mine.length > 1 ? "Uitzetten" : null,
+          onclick: () => { if (mine.length > 1) set(mine.filter(x => x !== k)); } }, instrumentLabel(k), mine.length > 1 ? icon("x", 14) : null)),
+        others.length ? el("button", { type: "button", "aria-expanded": String(open), onclick: () => { open = !open; draw(); } }, icon("plus", 16), "Toevoegen") : null),
+      open ? el("div", { class: "card instr-more-box" },
+        ready.length ? el("div", { class: "chips instr-pick" }, ready.map(chip)) : null,
+        beta.length ? el("p", { class: "label instr-beta" }, "Nog in test ", betaTag(beta[0])) : null,
+        beta.length ? el("div", { class: "chips instr-pick" }, beta.map(chip)) : null) : null].filter(Boolean));
+  };
+  draw();
+  return box;
 }
 
 export { BETA, betaTag, INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };

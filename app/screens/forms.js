@@ -1,5 +1,6 @@
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { tr } from "../core/i18n.js";
+import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf, myInstruments, newItemInstrument } from "../core/instruments.js";
 import { MAATSOORTEN, meterOf } from "../core/metronome.js";
 import { deleteItem, meta, openSongs, reload, secState, setSec, songs, temposOf } from "../core/state.js";
@@ -28,6 +29,30 @@ function overlay(title, ...content) {
   dismissable(ov, sheet);
   document.body.append(ov);
   return ov;
+}
+// A small menu under a header button (Account, Tools): items = [[icon, label, action, note?], …] (null skipped).
+// Like the windows: a tap outside closes it and goes no further (an invisible layer catches it), Esc closes it,
+// and so does going to another screen.
+function popMenu(anchor, items) {
+  document.querySelectorAll(".pop-layer").forEach(x => x.remove());
+  const layer = el("div", { class: "pop-layer" });
+  const close = () => { layer.remove(); document.removeEventListener("keydown", esc); removeEventListener("hashchange", close); anchor.setAttribute("aria-expanded", "false"); };
+  const esc = e => { if (e.key === "Escape") { close(); anchor.focus(); } };
+  const menu = el("div", { class: "pop-menu", role: "menu" }, items.filter(Boolean).map(([ic, label, go, note]) =>
+    el("button", { type: "button", role: "menuitem", class: "pop-item", onclick: () => { close(); go(); } },
+      icon(ic, 18), el("span", { class: "grow" }, label), note ? el("span", { class: "hint" }, note) : null)));
+  layer.addEventListener("click", e => { if (e.target === layer) { e.preventDefault(); e.stopPropagation(); close(); } });
+  const r = anchor.getBoundingClientRect();
+  menu.style.top = Math.round(r.bottom + 6) + "px";
+  menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+  layer.append(menu);
+  document.body.append(layer);
+  anchor.setAttribute("aria-expanded", "true");
+  document.addEventListener("keydown", esc);
+  addEventListener("hashchange", close);
+  const first = menu.querySelector("button");
+  if (first) first.focus({ preventScroll: true });
+  return layer;
 }
 // A tap on the dim backdrop closes the window; only when the press also started there (a drag that ends outside a
 // text field doesn't), and the tap goes no further, so nothing behind it is pressed.
@@ -401,4 +426,4 @@ function partSettings(song, sec) {
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
-export { field, overlay, partSettings, songForm };
+export { field, overlay, partSettings, popMenu, songForm };

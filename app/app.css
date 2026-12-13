@@ -1107,3 +1107,56 @@ button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; 
 .mtr-missb.on { background: var(--ink); color: var(--bg); border-color: var(--ink); text-decoration: line-through; }
 .mtr-beat.miss { opacity: .35; border-style: dashed; }
 .mtr-optrow .wh-wrap { width: 100px; }
+
+/* ================= declutter (2026-12): labelled header buttons, menus, settings rows ================= */
+/* header: an icon with a short label under it */
+.top .hbtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 52px; min-height: 48px;
+  padding: 2px 4px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-decoration: none; position: relative; box-shadow: none; flex: none; }
+.top .hbtn:hover { background: var(--soft); }
+.top .hbtn[hidden] { display: none; }
+.hlbl { font-size: .68rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.top .hbtn .badge { top: -2px; right: 4px; }
+.top .hbtn .acct { width: 24px; height: 24px; font-size: .75rem; background: var(--accent); color: var(--on-accent); }
+.top .hbtn .acct.none { background: transparent; color: var(--ink); }
+@media (max-width: 400px) { .top .hbtn { min-width: 46px; padding: 2px; } .top { gap: 4px; } }
+/* a small menu under a header button (screens/forms.js popMenu) */
+.pop-layer { position: fixed; inset: 0; z-index: 20; background: rgba(10,8,6,.12); }
+.pop-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); background: var(--card); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(30,27,24,.25); animation: fade .15s ease-out; }
+.pop-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 0; background: none;
+  color: var(--ink); font-weight: 600; text-align: left; box-shadow: none; }
+.pop-item + .pop-item { border-top: 1px solid var(--soft); }
+.pop-item .ic { color: var(--muted); }
+.pop-item .hint { margin: 0; }
+.pop-item:hover, .pop-item:focus-visible { background: var(--soft); }
+/* ⚙︎ Instellingen: rows with their value, each opening its own page */
+.set-head h2 { margin: 0 0 12px; }
+.set-back { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; box-shadow: none; padding: 4px 0; min-height: 36px; color: var(--accent-ink); font-weight: 600; }
+.set-list { background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.set-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; box-sizing: border-box; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--ink); font-weight: 600; text-align: left; cursor: pointer; }
+.set-row + .set-row, .set-list > * + * { border-top: 1px solid var(--soft); }
+.set-row .ic { color: var(--muted); flex: none; }
+.set-row .grow { flex: 1; min-width: 0; }
+.set-val { color: var(--muted); font-weight: 400; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
+.set-row input[type=time] { width: auto; margin: 0; }
+.set-row.off { opacity: .6; }
+.set-note { margin: 0; padding: 10px 16px; }
+.set-foot { margin: 10px 4px 0; }
+.set-title { display: flex; align-items: center; gap: 8px; }
+.set-title h2 { flex: 1; }
+.set-info { width: 40px; height: 40px; min-height: 0; margin: 0 0 12px; border: 0; background: none; box-shadow: none; padding: 0; justify-content: center; color: var(--muted); }
+.instr-pick button .ic-x { margin-left: 2px; opacity: .8; }
+.instr-more-box { margin-top: 12px; padding: 12px 14px; }
+.instr-more-box .chips { margin: 0; }
+.instr-beta { font-size: .85rem; margin: 14px 0 6px; color: var(--muted); }
+/* + Toevoegen for drums: rows with a line under the name; the rarer things as text links */
+a.set-row { text-decoration: none; }
+.add-row .ic:first-child { color: var(--accent-ink); }
+.add-t { display: block; }
+.add-s { display: block; color: var(--muted); font-weight: 400; font-size: .87em; margin-top: 2px; }
+.add-links { text-align: center; margin: 18px 0 0; }
+.add-links a, .linkish { color: var(--accent-ink); font-weight: 600; text-decoration: underline; }
+.linkish { border: 0; background: none; box-shadow: none; padding: 4px 2px; min-height: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.add-lbl { margin: 4px 4px 8px; color: var(--muted); font-size: .8em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.add-lbl + .set-list + .add-lbl { margin-top: 18px; }

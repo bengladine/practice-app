@@ -265,25 +265,23 @@ async function migrateLegacy(st, to) {
   if (oldMeta.exists()) await F.deleteDoc(F.doc(db, ...LEGACY));
   t.remove(); toast("✓ Je gitaardata staat nu op de nieuwe plek.", 3500);
 }
-// 👥 Delen (only the owner sees this): the app is open to everyone, so sharing is just the address; plus the
-// teacher links (teachersBox) and the pilot numbers
-async function shareScreen() {
+// Practime delen (account menu, for everyone): send a friend the address; the app is open to everyone and each
+// account is its own. The owner also gets the teacher links (teachersBox) and the pilot numbers below.
+async function shareScreen(owner) {
   const url = new URL("./", location.href).href, teach = new URL("./leraren/", location.href).href;
   const send = async (msg) => {
     if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
   };
-  const ov = overlay("👥 Delen",
-    el("p", { class: "hint", style: "margin-top:0" }, "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: " +
-      "jij ziet hun oefeningen niet, zij de jouwe niet."),
-    el("div", { class: "invite", "data-notr": "" }, url),
-    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => send("Probeer mijn oefenapp (" + APP_NAME + "): " + url + " – log in met je Google-account, dan krijg je je eigen versie.") }, "📤 Link versturen")),
-    el("p", { class: "label" }, "Leraren"),
-    el("div", { class: "row" }, el("button", { onclick: () => send(APP_NAME + " voor leraren: " + teach) }, "📤 Uitleg voor leraren"),
-      el("a", { class: "btn", href: "leraren/", target: "_blank", rel: "noopener" }, "👀 Bekijk")),
-    teachersBox(),
-    el("div", { class: "row" }, el("a", { class: "btn", href: "#/pilot", onclick: () => ov.remove() }, "📊 Pilotcijfers"),
-      el("button", { onclick: () => ov.remove() }, "Sluiten")));
+  const ov = overlay("Practime delen",
+    el("p", { class: "hint", style: "margin-top:0" }, "Stuur een vriend de link. Iedereen krijgt een eigen app: jullie zien elkaars oefeningen niet."),
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => send("Probeer " + APP_NAME + ", een oefenapp voor je instrument: " + url) }, "📤 Link versturen")),
+    owner ? [
+      el("p", { class: "label" }, "Alleen voor jou (eigenaar)"),
+      el("div", { class: "row" }, el("button", { onclick: () => send(APP_NAME + " voor leraren: " + teach) }, "📤 Uitleg voor leraren"),
+        el("a", { class: "btn", href: "leraren/", target: "_blank", rel: "noopener" }, "👀 Bekijk")),
+      teachersBox(),
+      el("div", { class: "row" }, el("a", { class: "btn", href: "#/pilot", onclick: () => ov.remove() }, "📊 Pilotcijfers"))] : null);
 }
 // shown to the teacher while the new rules aren't published yet
 function rulesCard() {

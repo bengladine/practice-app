@@ -1,5 +1,5 @@
 import { VAPID_PUBLIC } from "../push-config.js";
-import { DEMO, el, toast } from "./dom.js";
+import { DEMO, el, put, toast } from "./dom.js";
 import { lang } from "./i18n.js";
 import { isIOS, standalone } from "./install.js";
 import { store, user } from "./store.js";
@@ -55,7 +55,7 @@ async function refresh() {
   checked = true;
   // never trust the saved "on" alone: notifications turned off for the app, or the subscription can't be renewed →
   // say so and show the reminder as off (turning it on again asks again)
-  const lost = msg => { setLocal(""); toast(msg, 6000); document.querySelectorAll(".remind-row").forEach(r => r.replaceWith(reminderRow())); };
+  const lost = msg => { setLocal(""); toast(msg, 6000); document.querySelectorAll(".remind-row").forEach(r => r.replaceWith(reminderSettings())); };
   if (Notification.permission !== "granted") return lost("Meldingen staan uit voor deze app, dus je herinnering ook. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.");
   try { await saveDevice(await subscription(true), hhmm, false); }
   catch (e) { console.warn("reminder:", e); lost("Je meldingen werken niet meer op dit toestel. Zet ze hier opnieuw aan."); }
@@ -81,29 +81,40 @@ async function apply(hhmm, row) {
     toast(e.message === "denied" ? "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm."
       : "Lukte niet. Probeer later opnieuw.", 5000);
   }
-  row.replaceWith(reminderRow());
+  row.replaceWith(reminderSettings());
 }
 
-// The row under the streak: "🔔 Herinnering: uit / elke dag om [17:00]"
-function reminderRow() {
-  if (DEMO || !user || store.legacy) return null;
-  if (!supported()) return isIOS && !standalone()
-    ? el("p", { class: "hint", style: "margin:10px 0 0" }, "🔔 Een dagelijkse herinnering op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.")
-    : null;
+// ⚙︎ Instellingen › Meldingen. One switch for the daily reminder; its time only shows while it is on. Teachers and
+// students get a second switch for messages and homework (the daily reminder includes those). Saved at once.
+const unavailable = () => DEMO || !user || store.legacy || !supported();
+function reminderSummary() {
+  if (unavailable()) return "Niet beschikbaar";
+  const cur = getLocal();
+  return !cur ? "Uit" : cur === "msg" ? "Alleen berichten" : "Aan, " + cur;
+}
+function switchRow(label, on, onchange, disabled) {
+  const box = el("input", { type: "checkbox", role: "switch", class: "mtr-sw", checked: on || null, disabled: disabled || null });
+  box.addEventListener("change", () => onchange(box.checked));
+  return el("label", { class: "set-row switch-row" + (disabled ? " off" : "") }, el("span", { class: "grow" }, label), box);
+}
+function reminderSettings() {
+  const box = el("div", { class: "set-list remind-row" });
+  if (unavailable()) {
+    box.append(el("p", { class: "hint set-note" }, DEMO || !user ? "Meldingen werken met een account. Log in om ze aan te zetten."
+      : isIOS && !standalone() ? "🔔 Een dagelijkse herinnering op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit."
+      : "Meldingen werken niet in deze browser."));
+    return box;
+  }
   refresh();
-  const cur = getLocal(), msgs = hasMessages(), daily = /^\d/.test(cur);
-  // a teacher or student also gets messages: "only messages" or "messages + reminder"
-  const mode = el("select", { "aria-label": "Herinnering" },
-    el("option", { value: "off" }, msgs ? "🔔 Meldingen: uit" : "🔔 Herinnering: uit"),
-    msgs || cur === "msg" ? el("option", { value: "msg" }, "🔔 Alleen berichten en huiswerk") : null,
-    el("option", { value: "on" }, msgs ? "🔔 Berichten, huiswerk + herinnering om" : "🔔 Herinnering: elke dag om"));
-  mode.value = !cur ? "off" : daily ? "on" : "msg";
-  const time = el("input", { type: "time", value: daily ? cur : "18:00", "aria-label": "Uur van je herinnering", style: "width:auto" + (daily ? "" : ";display:none") });
-  const row = el("div", { class: "row remind-row", style: "margin-top:10px;align-items:center;gap:8px" }, mode, time,
-    daily ? el("span", { class: "hint" }, "Alleen op dagen zonder vinkje.") : null);
-  mode.addEventListener("change", () => apply(mode.value === "on" ? (time.value || "18:00") : mode.value === "msg" ? "msg" : "", row));
-  time.addEventListener("change", () => { if (mode.value === "on" && time.value) apply(time.value, row); });
-  return row;
+  const cur = getLocal(), daily = /^\d/.test(cur), msgs = hasMessages();
+  const time = el("input", { type: "time", value: daily ? cur : "18:00", "aria-label": "Uur van je herinnering" });
+  time.addEventListener("change", () => { if (time.value) apply(time.value, box); });
+  put(box, switchRow("Dagelijkse herinnering", daily, on => apply(on ? (time.value || "18:00") : msgs ? "msg" : "", box)),
+    daily ? el("label", { class: "set-row" }, el("span", { class: "grow" }, "Om"), time) : null,
+    daily ? el("p", { class: "hint set-note" }, "Alleen op dagen zonder vinkje.") : null,
+    // messages: on by themselves with the daily reminder
+    msgs ? switchRow("Berichten en huiswerk", daily || cur === "msg", on => apply(on ? "msg" : "", box), daily) : null);
+  return box;
 }
 
-export { reminderRow };
+export { reminderSettings, reminderSummary };

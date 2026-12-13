@@ -4,7 +4,7 @@ import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../
 import { icon, iconNameOf } from "../core/icons.js";
 import { lang, locale } from "../core/i18n.js";
 import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
-import { installButton } from "../core/install.js";
+import { install, standalone } from "../core/install.js";
 import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
 import { checkAnswer, deleteItem, dueChecks, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
@@ -14,14 +14,13 @@ import { parseSections, partsOf } from "../guitar/tab.js";
 import { isOwner, needsRules } from "../main.js";
 import { MODULES, drillForm, drillView, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
-import { overlay, songForm } from "./forms.js";
+import { overlay, popMenu, songForm } from "./forms.js";
 import { requestForm, requestsSection } from "./requests.js";
 import { routineForm, routinesSection } from "./routine.js";
 import { shareItem, shareable, weekCard } from "./library.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { goalForm, goalsSection } from "./goals.js";
-import { accountButton } from "./account.js";
-import { reminderRow } from "../core/remind.js";
+import { accountButton, accountSheet } from "./account.js";
 import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../core/homework.js";
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 import { practised, showPending } from "./celebrate.js";
@@ -139,7 +138,26 @@ function itemRow(s) {
 
 // Behind "+": everything you can add (your own song/exercise, the exercise types of the instruments on screen,
 // a routine, songs from the library) and "Mis je iets?". Keeps the start screen short.
+// For drums: four rows (what you make yourself, and the library to pick from), the rest as two quiet links.
+function drumsAddMenu() {
+  const go = f => () => { ov.remove(); f(); };
+  const row = (ic, label, sub, attrs) => el(attrs.href ? "a" : "button", Object.assign({ class: "set-row add-row" }, attrs),
+    icon(ic, 22), el("span", { class: "grow" }, el("span", { class: "add-t" }, label), el("span", { class: "add-s" }, sub)), icon("right", 18));
+  const ov = overlay("Toevoegen",
+    el("p", { class: "add-lbl" }, "Zelf maken"),
+    el("div", { class: "set-list" },
+      row("note", "Eigen oefening", "Liedje, pdf, link of een groove", { onclick: go(() => songForm(null)) }),
+      row("target", "Doel stellen", "Bv. 120 bpm binnen 3 maanden", { onclick: go(() => goalForm()) }),
+      row("routine", "Routine maken", "Je oefensessie, stap voor stap", { onclick: go(() => routineForm()) })),
+    el("p", { class: "add-lbl" }, "Kiezen"),
+    el("div", { class: "set-list" },
+      row("library", "Uit de bibliotheek", "Grooves, rudimenten, polyritmes, lezen…", { href: "#/bibliotheek", onclick: () => ov.remove() })),
+    el("p", { class: "hint add-links" },
+      el("button", { type: "button", class: "linkish", onclick: go(() => requestForm()) }, "Iets aanvragen"), " · ",
+      el("a", { href: "#/ideeen", onclick: () => ov.remove() }, "Ideeënbord")));
+}
 function addMenu() {
+  if (currentTab() === "drums") return drumsAddMenu();
   const tab = currentTab(), go = f => () => { ov.remove(); f(); };
   const mods = MODULES.filter(m => instrumentsOf(m).some(showsInstrument));
   // the exercise library: for everyone once the owner opened it (curators before that)
@@ -231,28 +249,44 @@ function instrumentButton() {
   } }, cur, icon("down", 14));
 }
 
+// a header button: its icon with a short label under it (a link, or a button that opens a menu)
+function hbtn(tag, attrs, ic, label, ...extra) {
+  return el(tag, Object.assign({}, attrs, { class: "hbtn" + (attrs.class ? " " + attrs.class : "") }), icon(ic, 22), el("span", { class: "hlbl" }, label), ...extra);
+}
+// the metronome, and for an instrument you tune (guitar, bass, ukulele, cello) the tuner too: then "Tools" opens a
+// small menu; otherwise the button goes straight to the metronome
+function toolsButton() {
+  if (!myInstruments().some(k => ["guitar", "bass", "ukulele", "cello"].includes(k))) return hbtn("a", { href: "#/metronoom" }, "metronome", "Metronoom");
+  return hbtn("button", { type: "button", "aria-haspopup": "menu", "aria-expanded": "false", onclick: e => popMenu(e.currentTarget, [
+    ["metronome", "Metronoom", () => { location.hash = "#/metronoom"; }],
+    ["fork", "Stemapparaat", () => { location.hash = "#/stemmen"; }]]) }, "metronome", "Tools");
+}
+// the account button's menu: Instellingen, Practime delen, the app on your home screen, and your account
+function accountMenu(anchor) {
+  popMenu(anchor, [
+    ["settings", "Instellingen", () => settingsForm()],
+    ["share", "Practime delen", () => shareScreen(isOwner() && !needsRules)],
+    standalone() ? null : ["phone", "App installeren", () => install()],
+    ["user", LOCAL ? "Zonder account" : DEMO ? "Demo" : "Account en privacy", () => accountSheet()]]);
+}
+
 function listScreen() {
   app.className = "";
   // is the exercise library open yet (for 📚 here, "📚 Bibliotheek" and "📤 Delen"); asked once
-  const libLink = el("a", { class: "btn icon-btn", title: "Bibliotheek", "aria-label": "Bibliotheek", href: "#/bibliotheek", hidden: !libraryVisible() }, icon("book", 22));
+  const libLink = hbtn("a", { href: "#/bibliotheek", hidden: !libraryVisible() }, "library", "Bibliotheek");
   loadOpen().then(() => { libLink.hidden = !libraryVisible(); }).catch(() => {});
   put(app, el("div", { class: "top" },
     el("h1", { class: "grow app-name" }, APP_NAME),
     instrumentButton(),
-    installButton(),
-    // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
-    myTeachers.length ? el("a", { class: "btn icon-btn badge-host", title: "Berichten", "aria-label": "Berichten", href: "#/berichten" }, icon("chat", 22),
-      studentUnread() ? el("span", { class: "badge" + (went("stu", studentUnread()) ? " pop-in" : ""), "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
     libLink,
-    teacherOk ? el("a", { class: "btn icon-btn badge-host", title: "Leerlingen", "aria-label": "Leerlingen", href: "#/leraar" }, icon("students", 22),
+    // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
+    myTeachers.length ? hbtn("a", { href: "#/berichten", class: "badge-host" }, "chat", "Berichten",
+      studentUnread() ? el("span", { class: "badge" + (went("stu", studentUnread()) ? " pop-in" : ""), "aria-label": studentUnread() + " nieuwe berichten" }, String(studentUnread())) : null) : null,
+    teacherOk ? hbtn("a", { href: "#/leraar", class: "badge-host" }, "students", "Leerlingen",
       teacherUnread() ? el("span", { class: "badge" + (went("tea", teacherUnread()) ? " pop-in" : ""), "aria-label": teacherUnread() + " nieuwe berichten" }, String(teacherUnread())) : null) : null,
-    // the metronome, for everyone
-    el("a", { class: "btn icon-btn", title: "Metronoom", "aria-label": "Metronoom", href: "#/metronoom" }, icon("metronome", 22)),
-    // the tuner, for guitar and bass
-    myInstruments().some(k => ["guitar", "bass", "ukulele", "cello"].includes(k)) ? el("a", { class: "btn icon-btn", title: "Stemmen", "aria-label": "Stemmen", href: "#/stemmen" }, icon("fork", 22)) : null,
-    // the bell, the language, your instruments and (owner) who may use the app are all in the settings
-    el("button", { class: "icon-btn", title: "Instellingen", "aria-label": "Instellingen", onclick: () => settingsForm(isOwner() && !needsRules ? shareScreen : null) }, icon("settings", 22)),
-    accountButton(),
+    toolsButton(),
+    // settings, sharing, installing the app and the account itself are in this menu
+    accountButton(accountMenu),
     // on a phone: a round + at the bottom right (CSS), on a wider screen: the button in the header
     el("button", { class: "primary add-btn", "aria-label": "Toevoegen", onclick: addMenu }, icon("plus", 20), el("span", { class: "add-txt" }, " Toevoegen"))));
   if (LOCAL) app.append(localNote());

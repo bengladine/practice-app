@@ -45,10 +45,22 @@ for (const lang of LANGS) {
   const chips = p.locator(".onboard .instr-pick button");
   for (let i = 0; i < await chips.count(); i++) if (!(await chips.nth(i).getAttribute("class") || "").includes("on")) await chips.nth(i).click();
   await p.locator(".onboard button.primary").click(); await wait(p, 1500);
-  const closeAll = () => p.evaluate(() => document.querySelectorAll(".overlay").forEach(o => o.remove()));
-  // the sheets on the list
-  const sheets = [["Instellingen", null], ["Account", null]];
-  for (const [label] of sheets) { const b = p.locator(`.top [aria-label="${label}"], .top button:has-text("${label}")`).first(); if (await b.count()) { await b.click().catch(() => {}); await wait(p); await closeAll(); } }
+  const closeAll = () => p.evaluate(() => document.querySelectorAll(".overlay, .pop-layer").forEach(o => o.remove()));
+  // the menus in the header (Account, Tools) and every item in them; Instellingen and each of its pages
+  for (const sel of [".top .acct-btn", '.top button.hbtn[aria-haspopup="menu"]:not(.acct-btn)']) {
+    const n = await p.evaluate(sel => { const b = document.querySelector(sel); if (!b) return 0; b.click(); return document.querySelectorAll(".pop-menu .pop-item").length; }, sel);
+    await closeAll();
+    for (let i = 0; i < n; i++) {
+      await p.evaluate(([sel, i]) => { document.querySelector(sel).click(); const it = document.querySelectorAll(".pop-menu .pop-item")[i]; it && it.click(); }, [sel, i]); await wait(p, 300);
+      const rows = await p.locator(".overlay .set-list > button.set-row").count();
+      for (let r = 0; r < rows; r++) {
+        await p.evaluate(r => { const x = document.querySelectorAll(".overlay .set-list > button.set-row")[r]; x && x.click(); }, r); await wait(p, 200);
+        await p.evaluate(() => document.querySelectorAll(".overlay .set-info, .overlay .instr-pick button[aria-expanded=\"false\"], .overlay .set-list .mtr-sw").forEach(x => x.click())); await wait(p, 200);
+        await p.evaluate(() => { const x = document.querySelector(".overlay .set-back"); x && x.click(); }); await wait(p, 150);
+      }
+      await closeAll();
+    }
+  }
   await p.evaluate(() => document.querySelector(".add-btn") && document.querySelector(".add-btn").click()); await wait(p);
   const addButtons = await p.locator(".overlay .module-btns button").count();
   await closeAll();
