@@ -32,7 +32,7 @@ const CATEGORIES = {
   drums: [
     ["rudiment", "Rudimenten", () => RUDIMENTS.filter(r => r.id !== "eigen").map(r => ({ rud: r.id }))],
     ["polyritme", "Polyritmes", () => PRESETS.map(([a, b]) => ({ a, b }))],
-    ["onafhankelijkheid", "Onafhankelijkheid", () => OSTINATOS.map(o => ({ ost: o[0] }))],
+    ["onafhankelijkheid", "Onafhankelijkheid", () => OSTINATOS.map(o => ({ ost: o[0], voice: o[3].S ? "kick" : "snare" }))],   // an ostinato with snare: variations on the bass drum
     ["lezen", "Lezen", () => LEVELS.map(l => ({ level: l[0] }))]
   ]
 };

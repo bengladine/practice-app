@@ -10,6 +10,7 @@ import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
 import { pilotScreen } from "./screens/pilot.js";
 import { libReturn, libraryItemScreen, libraryScreen } from "./screens/library.js";
+import { drumCategoryScreen } from "./screens/drum-library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { metronomeScreen } from "./screens/metronome.js";
 import { listScreen } from "./screens/list.js";
@@ -87,6 +88,14 @@ function route() {
     current = { screen: "ideeen" };
     document.title = "Ideeënbord";
     return ideasScreen();
+  }
+  // drums: a built-in category of the library (screens/drum-library.js)
+  const dk = location.hash.match(/^#\/bibliotheek\/soort\/([a-z]+)$/);
+  if (dk) {
+    if (prev !== "soort" || current.id !== dk[1]) window.scrollTo(0, 0);
+    current = { screen: "soort", id: dk[1] };
+    document.title = "Bibliotheek";
+    return drumCategoryScreen(dk[1]);
   }
   // the exercise library: #/bibliotheek = the shelves, #/bibliotheek/<id> = one item (its share link)
   const bm = location.hash.match(/^#\/bibliotheek(?:\/([^/]+))?$/);

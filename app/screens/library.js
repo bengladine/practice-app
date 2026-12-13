@@ -11,6 +11,7 @@ import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
 import { MODULES, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
 import { DRUMSHEET, grooveCardPreview, grooveQuery } from "../modules/groove.js";
+import { drumCategories } from "./drum-library.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { routinesOf, stepTarget, stepTitle } from "./routine.js";
@@ -134,9 +135,12 @@ function libraryScreen(returning) {
     el("a", { class: "btn small", href: "#/" }, "← Terug"), el("h1", { style: "margin:0;font-size:1.3rem" }, "Bibliotheek"),
     el("button", { class: "small primary", onclick: sharePicker }, "📤 Delen"));
   app.append(head);
+  // drums: the built-in categories first (screens/drum-library.js), what others shared below
+  const drums = (filters.ins == null ? (currentTab() === "all" ? "" : currentTab()) : filters.ins) === "drums";
+  if (drums) app.append(drumCategories(), libraryVisible() ? el("h2", { class: "label dl-shared" }, "Van andere drummers") : null);
   if (!libraryVisible()) {
     // not open yet (and you're not a curator); first ask once whether it is
-    if (openKnown()) app.append(el("p", { class: "empty" }, "De bibliotheek is nog niet open. Binnenkort!"));
+    if (openKnown()) app.append(el("p", { class: drums ? "hint" : "empty" }, drums ? "Wat andere drummers delen, komt hier binnenkort." : "De bibliotheek is nog niet open. Binnenkort!"));
     else { const wait = el("p", { class: "hint" }, "Laden…"); app.append(wait); loadOpen().then(() => { if (wait.isConnected) route(); }); }
     return;
   }
@@ -163,7 +167,7 @@ function libraryScreen(returning) {
     kind.textContent = "";
     kind.append(el("option", { value: "" }, "Alles"), el("option", { value: "routine", selected: filters.kind === "routine" }, "Routines"),
       el("option", { value: "theory", selected: filters.kind === "theory" }, "Theorie"));
-    MODULES.filter(m => !filters.ins || instrumentsOf(m).includes(filters.ins))
+    MODULES.filter(m => m.kind !== "timing" && (!filters.ins || instrumentsOf(m).includes(filters.ins)))
       .forEach(m => kind.append(el("option", { value: m.kind, selected: filters.kind === m.kind }, m.addLabel.replace(/^\S+\s+/, ""))));
     if (filters.kind && !kind.querySelector("option[selected]")) filters.kind = "";
   };
@@ -944,4 +948,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

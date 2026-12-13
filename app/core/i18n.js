@@ -85,7 +85,8 @@ function translate(core) {
   let known = 0;
   const done = parts.map((p, i) => { if (i % 2 || !/[a-zà-ü]{2}/i.test(p)) return p; const t = lookup(p); if (t != null) known++; return t == null ? p : t; });
   if (!known) return null;
-  parts.forEach((p, i) => { if (!(i % 2) && /[a-zà-ü]{2}/i.test(p) && lookup(p) == null) miss(p); });
+  // (a part that is already English, from a text translated before, isn't missing)
+  parts.forEach((p, i) => { if (!(i % 2) && /[a-zà-ü]{2}/i.test(p) && lookup(p) == null && !englishText().has(p) && !englishText().has(p.replace(NUM, "{#}"))) miss(p); });
   return done.join("");
 }
 function tr(text) {

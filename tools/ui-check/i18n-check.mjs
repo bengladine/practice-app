@@ -25,7 +25,7 @@ const OK = new Set(["Practime", "Drumsheet", "Groove Scribe", "bpm", "R", "L", "
   "Paradiddle-diddle", "Single stroke roll", "Double stroke roll", "Single stroke triplets", "Five stroke roll", "dim", "aug", "Rockbeat", "Rockbeat – Practime",
   "Single paradiddle", "Practice doesn't make perfect. Perfect practice does.", "e"]);
 // chord names, roman numerals, tunings and links: the same in every language
-const NEUTRAL = [/^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$/, /^In [A-G][#b]?m?: /, /^(Drop [A-G]|DADGAD|Open [A-G])( \(.+\))?$/, /^https?:/, /^\[[^\]]+\]/, /\|-{3,}/, /^m\{#\}b\{#\}$/];
+const NEUTRAL = [/^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$/, /^In [A-G][#b]?m?: /, /^(Drop [A-G]|DADGAD|Open [A-G])( \(.+\))?$/, /^https?:/, /^\[[^\]]+\]/, /\|-{3,}/, /^m\{#\}b\{#\}$/, /^[>RL\- ]+$/];
 const isOk = t => OK.has(t) || NEUTRAL.some(r => r.test(t));
 
 const browser = await chromium.launch();

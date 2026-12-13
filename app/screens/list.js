@@ -276,8 +276,10 @@ function accountMenu(anchor) {
 function listScreen() {
   app.className = "";
   // is the exercise library open yet (for 📚 here, "📚 Bibliotheek" and "📤 Delen"); asked once
-  const libLink = hbtn("a", { href: "#/bibliotheek", hidden: !libraryVisible() }, "library", "Bibliotheek");
-  loadOpen().then(() => { libLink.hidden = !libraryVisible(); }).catch(() => {});
+  // drums has built-in categories, so its library is always there; others wait until it opens
+  const libOn = () => libraryVisible() || currentTab() === "drums";
+  const libLink = hbtn("a", { href: "#/bibliotheek", hidden: !libOn() }, "library", "Bibliotheek");
+  loadOpen().then(() => { libLink.hidden = !libOn(); }).catch(() => {});
   put(app, el("div", { class: "top" },
     el("h1", { class: "grow app-name" }, APP_NAME),
     instrumentButton(),

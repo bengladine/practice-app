@@ -1216,3 +1216,36 @@ a.set-row { text-decoration: none; }
 .rsteps .rstep input:not([type=checkbox]) { font: inherit; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-sizing: border-box; }
 .rsteps .rstep input.rmin { width: 4.2em; text-align: center; }
 .rsteps .rbtns button { min-height: 36px; padding: 4px 10px; }
+/* the library for drums: built-in categories (screens/drum-library.js) */
+.dl-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.dl-cat { display: flex; flex-direction: column; gap: 6px; padding: 14px; min-height: 96px; text-decoration: none; color: var(--ink); margin: 0; }
+.dl-cat-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; }
+.dl-cat-t { font-weight: 700; }
+.dl-cat-s { margin: -4px 0 0; }
+.dl-shared { margin: 8px 0 10px; }
+.dl-h { margin: 4px 0 12px; }
+.dl-page .add-lbl.dl-group { margin: 18px 4px 6px; }
+.dl-item { padding: 14px 16px; margin: 0 0 10px; }
+.dl-row { display: flex; align-items: center; gap: 10px; }
+.dl-row + .dl-row, .dl-item .sticking + .dl-row { margin-top: 10px; }
+.dl-row input { flex: 1; min-width: 0; margin: 0; font: inherit; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.dl-tempo { margin: 0; white-space: nowrap; }
+.dl-go { flex: none; }
+.dl-switch { margin: 0 0 6px; padding: 12px 16px; }
+.dl-poly { display: flex; flex-direction: column; gap: 8px; width: 96px; flex: none; }
+.dl-dots { display: flex; justify-content: space-between; }
+.dl-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.dl-dots.a i { background: var(--accent); }
+.dl-ratio { font-family: var(--head); font-size: 1.3rem; }
+.dl-adv { margin: 6px 0 0; padding: 12px 16px; }
+.dl-level { min-height: 56px; }
+.dl-num { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.dl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dl-two button { justify-content: center; display: inline-flex; align-items: center; gap: 6px; }
+.dl-item .groove-card-prev, .dl-level .groove-card-prev { margin: 0; }
+.dl-row .dl-go { margin-left: auto; }
+.dl-item .sticking { font-size: 1.1rem; gap: 4px 8px; margin-top: 8px; }
+.dl-item > [data-notr] { display: contents; }
+.dl-item.dl-row { gap: 8px; }
+.dl-item .dl-poly { width: 72px; }
+.dl-row .groove-card-prev .groove-mini:empty { display: none; }
