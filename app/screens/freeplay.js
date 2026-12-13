@@ -19,6 +19,19 @@ const store = r => { try { r ? localStorage.setItem(KEY, JSON.stringify(r)) : lo
 const elapsed = r => r ? r.acc + (r.running ? Date.now() - r.start : 0) : 0;
 // put() adds to what is there; these show one thing at a time
 const set = (n, ...kids) => { n.textContent = ""; return put(n, ...kids); };
+// the metronome's tempo: − 90 bpm +, or type it; the last one is remembered (this device)
+const TKEY = "pa-free-tempo";
+const lastTempo = () => { try { return clampT(+localStorage.getItem(TKEY) || 90); } catch (e) { return 90; } };
+const clampT = v => Math.max(30, Math.min(300, Math.round(v) || 90));
+function tempoStepper(value, onChange) {
+  const inp = el("input", { type: "number", min: 30, max: 300, inputmode: "numeric", value, class: "fp-bpm", "aria-label": "Tempo" });
+  const go = v => { v = clampT(v); inp.value = v; try { localStorage.setItem(TKEY, v); } catch (e) {} onChange(v); };
+  inp.onchange = () => go(+inp.value);
+  return el("div", { class: "fp-tempo" },
+    el("button", { type: "button", class: "fp-step", "aria-label": "Langzamer", onclick: () => go(+inp.value - 5) }, "−"),
+    inp, el("span", { class: "fp-unit", "data-notr": "" }, "bpm"),
+    el("button", { type: "button", class: "fp-step", "aria-label": "Sneller", onclick: () => go(+inp.value + 5) }, "+"));
+}
 const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 // a timer from today that is still open (for "Verder met gewoon spelen" on the start screen)
 const freeRunning = () => load();
@@ -27,9 +40,11 @@ const freeElapsed = () => elapsed(load());
 // the sheet: start the timer, or add what you already played
 function freePlaySheet() {
   const help = el("p", { class: "hint fp-help", hidden: true }, "Gewoon spelen is ook oefenen: je ontdekt wat je al kan, en je hebt er plezier in. Vanaf " + MIN + " minuten telt het als oefendag.");
-  const sw = el("input", { type: "checkbox", role: "switch", class: "mtr-sw", "aria-label": "Metronoom erbij" });
-  const bpm = el("input", { type: "number", min: 30, max: 300, value: 90, class: "fp-bpm", "aria-label": "Tempo", hidden: true });
-  sw.onchange = () => { bpm.hidden = !sw.checked; };
+  const sw = el("input", { type: "checkbox", role: "switch", class: "mtr-sw", id: "fp-metro-sw" });
+  let tempo = lastTempo();
+  const tempoRow = tempoStepper(tempo, v => { tempo = v; });
+  tempoRow.hidden = true;
+  sw.onchange = () => { tempoRow.hidden = !sw.checked; };
   let pick = 0;
   const add = el("button", { type: "button", class: "fp-add", disabled: true, onclick: () => {
     if (!pick) return;
@@ -52,10 +67,11 @@ function freePlaySheet() {
     el("p", { class: "fp-lead" }, "Speel wat je wil: meespelen met nummers, jammen, grooves uitproberen. Het telt als oefendag."), help,
     el("button", { class: "primary fp-start", onclick: () => {
       ov.remove();
-      store({ day: todayKey, start: Date.now(), acc: 0, running: true, bpm: sw.checked ? Math.max(30, Math.min(300, +bpm.value || 90)) : 0 });
+      store({ day: todayKey, start: Date.now(), acc: 0, running: true, metroOn: sw.checked, tempo });
       location.hash = "#/spelen";
     } }, icon("play", 18), " Start"),
-    el("label", { class: "set-row fp-metro" }, icon("metronome", 20), el("span", { class: "grow" }, "Metronoom erbij"), bpm, sw),
+    el("div", { class: "set-row fp-metro" }, icon("metronome", 20), el("label", { class: "grow", for: "fp-metro-sw" }, "Metronoom erbij"), sw),
+    tempoRow,
     el("p", { class: "label", style: "margin:20px 0 8px" }, "Al gespeeld zonder timer?"), chips, add);
   ov.canClose = () => true;
 }
@@ -66,17 +82,21 @@ function freePlayScreen() {
   let r = load();
   if (!r) { location.replace("#/"); return; }
   app.className = "freeplay";
+  // older timers kept the tempo as bpm (0 = off)
+  if (r.tempo == null) { r.tempo = r.bpm || lastTempo(); r.metroOn = !!r.bpm; }
   const time = el("span", { class: "fp-time", role: "timer" }, mmss(elapsed(r)));
   const state = el("p", { class: "fp-state", "aria-live": "polite" });
   const pause = el("button", { class: "fp-pause" });
   const metroTxt = el("span", { class: "grow" }), metroBtn = el("button", { class: "linkish" });
   const drawMetro = () => {
     const on = !!metro;
-    set(metroTxt, on ? [el("span", null, "Metronoom"), el("span", { "data-notr": "" }, " · " + (r.bpm || 90) + " bpm")] : "Metronoom uit");
+    set(metroTxt, on ? "Metronoom" : "Metronoom uit");
     metroBtn.textContent = on ? "Uitzetten" : "Aanzetten";
   };
-  const startMetro = () => { startMetronome(r.bpm || 90, drawMetro); drawMetro(); };
-  metroBtn.onclick = () => { if (metro) { stopMetronome(); r.bpm = 0; } else { r.bpm = r.bpm || 90; startMetro(); } store(r); drawMetro(); };
+  const startMetro = () => { startMetronome(r.tempo, drawMetro); drawMetro(); };
+  metroBtn.onclick = () => { if (metro) { stopMetronome(); r.metroOn = false; } else { r.metroOn = true; startMetro(); } store(r); drawMetro(); };
+  // the tempo can change while you play: the metronome follows at once
+  const tempoRow = tempoStepper(r.tempo, v => { r.tempo = v; store(r); if (metro) startMetro(); });
   let counted = elapsed(r) >= MIN * 60000;
   const draw = () => {
     if (!time.isConnected) return clearInterval(tick);
@@ -89,7 +109,7 @@ function freePlayScreen() {
   };
   pause.onclick = () => {
     if (r.running) { r.acc = elapsed(r); r.running = false; stopMetronome(); }
-    else { r.start = Date.now(); r.running = true; if (r.bpm) startMetro(); }
+    else { r.start = Date.now(); r.running = true; if (r.metroOn) startMetro(); }
     store(r); draw(); drawMetro();
   };
   const done = () => {
@@ -105,11 +125,11 @@ function freePlayScreen() {
       // leaving keeps the timer running: the start screen shows "Verder met gewoon spelen"
       el("a", { class: "fp-close", href: "#/", "aria-label": "Sluiten" }, icon("x", 18))),
     el("div", { class: "fp-mid" }, time, state),
-    el("div", { class: "fp-metro-row" }, icon("metronome", 20), metroTxt, metroBtn),
+    el("div", { class: "fp-metro-row" }, icon("metronome", 20), metroTxt, metroBtn), tempoRow,
     el("div", { class: "fp-btns" }, pause, el("button", { class: "primary fp-done", onclick: done }, "Klaar")),
     el("p", { class: "fp-foot" }, "De tijd loopt door, ook als je scherm uitgaat.")));
   const tick = setInterval(draw, 500);
-  if (r.running && r.bpm) startMetro(); else drawMetro();
+  if (r.running && r.metroOn) startMetro(); else drawMetro();
   keepAwake(true);
   draw();
 }

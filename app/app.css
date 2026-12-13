@@ -1324,3 +1324,14 @@ body:has(main.freeplay), main.freeplay { background: var(--hero); }
 .fp-done { flex: 2; font-size: 1.05rem; }
 .fp-foot { color: var(--hero-muted); font-size: .85rem; text-align: center; margin: 12px 0 0; }
 .played-line { margin: 4px 0 8px; }
+.fp-tempo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 0; }
+.fp-tempo .fp-bpm { width: 84px; text-align: center; font-size: 1.15rem; font-weight: 700; min-height: 44px; }
+.fp-step { width: 48px; height: 48px; border-radius: 24px; padding: 0; font-size: 1.4rem; font-weight: 700; display: grid; place-items: center; min-height: 0; }
+.fp-unit { color: var(--muted); }
+.freeplay .fp-tempo { margin: -6px 0 16px; }
+.freeplay .fp-step { background: none; border: 1.5px solid var(--hero-off); color: var(--hero-ink); box-shadow: none; }
+.freeplay .fp-tempo .fp-bpm { background: none; border-color: var(--hero-off); color: var(--hero-ink); }
+.freeplay .fp-unit { color: var(--hero-muted); }
+.fp-metro-row .grow { flex: 1; min-width: 0; }
+/* the timer has its own metronome controls: no floating panel over Pauze / Klaar */
+body:has(main.freeplay) .mt { display: none; }
