@@ -9,8 +9,9 @@ import { streakInfo } from "./streak.js";
 //   students/<sid>                 {teacher: uid, teacherName, name, lang, student: uid|null, created, joined}
 //   students/<sid>/homework/<hid>  {date: "2026-12-01", title, notes: [...], exercises: [item, ...], updated,
 //                                  routine?: {steps: [{ex: <exercise number>, min} | {label, min}]}}  (screens/routine.js runs it)
-//   students/<sid>/progress/days   {days: [...], opened: [...]}  the student's practice days (a copy of their streak) and
-//                                  the days they opened the app (the teacher's light dots, "6× geopend")
+//   students/<sid>/progress/days   {days: [...], opened: [...], played: {date: {ex, free}}}  the student's practice days (a
+//                                  copy of their streak), the days they opened the app (the teacher's light dots, "6× geopend")
+//                                  and the minutes played per day, the last 60 (core/played.js; no tags or notes)
 //   students/<sid>/progress/<hid>  {sections: {"<i>": {ticks, done}}}   per exercise of that homework
 //   students/<sid>/progress/seen   {"<hid>~<i>": at}            when the student last read the replies, per exercise
 //   students/<sid>/messages/<mid>  {from: "student"|"teacher", text, hw, ex, exTitle, at, clip?, dur?, solved?}
@@ -177,6 +178,13 @@ async function copyDays(days) {
     .catch(err => console.warn("dagen:", err))));
   mine.forEach(e => pilotWeeks(e, days));
 }
+// the minutes played (on exercises, and "Gewoon spelen"), copied the same way: minutes only
+async function copyPlayed(played) {
+  const cut = ymd(addDays(today, -60)), out = {};
+  for (const [d, v] of Object.entries(played || {})) if (d >= cut) out[d] = { ex: +v.ex || 0, free: +v.free || 0 };
+  await Promise.all(mine.map(e => store.F.setDoc(ref("students", e.id, "progress", "days"), { played: out, updated: Date.now() }, { merge: true })
+    .catch(err => console.warn("gespeeld:", err))));
+}
 // The owner's pilot numbers (screens/pilot.js): per student link only the weeks (their Monday) since joining in which
 // you opened the app and in which you practised. No names, songs or ticks; deleted with the student entry.
 const monday = key => { const d = new Date(key + "T12:00:00"); return ymd(addDays(d, -((d.getDay() + 6) % 7))); };
@@ -266,7 +274,7 @@ function attach(st) {
   st.patchSection = (id, key, sec) => isHwId(id) ? saveProgress(id, key, sec) : patch(id, key, sec);
   const getFile = st.getFile.bind(st);
   st.getFile = fid => String(fid).startsWith("hw~") ? hwFile(fid) : String(fid).startsWith("url~") ? urlFile(fid.slice(4)) : getFile(fid);
-  st.saveMeta = async (m, o) => { await saveMeta(m, o); if (m.days && mine.length) copyDays(m.days); };
+  st.saveMeta = async (m, o) => { await saveMeta(m, o); if (m.days && mine.length) copyDays(m.days); if (m.played && mine.length) copyPlayed(m.played); };
 }
 
 // ---- teacher side ----

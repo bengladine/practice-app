@@ -26,6 +26,8 @@ import { mine as myTeachers, studentUnread, teacherOk, teacherUnread } from "../
 import { homeworkEmpty, homeworkNow, homeworkOlder } from "./homework.js";
 import { practised, showPending } from "./celebrate.js";
 import { streakInfo } from "../core/streak.js";
+import { playedOn } from "../core/played.js";
+import { freeElapsed, freePlaySheet, freeRunning } from "./freeplay.js";
 
 // ================= list screen =================
 function songView(song) {
@@ -117,7 +119,20 @@ function streakCard() {
     // after two rest days: today keeps the streak alive
     info.atRisk && weekOffset === 0 ? el("p", { class: "streak-risk" }, icon("moon", 14), " Twee rustdagen gehad: oefen vandaag om je reeks te houden.") : null,
     // today's exercises for your goal: open one (▶), or tick it yourself
-    weekOffset === 0 ? goalTodayLines() : null);
+    weekOffset === 0 ? goalTodayLines() : null,
+    // free playing today, or (in the evening, nothing yet today, no goal line) a gentle "Gewoon spelen telt ook"
+    weekOffset === 0 ? freeLine(info) : null);
+}
+// In the app only: no notification of its own (the daily reminder stays as it is).
+function freeLine(info) {
+  const d = playedOn(), done = (meta.days || []).includes(todayKey);
+  const line = (t, s, btn) => el("div", { class: "streak-goal" }, el("div", { class: "sg-line" },
+    el("span", { class: "sg-ic" }, icon("note", 18)), el("span", { class: "grow" }, el("span", { class: "sg-t" }, t), el("span", { class: "sg-s" }, s)), btn));
+  if (d.free) return line("Vandaag gewoon gespeeld", [el("span", { "data-notr": "" }, d.free + " min"), ...(d.tags || []).length ? [el("span", { "data-notr": "" }, " · "), el("span", null, d.tags.join(", "))] : []],
+    el("button", { type: "button", class: "sg-play", "aria-label": "Nog eens spelen", onclick: freePlaySheet }, icon("plus", 16)));
+  if (done || freeRunning() || new Date().getHours() < 19 || goalToday().length) return null;
+  return line("Geen zin om te oefenen?", "Gewoon spelen telt ook, al is het 10 minuten.",
+    el("button", { type: "button", class: "sg-play", "aria-label": "Gewoon spelen", onclick: freePlaySheet }, icon("play", 16)));
 }
 function goalTodayLines() {
   const list = goalToday();
@@ -129,7 +144,14 @@ function goalTodayLines() {
     target && !on ? el("a", { class: "sg-play", href: practiceHref(target[0], target[1]), "aria-label": "Oefenen" }, icon("play", 16)) : null,
     el("button", { type: "button", class: "sg-tick" + (on ? " on" : ""), "aria-label": on ? "Gedaan" : "Afvinken", "aria-pressed": String(on), onclick: () => toggleToday(g, st) }, icon("check", 16)))));
 }
-// one big button under the streak: start your routine (the first one on screen)
+// under the streak: start your routine (the first one on screen), and "Gewoon spelen"
+function startButtons() {
+  const routine = startRoutineButton();
+  const run = freeRunning();
+  const free = run ? el("a", { class: "rt-resume", href: "#/spelen" }, "▶ Verder met gewoon spelen", el("span", { "data-notr": "" }, " · " + Math.floor(freeElapsed() / 60000) + " min"))
+    : el("button", { type: "button", class: "free-btn", onclick: freePlaySheet }, icon("note", 18), " Gewoon spelen");
+  return [routine, free];
+}
 function startRoutineButton() {
   // a routine running: "▶ Verder met …" instead
   const running = session && routineById(session.id);
@@ -321,7 +343,7 @@ function listScreen() {
   if (LOCAL) app.append(localNote());
   else if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
-  put(app, instrumentsCard(), streakCard(), startRoutineButton());
+  put(app, instrumentsCard(), streakCard(), ...startButtons());
 
   const pins = pinnedParts().filter(([s]) => shows(s));
   const mine = songs.filter(shows);

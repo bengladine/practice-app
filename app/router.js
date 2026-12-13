@@ -13,6 +13,7 @@ import { libReturn, libraryItemScreen, libraryScreen } from "./screens/library.j
 import { drumCategoryScreen } from "./screens/drum-library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { metronomeScreen } from "./screens/metronome.js";
+import { freePlayScreen } from "./screens/freeplay.js";
 import { listScreen } from "./screens/list.js";
 import { practiceScreen } from "./screens/practice.js";
 import { routineById, routineScreen } from "./screens/routine.js";
@@ -65,6 +66,12 @@ function route() {
   // a groove enlarged with "⤢ Groter" locks page scrolling until ✕ Sluiten; leaving the screen another way
   // (← Terug, the back gesture) removes the groove, so the lock goes with it
   document.body.classList.remove("no-scroll");
+  if (location.hash === "#/spelen") {        // "Gewoon spelen": the timer (screens/freeplay.js)
+    window.scrollTo(0, 0);
+    current = { screen: "spelen" };
+    document.title = "Gewoon spelen";
+    return freePlayScreen();
+  }
   if (location.hash === "#/stemmen") {
     if (prev !== "stemmen") window.scrollTo(0, 0);
     current = { screen: "stemmen" };

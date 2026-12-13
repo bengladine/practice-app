@@ -1,5 +1,6 @@
 import { el, todayKey } from "./dom.js";
 import { metro } from "./metronome.js";
+import { syncExercise } from "./played.js";
 
 // ================= playing counts as practising =================
 // A day counts as a practice day (the streak, and what the teacher sees) when you tick something (core/state.js
@@ -8,7 +9,8 @@ import { metro } from "./metronome.js";
 // metronome runs or you touched the screen in the last IDLE seconds. The Drumsheet player is another site: the app
 // can't hear it play, so a tap into it counts as a touch.
 // The seconds are kept per day on this device only (localStorage "pa-play-YYYY-MM-DD"); only the day itself is saved
-// (meta.days, as before).
+// (meta.days, as before), and the whole minutes as meta.played[day].ex (core/played.js), every 5 minutes and when
+// you leave the screen, for the week's totals and your teacher.
 const PLAY_MIN = 3, PLAY_SEC = PLAY_MIN * 60, IDLE = 120;
 const K = () => "pa-play-" + todayKey;
 const playedToday = () => { try { return +localStorage.getItem(K()) || 0; } catch (e) { return 0; } };
@@ -27,13 +29,14 @@ function trackPlaying(node, line) {
 function touched() { if (screen) screen.last = Date.now(); }
 function step() {
   if (!screen) return;
-  if (!screen.node.isConnected) { screen = null; clearInterval(tick); tick = null; return; }
+  if (!screen.node.isConnected) { syncExercise(Math.floor(playedToday() / 60)); screen = null; clearInterval(tick); tick = null; return; }
   if (!screen.started || document.visibilityState !== "visible") return;
   if (!metro && Date.now() - screen.last > IDLE * 1000) return;
   const before = playedToday(), now = before + 1;
   save(now);
   if (before < PLAY_SEC && now >= PLAY_SEC) import("../screens/celebrate.js").then(m => m.practised());
   if (now % 5 === 0 || now === PLAY_SEC) draw();
+  if (now % 300 === 0 || now === PLAY_SEC) syncExercise(Math.floor(now / 60));
 }
 const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function draw() {

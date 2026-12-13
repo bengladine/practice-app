@@ -6,6 +6,7 @@ import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/
 import { findExercise, isHwId, mine as myTeachers } from "../core/homework.js";
 import { meta, pinnedParts, secState, songs } from "../core/state.js";
 import { store } from "../core/store.js";
+import { addFree } from "../core/played.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { partsOf } from "../guitar/tab.js";
 import { isDrill } from "../modules/index.js";
@@ -61,6 +62,8 @@ function homeworkParts() {
 }
 // what's under "Nu oefenen" for the instrument on screen: homework first, then what you pinned
 const nowParts = () => homeworkParts().concat(pinnedParts()).filter(([it]) => shows(it));
+// a "Vrij spelen" step: added with the button (free: true), or an older own step called that
+const isFree = st => !!st && (st.free || (!st.song && /^vrij spelen$/i.test((st.label || "").trim())));
 const totalMin = r => r.steps.reduce((a, s) => a + (+s.min || 0), 0);
 const routineHref = (r, n) => "#/routine/" + encodeURIComponent(r.id) + "/" + n;
 
@@ -75,7 +78,12 @@ let session = null;   // { id, n, running, endAt (ms, when running), left (ms, w
 let rtTimer = null;
 function startStep(r, n, running) {
   const prev = session && session.id === r.id ? session : null;
-  if (prev && prev.n !== n) prev.spent += stepElapsed(prev);
+  if (prev && prev.n !== n) {
+    const ms = stepElapsed(prev);
+    prev.spent += ms;
+    // a "Vrij spelen" step: its minutes count as free playing (core/played.js)
+    if (isFree(r.steps[prev.n]) && ms >= 60000) addFree(ms / 60000);
+  }
   const ms = (+(r.steps[n] || {}).min || 0) * 60000;
   session = { id: r.id, n, running: !!running, endAt: Date.now() + ms, left: ms, full: ms, rang: false, spent: prev ? prev.spent : 0 };
   if (!rtTimer) rtTimer = setInterval(rtTick, 250);
@@ -276,7 +284,10 @@ function routineForm(r) {
           el("button", { type: "button", class: "small", onclick: () => { steps.splice(i, 1); draw(); } }, "✕"))));
     });
     total.textContent = steps.length ? "Samen " + steps.reduce((a, x) => a + (+x.min || 0), 0) + " minuten." : "";
+    freeBtn.hidden = steps.some(isFree);
   };
+  // optional: end with free playing (it counts as "Gewoon spelen", core/played.js)
+  const freeBtn = el("button", { type: "button", class: "small", onclick: () => { steps.push({ label: "Vrij spelen", min: 5, free: true }); draw(); } }, "+ Vrij spelen aan het einde");
   // a new step: pick its exercise right away (closing the list leaves "Kies een oefening")
   const addStep = () => {
     const st = { min: 5 };
@@ -294,7 +305,8 @@ function routineForm(r) {
   const save = () => {
     const used = steps.filter(st => st.song || st.label != null);
     if (!used.length) return toast("Voeg minstens één stap toe");
-    const clean = used.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 } : { label: (st.label || "").trim(), min: +st.min || 5 });
+    const clean = used.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 }
+      : Object.assign({ label: (st.label || "").trim(), min: +st.min || 5 }, st.free ? { free: true } : null));
     const data = { id: s.id || rid(), title: title.value.trim() || "Mijn routine", steps: clean };
     if (s.libId) data.libId = s.libId;        // shared in the library (screens/library.js)
     if (s.fromLib) data.fromLib = s.fromLib;  // copied from it
@@ -316,7 +328,7 @@ function routineForm(r) {
     el("p", { class: "label", style: "margin:12px 0 6px" }, "Stappen"), list, total,
     el("div", { class: "row", style: "margin:0 0 16px" },
       el("button", { type: "button", class: "small", onclick: addStep }, "+ Stap"),
-      el("button", { type: "button", class: "small", onclick: addPinned }, "+ Alles uit ‘Nu oefenen’")),
+      el("button", { type: "button", class: "small", onclick: addPinned }, "+ Alles uit ‘Nu oefenen’"), freeBtn),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, r ? "Opslaan" : "Routine maken"),
       r && !r.fromLib && libraryVisible() ? el("button", { onclick: () => { ov.remove(); shareRoutine(r); } }, "📤 Delen") : null,

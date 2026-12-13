@@ -1,3 +1,4 @@
+import { hm as hoursMin, weekMinutes } from "../core/played.js";
 import { addDays, app, el, prefs, put, rid, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
 import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
@@ -856,6 +857,15 @@ function teacherScreen() {
   const sorted = students.slice().sort((a, b) => (unread(b, "teacher").length > 0) - (unread(a, "teacher").length > 0));
   sorted.forEach(e => app.append(studentRow(e)));
 }
+// this week's minutes: on exercises and "Gewoon spelen" (core/played.js; the student's copy has minutes only)
+function playedLine(played) {
+  const w = weekMinutes(played);
+  if (!w.ex && !w.free) return null;
+  return el("p", { class: "hint played-line" }, el("span", null, "Deze week"), el("span", { "data-notr": "" }, ": "),
+    w.ex ? [el("span", { "data-notr": "" }, hoursMin(w.ex) + " "), el("span", null, "oefeningen")] : null,
+    w.ex && w.free ? el("span", { "data-notr": "" }, " · ") : null,
+    w.free ? [el("span", { "data-notr": "" }, hoursMin(w.free) + " "), el("span", null, "gewoon gespeeld")] : null);
+}
 function studentScreen(sid, view, hid, i) {
   app.className = "";
   const e = students && students.find(x => x.id === sid);
@@ -867,6 +877,7 @@ function studentScreen(sid, view, hid, i) {
     el("section", { class: "card" },
       el("p", { style: "margin:0 0 6px" }, e.student === "left" ? "Account verwijderd door de leerling." : e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
       e.student && e.student !== "left" ? dayDots(days, 28) : null,
+      e.student && e.student !== "left" ? playedLine((e.progress.days || {}).played) : null,
       el("div", { class: "row" },
         el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
         el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
