@@ -2366,6 +2366,14 @@ const DE = {
   "Tussenstappen:": "Zwischenschritte:",
   "Leeg laten: dan komt het uit je vinkjes.": "Leer lassen: dann kommt es aus deinen Häkchen.",
   "Aanpassen": "Anpassen",
+  "Je andere oefeningen": "Deine anderen Übungen",
+  "Rudimenten": "Rudiments",
+  "Polyritmes": "Polyrhythmen",
+  "Anders": "Sonstiges",
+  "Eigen stap": "Eigener Schritt",
+  "bv. opwarmen of vrij spelen": "z. B. Aufwärmen oder freies Spielen",
+  "Komt daarna terug in je routine": "Kommt danach in deine Routine",
+  "Wat doe je? (bv. opwarmen, vrij spelen)": "Was machst du? (z. B. Aufwärmen, freies Spielen)",
 };
 
 const DE_RULES = [

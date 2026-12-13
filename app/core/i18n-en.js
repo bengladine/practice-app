@@ -1372,6 +1372,14 @@ const EN = {
   "Tussenstappen:": "Steps along the way:",
   "Leeg laten: dan komt het uit je vinkjes.": "Leave empty: it then comes from your ticks.",
   "Aanpassen": "Adjust",
+  "Je andere oefeningen": "Your other exercises",
+  "Rudimenten": "Rudiments",
+  "Polyritmes": "Polyrhythms",
+  "Anders": "Other",
+  "Eigen stap": "Your own step",
+  "bv. opwarmen of vrij spelen": "e.g. warm-up or free playing",
+  "Komt daarna terug in je routine": "Comes back into your routine afterwards",
+  "Wat doe je? (bv. opwarmen, vrij spelen)": "What do you do? (e.g. warm-up, free playing)",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

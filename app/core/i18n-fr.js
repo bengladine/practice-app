@@ -1288,6 +1288,14 @@ const FR = {
   "Tussenstappen:": "Étapes intermédiaires :",
   "Leeg laten: dan komt het uit je vinkjes.": "Laisse vide : il vient alors de tes coches.",
   "Aanpassen": "Modifier",
+  "Je andere oefeningen": "Tes autres exercices",
+  "Rudimenten": "Rudiments",
+  "Polyritmes": "Polyrythmies",
+  "Anders": "Autre",
+  "Eigen stap": "Étape libre",
+  "bv. opwarmen of vrij spelen": "ex. échauffement ou jeu libre",
+  "Komt daarna terug in je routine": "Revient ensuite dans ta routine",
+  "Wat doe je? (bv. opwarmen, vrij spelen)": "Que fais-tu ? (ex. échauffement, jeu libre)",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

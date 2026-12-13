@@ -26,7 +26,7 @@ function ladder(from, to) {
 }
 const bpmOk = x => x >= 20 && x <= 300;
 
-function drumSongForm(song) {
+function drumSongForm(song, opts) {
   const s = song || {};
   const title = el("input", { value: s.title || "", placeholder: "bv. Back in Black of Paradiddle-groove", autocomplete: "off" });
   let artist = s.artist || "", found = { album: s.album || "", year: s.year || "", artwork: s.artwork || "", durationMs: s.durationMs || 0 };
@@ -159,6 +159,7 @@ function drumSongForm(song) {
       for (const x of removed) { delete fileCache[x.id]; await store.deleteFile(x.id).catch(e => console.warn(e)); }
       openSongs.add(id); ov.remove(); await reload();
       toast(s.id ? "Opgeslagen" : "Toegevoegd aan ‘Nu oefenen’");
+      if (!s.id && opts && opts.onSaved) opts.onSaved(id);
     } catch (e) {
       saveBtn.disabled = false; saveBtn.textContent = "Opslaan";
       toast("Opslaan mislukt: " + (e.code || e.message), 4000);

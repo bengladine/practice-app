@@ -1,14 +1,16 @@
 import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
-import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, shows } from "../core/instruments.js";
+import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, newItemInstrument, shortKicker, shows } from "../core/instruments.js";
+import { icon } from "../core/icons.js";
+import { addPreset, ownPreset, presetGroups } from "../modules/presets.js";
 import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { findExercise, isHwId, mine as myTeachers } from "../core/homework.js";
-import { meta, pinnedParts, songs } from "../core/state.js";
+import { meta, pinnedParts, secState, songs } from "../core/state.js";
 import { store } from "../core/store.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { partsOf } from "../guitar/tab.js";
 import { isDrill } from "../modules/index.js";
 import { route } from "../router.js";
-import { field, overlay } from "./forms.js";
+import { field, overlay, songForm } from "./forms.js";
 import { practiceScreen } from "./practice.js";
 import { practised } from "./celebrate.js";
 import { shareRoutine } from "./library.js";
@@ -196,6 +198,52 @@ function routinesSection() {
 }
 
 // ---- make / edit a routine ----
+// A step's exercise, picked from a searchable list: "Nu oefenen" first, then your other exercises, then the built-in
+// ones you don't have yet (picking one makes it yours), a free step, and "+ Nieuwe oefening" (the add form; what you
+// save there comes back as the step). done({ song, part } | { label: "" }) once something is picked.
+function stepPicker(done) {
+  const q = el("input", { type: "search", placeholder: "Zoeken", "aria-label": "Zoeken", class: "pick-q" });
+  const rows = [];
+  const row = (ic, title, sub, go, notr) => {
+    const b = el("button", { type: "button", class: "set-row pick-row", "data-q": (title + " " + (sub || "")).toLowerCase(), onclick: go },
+      el("span", { class: "pick-ic" }, icon(ic, 18)), el("span", { class: "grow" }, el("span", { class: "add-t", "data-notr": notr }, title), sub ? el("span", { class: "add-s" }, sub) : null));
+    rows.push(b);
+    return b;
+  };
+  const group = (name, list) => list.length ? el("div", { class: "pick-group" }, el("p", { class: "add-lbl" }, name), el("div", { class: "set-list" }, list)) : null;
+  const pick = st => { ov.remove(); done(st); };
+  const icOf = it => isDrill(it) ? "drill" : it.kind === "oefening" ? "note" : "music";
+  const partRow = ([it, sec]) => row(icOf(it), partTitle(it, sec), shortKicker(it), () => pick({ song: it.id, part: sec.key }), !isDrill(it));
+  const now = nowParts(), nowKeys = new Set(now.map(([it, sec]) => it.id + "|" + sec.key));
+  const rest = songs.filter(shows).flatMap(it => partsOf(it).map(sec => [it, sec])).filter(([it, sec]) => !nowKeys.has(it.id + "|" + sec.key) && !secState(it, sec.key).done);
+  const ins = newItemInstrument();
+  const lib = presetGroups(ins).map(g => [g.name, g.items.filter(d => !ownPreset(d))]).filter(([, l]) => l.length);
+  const ov = overlay("Kies een oefening", q,
+    group("Nu oefenen", now.map(partRow)),
+    group("Je andere oefeningen", rest.map(partRow)),
+    lib.length ? el("div", { class: "pick-libbox" }, el("p", { class: "add-lbl pick-lib" }, "Uit de bibliotheek"),
+      lib.map(([name, list]) => group(name, list.map(d => row("library", d.title, null, async () => {
+        const { item, part } = await addPreset(d);
+        pick({ song: item.id, part });
+      }))))) : null,
+    group("Anders", [
+      row("edit", "Eigen stap", "bv. opwarmen of vrij spelen", () => pick({ label: "" })),
+      row("plus", "Nieuwe oefening", "Komt daarna terug in je routine", () => {
+        ov.remove();
+        songForm(null, null, { onSaved: id => { const it = songs.find(x => x.id === id); if (it) done({ song: id, part: partsOf(it)[0].key }); } });
+      })]),
+    el("p", { class: "hint pick-none", hidden: true }, "Niets gevonden."));
+  ov.classList.add("pick-sheet");
+  q.oninput = () => {
+    const t = q.value.trim().toLowerCase();
+    rows.forEach(b => { b.hidden = !!t && !b.dataset.q.includes(t); });
+    ov.querySelectorAll(".pick-group").forEach(g => { g.hidden = ![...g.querySelectorAll(".pick-row")].some(b => !b.hidden); });
+    ov.querySelectorAll(".pick-libbox").forEach(x => { x.hidden = ![...x.querySelectorAll(".pick-group")].some(g => !g.hidden); });
+    ov.querySelector(".pick-none").hidden = rows.some(b => !b.hidden);
+  };
+  setTimeout(() => q.focus(), 50);
+}
+
 function routineForm(r) {
   const s = r || {};
   const steps = (s.steps || []).map(x => Object.assign({}, x));
@@ -203,50 +251,23 @@ function routineForm(r) {
   const list = el("div", { class: "rsteps" });
   const total = el("p", { class: "hint", style: "margin:4px 0 12px" });
   const value = st => st.song ? st.song + "|" + st.part : "";
-  const partSelect = st => {
-    const x = el("select");
-    x.append(el("option", { value: "", selected: !st.song }, "✍︎ Eigen stap (bv. opwarmen)"));
-    const opt = (it, sec) => el("option", { value: it.id + "|" + sec.key, selected: it.id + "|" + sec.key === value(st) }, partTitle(it, sec));
-    // only the instrument on screen (all of yours under "Alles"); with more than one, its icon in front of each group
-    const many = currentTab() === "all" && myInstruments().length > 1;
-    const icon = it => many ? INSTRUMENTS[instrumentOf(it)].name + " · " : "";
-    const hw = homeworkParts().filter(([it]) => shows(it));
-    if (hw.length) { const g = el("optgroup", { label: "🏠 Huiswerk" }); hw.forEach(([it, sec]) => g.append(opt(it, sec))); x.append(g); }
-    const mine = songs.filter(shows);
-    myInstruments().forEach(k => {
-      const drills = mine.filter(it => isDrill(it) && instrumentOf(it) === k);
-      if (drills.length) { const g = el("optgroup", { label: (many ? INSTRUMENTS[k].name + " · " : "") + INSTRUMENTS[k].modules }); drills.forEach(d => g.append(opt(d, partsOf(d)[0]))); x.append(g); }
-    });
-    mine.filter(it => !isDrill(it)).forEach(it => {
-      const g = el("optgroup", { label: icon(it) + (it.kind === "oefening" ? "Oefening · " : "") + it.title });
-      partsOf(it).forEach(sec => g.append(opt(it, sec)));
-      x.append(g);
-    });
-    // a step for another instrument (made under "Alles" or another tab) stays as it is
-    if (st.song && !x.querySelector("option[selected]")) {
-      const t = stepTarget(st);
-      x.append(el("option", { value: value(st), selected: true }, t ? partTitle(t[0], t[1]) : "(verwijderd)"));
-    }
-    return x;
-  };
   const draw = () => {
     list.textContent = "";
     if (!steps.length) list.append(el("p", { class: "hint" }, "Nog geen stappen. Tik op ‘+ Stap’, of neem alles over uit ‘Nu oefenen’."));
     steps.forEach((st, i) => {
-      const picker = partSelect(st);
-      const label = el("input", { value: st.label || "", placeholder: "Wat doe je? (bv. opwarmen, vingeroefening)" });
+      const free = !st.song && st.label != null;
+      const picker = el("button", { type: "button", class: "pick-btn" + (st.song || free ? "" : " empty"), onclick: () => stepPicker(got => {
+        delete st.song; delete st.part; delete st.label;
+        Object.assign(st, got); draw();
+      }) }, el("span", { class: "grow", "data-notr": !!st.song }, st.song ? stepTitle(st) : free ? "Eigen stap" : "Kies een oefening"), icon("search", 16));
+      const label = el("input", { value: st.label || "", placeholder: "Wat doe je? (bv. opwarmen, vrij spelen)" });
       const min = el("input", { type: "number", min: 1, max: 120, value: st.min || 5, class: "rmin" });
       const move = d => { const j = i + d; if (j < 0 || j >= steps.length) return; [steps[i], steps[j]] = [steps[j], steps[i]]; draw(); };
-      picker.onchange = () => {
-        const [song, part] = picker.value.split("|");
-        if (picker.value) { st.song = song; st.part = part; delete st.label; } else { delete st.song; delete st.part; }
-        draw();
-      };
       label.oninput = () => { st.label = label.value; };
       min.oninput = () => { st.min = Math.max(1, Math.min(120, Math.round(+min.value) || 1)); total.textContent = "Samen " + steps.reduce((a, x) => a + (+x.min || 0), 0) + " minuten."; };
       list.append(el("div", { class: "rstep" },
         el("span", { class: "rnum" }, String(i + 1)),
-        el("div", { class: "grow" }, picker, st.song ? null : label),
+        el("div", { class: "grow" }, picker, free ? label : null),
         el("label", { class: "rminl" }, min, "min"),
         el("span", { class: "rbtns" },
           el("button", { type: "button", class: "small", disabled: i === 0, onclick: () => move(-1) }, "↑"),
@@ -255,12 +276,11 @@ function routineForm(r) {
     });
     total.textContent = steps.length ? "Samen " + steps.reduce((a, x) => a + (+x.min || 0), 0) + " minuten." : "";
   };
+  // a new step: pick its exercise right away (closing the list leaves "Kies een oefening")
   const addStep = () => {
-    // the first pinned part that isn't in the routine yet, else a free step
-    const used = new Set(steps.map(value));
-    const p = nowParts().find(([it, sec]) => !used.has(it.id + "|" + sec.key));
-    steps.push(p ? { song: p[0].id, part: p[1].key, min: 5 } : { label: "", min: 5 });
-    draw();
+    const st = { min: 5 };
+    steps.push(st); draw();
+    stepPicker(got => { Object.assign(st, got); draw(); });
   };
   const addPinned = () => {
     const used = new Set(steps.map(value));
@@ -271,8 +291,9 @@ function routineForm(r) {
   };
   draw();
   const save = () => {
-    if (!steps.length) return toast("Voeg minstens één stap toe");
-    const clean = steps.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 } : { label: (st.label || "").trim(), min: +st.min || 5 });
+    const used = steps.filter(st => st.song || st.label != null);
+    if (!used.length) return toast("Voeg minstens één stap toe");
+    const clean = used.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 } : { label: (st.label || "").trim(), min: +st.min || 5 });
     const data = { id: s.id || rid(), title: title.value.trim() || "Mijn routine", steps: clean };
     if (s.libId) data.libId = s.libId;        // shared in the library (screens/library.js)
     if (s.fromLib) data.fromLib = s.fromLib;  // copied from it
@@ -297,7 +318,6 @@ function routineForm(r) {
       el("button", { type: "button", class: "small", onclick: addPinned }, "+ Alles uit ‘Nu oefenen’")),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, r ? "Opslaan" : "Routine maken"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren"),
       r && !r.fromLib && libraryVisible() ? el("button", { onclick: () => { ov.remove(); shareRoutine(r); } }, "📤 Delen") : null,
       r ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }

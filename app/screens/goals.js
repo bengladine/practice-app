@@ -10,6 +10,7 @@ import { MODULES, instrumentsOf, isDrill, moduleOf, unitOf } from "../modules/in
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
 import { stepTarget, stepTitle } from "./routine.js";
+import { makeItem } from "../modules/presets.js";
 import { practised } from "./celebrate.js";
 
 // ================= goals (🎯 Doelen) =================
@@ -240,20 +241,6 @@ const IDEAS = {
   cello: [["celloladder", {}, [0, 2, 4], 10], ["strijken", {}, [1, 3], 10]],
   voice: [["inzingen", {}, [0, 1, 2, 3, 4], 10]]
 };
-// a new item from a module's form with its defaults (+ the fields above), as the form would save it; null if it can't
-function makeItem(kind, over, ins, target) {
-  const m = moduleOf(kind);
-  if (!m || !instrumentsOf(m).includes(ins)) return null;
-  try {
-    const s = Object.assign({}, over, target ? { bpm: target } : {});
-    const d = m.form(s, el("div"), ins).read();
-    if (!d) return null;
-    const data = Object.assign({ kind: m.kind }, d, over, target && d.bpm != null ? { bpm: target } : {});
-    if (m.instruments) data.instrument = ins;
-    data.title = m.title(data);
-    return data;
-  } catch (e) { console.warn("goal idea:", kind, e); return null; }
-}
 function ideasFor(ins, target) {
   let list = (IDEAS[ins] || []).map(([k, o, days, min]) => [makeItem(k, o, ins, target), days, min]);
   // an instrument without a list: its first two exercises that are measured in bpm

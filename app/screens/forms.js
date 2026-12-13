@@ -114,9 +114,10 @@ document.addEventListener("keydown", e => {
 const field = (label, input, hint) => el("label", { class: "field" }, label, input, hint ? el("p", { class: "hint" }, hint) : null);
 
 // prefill (a new song only): { artist } from the library's search, so the artist's songs are suggested right away
-function songForm(song, prefill) {
+// opts.onSaved(id): called once a new one is saved (a routine adding the exercise you just made)
+function songForm(song, prefill, opts) {
   // drums: the short form (screens/drum-form.js); a drum song that already has a pasted tab keeps this one
-  if (song ? instrumentOf(song) === "drums" && !isDrill(song) && !String(song.tab || "").trim() : newItemInstrument() === "drums") return drumSongForm(song);
+  if (song ? instrumentOf(song) === "drums" && !isDrill(song) && !String(song.tab || "").trim() : newItemInstrument() === "drums") return drumSongForm(song, opts);
   const s = song || {};
   let kind = s.kind || "liedje";
   const f = {
@@ -329,6 +330,7 @@ function songForm(song, prefill) {
       await store.saveSong(id, data);
       for (const x of removed) { delete fileCache[x.id]; await store.deleteFile(x.id).catch(e => console.warn(e)); }
       openSongs.add(id); ov.remove(); await reload(); toast("Opgeslagen");
+      if (!s.id && opts && opts.onSaved) opts.onSaved(id);
       // new song without lyrics: look them up in the background
       if (!s.id && !data.lyrics && data.kind !== "oefening" && data.title) {
         const saved = songs.find(x => x.id === id);

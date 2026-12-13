@@ -1200,3 +1200,19 @@ a.set-row { text-decoration: none; }
 .goal-step select { font: inherit; font-weight: 600; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; appearance: auto; }
 .goal-adv .rstep b { font-weight: 700; }
 .goal-adv input.rmin { font: inherit; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+/* a routine step's exercise: a button that opens a searchable list (screens/routine.js) */
+.pick-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; font-weight: 600;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; box-shadow: none; color: var(--ink); }
+.pick-btn.empty { color: var(--muted); font-weight: 400; }
+.pick-btn .ic { color: var(--muted); flex: none; }
+.pick-btn .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-q { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); margin: 0 0 4px; }
+.pick-group { margin-top: 10px; }
+.pick-group .add-lbl { margin-bottom: 6px; }
+.pick-libbox > .pick-lib { margin: 18px 4px 0; color: var(--ink); }
+.pick-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--soft); color: var(--muted); display: flex; align-items: center; justify-content: center; flex: none; }
+.pick-ic .ic { color: inherit; }
+.pick-row { min-height: 50px; padding: 8px 14px; }
+.rsteps .rstep input:not([type=checkbox]) { font: inherit; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-sizing: border-box; }
+.rsteps .rstep input.rmin { width: 4.2em; text-align: center; }
+.rsteps .rbtns button { min-height: 36px; padding: 4px 10px; }

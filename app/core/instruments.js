@@ -3,7 +3,7 @@ import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { LOCAL, el, prefs, put, savePrefs, toast } from "./dom.js";
 import { LANGS, lang, setLang } from "./i18n.js";
-import { meta, reload, songs } from "./state.js";
+import { kicker, meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderSettings, reminderSummary } from "./remind.js";
 import { icon, setTheme, theme } from "./icons.js";
@@ -196,4 +196,9 @@ function instrumentChooser() {
   return box;
 }
 
-export { BETA, betaTag, INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };
+// the line above an item's title ("Groove · drums"), without the instrument when you play only one
+function shortKicker(s) {
+  const k = kicker(s), tail = " · " + INSTRUMENTS[instrumentOf(s)].name.toLowerCase();
+  return myInstruments().length === 1 && k.endsWith(tail) ? k.slice(0, -tail.length) : k;
+}
+export { shortKicker, BETA, betaTag, INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };

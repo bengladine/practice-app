@@ -2366,6 +2366,14 @@ const ES = {
   "Tussenstappen:": "Pasos intermedios:",
   "Leeg laten: dan komt het uit je vinkjes.": "Déjalo vacío: sale de tus marcas.",
   "Aanpassen": "Ajustar",
+  "Je andere oefeningen": "Tus otros ejercicios",
+  "Rudimenten": "Rudimentos",
+  "Polyritmes": "Polirritmos",
+  "Anders": "Otro",
+  "Eigen stap": "Paso propio",
+  "bv. opwarmen of vrij spelen": "p. ej. calentamiento o tocar libre",
+  "Komt daarna terug in je routine": "Vuelve luego a tu rutina",
+  "Wat doe je? (bv. opwarmen, vrij spelen)": "¿Qué haces? (p. ej. calentar, tocar libre)",
 };
 
 const ES_RULES = [
