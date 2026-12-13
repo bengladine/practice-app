@@ -1327,6 +1327,8 @@ const FR = {
   "Gedaan voor je doel": "Fait pour ton objectif",
   "Start routine": "Lancer la routine",
   "Toon alle {#}": "Tout afficher ({#})",
+  "Strummen": "Rythmique",
+  "Strijken": "Archet",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

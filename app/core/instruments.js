@@ -149,7 +149,7 @@ function settingsForm(start) {
     if (what === "list") return page("Instellingen", null,
       el("div", { class: "set-list" },
         row("drum", "Instrumenten", myInstruments().map(k => INSTRUMENTS[k].name).join(", "), () => show("instruments")),
-        row("globe", "Taal", LANGS[lang()], () => show("lang")),
+        row("globe", "Taal", el("span", { "data-notr": "" }, LANGS[lang()]), () => show("lang")),
         row("sun", "Weergave", themeName(), () => show("theme")),
         row("bell", "Meldingen", reminderSummary(), () => show("remind"))),
       el("p", { class: "hint set-foot" }, "Wijzigingen worden meteen bewaard."));

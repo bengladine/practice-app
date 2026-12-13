@@ -2405,6 +2405,8 @@ const DE = {
   "Gedaan voor je doel": "Erledigt für dein Ziel",
   "Start routine": "Routine starten",
   "Toon alle {#}": "Alle {#} anzeigen",
+  "Strummen": "Schlagmuster",
+  "Strijken": "Streichen",
 };
 
 const DE_RULES = [

@@ -364,7 +364,7 @@ function goalForm(g0) {
     const weeks = ok ? Math.ceil(between(parse(startIn.value), parse(endIn.value)) / 7) : 0;
     plan.textContent = ""; milestonesLine.textContent = "";
     if (!ok) plan.append(el("span", null, "Kies een einddatum na de start."));
-    else put(plan, perWeek ? el("span", null, "Plan: " + perWeek + " keer per week, " + minWeek + " min.") : null, " ", el("span", null, "Klaar op"), " " + fmtDate(parse(endIn.value)));
+    else put(plan, perWeek ? el("span", null, "Plan: " + perWeek + " keer per week, " + minWeek + " min.") : null, " ", el("span", null, "Klaar op"), " ", el("span", { "data-notr": "" }, fmtDate(parse(endIn.value))));
     if (t && f && f < t && ok) put(milestonesLine, el("span", null, "Tussenstappen:"), " " + milestones(f, t, startIn.value, endIn.value).join(" → ") + " bpm");
     drawLen();
   };

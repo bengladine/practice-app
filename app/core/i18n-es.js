@@ -2405,6 +2405,8 @@ const ES = {
   "Gedaan voor je doel": "Hecho para tu objetivo",
   "Start routine": "Empezar rutina",
   "Toon alle {#}": "Mostrar las {#}",
+  "Strummen": "Rasgueo",
+  "Strijken": "Arco",
 };
 
 const ES_RULES = [

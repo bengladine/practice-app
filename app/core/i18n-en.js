@@ -1411,6 +1411,8 @@ const EN = {
   "Gedaan voor je doel": "Done for your goal",
   "Start routine": "Start routine",
   "Toon alle {#}": "Show all {#}",
+  "Strummen": "Strumming",
+  "Strijken": "Bowing",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
