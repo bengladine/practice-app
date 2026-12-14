@@ -4,7 +4,7 @@ import { icon } from "../core/icons.js";
 import { audio } from "../core/metronome.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { startMic, stopMic } from "../guitar/mic.js";
-import { ensureAudio, pluck } from "../guitar/sound.js";
+import { ensureAudio, loadGuitar, pluck } from "../guitar/sound.js";
 import { NOTES_F, NOTES_S, mod12 } from "../guitar/theory.js";
 
 // ================= tuner (#/stemmen) =================
@@ -78,6 +78,7 @@ const short = (m, flat) => (flat ? NOTES_F : NOTES_S)[mod12(m)];
 function tunerScreen() {
   app.className = "";
   let t = conf(), lock = null, on = false;
+  if (t.ins === "guitar") loadGuitar();   // the recorded guitar (guitar/sound.js) for the strings you tap
   const recent = [];
   let lastHeard = 0, goodSince = 0, fade = null;
   const tuned = new Set();
@@ -101,7 +102,7 @@ function tunerScreen() {
     const s = stringsOf(t);
     strings.textContent = "";
     s.forEach((m, i) => strings.append(el("button", { class: "tuner-str" + (lock === i ? " on" : "") + (tuned.has(i) ? " ok" : ""), "data-i": i,
-      title: "Tik: deze snaar stemmen en hem horen", onclick: () => { lock = i; ensureAudio(); pluck(audio.currentTime + .03, m, .6, 2.5); drawStrings(); drawAuto(); } },
+      title: "Tik: deze snaar stemmen en hem horen", onclick: () => { lock = i; ensureAudio(); pluck(audio.currentTime + .03, m, .6, 2.5, t.ins); drawStrings(); drawAuto(); } },
       el("b", null, short(m, flat())), el("small", null, String(Math.floor(m / 12) - 1)))));
   };
   const drawAuto = () => { autoBtn.textContent = lock == null ? "✓ Automatisch" : "Automatisch"; autoBtn.classList.toggle("on", lock == null); };

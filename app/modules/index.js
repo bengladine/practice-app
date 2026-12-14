@@ -2,6 +2,7 @@ import { el, put, rid, slug, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
+import { loadGuitar } from "../guitar/sound.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
 import { accompanyModule } from "./accompany.js";
@@ -56,7 +57,10 @@ const isDrill = s => !!moduleOf(s.kind);
 const drillTitle = d => moduleOf(d.kind).title(d);
 const unitOf = item => (moduleOf(item.kind) || {}).unit || "bpm";
 // Practice screen content for a module item. Returns cards + what the ▶ tempo buttons do.
-const drillCards = (item, sec) => moduleOf(item.kind).practice(item, sec);
+const drillCards = (item, sec) => {
+  if (instrumentOf(item) === "guitar") loadGuitar();   // the recorded guitar (guitar/sound.js), ready by the first ▶
+  return moduleOf(item.kind).practice(item, sec);
+};
 // a <select> from [[value, text], ...]
 const sel = (opts, val) => { const x = el("select"); opts.forEach(([v, t]) => x.append(el("option", { value: v, selected: v === val }, t))); return x; };
 

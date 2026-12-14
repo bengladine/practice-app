@@ -112,9 +112,13 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
 - **Lyrics**: `lyrics` + `lyricsSource` on a song. A new song without lyrics looks them up after saving (LRCLIB
   `api/get` → `api/search`, then lyrics.ovh), also "🔎 Tekst opzoeken" in the form and "🔎 Tekst zoeken" on a song.
   Only artist + title are sent; the text is stored in the private Firebase. Shown as a collapsible "📝 Songtekst" card.
-- Sound: Karplus-Strong plucked strings (noise burst through a one-period delay line, generated per note and cached,
-  pitch corrected with playbackRate to < 1 cent), through a compressor. Tap any chord diagram to hear it strummed,
-  tap a note on a fretboard to hear that note; ▶ uses the same sound.
+- Sound: the guitar is a real steel-string acoustic (`guitar/sound.js` `pluck(t, midi, vol, dur, "guitar")`): a Martin
+  HD-28 sampled by Jeff Learman for the Discord SFZ GM Bank, CC0 (`guitar/samples/LICENSE-Martin-HD28.txt`); 15 notes
+  E2–B5, tuned to A = 440 and rung out to silence by `tools/guitar-samples.py`, the notes in between a semitone up or
+  down; a guitar exercise or the guitar tuner starts loading them when it opens. Bass, ukulele, the chimes (and the
+  guitar until the notes have loaded) use Karplus-Strong plucked strings (noise burst through a one-period delay line,
+  generated per note and cached, pitch corrected with playbackRate to < 1 cent). All through a compressor. Tap any
+  chord diagram to hear it strummed, tap a note on a fretboard to hear that note; ▶ uses the same sound.
 - **Visual metronome**: whenever a metronome / play-along runs (`metro.visual` {t0, bpm, bar, groups, maat}), a bar at
   the bottom shows a wooden metronome whose pendulum is at the end of its swing on every click (angle = 26°·cos(π·beats),
   from the audio clock minus output latency; the weight sits higher for slow tempos), one dot per beat of the bar
