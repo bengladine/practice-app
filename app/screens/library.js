@@ -27,7 +27,7 @@ import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 // don't change your copy. A shared item of your own remembers where it went (libId), so you can update it.
 let cache = null, loading = null;
 const seen = {};                                  // items opened (or listed), to draw at once while refreshing
-const filters = { tab: "online", sort: "best", ins: null, kind: "", level: "", q: "", tag: "" };
+const filters = { tab: "online", sort: "best", ins: null, kind: "", level: "", q: "", tag: "", list: false };
 // The list is kept for FRESH_MS (also on this device, per account): opening the library again draws it at once and
 // reads Firestore only when it's older. Sharing, editing and removing set cache = null, which loads it again.
 const FRESH_MS = 5 * 60 * 1000, DEVICE_KEY = "libList";
@@ -145,7 +145,7 @@ const kindsFor = ins => {
   });
   return out;
 };
-const activeFilters = () => !!(filters.kind || filters.level || filters.sort === "new");
+const activeFilters = () => !!(filters.kind || filters.level || filters.sort === "new" || filters.list);
 
 function libraryScreen(returning) {
   app.className = "";
@@ -189,7 +189,7 @@ function libraryScreen(returning) {
 
   function filterSheet() {
     const box = el("div");
-    const count = el("button", { class: "primary lib-show", onclick: () => ov.remove() });
+    const count = el("button", { class: "primary lib-show", onclick: () => { filters.list = true; ov.remove(); again(); bar.scrollIntoView({ block: "start" }); } });
     const group = (label, opts, cur, set) => el("div", null, el("p", { class: "label lib-fl" }, label),
       el("div", { class: "fp-chips", role: "group", "aria-label": label }, opts.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(cur === k),
         onclick: () => { set(k); again(); fill(); } }, t))));
@@ -207,7 +207,7 @@ function libraryScreen(returning) {
     };
     const ov = overlay("Filter", box, count,
       el("p", { class: "lib-clear" }, el("button", { type: "button", class: "linkish", onclick: () => {
-        filters.kind = ""; filters.level = ""; filters.sort = "best"; filters.tag = ""; again(); fill(); } }, "Filters wissen")));
+        filters.kind = ""; filters.level = ""; filters.sort = "best"; filters.tag = ""; filters.list = false; ov.remove(); again(); } }, "Filters wissen")));
     ov.canClose = () => true;
     fill();
   }
@@ -226,7 +226,7 @@ function libraryScreen(returning) {
       "data-notr": "", onclick: () => { filters.tag = on ? "" : t; again(); } }, "#" + t)); });
     tagRow.parentNode.hidden = !top.length;
     // nothing chosen yet: a few recommended ones (drums: the rest is behind the tiles; others: a shelf per kind)
-    const browsing = !filters.kind && !filters.level && !filters.tag && !words();
+    const browsing = !filters.kind && !filters.level && !filters.tag && !words() && !filters.list;
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
     else if (browsing && (drums || shown.length > 8)) drawShelves(shown);
