@@ -7,16 +7,21 @@ The guitar has its own script (tools/guitar-samples.py, it rings out recordings 
   python3 tools/samples.py organ   "<VCSL>/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud"      app/piano/samples
   python3 tools/samples.py bass    "<Black And Blue Basses>/Samples/darkblack/reg"               app/guitar/samples
   python3 tools/samples.py ukulele "<FreePats ukulele1>/samples"                                 app/guitar/samples
+  python3 tools/samples.py glock   "<VCSL>/Idiophones/Struck Idiophones/Glockenspiel"           app/core/samples
+  python3 tools/samples.py drums   "<Virtuosity Drums>/Samples/mid"                              app/core/samples
 
 Sources (all CC0, free for any use, also commercial; the LICENSE-*.txt next to the notes):
   VCSL, the Versilian Community Sample Library: https://github.com/sgossner/VCSL
   Black And Blue Basses by Karoryfer Samples: https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
   Ukulele by FreePats (recorded by Mateusz Dabrowski): https://github.com/freepats/ukulele1
+  Virtuosity Drums by Versilian Studios and Karoryfer Samples: https://github.com/sfzinstruments/virtuosity_drums
 
 For each note: tuned to exact pitch (A = 440) by resampling, cut to at most MAX seconds with a fade, the loudness of
 its first part evened out across the notes, written as a 64 kbit/s mono MP3 (<prefix><midi>.mp3). The organ holds a
 note as long as the key is down: its notes get a seamless loop (a stretch that ends the way it begins, crossfaded),
 written to organ-loops.js with when the pipe has spoken, as tools/cello-samples.py does for the cello.
+The drums (the chime when you practise drums) are single hits: not tuned, all scaled by the same factor so the kit
+keeps its balance.
 Needs ffmpeg (with libmp3lame) and numpy.
 """
 import glob, os, re, subprocess, sys
@@ -47,7 +52,14 @@ CONF = {
     # FreePats tenor ukulele, 13 notes C4 to C6
     "ukulele": dict(glob="*.flac", name=r"^([A-G]#?\d)\.flac", shift=0,
                     keep=lambda m: True, prefix="u", max=3.0, fade=0.2, tune=(0.1, 0.8), level=(0.0, 0.3)),
+    # glockenspiel (the chime when the instrument isn't known), medium; it sounds an octave above its file names
+    "glock": dict(glob="glock_medium_*_01.wav", name=r"glock_medium_([A-G]#?\d)_", shift=1,
+                  keep=lambda m: True, prefix="k", max=3.0, fade=0.5, tune=(0.05, 0.4), level=(0.0, 0.3), peak=True),
 }
+# the drums, from the "mid" mic (the whole kit from a few metres): file, name here, seconds kept
+DRUMS = [("kick/mid_kick_snoff_vl4_rr1.flac", "kick", 1.5), ("snare/mid_snare_center_vl26.flac", "snare", 1.5),
+         ("htom/mid_htom_center_vl14.flac", "htom", 2.0), ("ltom/mid_ltom_center_vl14.flac", "ltom", 2.5),
+         ("crash/mid_crash_crash_vl3_rr1.flac", "crash", 4.0)]
 TARGET_RMS = 0.2
 
 
@@ -79,15 +91,25 @@ def f0_at(frame, f0):
     return SR / (i + d)
 
 
+def peak_at(frame, f0):
+    """Pitch of one frame as the strongest spectral peak near f0 (a glockenspiel: almost a pure tone, but its overtones
+    are not harmonic, which fools the autocorrelation)."""
+    n = 1 << 19
+    spec = np.abs(np.fft.rfft(frame * np.hanning(len(frame)), n))
+    f = np.arange(len(spec)) * SR / n
+    band = (f > f0 * 0.9) & (f < f0 * 1.1)
+    return float(f[band][np.argmax(spec[band])])
+
+
 def onset(y):
     """Where the sound starts: the first sample above 5 % of the peak (core/sampler.js finds it the same way)."""
     return int(np.argmax(np.abs(y) > np.abs(y).max() * 0.05))
 
 
-def cents_off(x, midi, span):
+def cents_off(x, midi, span, peak=False):
     """Median deviation in cents over span (seconds after the onset), 100 ms frames (vibrato, beats average out)."""
     on, win = onset(x), max(int(SR * 0.1), int(4 * SR / hz(midi)))
-    vals = [1200 * np.log2(f0_at(x[s:s + win], hz(midi)) / hz(midi))
+    vals = [1200 * np.log2((peak_at if peak else f0_at)(x[s:s + win], hz(midi)) / hz(midi))
             for s in range(on + int(SR * span[0]), min(len(x) - win, on + int(SR * span[1])), int(SR * 0.05))]
     return float(np.nanmedian(vals))
 
@@ -148,7 +170,7 @@ def main(kind, src, dst):
     loops = {}
     for midi in sorted(files):
         x = load(files[midi])
-        cents = cents_off(x, midi, c["tune"])
+        cents = cents_off(x, midi, c["tune"], c.get("peak", False))
         # play it 2^(-cents/1200) as fast: read as if recorded at that rate, then back to 44.1 kHz
         x = np.frombuffer(ffmpeg(["-f", "f64le", "-ar", str(round(SR * 2 ** (-cents / 1200))), "-ac", "1", "-i", "-",
                                   "-af", f"aresample={SR}:resampler=soxr", "-f", "f64le", "-"], x.astype("<f8").tobytes()),
@@ -171,7 +193,7 @@ def main(kind, src, dst):
         ffmpeg(["-y", "-f", "f64le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "64k", out],
                x.astype("<f8").tobytes())
         dec = load(out)   # ffmpeg drops the MP3's leading silence: positions match x
-        check = cents_off(dec, midi, c["tune"])
+        check = cents_off(dec, midi, c["tune"], c.get("peak", False))
         extra = ""
         if c.get("loop"):
             o = onset(dec)
@@ -187,5 +209,22 @@ def main(kind, src, dst):
                     "export const LOOPS = {\n" + ",\n".join(f"  {m}: [{a}, {b}, {r}]" for m, (a, b, r) in loops.items()) + "\n};\n")
 
 
+def drums(src, dst):
+    hits = []
+    for f, name, secs in DRUMS:
+        x = load(os.path.join(src, f))
+        on = max(0, onset(x) - int(SR * 0.002))
+        x = x[on:on + int(SR * secs)].copy()
+        fade = int(SR * min(0.5, secs / 3))
+        x[-fade:] *= np.linspace(1, 0, fade) ** 2
+        hits.append((name, x))
+    k = 0.9 / max(np.abs(x).max() for _, x in hits)
+    for name, x in hits:
+        out = os.path.join(dst, f"d-{name}.mp3")
+        ffmpeg(["-y", "-f", "f64le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "64k", out],
+               (x * k).astype("<f8").tobytes())
+        print(f"{os.path.basename(out)}  peak {np.abs(x * k).max():.2f}  {len(x) / SR:.1f} s  {os.path.getsize(out) // 1024} KB")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    drums(*sys.argv[2:4]) if sys.argv[1] == "drums" else main(*sys.argv[1:4])

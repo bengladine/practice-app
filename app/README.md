@@ -119,10 +119,14 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   (`pluck(..., "bass" / "ukulele")`, `core/sampler.js`, made by `tools/samples.py`, all CC0): a fingered electric
   bass from Karoryfer's Black And Blue Basses, every 3rd note B0–D4 (`guitar/samples/LICENSE-BlackAndBlueBasses.txt`),
   and a FreePats tenor ukulele, C4–C6 (`LICENSE-FreePats-Ukulele.txt`); `strum()` tells them apart by the open
-  strings (`strumIns`), `loadStrings(ins)` loads them. The chimes (and every string until its notes have loaded) use
+  strings (`strumIns`), `loadStrings(ins)` loads them. Every string until its notes have loaded uses
   Karplus-Strong plucked strings (noise burst through a one-period delay line,
   generated per note and cached, pitch corrected with playbackRate to < 1 cent). All through a compressor. Tap any
   chord diagram to hear it strummed, tap a note on a fretboard to hear that note; ▶ uses the same sound.
+- Chimes (`core/chime.js`: a routine step's time is up, and the celebration): played on the instrument you're
+  practising (`practising(ins)` from the practice screen, else the instrument tab): plucked, struck, bowed, or a
+  drum fill; with no instrument a glockenspiel. Glockenspiel (VCSL) and drums (Virtuosity Drums, mid mic) are CC0
+  recordings in `core/samples/` (LICENSE-*.txt), made by `tools/samples.py glock` / `drums`.
 - **Visual metronome**: whenever a metronome / play-along runs (`metro.visual` {t0, bpm, bar, groups, maat}), a bar at
   the bottom shows a wooden metronome whose pendulum is at the end of its swing on every click (angle = 26°·cos(π·beats),
   from the audio clock minus output latency; the weight sits higher for slow tempos), one dot per beat of the bar

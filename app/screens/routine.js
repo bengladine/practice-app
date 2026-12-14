@@ -2,12 +2,12 @@ import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
 import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, newItemInstrument, shortKicker, shows } from "../core/instruments.js";
 import { icon } from "../core/icons.js";
 import { addPreset, ownPreset, presetGroups } from "../modules/presets.js";
-import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
+import { keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { findExercise, isHwId, mine as myTeachers } from "../core/homework.js";
 import { meta, pinnedParts, secState, songs } from "../core/state.js";
 import { store } from "../core/store.js";
 import { addFree } from "../core/played.js";
-import { ensureAudio, pluck } from "../guitar/sound.js";
+import { chime as ring, loadChime } from "../core/chime.js";
 import { partsOf } from "../guitar/tab.js";
 import { isDrill } from "../modules/index.js";
 import { route } from "../router.js";
@@ -87,6 +87,7 @@ function startStep(r, n, running) {
   const ms = (+(r.steps[n] || {}).min || 0) * 60000;
   session = { id: r.id, n, running: !!running, endAt: Date.now() + ms, left: ms, full: ms, rang: false, spent: prev ? prev.spent : 0 };
   if (!rtTimer) rtTimer = setInterval(rtTick, 250);
+  loadChime();
 }
 const leftMs = () => !session ? 0 : session.running ? session.endAt - Date.now() : session.left;
 const stepElapsed = s => Math.max(0, Math.min(s.full, s.full - (s.running ? s.endAt - Date.now() : s.left)));
@@ -103,10 +104,9 @@ window.addEventListener("groove-play", e => {
   toast("⏱ De timer loopt mee met de groove");
 });
 function stopSession() { session = null; clearInterval(rtTimer); rtTimer = null; }
+// time's up: a chime on the instrument you're practising (core/chime.js), and a buzz
 function chime() {
-  ensureAudio();
-  const t = audio.currentTime + .05;
-  [76, 83, 88].forEach((m, i) => pluck(t + i * .16, m, .5, 1.4));
+  ring("time");
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 // updates the bar (if it's on screen) and rings once when the step's time is up

@@ -47,7 +47,7 @@ function sampler({ url, notes, below, above, loops }) {
     src.start(t, from); src.stop(t + dur + release + .05);
     return true;
   }
-  return { load, play };
+  return { load, play, has: midi => nearest(midi) !== null };   // has: loaded, so play() will play it
 }
 // where the sound starts: MP3 adds a little silence in front, different per browser; starting there keeps it on the beat
 function onset(buf) {

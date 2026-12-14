@@ -1,0 +1,11 @@
+Drum recordings (d-<drum>.mp3): Virtuosity Drums by Versilian Studios and Karoryfer Samples, played by Austin
+McMahon on the house kit of Virtuosity Musical Instruments, Boston; the "mid" microphone.
+Source: https://github.com/sfzinstruments/virtuosity_drums (commit 9f04cf9a734527edfbb0a4eee1f674e45bbf71bc; copied 2026-12-14)
+  Samples/mid/kick/mid_kick_snoff_vl4_rr1.flac, snare/mid_snare_center_vl26.flac, htom/mid_htom_center_vl14.flac,
+  ltom/mid_ltom_center_vl14.flac, crash/mid_crash_crash_vl3_rr1.flac
+
+License: the repository's LICENSE file is the Creative Commons CC0 1.0 Universal legal code (public domain
+dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made here (tools/samples.py): mixed to mono, shortened with a fade, all scaled by the same factor (the kit
+keeps its balance), encoded as 64 kbit/s mono MP3.

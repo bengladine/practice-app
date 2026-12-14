@@ -55,8 +55,8 @@ function ksBuffer(midi) {
 // ---- a real guitar: recorded notes of a steel-string acoustic (guitar/samples/), for ins = "guitar" ----
 // A Martin HD-28 sampled by Jeff Learman (CC0: free for any use, also commercial; samples/LICENSE-Martin-HD28.txt),
 // tuned to exact pitch and rung out to silence by tools/guitar-samples.py. One note every 3 semitones from E2 to B5;
-// every other note plays the nearest one a little faster or slower. The chimes keep the Karplus-Strong string
-// above, and so do the guitar, bass and ukulele until their notes have loaded.
+// every other note plays the nearest one a little faster or slower. The guitar, bass and ukulele play the
+// Karplus-Strong string above until their notes have loaded.
 const GUITAR = [40, 43, 46, 49, 52, 55, 58, 61, 64, 68, 71, 74, 77, 80, 83];
 const GUITAR_GAIN = 1.3;   // the recordings are evened out to the same loudness; this matches them to the string above
 const gbufs = {};          // midi → { buf, on (s: where its sound starts) }

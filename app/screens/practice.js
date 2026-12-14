@@ -3,6 +3,7 @@ import { recordCard } from "./record.js";
 import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
+import { practising } from "../core/chime.js";
 import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
@@ -27,6 +28,7 @@ import { playLine, trackPlaying } from "../core/playtime.js";
 function celebrate(node, key) { if (take("done:" + key)) after(() => { pop(node, 0.7); confetti(node); }); return node; }
 function practiceScreen(song, sec, opts = {}) {
   const st = secState(song, sec.key);
+  practising(instrumentOf(song));   // the chimes (core/chime.js) play on this instrument
   const tempos = temposOf(song, sec.key);
   // a drill stores the tuning key ("dropd"): show its name, and nothing for standard
   // tuning, capo and chord tools only for guitar; the key for every instrument but drums

@@ -1,11 +1,10 @@
 import { addDays, el, today, todayKey, ymd } from "../core/dom.js";
 import { MILESTONES, confetti, reduced } from "../core/fx.js";
 import { icon } from "../core/icons.js";
-import { audio } from "../core/metronome.js";
 import { meta } from "../core/state.js";
 import { store } from "../core/store.js";
 import { streakInfo } from "../core/streak.js";
-import { ensureAudio, pluck } from "../guitar/sound.js";
+import { chime as ring, loadChime } from "../core/chime.js";
 
 // ================= "Goed geoefend!" =================
 // The first practice of the day (a tempo ticked, a clean run, "Kan ik", a routine done, homework) marks today and
@@ -52,11 +51,12 @@ function message(p) {
   return [MSG[p.to % MSG.length], "Tot morgen? Een rustdag mag ook."];
 }
 function chime() {
-  try { ensureAudio(); const t = audio.currentTime + .02; [72, 76, 79, 84].forEach((m, i) => pluck(t + i * .085, m, .22, 1.6)); } catch (e) {}
+  ring("done");   // on the instrument you're practising (core/chime.js)
   try { navigator.vibrate && navigator.vibrate([18, 50, 28]); } catch (e) {}
 }
 
 function celebrate(p) {
+  loadChime();
   const calm = reduced(), big = MILESTONES.includes(p.to) || p.to === 1;
   const R = 92, C = 2 * Math.PI * R;
   const ring = sv("svg", { viewBox: "0 0 220 220", class: "cele-ring" });
