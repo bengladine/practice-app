@@ -1,0 +1,10 @@
+Ukulele recordings (u<midi>.mp3): FreePats "Ukulele", recorded by Mateusz Dąbrowski from a Flight Fireball tenor
+ukulele.
+Source: https://github.com/freepats/ukulele1 (commit 86d345f6f7b79a106ace98eca0da19b087786dba, samples/<note>.flac;
+        copied 2026-12-14)
+
+License, from its README.txt: "Published under the terms of Creative Commons CC0 public domain dedication:
+https://creativecommons.org/publicdomain/zero/1.0/" (LICENSE.txt: CC0 1.0 Universal).
+
+Changes made here (tools/samples.py): retuned to exact pitch (A = 440 Hz), shortened to at most 3 s with a fade,
+loudness evened out, encoded as 64 kbit/s mono MP3.

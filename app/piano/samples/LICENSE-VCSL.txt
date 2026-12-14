@@ -1,0 +1,19 @@
+Piano and organ recordings: the Versilian Community Sample Library (VCSL) by Versilian Studios LLC.
+Source: https://github.com/sgossner/VCSL (commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e; copied 2026-12-14)
+  Piano (p<midi>.mp3): Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_<note>_vl3_rr1.wav
+  Organ (o<midi>.mp3): Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_<note>.wav
+
+License, from the library's README.md:
+
+  "This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you
+   want with these sounds (even make commercial software), no royalties, no credit, no special terms."
+
+CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+The organ's Info.txt: "Organ sampled by Simon Dalzell of Ivy Audio, Winter 2015-16. Bearer is granted right to
+redistribute this sample set by Versilian Studios LLC. Credit to both original author and Versilian Studios is
+encouraged." With thanks to both.
+
+Changes made here (tools/samples.py): retuned to exact pitch (A = 440 Hz), shortened (piano 4 s, organ 3 s) with a
+fade, loudness evened out, the organ's held level evened out and a seamless loop added (organ-loops.js), encoded as
+64 kbit/s mono MP3.

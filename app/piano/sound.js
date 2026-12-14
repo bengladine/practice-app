@@ -1,13 +1,26 @@
 import { audio } from "../core/metronome.js";
+import { sampler } from "../core/sampler.js";
 import { ensureAudio, master } from "../guitar/sound.js";
+import { LOOPS } from "./samples/organ-loops.js";
 
-// ---- piano sound: a few harmonics with a hammer attack and a decay that is longer for low notes ----
-// Not a sampled grand, but clearly a struck string with a key (and no files to download). Shares the audio clock
-// and the limiter with the guitar sound, so the metronome and the tempo ladder work the same.
+// ---- recorded piano and organ (piano/samples/, made by tools/samples.py; CC0, samples/LICENSE-VCSL.txt) ----
+// The piano: a Steinway B from the Versilian Community Sample Library, every whole tone from A#1 to C7.
+// The organ: a pipe organ from the same library (sampled by Simon Dalzell), every minor third from C1 to C6, with a
+// seamless loop so a note sounds as long as it's held. Shares the audio clock and the limiter with the guitar,
+// so the metronome and the tempo ladder work the same. Until the notes have loaded, the synths below play.
+const at = name => m => new URL("samples/" + name + m + ".mp3", import.meta.url);
+const PIANO = sampler({ url: at("p"), notes: Array.from({ length: 32 }, (_, i) => 34 + 2 * i), below: 6, above: 6 });
+const ORGAN = sampler({ url: at("o"), notes: Object.keys(LOOPS).map(Number), below: 6, above: 8, loops: LOOPS });
+const PIANO_GAIN = 1.9, ORGAN_GAIN = 2.4;   // the recordings are evened out to the same loudness; this matches them to the synths
+// fetch the notes ahead of the first one (an exercise calls this when it opens)
+const loadKeys = ins => (ins === "organ" ? ORGAN : PIANO).load();
+
+// ---- the piano synth: a few harmonics with a hammer attack and a decay that is longer for low notes ----
 const PARTIALS = [[1, 1], [2, .45], [3, .25], [4, .12], [5, .06], [6, .035]];
 function piano(t, midi, vol, dur) {
   ensureAudio();
   vol = vol || .35;
+  if (PIANO.play(t, midi, vol * PIANO_GAIN, Math.min(dur || 3.5, 3.5), .3, master)) return;   // key released: damper
   const f0 = 440 * Math.pow(2, (midi - 69) / 12);
   const decay = Math.max(.5, 2.6 - (midi - 36) * .035);         // seconds to fade: ~2.6 s at C2, ~1 s at C6
   const hold = Math.min(dur || decay, decay);
@@ -38,14 +51,15 @@ function piano(t, midi, vol, dur) {
 // a chord: all at once (spread 8 ms, like a real hand)
 function pianoChord(t, midis, vol, dur) { midis.forEach((m, i) => piano(t + i * .008, m, (vol || .3) / Math.sqrt(midis.length) * 1.4, dur)); }
 
-// ---- organ: drawbar-style registers (16', 8', 4', 2 2/3', 2'), no decay: the note sounds as long as it's held ----
+// ---- the organ synth: drawbar-style registers (16', 8', 4', 2 2/3', 2'), no decay: the note sounds as long as it's held ----
 // A soft attack and release (a pipe speaking), a slow tremulant-free sound. Low notes (the pedal, below C3) get
 // more of the 16'; high ones less, so the bass is round and the treble doesn't shriek.
 const STOPS = [[.5, .55], [1, 1], [2, .5], [3, .22], [4, .18]];
 function organ(t, midi, vol, dur) {
   ensureAudio();
-  vol = (vol || .3) * .55;
   dur = Math.max(.08, dur || .9);
+  if (ORGAN.play(t, midi, (vol || .3) * ORGAN_GAIN, dur, .08, master)) return;
+  vol = (vol || .3) * .55;
   const f0 = 440 * Math.pow(2, (midi - 69) / 12);
   const out = audio.createGain(), fl = audio.createBiquadFilter();
   fl.type = "lowpass"; fl.frequency.value = Math.min(9000, 2400 + f0 * 3);
@@ -67,4 +81,4 @@ function organChord(t, midis, vol, dur) { midis.forEach(m => organ(t, m, (vol ||
 // the sound for a keyboard instrument: { note(t, midi, vol, dur), chord(t, midis, vol, dur) }
 const keysSound = ins => ins === "organ" ? { note: organ, chord: organChord } : { note: piano, chord: pianoChord };
 
-export { keysSound, organ, organChord, piano, pianoChord };
+export { keysSound, loadKeys, organ, organChord, piano, pianoChord };

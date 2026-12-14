@@ -115,8 +115,12 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
 - Sound: the guitar is a real steel-string acoustic (`guitar/sound.js` `pluck(t, midi, vol, dur, "guitar")`): a Martin
   HD-28 sampled by Jeff Learman for the Discord SFZ GM Bank, CC0 (`guitar/samples/LICENSE-Martin-HD28.txt`); 15 notes
   E2–B5, tuned to A = 440 and rung out to silence by `tools/guitar-samples.py`, the notes in between a semitone up or
-  down; a guitar exercise or the guitar tuner starts loading them when it opens. Bass, ukulele, the chimes (and the
-  guitar until the notes have loaded) use Karplus-Strong plucked strings (noise burst through a one-period delay line,
+  down; a guitar exercise or the guitar tuner starts loading them when it opens. Bass and ukulele are recorded too
+  (`pluck(..., "bass" / "ukulele")`, `core/sampler.js`, made by `tools/samples.py`, all CC0): a fingered electric
+  bass from Karoryfer's Black And Blue Basses, every 3rd note B0–D4 (`guitar/samples/LICENSE-BlackAndBlueBasses.txt`),
+  and a FreePats tenor ukulele, C4–C6 (`LICENSE-FreePats-Ukulele.txt`); `strum()` tells them apart by the open
+  strings (`strumIns`), `loadStrings(ins)` loads them. The chimes (and every string until its notes have loaded) use
+  Karplus-Strong plucked strings (noise burst through a one-period delay line,
   generated per note and cached, pitch corrected with playbackRate to < 1 cent). All through a compressor. Tap any
   chord diagram to hear it strummed, tap a note on a fretboard to hear that note; ▶ uses the same sound.
 - **Visual metronome**: whenever a metronome / play-along runs (`metro.visual` {t0, bpm, bar, groups, maat}), a bar at
@@ -154,7 +158,7 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   files in chunks), `state.js` (loaded songs + meta, section progress, tempos), `metronome.js` (metronome, visual
   metronome, wake lock), `media.js` (pdf.js, video, PDF/photo blocks), `install.js` (install as app).
 - `guitar/`: shared guitar parts. `theory.js` (note names, scales, tunings: `TUNINGS`, `tuningOf`), `chords.js`
-  (chord list, CAGED/triads, progressions), `neck.js` (fretboard SVG, chord diagrams), `sound.js` (Karplus-Strong
+  (chord list, CAGED/triads, progressions), `neck.js` (fretboard SVG, chord diagrams), `sound.js` (recorded and Karplus-Strong
   pluck, strum, click, step sequencer), `mic.js` (YIN pitch detection), `tab.js` (tab → parts), `sheets.js` (chord
   sheets, transposing, lyrics, song search, songbook).
 - `modules/`: one file per kind of practice item: `scale.js` (toonladder), `chords.js` (akkoorden),
@@ -209,14 +213,16 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   is; 4 levels each, every level adds to the one before. Free practice (▶ Start, a new one after every answer), or
   the time ladder (`unit: "s"`, 8 · 5 · 3): a round of 10 with that many seconds per question. Stops when you leave.
 - **Piano** (instrument "piano" 🎹): songs without tuning/capo/UG, with key; `piano/keyboard.js` (an SVG keyboard:
-  marks root/in/left hand, `.light()` for what sounds), `piano/sound.js` (a struck-string synth: harmonics, hammer
-  tick, longer decay for low notes; same audio clock and limiter as the guitar), `piano/voicing.js` (chords as MIDI,
+  marks root/in/left hand, `.light()` for what sounds), `piano/sound.js` (a recorded Steinway B from the Versilian
+  Community Sample Library, CC0 (`piano/samples/LICENSE-VCSL.txt`), every whole tone A#1–C7, `tools/samples.py`; a
+  struck-string synth until they have loaded; same audio clock and limiter as the guitar; `loadKeys(ins)` loads them), `piano/voicing.js` (chords as MIDI,
   inversions, progressions with smooth voice leading: each chord takes the inversion that moves least).
   Modules: **pianoladder** (scale on the keyboard, 1–2 octaves, right/left/both hands, played up and down) and
   **pianoakkoorden** (one chord in all inversions, broken then block; or a progression from PROGS with voice leading,
   bass in the left hand, chord on every beat or held).
-- **Organ** (instrument "organ" ⛪): songs like piano; an organ sound in `piano/sound.js` (drawbar-style registers
-  16'–2', no decay: a note sounds as long as it's held); `keysSound(instrument)` gives a module the piano or organ.
+- **Organ** (instrument "organ" ⛪): songs like piano; an organ sound in `piano/sound.js` (a recorded pipe organ from
+  the VCSL, every minor third C1–C6, its held part evened out with a seamless loop in `piano/samples/organ-loops.js`,
+  so a note sounds as long as it's held; a drawbar synth until loaded); `keysSound(instrument)` gives a module the piano or organ.
 - **Shared modules**: a module can list `instruments` (piano scale and chords: piano + organ; ear training: guitar,
   piano, organ, voice). The item stores its `instrument` (from the tab you add it on; the form asks on "Alles" when
   you play more than one of them), `instrumentOf` reads it, and the module picks its sound. Old kinds live on as

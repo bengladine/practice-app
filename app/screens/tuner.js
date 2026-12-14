@@ -4,7 +4,8 @@ import { icon } from "../core/icons.js";
 import { audio } from "../core/metronome.js";
 import { currentTab, myInstruments } from "../core/instruments.js";
 import { startMic, stopMic } from "../guitar/mic.js";
-import { ensureAudio, loadGuitar, pluck } from "../guitar/sound.js";
+import { bowed, loadCello } from "../cello/sound.js";
+import { ensureAudio, loadStrings, pluck } from "../guitar/sound.js";
 import { NOTES_F, NOTES_S, mod12 } from "../guitar/theory.js";
 
 // ================= tuner (#/stemmen) =================
@@ -78,7 +79,9 @@ const short = (m, flat) => (flat ? NOTES_F : NOTES_S)[mod12(m)];
 function tunerScreen() {
   app.className = "";
   let t = conf(), lock = null, on = false;
-  if (t.ins === "guitar") loadGuitar();   // the recorded guitar (guitar/sound.js) for the strings you tap
+  // the recorded instrument for the strings you tap (guitar/sound.js, cello/sound.js)
+  const load = () => t.ins === "cello" ? loadCello() : loadStrings(t.ins);
+  load();
   const recent = [];
   let lastHeard = 0, goodSince = 0, fade = null;
   const tuned = new Set();
@@ -102,7 +105,7 @@ function tunerScreen() {
     const s = stringsOf(t);
     strings.textContent = "";
     s.forEach((m, i) => strings.append(el("button", { class: "tuner-str" + (lock === i ? " on" : "") + (tuned.has(i) ? " ok" : ""), "data-i": i,
-      title: "Tik: deze snaar stemmen en hem horen", onclick: () => { lock = i; ensureAudio(); pluck(audio.currentTime + .03, m, .6, 2.5, t.ins); drawStrings(); drawAuto(); } },
+      title: "Tik: deze snaar stemmen en hem horen", onclick: () => { lock = i; ensureAudio(); if (t.ins === "cello") bowed(audio.currentTime + .03, m, .4, 2.5); else pluck(audio.currentTime + .03, m, .6, 2.5, t.ins); drawStrings(); drawAuto(); } },
       el("b", null, short(m, flat())), el("small", null, String(Math.floor(m / 12) - 1)))));
   };
   const drawAuto = () => { autoBtn.textContent = lock == null ? "✓ Automatisch" : "Automatisch"; autoBtn.classList.toggle("on", lock == null); };
@@ -121,7 +124,7 @@ function tunerScreen() {
   const drawAll = () => {
     insSeg.textContent = "";
     // the instruments you play (and the one on screen), so the row stays short
-    [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["cello", "Cello"]].filter(([k]) => k === t.ins || myInstruments().includes(k)).forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); lock = null; tuned.clear(); drawAll(); } }, n)));
+    [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["cello", "Cello"]].filter(([k]) => k === t.ins || myInstruments().includes(k)).forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); load(); lock = null; tuned.clear(); drawAll(); } }, n)));
     tunSel.textContent = "";
     TUNINGS[t.ins].forEach(([k, n, m]) => tunSel.append(el("option", { value: k, selected: k === (t[t.ins] || "std") }, n + (m ? " (" + m.map(x => short(x, false)).join(" ") + ")" : ""))));
     shiftSel.value = String(t.shift || 0);

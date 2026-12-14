@@ -1,4 +1,5 @@
 import { audio, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
+import { sampler } from "../core/sampler.js";
 import { OPEN } from "./theory.js";
 
 // ---- sound: plucked strings (Karplus-Strong) + click, scheduled on the audio clock ----
@@ -54,8 +55,8 @@ function ksBuffer(midi) {
 // ---- a real guitar: recorded notes of a steel-string acoustic (guitar/samples/), for ins = "guitar" ----
 // A Martin HD-28 sampled by Jeff Learman (CC0: free for any use, also commercial; samples/LICENSE-Martin-HD28.txt),
 // tuned to exact pitch and rung out to silence by tools/guitar-samples.py. One note every 3 semitones from E2 to B5;
-// every other note plays the nearest one a little faster or slower. Bass, ukulele and the chimes keep the
-// Karplus-Strong string above, and so does the guitar until the notes have loaded.
+// every other note plays the nearest one a little faster or slower. The chimes keep the Karplus-Strong string
+// above, and so do the guitar, bass and ukulele until their notes have loaded.
 const GUITAR = [40, 43, 46, 49, 52, 55, 58, 61, 64, 68, 71, 74, 77, 80, 83];
 const GUITAR_GAIN = 1.3;   // the recordings are evened out to the same loudness; this matches them to the string above
 const gbufs = {};          // midi → { buf, on (s: where its sound starts) }
@@ -82,6 +83,23 @@ function onset(buf) {
   for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > peak * .05) return i / buf.sampleRate;
   return 0;
 }
+// ---- the bass and the ukulele: recorded too (core/sampler.js), CC0 (samples/LICENSE-*.txt) ----
+// A fingered electric bass from Black And Blue Basses by Karoryfer Samples, one note every 3 semitones from B0 to D4;
+// a tenor ukulele from FreePats (recorded by Mateusz Dąbrowski), every whole tone from C4 to C6. Made by tools/samples.py.
+const at = name => m => new URL("samples/" + name + m + ".mp3", import.meta.url);
+const NOTES = (a, b, step) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
+const SAMPLED = {
+  bass: [sampler({ url: at("b"), notes: NOTES(23, 62, 3), below: 6, above: 6 }), 1.3, .15],
+  ukulele: [sampler({ url: at("u"), notes: [60, 62, 64, 66, 67, 69, 71, 73, 75, 77, 79, 81, 84], below: 6, above: 4 }), 1.1, .25]
+};
+// fetch the recorded notes of a string instrument ahead of the first note (an exercise or the tuner calls this when it opens)
+function loadStrings(ins) {
+  if (ins === "guitar") return loadGuitar();
+  return SAMPLED[ins] && SAMPLED[ins][0].load();
+}
+// the instrument a chord shape is strummed on, from its open strings: 4 high ones a ukulele (a baritone one sounds
+// like the top of a guitar), all low a bass, else a guitar
+const strumIns = open => !open ? "guitar" : open.length === 4 && Math.min(...open) >= 55 ? "ukulele" : Math.max(...open) < 50 ? "bass" : "guitar";
 // play a recorded note (false: none loaded close enough; down to 6 semitones below E2 for drop tunings)
 function guitarNote(t, midi, vol, dur) {
   let m = null;
@@ -95,11 +113,13 @@ function guitarNote(t, midi, vol, dur) {
   src.start(t, Math.max(0, s.on - .002)); src.stop(end + .3);
   return true;
 }
-// ins: the instrument it is for; "guitar" plays the recorded guitar
+// ins: the instrument it is for; "guitar", "bass" and "ukulele" play their recordings (once loaded)
 function pluck(t, midi, vol, dur, ins) {
   ensureAudio();
   dur = dur || 2;
   if (ins === "guitar") { loadGuitar(); if (guitarNote(t, midi, vol, dur)) return; }
+  const r = SAMPLED[ins];
+  if (r && r[0].play(t, midi, (vol || .4) * r[1], Math.max(.05, dur), r[2], master)) return;
   const src = audio.createBufferSource(), g = audio.createGain(), fl = audio.createBiquadFilter();
   src.buffer = ksBuffer(midi);
   src.playbackRate.value = src.buffer.rate || 1;
@@ -116,7 +136,7 @@ function strum(frets, t, vol, dur, open) {
   ensureAudio();
   t = t || audio.currentTime + .03;
   let k = 0;
-  const ins = !open || open === OPEN ? "guitar" : null;
+  const ins = strumIns(open);
   frets.forEach((f, s) => { if (f !== "x") pluck(t + (k++) * .028, (open || OPEN)[s] + f, vol || .3, dur || 2.2, ins); });
 }
 function click(t, accent) {
@@ -139,4 +159,4 @@ function startSeq(bpm, stepsPerBeat, onStep, onStop) {
   vizStart();
 }
 
-export { click, ensureAudio, ksBuffer, ksCache, loadGuitar, master, pluck, startSeq, strum };
+export { click, ensureAudio, ksBuffer, ksCache, loadGuitar, loadStrings, master, pluck, startSeq, strum, strumIns };
