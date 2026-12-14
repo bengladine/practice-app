@@ -1,0 +1,17 @@
+Guitar recordings: a 2017 Martin HD-28 (Vintage Series) steel-string acoustic guitar, sampled by Jeff Learman for
+the Discord SFZ General MIDI Bank, instrument 026 "Acoustic Guitar (steel)".
+Source: https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+        (Discord GM/Melodic/026-Acoustic Guitar (steel)/MartinGM2_<midi>_<note>_1.wav; copied 2026-12-14)
+
+License, as stated in the instrument's files (026-Acoustic Guitar (steel).sfz and _MartinGM2-loop-sw.sfz):
+
+  "// Author: Jeff Learman, for Kinwie's Discord SFZ GM: https://github.com/kinwie/Discord-SFZ-GM-Bank
+   // License: Creative Commons CC0"
+
+CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+The bank's README: "Each instrument is licensed by its creator. The creator's license terms can be found in the .sfz
+file for the instrument." and "The finished product will be shared freely, including commercial use."
+
+Changes made here (tools/guitar-samples.py): retuned to exact pitch (A = 440 Hz; the recordings were 5-15 cents
+flat), the ring-out continued to silence where a recording stopped early, loudness evened out, encoded as 64 kbit/s
+mono MP3.

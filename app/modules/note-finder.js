@@ -3,6 +3,7 @@ import { audio, metro, setMetro, stopMetronome } from "../core/metronome.js";
 import { secState, setSec, temposOf } from "../core/state.js";
 import { startMic, stopMic } from "../guitar/mic.js";
 import { fretboard } from "../guitar/neck.js";
+import { instrumentOf } from "../core/instruments.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { TUNINGS, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
@@ -14,7 +15,7 @@ const ALL_NAMES = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function notenCards(item, sec) {
   const st = secState(item, sec.key);
-  const T = tuningOf(item);
+  const T = tuningOf(item), ins = instrumentOf(item);
   const hi = +item.frets || 12;
   const every = T.open.map((_, i) => i);   // all strings: 6 on a guitar, 4 or 5 on a bass
   const strings = (item.strings && item.strings.length ? item.strings.filter(i => i < every.length) : every).slice().sort();
@@ -37,7 +38,7 @@ function notenCards(item, sec) {
     const pool = item.all ? ALL_NAMES : NATURALS;
     const prompt = item.prompt || "naam";           // "naam" | "beide" | "geluid" (ear training)
     let game = null;
-    const again = el("button", { class: "small", style: "display:none", onclick: () => { if (game && game.cur) { game.ignoreUntil = performance.now() + 1300; pluck(audio.currentTime + .02, game.cur.spot.p, .45, 1.2); } } }, "🔊 Nog eens");
+    const again = el("button", { class: "small", style: "display:none", onclick: () => { if (game && game.cur) { game.ignoreUntil = performance.now() + 1300; pluck(audio.currentTime + .02, game.cur.spot.p, .45, 1.2, ins); } } }, "🔊 Nog eens");
     const micBtn = el("button", { class: "small" + (prefs.mic ? " on" : "") }, prefs.mic ? "🎤 Luistert mee" : "🎤 Microfoon uit");
     const micLvl = el("span", { class: "miclvl" }, el("i"));
     const score = el("div", { class: "row", style: "margin:6px 0 0" });
@@ -83,7 +84,7 @@ function notenCards(item, sec) {
         (s != null ? " op de " + T.names[s] + "-snaar" : strings.length < every.length ? " op " + strings.map(x => T.names[x]).join(", ") : "") + ".";
       again.style.display = prompt === "naam" ? "none" : "";
       game.ignoreUntil = performance.now() + 250;
-      if (prompt !== "naam") { ensureAudio(); pluck(audio.currentTime + .05, spot.p, .45, 1.2); game.ignoreUntil = performance.now() + 1400; }
+      if (prompt !== "naam") { ensureAudio(); pluck(audio.currentTime + .05, spot.p, .45, 1.2, ins); game.ignoreUntil = performance.now() + 1400; }
       drawScore();
       // with the microphone the time is the limit; without it the answer comes at ¾ of the time
       game.timer = setTimeout(() => reveal(false), (prefs.mic ? game.t : game.t * .75) * 1000);
@@ -97,7 +98,7 @@ function notenCards(item, sec) {
       big.textContent = (ok ? "✓ " : "") + c.name;
       sub.textContent = ok ? "Goed! " + took.toFixed(1) + " s" : prefs.mic ? "Te laat – hier ligt " + c.name + ":" : "Hier ligt " + c.name + ":";
       (c.s != null ? c.spots : c.spots).forEach(sp => fb.addDot(sp, ok ? "good" : "ans", c.name));
-      if (!ok || prompt === "geluid") { ensureAudio(); pluck(audio.currentTime + .02, c.spot.p, .45, 1.2); }
+      if (!ok || prompt === "geluid") { ensureAudio(); pluck(audio.currentTime + .02, c.spot.p, .45, 1.2, ins); }
       game.ignoreUntil = performance.now() + 1500;
       drawScore();
       game.timer = setTimeout(next, prefs.mic ? 1100 : game.t * 250);
@@ -166,7 +167,7 @@ function notenCards(item, sec) {
   function tap(z) {
     if (!round || round.done) return;
     const p = T.open[z.s] + z.f, key = z.s + ":" + z.f;
-    ensureAudio(); pluck(audio.currentTime + .01, p, .4, 1);
+    ensureAudio(); pluck(audio.currentTime + .01, p, .4, 1, ins);
     if (mod12(p) === round.pc) {
       if (round.found.has(key)) return;
       round.found.add(key); fb.addDot(z, "good", round.name);
