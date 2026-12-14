@@ -1,0 +1,14 @@
+Cello recordings: University of Iowa Electronic Music Studios, Musical Instrument Samples (MIS), Cello (2012),
+arco, mf, mono 16-bit/44.1 kHz (Cello.arco.mono.1644.1.zip).
+Source: https://theremin.music.uiowa.edu/MIScello2012.html
+Recorded by Lawrence Fritts, Director of the Electronic Music Studios, University of Iowa.
+
+Terms, as stated on https://theremin.music.uiowa.edu/MIS.html (copied 2026-12-14):
+
+  "The University of Iowa Musical Instrument Samples (MIS) are created by Lawrence Fritts, Director of the
+  Electronic Music Studios and Professor of Composition at the University of Iowa. Since 1997, these recordings
+  have been freely available on this website and may be downloaded and used for any projects, without
+  restrictions. These are used by musicians, application developers, teachers, students, and researchers."
+
+Changes made here (tools/cello-samples.py): single notes cut from the chromatic scales, retuned to exact pitch
+(A = 440 Hz), loudness evened out, shortened to at most 7 seconds with a fade-out, encoded as 64 kbit/s mono MP3.
