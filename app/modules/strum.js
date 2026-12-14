@@ -3,7 +3,7 @@ import { el, put } from "../core/dom.js";
 import { instrumentOf } from "../core/instruments.js";
 import { chordOf } from "../guitar/chords.js";
 import { chordCell } from "../guitar/neck.js";
-import { click, ensureAudio, master, pluck, startSeq } from "../guitar/sound.js";
+import { click, ensureAudio, master, pluck, startSeq, strumIns } from "../guitar/sound.js";
 import { OPEN } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
@@ -34,7 +34,7 @@ const shape = (name, uke) => uke ? shapeOf(name, "uke") : Object.assign(chordOf(
 // a strum: down = low → high string, up = high → low, softer; a chuck = a short muted scratch
 function strumDir(c, t, down, vol, dur) {
   const order = c.frets.map((f, s) => s).filter(s => c.frets[s] !== "x");
-  (down ? order : order.slice().reverse()).forEach((s, k) => pluck(t + k * .012, c.open[s] + c.frets[s], vol, dur, c.open === OPEN ? "guitar" : null));
+  (down ? order : order.slice().reverse()).forEach((s, k) => pluck(t + k * .012, c.open[s] + c.frets[s], vol, dur, strumIns(c.open)));
 }
 function chuck(t) {
   const n = Math.floor(audio.sampleRate * .05), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);

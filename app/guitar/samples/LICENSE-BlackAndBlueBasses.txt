@@ -1,0 +1,11 @@
+Bass recordings (b<midi>.mp3): Black And Blue Basses by Karoryfer Samples, the "dark black" fingered electric bass,
+mf, round robin 1.
+Source: https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
+        (commit 6e7d674cdb41be7a54dbccb15472401ad01099b9, Samples/darkblack/reg/darkblack_<note>_mf_rr1.wav;
+        copied 2026-12-14)
+
+License: the repository's "license" file is the Creative Commons CC0 1.0 Universal legal code (public domain
+dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made here (tools/samples.py): retuned to exact pitch (A = 440 Hz), shortened to 3 s with a fade, loudness
+evened out, encoded as 64 kbit/s mono MP3.

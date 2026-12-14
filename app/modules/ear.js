@@ -19,7 +19,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const intName = n => INTERVALS.find(i => i[0] === n)[1];
 const answerName = (d, a) => d.what === "akk" ? QUAL[a].name : intName(a);
 
-const SOUND = { guitar: [(t, m, v, d) => pluck(t, m, v, d, "guitar"), 45], bass: [pluck, 36], ukulele: [pluck, 57], cello: [bowed, 45], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
+const SOUND = { guitar: [(t, m, v, d) => pluck(t, m, v, d, "guitar"), 45], bass: [(t, m, v, d) => pluck(t, m, v, d, "bass"), 36], ukulele: [(t, m, v, d) => pluck(t, m, v, d, "ukulele"), 57], cello: [bowed, 45], piano: [piano, 52], organ: [organ, 52], voice: [piano, 50] };
 const earModule = {
   id: "ear", kind: "gehoor", instrument: "guitar", instruments: ["guitar", "bass", "ukulele", "piano", "organ", "voice", "cello"],
   aliases: { "gehoor-piano": "piano", "gehoor-zang": "voice" },

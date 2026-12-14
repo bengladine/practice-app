@@ -2,7 +2,8 @@ import { el, put, rid, slug, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
-import { loadGuitar } from "../guitar/sound.js";
+import { loadStrings } from "../guitar/sound.js";
+import { loadKeys } from "../piano/sound.js";
 import { partsOf } from "../guitar/tab.js";
 import { overlay } from "../screens/forms.js";
 import { accompanyModule } from "./accompany.js";
@@ -58,7 +59,11 @@ const drillTitle = d => moduleOf(d.kind).title(d);
 const unitOf = item => (moduleOf(item.kind) || {}).unit || "bpm";
 // Practice screen content for a module item. Returns cards + what the ▶ tempo buttons do.
 const drillCards = (item, sec) => {
-  if (instrumentOf(item) === "guitar") loadGuitar();   // the recorded guitar (guitar/sound.js), ready by the first ▶
+  // the recorded notes (guitar/sound.js, piano/sound.js), ready by the first ▶; the cello's load in its own exercises
+  const ins = instrumentOf(item);
+  if (["piano", "organ"].includes(ins)) loadKeys(ins);
+  else if (ins === "voice" || ins === "bass") loadKeys("piano");   // the voice hears a piano; the bass line has piano chords
+  if (["guitar", "bass", "ukulele"].includes(ins)) loadStrings(ins);
   return moduleOf(item.kind).practice(item, sec);
 };
 // a <select> from [[value, text], ...]

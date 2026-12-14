@@ -107,7 +107,7 @@ const basslineModule = {
     const play = (t, btn) => {
       startSeq(t, line.steps, (i, time, later) => {
         const x = line.notes[i % line.notes.length], inBar = i % line.perBar;
-        pluck(time, x.p, .7, 60 / t / line.steps * .95);
+        pluck(time, x.p, .7, 60 / t / line.steps * .95, "bass");
         if (i % line.steps === 0) click(time, inBar === 0);
         if (inBar === 0 && pad.checked) pianoChord(time, padNotes(x.chord), .12, 60 / t * 4 * .95);
         later(time, () => fb && fb.hit(x));
