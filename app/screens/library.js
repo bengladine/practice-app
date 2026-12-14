@@ -129,28 +129,38 @@ export function backToCard(listEl, href, top, y) {
   };
   go();
 }
+// the top of the library: ← Terug · Bibliotheek · Mijn bibliotheek (what you shared, and sharing itself, are there)
+function libHead(title, back, right) {
+  return el("div", { class: "lib-head" },
+    el("a", { class: "lib-back", href: back }, icon("left", 18), back === "#/" ? "Terug" : "Bibliotheek"),
+    el("h1", null, title), right || el("span", { class: "lib-head-pad" }));
+}
+// what can be filtered on (also in the Filter sheet): the instrument, the kind of thing, the level
+// (all instruments: the kinds of the ones you play, each name once)
+const kindsFor = ins => {
+  const out = [["", "Alles"], ["routine", "Routines"], ["theory", "Theorie"]], names = new Set();
+  MODULES.filter(m => m.kind !== "timing" && (ins ? instrumentsOf(m).includes(ins) : instrumentsOf(m).some(k => myInstruments().includes(k)))).forEach(m => {
+    const t = ((ins && m.labels && m.labels[ins]) || m.addLabel).replace(/^\S+\s+/, "").replace(/\s*\(.*\)$/, "");
+    if (!names.has(t)) { names.add(t); out.push([m.kind, t]); }
+  });
+  return out;
+};
+const activeFilters = () => !!(filters.kind || filters.level || filters.sort === "new");
+
 function libraryScreen(returning) {
   app.className = "";
-  const head = el("div", { class: "row", style: "justify-content:space-between;margin:4px 0 12px" },
-    el("a", { class: "btn small", href: "#/" }, "← Terug"), el("h1", { style: "margin:0;font-size:1.3rem" }, "Bibliotheek"),
-    el("button", { class: "small primary", onclick: sharePicker }, "📤 Delen"));
-  app.append(head);
+  if (filters.ins == null) filters.ins = currentTab() === "all" ? "" : currentTab();
+  const visible = libraryVisible();
+  app.append(libHead("Bibliotheek", "#/", visible ? el("a", { class: "lib-mine-link", href: "#/bibliotheek/mijn" }, icon("user", 18), "Mijn bibliotheek") : null));
   // drums: the built-in categories first (screens/drum-library.js), what others shared below
-  const drums = (filters.ins == null ? (currentTab() === "all" ? "" : currentTab()) : filters.ins) === "drums";
-  if (drums) app.append(drumCategories(), libraryVisible() ? el("h2", { class: "label dl-shared" }, "Van andere drummers") : null);
-  if (!libraryVisible()) {
+  const drums = filters.ins === "drums";
+  if (drums) app.append(drumCategories());
+  if (!visible) {
     // not open yet (and you're not a curator); first ask once whether it is
     if (openKnown()) app.append(el("p", { class: drums ? "hint" : "empty" }, drums ? "Wat andere drummers delen, komt hier binnenkort." : "De bibliotheek is nog niet open. Binnenkort!"));
     else { const wait = el("p", { class: "hint" }, "Laden…"); app.append(wait); loadOpen().then(() => { if (wait.isConnected) route(); }); }
     return;
   }
-  // two tabs: everyone's (online) and your own (what you shared; a teacher: also what you gave as homework)
-  const tabs = el("div", { class: "seg lib-tabs" });
-  [["online", "🌍 Online bibliotheek"], ["mine", "👤 Mijn bibliotheek"]].forEach(([k, t]) => tabs.append(el("button", { type: "button", class: filters.tab === k ? "on" : "",
-    onclick: () => { if (filters.tab === k) return; filters.tab = k; window.scrollTo(0, 0); route(); } }, t)));
-  app.append(tabs);
-  if (filters.tab === "mine") return mineScreen();
-  app.append(el("p", { class: "hint", style: "margin-top:0" }, "Oefeningen, routines en theorie van andere muzikanten. Neem over wat je helpt: het wordt jouw eigen kopie."));
   if (DEMO) app.append(el("p", { class: "hint" }, "Demo: voorbeelden, en wat je doet blijft in deze browser."));
   const curator = isCurator();
   const admin = curator ? el("div") : null;
@@ -158,79 +168,92 @@ function libraryScreen(returning) {
   const bar = el("div", { class: "lib-filters" }), list = el("div");
   app.append(bar, list);
 
-  const ins = el("select", { "aria-label": "Instrument" }), kind = el("select", { "aria-label": "Soort" }), level = el("select", { "aria-label": "Niveau" });
-  const q = el("input", { type: "search", placeholder: "Zoeken of tag", value: filters.q, "aria-label": "Zoeken" });
-  if (filters.ins == null) filters.ins = currentTab() === "all" ? "" : currentTab();
-  ins.append(el("option", { value: "" }, "Alle instrumenten"));
-  Object.entries(INSTRUMENTS).forEach(([k, v]) => ins.append(el("option", { value: k, selected: filters.ins === k }, v.name)));
-  const fillKinds = () => {
-    kind.textContent = "";
-    kind.append(el("option", { value: "" }, "Alles"), el("option", { value: "routine", selected: filters.kind === "routine" }, "Routines"),
-      el("option", { value: "theory", selected: filters.kind === "theory" }, "Theorie"));
-    MODULES.filter(m => m.kind !== "timing" && (!filters.ins || instrumentsOf(m).includes(filters.ins)))
-      .forEach(m => kind.append(el("option", { value: m.kind, selected: filters.kind === m.kind }, m.addLabel.replace(/^\S+\s+/, ""))));
-    if (filters.kind && !kind.querySelector("option[selected]")) filters.kind = "";
-  };
-  fillKinds();
-  level.append(el("option", { value: "" }, "Elk niveau"));
-  LEVELS.forEach(k => level.append(el("option", { value: k, selected: filters.level === k }, LEVEL_NAMES[k])));
+  // one search field; sorting, kind, level (and the instrument, if you play several) are behind the filter icon
+  const q = el("input", { type: "search", placeholder: "Zoek of kies een tag", value: filters.q, "aria-label": "Zoeken" });
+  const filterBtn = el("button", { type: "button", class: "lib-filter-btn", "aria-label": "Filter", onclick: () => filterSheet() }, icon("filter", 20));
   let limit = returning && libReturn.limit || PAGE;       // back to the first PAGE rows when the choice changes
   const again = () => { limit = PAGE; draw(); };
-  ins.onchange = () => { filters.ins = ins.value; fillKinds(); again(); };
-  kind.onchange = () => { filters.kind = kind.value; again(); };
-  level.onchange = () => { filters.level = level.value; again(); };
   q.oninput = () => { filters.q = q.value; again(); };
-  const shelves = el("div", { class: "seg lib-sort" });
   // the tags used most for this instrument (and kind): one tap filters on it; the row scrolls sideways
   const tagRow = el("div", { class: "lib-chips", role: "group", "aria-label": "Tags" });
-  put(bar, shelves, el("div", { class: "lib-selects" }, ins, kind, level), q, tagRow);
+  put(bar, el("div", { class: "lib-find" }, el("span", { class: "lib-find-ic" }, icon("search", 18)), q, filterBtn), el("div", { class: "lib-chips-wrap" }, tagRow));
+
+  const words = () => filters.q.trim().toLowerCase().replace(/^#/, "");
+  const base = x => (!isHidden(x) || x.uid === myUid()) && (!filters.ins || x.instrument === filters.ins)
+    && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)));
+  const match = x => base(x)
+    && (!filters.level || levelOf(x) === filters.level)
+    && (!filters.tag || (x.tags || []).includes(filters.tag))
+    && (!words() || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words()));
+  const shownNow = () => (cache || []).filter(match).sort(filters.sort === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : byBest);
+
+  function filterSheet() {
+    const box = el("div");
+    const count = el("button", { class: "primary lib-show", onclick: () => ov.remove() });
+    const group = (label, opts, cur, set) => el("div", null, el("p", { class: "label lib-fl" }, label),
+      el("div", { class: "fp-chips", role: "group", "aria-label": label }, opts.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(cur === k),
+        onclick: () => { set(k); again(); fill(); } }, t))));
+    const fill = () => {
+      box.textContent = "";
+      const mine = myInstruments();
+      if (mine.length > 1) box.append(group("Instrument", [["", "Alle"], ...mine.map(k => [k, INSTRUMENTS[k].name])], filters.ins,
+        k => { filters.ins = k; if (!kindsFor(k).some(([x]) => x === filters.kind)) filters.kind = ""; }));
+      box.append(group("Sorteren", [["best", "Beste eerst"], ["new", "Nieuwste eerst"]], filters.sort, k => { filters.sort = k; }),
+        group("Soort", kindsFor(filters.ins), filters.kind, k => { filters.kind = k; }),
+        group("Niveau", [["", "Alle"], ...LEVELS.map(k => [k, LEVEL_NAMES[k]])], filters.level, k => { filters.level = k; }));
+      const n = shownNow().length;
+      count.textContent = "";
+      put(count, n === 1 ? "Toon 1 resultaat" : el("span", null, "Toon " + n + " resultaten"));
+    };
+    const ov = overlay("Filter", box, count,
+      el("p", { class: "lib-clear" }, el("button", { type: "button", class: "linkish", onclick: () => {
+        filters.kind = ""; filters.level = ""; filters.sort = "best"; filters.tag = ""; again(); fill(); } }, "Filters wissen")));
+    ov.canClose = () => true;
+    fill();
+  }
 
   function draw() {
     list.textContent = "";
-    shelves.textContent = "";
     tagRow.textContent = "";
+    filterBtn.classList.toggle("on", activeFilters());
     const all = cache || [];
-    const words = filters.q.trim().toLowerCase().replace(/^#/, "");
-    const base = x => (!isHidden(x) || x.uid === myUid()) && (!filters.ins || x.instrument === filters.ins)
-      && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)));
-    const match = x => base(x)
-      && (!filters.level || levelOf(x) === filters.level)
-      && (!filters.tag || (x.tags || []).includes(filters.tag))
-      && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words));
-    const shown = all.filter(match)
-      .sort(filters.sort === "new" ? (a, b) => (b.created || 0) - (a.created || 0) : byBest);
-    [["best", "Beste eerst"], ["new", "Nieuwste eerst"]].forEach(([k, t]) => shelves.append(
-      el("button", { type: "button", class: filters.sort === k ? "on" : "", onclick: () => { filters.sort = k; again(); } }, t)));
+    const shown = shownNow();
     const counts = new Map();
     all.filter(base).forEach(x => (x.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
     const top = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 12).map(([t]) => t);
     if (filters.tag && !top.includes(filters.tag)) top.unshift(filters.tag);
     top.forEach(t => { const on = filters.tag === t; tagRow.append(el("button", { type: "button", class: "lib-chip" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false",
       "data-notr": "", onclick: () => { filters.tag = on ? "" : t; again(); } }, "#" + t)); });
-    tagRow.hidden = !top.length;
-    // nothing chosen yet: a few to start with, then a shelf per kind (a few of each, and "see all")
-    const browsing = !filters.kind && !filters.level && !filters.tag && !words;
+    tagRow.parentNode.hidden = !top.length;
+    // nothing chosen yet: a few recommended ones (drums: the rest is behind the tiles; others: a shelf per kind)
+    const browsing = !filters.kind && !filters.level && !filters.tag && !words();
     if (!cache) list.append(el("p", { class: "hint" }, "Laden…"));
     else if (!shown.length) list.append(el("p", { class: "empty" }, "Nog niets voor deze keuze."));
-    else if (browsing && shown.length > 8) drawShelves(shown);
+    else if (browsing && (drums || shown.length > 8)) drawShelves(shown);
     else {
+      // a mixed list: each card says what it is, and Bewezen
+      if (!browsing) list.append(el("p", { class: "hint lib-count-line" }, el("span", { "data-notr": "" }, shown.length + " "), el("span", null, shown.length === 1 ? "resultaat" : "resultaten"),
+        el("span", { "data-notr": "" }, " · "), el("span", null, filters.sort === "new" ? "Nieuwste eerst" : "Beste eerst")));
       shown.slice(0, limit).forEach(x => list.append(card(x)));
       if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
     }
     libReturn.limit = limit;
-    if (shown.length) list.append(el("p", { class: "hint" }, DEMO ? "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."
-      : "Bewezen komt eerst: gekozen door een leraar, of " + PROVEN_AT + " keer meer 👍 dan 👎."));
+    if (shown.length && DEMO) list.append(el("p", { class: "hint" }, "Dit zijn voorbeelden. Met een account zie je de echte bibliotheek: wat leraren kozen en wat anderen hielp komt eerst."));
     if (admin) drawAdmin(admin, all, draw);
   }
-  // the overview: "Aanraders" (the best ones you don't have yet), then per kind its first few
+  // the overview: "Aanbevolen" (the best ones you don't have yet), then (not drums) per kind its first few
   function drawShelves(shown) {
     const have = new Set(songs.map(s => s.fromLib).filter(Boolean));
     const picks = shown.filter(x => !have.has(x.id) && x.uid !== myUid()).slice(0, 3);
     const picked = new Set(picks.map(x => x.id));
     if (picks.length) {
-      list.append(el("h2", { class: "label lib-h" }, filters.sort === "new" ? "🆕 Net gedeeld" : "⭐ Aanraders"));
-      picks.forEach(x => list.append(card(x)));
+      const help = el("p", { class: "hint lib-help", hidden: true }, "Wat leraren kozen of wat anderen hielp (" + PROVEN_AT + " keer meer duimpjes omhoog dan omlaag), en wat je nog niet hebt. Neem over wat je helpt: het wordt jouw eigen kopie.");
+      list.append(el("div", { class: "lib-shelf" }, icon("star", 20), el("h2", { class: "grow" }, filters.sort === "new" ? "Net gedeeld" : "Aanbevolen"),
+        el("button", { type: "button", class: "lib-info", "aria-label": "Uitleg", "aria-expanded": "false", onclick: e => {
+          help.hidden = !help.hidden; e.currentTarget.setAttribute("aria-expanded", String(!help.hidden)); } }, icon("info", 18))), help);
+      picks.forEach(x => list.append(card(x, null, { bare: true })));
     }
+    if (drums) return;
     const groups = new Map();
     shown.forEach(x => {
       const k = x.type === "item" ? (moduleOf(x.kind) || {}).kind || x.kind : x.type;
@@ -239,14 +262,14 @@ function libraryScreen(returning) {
     });
     [...groups].sort((a, b) => b[1].length - a[1].length).forEach(([k, xs]) => {
       const m = moduleOf(k);
-      const name = k === "routine" ? "🔁 Routines" : k === "theory" ? "📖 Theorie" : m ? (m.labels && m.labels[filters.ins]) || m.addLabel : k;
+      const name = k === "routine" ? "Routines" : k === "theory" ? "Theorie" : m ? ((m.labels && m.labels[filters.ins]) || m.addLabel).replace(/^\S+\s+/, "") : k;
       const rest = xs.filter(x => !picked.has(x.id)).slice(0, 2);
       if (!rest.length) return;
-      const all = () => { filters.kind = m ? m.kind : k; fillKinds(); again(); bar.scrollIntoView({ block: "start" }); };
-      list.append(el("div", { class: "row lib-shelf" },
-        el("h2", { class: "label grow" }, name, el("span", { class: "lib-count", "data-notr": "" }, " · " + xs.length)),
-        xs.length > rest.length ? el("button", { type: "button", class: "small ghost", onclick: all }, "Alles bekijken →") : null));
-      rest.forEach(x => list.append(card(x)));
+      const all = () => { filters.kind = m ? m.kind : k; again(); bar.scrollIntoView({ block: "start" }); };
+      list.append(el("div", { class: "lib-shelf" },
+        el("h2", { class: "grow" }, name, el("span", { class: "lib-count", "data-notr": "" }, " · " + xs.length)),
+        xs.length > rest.length ? el("button", { type: "button", class: "linkish lib-all", onclick: all }, "Alles →") : null));
+      rest.forEach(x => list.append(card(x, null, { bare: true, noKind: true })));
     });
   }
   // back from an item: to where you were, once the cards are there
@@ -265,6 +288,14 @@ function libraryScreen(returning) {
   if (cache) restore();
   if (fresh()) return;
   loadList().then(() => { if (list.isConnected) { const y = window.scrollY; draw(); window.scrollTo(0, y); restore(); } }).catch(e => { if (list.isConnected) { list.textContent = ""; list.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); } });
+}
+// #/bibliotheek/mijn: what you shared (a teacher: also lessons and homework), and sharing something
+function libraryMineScreen() {
+  app.className = "";
+  app.append(libHead("Mijn bibliotheek", "#/bibliotheek"),
+    el("button", { class: "primary lib-share", onclick: sharePicker }, icon("share", 18), "Iets delen"),
+    el("p", { class: "hint", style: "margin:8px 4px 0" }, "Een oefening, routine of theorie: anderen kunnen het nemen als eigen kopie."));
+  mineScreen();
 }
 
 // ---- "Van de week": one exercise of the library, quietly at the bottom of the main screen ----
@@ -312,7 +343,7 @@ function mineScreen() {
     if (!cache) return shared.append(el("p", { class: "hint" }, "Laden…"));
     const mine = cache.filter(x => x.uid === myUid()).sort((a, b) => (b.created || 0) - (a.created || 0));
     const w = words(), hits = mine.filter(x => !w || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "") + " " + kindLabel(x)).toLowerCase().includes(w));
-    if (!mine.length) shared.append(el("p", { class: "empty" }, "Je deelde nog niets. Met 📤 Delen komt een oefening hier en in de online bibliotheek."));
+    if (!mine.length) shared.append(el("p", { class: "empty" }, "Je deelde nog niets. Met Iets delen hierboven komt een oefening hier en in de bibliotheek."));
     else if (!hits.length) shared.append(el("p", { class: "empty" }, "Niets gevonden."));
     hits.forEach(x => shared.append(card(x)));
   };
@@ -371,15 +402,17 @@ function mineScreen() {
   })).catch(e => { given.textContent = ""; given.append(el("p", { class: "error" }, "Laden mislukt: " + (e.code || e.message))); });
 }
 
-function card(x, href) {
+// A card. In a list of one kind or Aanbevolen ({bare: true}): no Bewezen (they all are, or it says so above), and the
+// kind without the instrument when you play one. Votes only from VOTES_SHOWN on, as icons.
+function card(x, href, o = {}) {
   return el("a", { class: "lib-card" + (isHidden(x) ? " hidden-item" : ""), href: href || "#/bibliotheek/" + encodeURIComponent(x.id) },
-    el("div", { class: "kicker" }, kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase())),
+    o.noKind ? null : el("div", { class: "kicker" }, kindText(x)),
     el("div", { class: "t", "data-notr": "" }, x.title),
     grooveOf(x) ? grooveCardPreview(grooveOf(x), x.id) : null,
     el("div", { class: "lib-meta" },
-      example(x) ? el("span", { class: "chip" }, "Voorbeeld") : isProven(x) ? el("span", { class: "chip ok" }, "Bewezen") : null,
+      example(x) ? el("span", { class: "chip" }, "Voorbeeld") : isProven(x) && !o.bare ? el("span", { class: "chip ok" }, "Bewezen") : null,
       el("span", { class: "chip" }, LEVEL_NAMES[levelOf(x)]),
-      votesText(x) ? el("span", { class: "hint", style: "margin:0" }, votesText(x)) : null,
+      votesEl(x),
       (x.tags || []).length ? el("span", { class: "hint lib-tags", style: "margin:0", "data-notr": "" }, x.tags.map(t => "#" + t).join(" ")) : null,
       isHidden(x) ? el("span", { class: "chip warn" }, "Verborgen na meldingen") : x.reports && isOwnerUser() ? el("span", { class: "chip warn" }, x.reports + " gemeld") : null));
 }
@@ -389,6 +422,14 @@ function card(x, href) {
 const example = x => DEMO && x.uid === "ben";
 // 👍 3 · 👎 1 (nothing when nobody voted yet)
 const votesText = x => !example(x) && (x.helped || x.down) ? "👍 " + (x.helped || 0) + " · 👎 " + (x.down || 0) : "";
+const VOTES_SHOWN = 3;
+const votesEl = x => !votesText(x) || (x.helped || 0) + (x.down || 0) < VOTES_SHOWN ? null
+  : el("span", { class: "lib-votes", "data-notr": "" }, icon("thumb", 14), String(x.helped || 0), x.down ? [icon("thumbdown", 14), String(x.down)] : null);
+// "Groove", "Routine · drums"; the instrument only when you play more than one
+const kindText = x => {
+  const k = kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase()), tail = " · " + instrumentName(x.instrument).toLowerCase();
+  return myInstruments().length === 1 && k.endsWith(tail) ? k.slice(0, -tail.length) : k;
+};
 
 // ---- curators: open the library, look at reports, put your own material on the shelf ----
 function drawAdmin(box, all, redraw) {
@@ -948,4 +989,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libraryMineScreen, libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };

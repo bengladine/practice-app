@@ -1340,3 +1340,31 @@ body:has(main.freeplay) .mt { display: none; }
 .app-logo { width: 32px; height: 32px; border-radius: 9px; flex: none; }
 .app-name-txt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .app-name.logo-only .app-name-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the library (screens/library.js): head, one search with a filter icon, shelves, cards */
+.lib-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 4px 0 14px; }
+.lib-head h1 { margin: 0; font-size: 1.2rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-head-pad { width: 70px; }
+.lib-back, .lib-mine-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
+.lib-mine-link { justify-self: end; font-size: .85rem; white-space: nowrap; }
+.lib-find { position: relative; display: flex; gap: 8px; align-items: center; margin: 0 0 4px; }
+.lib-find-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); display: flex; pointer-events: none; }
+.lib-find input[type=search], .lib-filters .lib-find input[type=search] { -webkit-appearance: none; appearance: none; box-shadow: none; outline-offset: 0; flex: 1; min-width: 0; padding: 11px 12px 11px 38px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; }
+.lib-filter-btn { width: 46px; height: 46px; flex: none; border-radius: 12px; padding: 0; display: grid; place-items: center; min-height: 0; position: relative; }
+.lib-filter-btn.on::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.lib-chips-wrap { position: relative; }
+.lib-chips-wrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 2px; width: 40px; background: linear-gradient(90deg, transparent, var(--bg)); pointer-events: none; }
+.lib-shelf { display: flex; align-items: center; gap: 8px; margin: 22px 0 6px; }
+.lib-shelf h2 { margin: 0; font-size: 1.15rem; }
+.lib-shelf .grow { flex: 1; min-width: 0; }
+.lib-all { margin-left: auto; white-space: nowrap; }
+.lib-info { width: 36px; height: 36px; border: 0; background: none; box-shadow: none; color: var(--muted); padding: 0; display: grid; place-items: center; min-height: 0; }
+.lib-help { margin: 0 0 8px; }
+.lib-count-line { margin: 10px 4px 4px; }
+.lib-votes { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .85rem; }
+.lib-votes .ic + .ic, .lib-votes span + .ic { margin-left: 6px; }
+.lib-fl { margin: 16px 0 8px; }
+.lib-fl:first-child { margin-top: 0; }
+.lib-show { display: block; width: 100%; margin-top: 22px; min-height: 52px; }
+.lib-clear { text-align: center; margin: 8px 0 0; }
+.lib-share { display: flex; width: 100%; justify-content: center; align-items: center; gap: 6px; min-height: 52px; }
+.dl-page .lib-find { margin-top: 14px; }

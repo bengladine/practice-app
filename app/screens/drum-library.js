@@ -1,7 +1,7 @@
 import { app, el, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { practiceHref, secState, setSec } from "../core/state.js";
-import { libraryVisible } from "../core/library.js";
+import { byBest, isHidden, libraryVisible, myUid } from "../core/library.js";
 import { grooveCardPreview } from "../modules/groove.js";
 import { drillForm, moduleOf } from "../modules/index.js";
 import { indepQuery } from "../modules/independence-data.js";
@@ -10,7 +10,7 @@ import { randomBars, readingQuery } from "../modules/reading-data.js";
 import { RUDIMENTS, rudimentQuery } from "../modules/rudiment-data.js";
 import { stickingView } from "../modules/rudiment.js";
 import { addPreset, makeItem, ownPreset, presetGroups } from "../modules/presets.js";
-import { card, libraryList } from "./library.js";
+import { PAGE, card, libraryList, moreButton } from "./library.js";
 
 // ================= the library for drums: built-in categories =================
 // On top of the library (when it shows drums): Grooves, Rudimenten, Polyritmes, Onafhankelijkheid and Lezen, each
@@ -18,20 +18,31 @@ import { card, libraryList } from "./library.js";
 // it scrolls into view), the target tempo, and "Oefenen", which makes it yours and opens it. What other drummers
 // shared stays below, on the library's own page.
 
+// Grooves and Routines also hold what other drummers shared (your own are in Mijn bibliotheek); their count comes in
+// once the library list is there
 const CATS = [
   ["groove", "Grooves", "drum", () => "Schrijven of plakken"],
   ["rudiment", "Rudimenten", "sticks", n => n + " rudimenten"],
   ["polyritme", "Polyritmes", "shuffle", n => n + " verhoudingen"],
   ["onafhankelijkheid", "Onafhankelijkheid", "puzzle", n => n + " oefeningen"],
-  ["lezen", "Lezen", "book", n => n + " niveaus"]
+  ["lezen", "Lezen", "book", n => n + " niveaus"],
+  ["routines", "Routines", "routine", () => libraryVisible() ? "Van andere drummers" : "Binnenkort"]
 ];
+const SHARED = { groove: [n => n === 1 ? "groove" : "grooves", x => x.type === "item" && x.kind === "groove"], routines: [n => n === 1 ? "routine" : "routines", x => x.type === "routine"] };
+// what other drummers shared of this kind, best first
+const othersOf = (all, kind) => all.filter(x => x.instrument === "drums" && SHARED[kind][1](x) && x.uid !== myUid() && !isHidden(x)).sort(byBest);
 const countOf = kind => (presetGroups("drums").find(g => g.kind === kind) || { items: [] }).items.length;
 
 // the tiles on the library's first page
 function drumCategories() {
-  return el("div", { class: "dl-cats" }, CATS.map(([kind, name, ic, sub]) =>
+  const subs = {};
+  const box = el("div", { class: "dl-cats" }, CATS.map(([kind, name, ic, sub]) =>
     el("a", { class: "card dl-cat", href: "#/bibliotheek/soort/" + kind },
-      el("span", { class: "dl-cat-ic" }, icon(ic, 20)), el("span", { class: "dl-cat-t" }, name), el("span", { class: "hint dl-cat-s" }, sub(countOf(kind))))));
+      el("span", { class: "dl-cat-ic" }, icon(ic, 20)), el("span", { class: "dl-cat-t" }, name), subs[kind] = el("span", { class: "hint dl-cat-s" }, sub(countOf(kind))))));
+  if (libraryVisible()) libraryList().then(all => {
+    for (const k in SHARED) { const n = othersOf(all, k).length; if (n) { subs[k].textContent = ""; subs[k].append(el("span", { "data-notr": "" }, String(n) + " "), el("span", null, SHARED[k][0](n))); } }
+  }).catch(() => {});
+  return box;
 }
 
 // make it yours (or take the one you have), put it on "Nu oefenen" and open it
@@ -113,16 +124,37 @@ function grooves(box) {
   box.append(el("div", { class: "dl-two" },
     el("button", { type: "button", onclick: () => drillForm("groove", { _new: true }, "drums") }, icon("edit", 18), "Schrijf er een"),
     el("button", { type: "button", onclick: () => drillForm("groove", { _new: true }, "drums") }, icon("link", 18), "Plak een link")));
-  if (!libraryVisible()) return;
-  const shared = el("div");
-  box.append(el("p", { class: "add-lbl dl-group" }, "Van andere drummers"), shared);
-  shared.append(el("p", { class: "hint" }, "Laden…"));
-  libraryList().then(all => {
-    shared.textContent = "";
-    const gs = all.filter(x => x.type === "item" && x.kind === "groove" && x.instrument === "drums").slice(0, 30);
-    if (!gs.length) shared.append(el("p", { class: "hint" }, "Nog geen gedeelde grooves."));
-    gs.forEach(x => shared.append(card(x)));
-  }).catch(() => { shared.textContent = ""; });
+  sharedList(box, "groove", "Nog geen gedeelde grooves.");
+}
+// what other drummers shared (grooves, routines): a search, best first, a page at a time
+function sharedList(box, kind, none) {
+  if (!libraryVisible()) return box.append(el("p", { class: "hint" }, "Wat andere drummers delen, komt hier binnenkort."));
+  const q = el("input", { type: "search", placeholder: "Zoek of kies een tag", "aria-label": "Zoeken" });
+  const head = el("h2", { class: "grow" }, "Van andere drummers"), list = el("div");
+  box.append(el("div", { class: "lib-find" }, el("span", { class: "lib-find-ic" }, icon("search", 18)), q),
+    el("div", { class: "lib-shelf" }, icon("star", 20), head), list);
+  list.append(el("p", { class: "hint" }, "Laden…"));
+  let all = [], limit = PAGE;
+  const draw = () => {
+    list.textContent = "";
+    const w = q.value.trim().toLowerCase().replace(/^#/, "");
+    const hits = all.filter(x => !w || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(w));
+    if (!all.length) list.append(el("p", { class: "hint" }, none));
+    else if (!hits.length) list.append(el("p", { class: "empty" }, "Niets gevonden."));
+    hits.slice(0, limit).forEach(x => list.append(card(x, null, { bare: true, noKind: true })));
+    if (hits.length > limit) list.append(moreButton(hits.length - limit, () => { limit += PAGE; draw(); }));
+  };
+  q.oninput = () => { limit = PAGE; draw(); };
+  libraryList().then(xs => {
+    all = othersOf(xs, kind);
+    head.textContent = "";
+    head.append("Van andere drummers", el("span", { class: "lib-count", "data-notr": "" }, " · " + all.length));
+    draw();
+  }).catch(() => { list.textContent = ""; });
+}
+function routines(box) {
+  box.append(el("p", { class: "hint", style: "margin:0 4px 12px" }, "Routines die andere drummers deelden. Je eigen routines staan op je startscherm en in Mijn bibliotheek."));
+  sharedList(box, "routines", "Nog geen gedeelde routines.");
 }
 // a quiet card that opens the full form of the module (the builder)
 function advanced(title, sub, open) {
@@ -130,7 +162,7 @@ function advanced(title, sub, open) {
     el("span", { class: "grow" }, el("span", { class: "add-t" }, title), el("span", { class: "add-s" }, sub)), icon("right", 18));
 }
 
-const PAGES = { groove: grooves, rudiment: rudiments, polyritme: polyrhythms, onafhankelijkheid: independence, lezen: reading };
+const PAGES = { groove: grooves, rudiment: rudiments, polyritme: polyrhythms, onafhankelijkheid: independence, lezen: reading, routines };
 function drumCategoryScreen(kind) {
   const cat = CATS.find(c => c[0] === kind);
   if (!cat) { location.hash = "#/bibliotheek"; return; }

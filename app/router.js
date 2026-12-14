@@ -9,7 +9,7 @@ import { partsOf } from "./guitar/tab.js";
 import { isDrill } from "./modules/index.js";
 import { ideasScreen } from "./screens/ideas.js";
 import { pilotScreen } from "./screens/pilot.js";
-import { libReturn, libraryItemScreen, libraryScreen } from "./screens/library.js";
+import { libReturn, libraryItemScreen, libraryMineScreen, libraryScreen } from "./screens/library.js";
 import { drumCategoryScreen } from "./screens/drum-library.js";
 import { tunerScreen } from "./screens/tuner.js";
 import { metronomeScreen } from "./screens/metronome.js";
@@ -103,6 +103,13 @@ function route() {
     current = { screen: "soort", id: dk[1] };
     document.title = "Bibliotheek";
     return drumCategoryScreen(dk[1]);
+  }
+  // what you shared yourself (and sharing): #/bibliotheek/mijn
+  if (location.hash === "#/bibliotheek/mijn") {
+    if (prev !== "mijn") window.scrollTo(0, 0);
+    current = { screen: "mijn" };
+    document.title = "Mijn bibliotheek";
+    return libraryMineScreen();
   }
   // the exercise library: #/bibliotheek = the shelves, #/bibliotheek/<id> = one item (its share link)
   const bm = location.hash.match(/^#\/bibliotheek(?:\/([^/]+))?$/);
