@@ -5,7 +5,7 @@ import { icon, iconNameOf } from "../core/icons.js";
 import { lang, locale } from "../core/i18n.js";
 import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { install, standalone } from "../core/install.js";
-import { INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shortKicker, shows, showsInstrument } from "../core/instruments.js";
+import { INSTRUMENTS, instrumentButton, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shortKicker, shows, showsInstrument } from "../core/instruments.js";
 import { videoBlock } from "../core/media.js";
 import { checkAnswer, deleteItem, dueChecks, kicker, meta, openSongs, pinnedParts, practiceHref, secState, setSec, songs, temposOf } from "../core/state.js";
 import { rulesCard, shareScreen, store } from "../core/store.js";
@@ -282,20 +282,6 @@ function pinMenu(s, sec) {
       shareable(s) && libraryVisible() ? el("button", { onclick: go(() => shareItem(s)) }, "📤 Delen") : null,
       el("button", { class: "ghost danger", onclick: go(() => deleteItem(s)) }, "🗑 Verwijderen")),
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
-}
-// which instrument the list shows: a small button at the top ("🥁 Drums ▾"), only when you play more than one
-function instrumentButton() {
-  const mine = myInstruments();
-  if (mine.length < 2) return null;
-  const tab = currentTab(), cur = tab === "all" ? "Alles" : instrumentLabel(tab);
-  return el("button", { class: "small instr-btn", title: "Instrument", onclick: () => {
-    const pick = k => () => { ov.remove(); setTab(k); };
-    const ov = overlay("Wat oefen je nu?",
-      el("div", { class: "row", style: "margin:0" },
-        mine.map(k => el("button", { class: tab === k ? "on" : "", onclick: pick(k) }, instrumentLabel(k))),
-        el("button", { class: tab === "all" ? "on" : "", onclick: pick("all") }, "Alles")),
-      el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
-  } }, cur, icon("down", 14));
 }
 
 // a header button: its icon with a short label under it (a link, or a button that opens a menu)
