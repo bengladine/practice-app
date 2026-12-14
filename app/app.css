@@ -305,7 +305,7 @@
   .rtbar.over .rt-prog i { background: var(--ok); }
   .rstep { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
   .rstep:first-child { border-top: 0; }
-  .rstep .grow { flex: 1 1 200px; min-width: 0; display: grid; gap: 6px; }
+  .rstep .grow { flex: 1 1 200px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .rstep select, .rstep input { width: 100%; }
   .rnum { font-weight: 800; color: var(--accent); min-width: 1.4em; padding-top: 10px; }
   .rminl { display: flex; align-items: center; gap: 4px; font-size: .9rem; }
