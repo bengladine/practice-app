@@ -319,6 +319,15 @@ function accountMenu(anchor) {
     ["user", LOCAL ? "Zonder account" : DEMO ? "Demo" : "Account en privacy", () => accountSheet()]]);
 }
 
+// "Practime" next to the logo only when it fits whole: with many header buttons (instrument switch, Berichten…) on a
+// phone it would be cut off to "P", so then the logo alone
+function fitName() {
+  const h = document.querySelector(".top .app-name"), t = h && h.querySelector(".app-name-txt");
+  if (!t) return;
+  h.classList.remove("logo-only");
+  if (t.scrollWidth > t.clientWidth + 1) h.classList.add("logo-only");
+}
+addEventListener("resize", fitName);
 function listScreen() {
   app.className = "";
   // is the exercise library open yet (for 📚 here, "📚 Bibliotheek" and "📤 Delen"); asked once
@@ -327,7 +336,8 @@ function listScreen() {
   const libLink = hbtn("a", { href: "#/bibliotheek", hidden: !libOn() }, "library", "Bibliotheek");
   loadOpen().then(() => { libLink.hidden = !libOn(); }).catch(() => {});
   put(app, el("div", { class: "top" },
-    el("h1", { class: "grow app-name" }, APP_NAME),
+    // the logo, and the name next to it while there is room (CSS: a narrow screen with the instrument switch shows only the logo)
+    el("h1", { class: "grow app-name" }, el("img", { class: "app-logo", src: "img/icon-192.png?v=2", alt: "", width: 32, height: 32 }), el("span", { class: "app-name-txt" }, APP_NAME)),
     instrumentButton(),
     libLink,
     // a student: all conversations with the teacher, with the number of unread replies (whatever instrument is on screen)
@@ -344,6 +354,7 @@ function listScreen() {
   else if (DEMO) app.append(el("p", { class: "sub" }, "Demo: alles blijft in deze browser."));
   if (needsRules && isOwner()) app.append(rulesCard());
   put(app, instrumentsCard(), streakCard(), ...startButtons());
+  requestAnimationFrame(fitName);
 
   const pins = pinnedParts().filter(([s]) => shows(s));
   const mine = songs.filter(shows);

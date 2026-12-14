@@ -46,7 +46,7 @@ function el(tag, attrs, ...kids) {
   return n;
 }
 // append that skips null/false (native append would print "null")
-const put = (n, ...kids) => { n.append(...kids.flat().filter(k => k != null && k !== false)); return n; };
+const put = (n, ...kids) => { n.append(...kids.flat(Infinity).filter(k => k != null && k !== false)); return n; };
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

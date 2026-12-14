@@ -1335,3 +1335,8 @@ body:has(main.freeplay), main.freeplay { background: var(--hero); }
 .fp-metro-row .grow { flex: 1; min-width: 0; }
 /* the timer has its own metronome controls: no floating panel over Pauze / Klaar */
 body:has(main.freeplay) .mt { display: none; }
+/* the header: logo + name; the logo alone when the name doesn't fit (screens/list.js fitName; the name stays for screen readers) */
+.top .app-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app-logo { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+.app-name-txt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.app-name.logo-only .app-name-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
