@@ -4,7 +4,7 @@ import { QUAL } from "../guitar/chords.js";
 import { ensureAudio, pluck } from "../guitar/sound.js";
 import { organ, piano } from "../piano/sound.js";
 import { instrumentOf } from "../core/instruments.js";
-import { bowed } from "../cello/sound.js";
+import { bowed, loadCello } from "../cello/sound.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
 import { CHORD_LEVELS, DIRS, INTERVALS, INT_LEVELS, WHATS, answersOf, defaults } from "./ear-data.js";
@@ -33,6 +33,7 @@ const earModule = {
   defaultTempos: () => [8, 5, 3],
   practice(item) {
     const [note, low] = SOUND[instrumentOf(item)] || SOUND.guitar;
+    if (note === bowed) loadCello();
     const d = defaults(item), answers = answersOf(d);
     let q = null, right = 0, asked = 0, streak = 0, round = null, timer = null, nextT = null;
     const big = el("div", { class: "notebig" }, "👂");

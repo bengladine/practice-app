@@ -15,7 +15,9 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   video from the part's start time, **✓ Kan ik**, ← / → to the other pinned parts. Phone/browser back returns to the
   list at the same scroll position; long-press / ctrl-click opens a part in a new tab. The screen stays on (wake lock).
 - **Cello** (instrument `cello`, since 2026-12-06; `cello/data.js`: strings, fingering, spelling for the staff;
-  `cello/sound.js`: a bowed sound). 🎼 Toonladder (cello) (`modules/cello-scale.js`, `kind` "celloladder"): a scale in
+  `cello/sound.js`: a bowed cello, real recordings: the University of Iowa Musical Instrument Samples, free for any use,
+  `cello/samples/LICENSE-Iowa-MIS.txt`; 15 notes C2–C5 cut, tuned to A = 440 and made loopable by `tools/cello-samples.py`,
+  the notes in between a semitone up or down, a synth until they have loaded). 🎼 Toonladder (cello) (`modules/cello-scale.js`, `kind` "celloladder"): a scale in
   bass clef with the key signature, the finger above each note and the string below, first position (1st finger back
   / 4th finger forward where needed) and 4th position on the A string, 1 or 2 octaves (2 where it fits below G4).
   🎻 Strijken (`modules/bowing.js`, `kind` "strijken"): open strings, whole notes → eighths, string crossings, 2 or 4

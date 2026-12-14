@@ -1,6 +1,6 @@
 import { el } from "../core/dom.js";
 import { STRINGS } from "../cello/data.js";
-import { bowed } from "../cello/sound.js";
+import { bowed, loadCello } from "../cello/sound.js";
 import { playSheet, sheet, sheetSwitches } from "../piano/abc.js";
 import { field } from "../screens/forms.js";
 import { sel } from "./index.js";
@@ -51,6 +51,7 @@ const bowingModule = {
   icon: "🎻", kicker: () => "Strijken · cello", title,
   defaultTempos: () => [60, 72, 88],
   practice(item) {
+    loadCello();
     const d = defaults(item), box = sheet(abcOf(d)), sw = sheetSwitches("bowLoop", true);
     const list = build(d);
     let t = 0;
