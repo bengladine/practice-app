@@ -121,6 +121,21 @@ function instrumentTabs() {
     el("button", { type: "button", class: tab === "all" ? "on" : "", onclick: () => setTab("all") }, "Alles"));
 }
 
+// which instrument the list (and the library) shows: a small button at the top ("🥁 Drums ▾"), only when you play more than one
+function instrumentButton(title = "Wat oefen je nu?") {
+  const mine = myInstruments();
+  if (mine.length < 2) return null;
+  const tab = currentTab(), cur = tab === "all" ? "Alles" : instrumentLabel(tab);
+  return el("button", { class: "small instr-btn", title: "Instrument", onclick: () => {
+    const pick = k => () => { ov.remove(); setTab(k); };
+    const ov = overlay(title,
+      el("div", { class: "row", style: "margin:0" },
+        mine.map(k => el("button", { class: tab === k ? "on" : "", onclick: pick(k) }, instrumentLabel(k))),
+        el("button", { class: tab === "all" ? "on" : "", onclick: pick("all") }, "Alles")),
+      el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+  } }, cur, icon("down", 14));
+}
+
 // share: the owner's "Delen" (who may use the app), shown as a button here
 // light / dark / follow the phone (core/icons.js); changes right away, this device only
 function themePicker() {
@@ -201,4 +216,4 @@ function shortKicker(s) {
   const k = kicker(s), tail = " · " + INSTRUMENTS[instrumentOf(s)].name.toLowerCase();
   return myInstruments().length === 1 && k.endsWith(tail) ? k.slice(0, -tail.length) : k;
 }
-export { shortKicker, BETA, betaTag, INSTRUMENTS, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };
+export { shortKicker, BETA, betaTag, INSTRUMENTS, instrumentButton, instrumentLabel, currentTab, instrumentOf, instrumentPicker, instrumentTabs, instrumentsCard, instrumentsChosen, myInstruments, newItemInstrument, setInstruments, setTab, settingsForm, shows, showsInstrument };

@@ -2460,6 +2460,7 @@ const ES = {
   "Routines die andere drummers deelden. Je eigen routines staan op je startscherm en in Mijn bibliotheek.": "Rutinas que compartieron otros bateristas. Tus propias rutinas están en tu pantalla de inicio y en Mi biblioteca.",
   "Nog geen gedeelde routines.": "Aún no hay rutinas compartidas.",
   "Filters wissen": "Quitar filtros",
+  "Welke bibliotheek?": "¿Qué biblioteca?",
 };
 
 const ES_RULES = [

@@ -1382,6 +1382,7 @@ const FR = {
   "Routines die andere drummers deelden. Je eigen routines staan op je startscherm en in Mijn bibliotheek.": "Des routines partagées par d'autres batteurs. Tes propres routines sont sur ton écran d'accueil et dans Ma bibliothèque.",
   "Nog geen gedeelde routines.": "Pas encore de routines partagées.",
   "Filters wissen": "Effacer les filtres",
+  "Welke bibliotheek?": "Quelle bibliothèque ?",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

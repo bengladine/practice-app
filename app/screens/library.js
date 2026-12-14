@@ -1,6 +1,6 @@
 import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
-import { INSTRUMENTS, currentTab, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
+import { INSTRUMENTS, currentTab, instrumentButton, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
 import { dateLabel, isHwId, teacherOk } from "../core/homework.js";
 import { FIT_NAMES, HIDE_AT, SHARES_A_DAY, LEVELS, LEVEL_NAMES, PROVEN_AT, byBest, isCurator, isHidden, isOwnerUser, isProven, levelOf, lib, libraryOpenNow, localized, libraryVisible, loadOpen, myUid, openKnown, scoreOf, setOpenState } from "../core/library.js";
 const shareFailed = e => e && e.code === "limit"
@@ -130,10 +130,10 @@ export function backToCard(listEl, href, top, y) {
   go();
 }
 // the top of the library: ← Terug · Bibliotheek · Mijn bibliotheek (what you shared, and sharing itself, are there)
-function libHead(title, back, right) {
+function libHead(title, back, right, under) {
   return el("div", { class: "lib-head" },
     el("a", { class: "lib-back", href: back }, icon("left", 18), back === "#/" ? "Terug" : "Bibliotheek"),
-    el("h1", null, title), right || el("span", { class: "lib-head-pad" }));
+    el("div", { class: "lib-title" }, el("h1", null, title), under || null), right || el("span", { class: "lib-head-pad" }));
 }
 // what can be filtered on (also in the Filter sheet): the instrument, the kind of thing, the level
 // (all instruments: the kinds of the ones you play, each name once)
@@ -149,9 +149,12 @@ const activeFilters = () => !!(filters.kind || filters.level || filters.sort ===
 
 function libraryScreen(returning) {
   app.className = "";
-  if (filters.ins == null) filters.ins = currentTab() === "all" ? "" : currentTab();
+  // the instrument is the app's (the same "🥁 Drums ▾" as on the start screen); another one starts with a clean filter
+  const ins = currentTab() === "all" ? "" : currentTab();
+  if (filters.ins !== ins) Object.assign(filters, { ins, kind: "", tag: "", list: false });
   const visible = libraryVisible();
-  app.append(libHead("Bibliotheek", "#/", visible ? el("a", { class: "lib-mine-link", href: "#/bibliotheek/mijn" }, icon("user", 18), "Mijn bibliotheek") : null));
+  app.append(libHead("Bibliotheek", "#/", visible ? el("a", { class: "lib-mine-link", href: "#/bibliotheek/mijn" }, icon("user", 18), "Mijn bibliotheek") : null,
+    instrumentButton("Welke bibliotheek?")));
   // drums: the built-in categories first (screens/drum-library.js), what others shared below
   const drums = filters.ins === "drums";
   if (drums) app.append(drumCategories());
@@ -195,9 +198,6 @@ function libraryScreen(returning) {
         onclick: () => { set(k); again(); fill(); } }, t))));
     const fill = () => {
       box.textContent = "";
-      const mine = myInstruments();
-      if (mine.length > 1) box.append(group("Instrument", [["", "Alle"], ...mine.map(k => [k, INSTRUMENTS[k].name])], filters.ins,
-        k => { filters.ins = k; if (!kindsFor(k).some(([x]) => x === filters.kind)) filters.kind = ""; }));
       box.append(group("Sorteren", [["best", "Beste eerst"], ["new", "Nieuwste eerst"]], filters.sort, k => { filters.sort = k; }),
         group("Soort", kindsFor(filters.ins), filters.kind, k => { filters.kind = k; }),
         group("Niveau", [["", "Alle"], ...LEVELS.map(k => [k, LEVEL_NAMES[k]])], filters.level, k => { filters.level = k; }));
@@ -426,9 +426,10 @@ const VOTES_SHOWN = 3;
 const votesEl = x => !votesText(x) || (x.helped || 0) + (x.down || 0) < VOTES_SHOWN ? null
   : el("span", { class: "lib-votes", "data-notr": "" }, icon("thumb", 14), String(x.helped || 0), x.down ? [icon("thumbdown", 14), String(x.down)] : null);
 // "Groove", "Routine · drums"; the instrument only when you play more than one
+// the instrument only when the list mixes them (you play several and chose "Alles")
 const kindText = x => {
   const k = kindLabel(x) + (x.type === "item" ? "" : " · " + instrumentName(x.instrument).toLowerCase()), tail = " · " + instrumentName(x.instrument).toLowerCase();
-  return myInstruments().length === 1 && k.endsWith(tail) ? k.slice(0, -tail.length) : k;
+  return (myInstruments().length === 1 || filters.ins) && k.endsWith(tail) ? k.slice(0, -tail.length) : k;
 };
 
 // ---- curators: open the library, look at reports, put your own material on the shelf ----

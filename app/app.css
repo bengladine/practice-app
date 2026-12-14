@@ -1344,6 +1344,9 @@ body:has(main.freeplay) .mt { display: none; }
 .lib-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 4px 0 14px; }
 .lib-head h1 { margin: 0; font-size: 1.2rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-head-pad { width: 70px; }
+.lib-title { min-width: 0; display: grid; justify-items: center; gap: 4px; }
+.lib-title h1 { max-width: 100%; }
+.lib-title .instr-btn { min-height: 30px; padding: 2px 10px; font-size: .85rem; }
 .lib-back, .lib-mine-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; color: var(--accent-ink); text-decoration: none; }
 .lib-mine-link { justify-self: end; font-size: .85rem; white-space: nowrap; }
 .lib-find { position: relative; display: flex; gap: 8px; align-items: center; margin: 0 0 4px; }
