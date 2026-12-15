@@ -345,7 +345,7 @@
 
   /* piano keyboard (piano/keyboard.js) */
   .kb-wrap { overflow-x: auto; }
-  .kb { width: 100%; min-width: 300px; display: block; }
+  .kb { width: 100%; min-width: 260px;   /* fits a 360px phone (card inside: 288px) */ display: block; }
   .kb-w { fill: #fff; stroke: #333; stroke-width: 1; }
   .kb-b { fill: #222; stroke: #111; }
   .kb-w.in { fill: #9fd3cb; } .kb-b.in { fill: var(--accent); }
