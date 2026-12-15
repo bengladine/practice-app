@@ -1392,7 +1392,7 @@ const EN = {
   "Koebel tegen bass drum, Drumsheet speelt mee.": "Cowbell against bass drum, Drumsheet plays along.",
   "Geavanceerd": "Advanced",
   "Andere geluiden, een anker, wie speelt wat, sticking.": "Other sounds, an anchor, who plays what, sticking.",
-  "Zelf samenstellen": "Build your own",
+  "Zelf samenstellen": "Make your own",
   "Kies het ostinato, de stem en welke variaties.": "Choose the ostinato, the voice and which variations.",
   "Elke keer nieuwe maten op dit niveau. Snare en bass drum kies je bij het oefenen.": "New bars at this level every time. Snare and bass drum you choose while practising.",
   "Schrijf er een": "Write one",
@@ -1510,6 +1510,14 @@ const EN = {
   "Tik op een snaar om ze te horen.": "Tap a string to hear it.",
   "Snel kiezen": "Quick pick",
   "normaal": "normal",
+  "Liedje of oefening": "Song or exercise",
+  "Zoek een nummer of maak je eigen": "Search for a song or make your own",
+  "Bv. een liedje op tempo binnen 3 maanden": "E.g. a song up to tempo within 3 months",
+  "Toonladders, akkoorden en meer oefensoorten": "Scales, chords and more kinds of exercise",
+  "Liedjes kiezen": "Pick songs",
+  "Bekende nummers om mee te beginnen": "Well-known songs to start with",
+  "Wat anderen delen, komt hier binnenkort.": "What others share will appear here soon.",
+  " · tempo, stemming, toonsoort, links, songtekst": " · tempo, tuning, key, links, lyrics",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

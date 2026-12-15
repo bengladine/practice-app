@@ -2503,6 +2503,13 @@ const ES = {
   "Tik op een snaar om ze te horen.": "Toca una cuerda para oírla.",
   "Snel kiezen": "Elección rápida",
   "normaal": "normal",
+  "Liedje of oefening": "Canción o ejercicio",
+  "Zoek een nummer of maak je eigen": "Busca una canción o crea la tuya",
+  "Bv. een liedje op tempo binnen 3 maanden": "P. ej. una canción a tempo en 3 meses",
+  "Toonladders, akkoorden en meer oefensoorten": "Escalas, acordes y más tipos de ejercicio",
+  "Bekende nummers om mee te beginnen": "Canciones conocidas para empezar",
+  "Wat anderen delen, komt hier binnenkort.": "Lo que compartan otros aparecerá aquí pronto.",
+  " · tempo, stemming, toonsoort, links, songtekst": " · tempo, afinación, tonalidad, enlaces, letra",
 };
 
 const ES_RULES = [

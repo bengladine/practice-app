@@ -1440,3 +1440,10 @@ body.mt-on .big-play { display: none; }   /* the metronome bar has its own Stop 
 .tuner-autorow { text-align: center; min-height: 8px; }
 .tuner-auto { margin: 10px auto 0; color: var(--muted); }
 .tuner-go { width: 100%; min-height: 52px; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+/* ---- song form: the rarely needed fields folded ---- */
+.more-opts { margin: 6px 0 12px; border-top: 1px solid var(--soft); border-bottom: 1px solid var(--soft); }
+.more-opts > summary { padding: 12px 0; cursor: pointer; font-weight: 600; }
+.more-opts > summary .hint { font-weight: 400; margin: 0; }
+.more-opts[open] > summary { margin-bottom: 6px; }
+button.dl-cat { text-align: left; font: inherit; border: 0; cursor: pointer; align-items: flex-start; }
+.dl-cat-ic { font-size: 1.2rem; }

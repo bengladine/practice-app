@@ -184,48 +184,28 @@ function itemRow(s) {
   return d;
 }
 
-// Behind "+": everything you can add (your own song/exercise, the exercise types of the instruments on screen,
-// a routine, songs from the library) and "Mis je iets?". Keeps the start screen short.
-// For drums: four rows (what you make yourself, and the library to pick from), the rest as two quiet links.
-function drumsAddMenu() {
+// Behind "+": four rows (what you make yourself, and the library to pick from), the rest as two quiet links. The
+// exercise kinds of each instrument (Toonladder, Akkoorden, …) are tiles in the library; drums have their own
+// categories there.
+function addMenu() {
+  const drums = currentTab() === "drums";
   const go = f => () => { ov.remove(); f(); };
   const row = (ic, label, sub, attrs) => el(attrs.href ? "a" : "button", Object.assign({ class: "set-row add-row" }, attrs),
     icon(ic, 22), el("span", { class: "grow" }, el("span", { class: "add-t" }, label), el("span", { class: "add-s" }, sub)), icon("right", 18));
   const ov = overlay("Toevoegen",
     el("p", { class: "add-lbl" }, "Zelf maken"),
     el("div", { class: "set-list" },
-      row("note", "Eigen oefening", "Liedje, pdf, link of een groove", { onclick: go(() => songForm(null)) }),
-      row("target", "Doel stellen", "Bv. 120 bpm binnen 3 maanden", { onclick: go(() => goalForm()) }),
+      drums ? row("note", "Eigen oefening", "Liedje, pdf, link of een groove", { onclick: go(() => songForm(null)) })
+        : row("note", "Liedje of oefening", "Zoek een nummer of maak je eigen", { onclick: go(() => songForm(null)) }),
+      row("target", "Doel stellen", drums ? "Bv. 120 bpm binnen 3 maanden" : "Bv. een liedje op tempo binnen 3 maanden", { onclick: go(() => goalForm()) }),
       row("routine", "Routine maken", "Je oefensessie, stap voor stap", { onclick: go(() => routineForm()) })),
     el("p", { class: "add-lbl" }, "Kiezen"),
     el("div", { class: "set-list" },
-      row("library", "Uit de bibliotheek", "Grooves, rudimenten, polyritmes, lezen…", { href: "#/bibliotheek", onclick: () => ov.remove() })),
+      row("library", "Uit de bibliotheek", drums ? "Grooves, rudimenten, polyritmes, lezen…" : "Toonladders, akkoorden en meer oefensoorten", { href: "#/bibliotheek", onclick: () => ov.remove() }),
+      showsInstrument("guitar") && !drums ? row("guitar", "Liedjes kiezen", "Bekende nummers om mee te beginnen", { onclick: go(() => pdLibrary()) }) : null),
     el("p", { class: "hint add-links" },
       el("button", { type: "button", class: "linkish", onclick: go(() => requestForm()) }, "Iets aanvragen"), " · ",
       el("a", { href: "#/ideeen", onclick: () => ov.remove() }, "Ideeënbord")));
-}
-function addMenu() {
-  if (currentTab() === "drums") return drumsAddMenu();
-  const tab = currentTab(), go = f => () => { ov.remove(); f(); };
-  const mods = MODULES.filter(m => instrumentsOf(m).some(showsInstrument));
-  // the exercise library: for everyone once the owner opened it (curators before that)
-  const libBtn = el("a", { class: "btn", href: "#/bibliotheek", onclick: () => ov.remove(), hidden: !libraryVisible() }, "📚 Uit de bibliotheek");
-  if (!libraryVisible()) loadOpen().then(() => { libBtn.hidden = !libraryVisible(); });
-  const ov = overlay("Toevoegen",
-    el("div", { class: "row module-btns", style: "margin:0" },
-      el("button", { onclick: go(() => songForm(null)) }, "🎵 Eigen liedje/oefening"),
-      el("button", { onclick: go(() => goalForm()) }, "🎯 Doel stellen"),
-      el("button", { onclick: go(() => routineForm()) }, "⏱ Routine maken"),
-      showsInstrument("guitar") ? el("button", { onclick: go(() => pdLibrary()) }, "💡 Liedjes kiezen") : null,
-      libBtn),
-    el("p", { class: "label" }, "Oefensoorten"),
-    el("div", { class: "row module-btns", style: "margin:0" }, mods.map(m => el("button", { onclick: go(() => drillForm(m.kind, null, tab)) }, (m.labels && m.labels[tab]) || m.addLabel))),
-    el("p", { class: "label" }, "Mis je iets?"),
-    el("div", { class: "row module-btns", style: "margin:0" },
-      el("button", { onclick: go(() => requestForm()) }, "✨ Iets aanvragen"),
-      el("a", { class: "btn", href: "#/ideeen", onclick: () => ov.remove() }, "💡 Ideeënbord")),
-    // closing: a tap outside or a swipe down does it too (screens/forms.js), so this is only a quiet link
-    el("button", { type: "button", class: "sheet-close", onclick: () => ov.remove() }, "Sluiten"));
 }
 // a check-up: something you could do, back after a while. Play it (▶), then: still good, or practise it again
 function checkRow(s, sec) {
@@ -317,8 +297,8 @@ addEventListener("resize", fitName);
 function listScreen() {
   app.className = "";
   // is the exercise library open yet (for 📚 here, "📚 Bibliotheek" and "📤 Delen"); asked once
-  // drums has built-in categories, so its library is always there; others wait until it opens
-  const libOn = () => libraryVisible() || currentTab() === "drums";
+  // every instrument has built-in tiles (drum categories, the other instruments' exercise kinds), so it's always there
+  const libOn = () => true;
   const libLink = hbtn("a", { href: "#/bibliotheek", hidden: !libOn() }, "library", "Bibliotheek");
   loadOpen().then(() => { libLink.hidden = !libOn(); }).catch(() => {});
   put(app, el("div", { class: "top" },

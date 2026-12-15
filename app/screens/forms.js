@@ -353,10 +353,7 @@ function songForm(song, prefill, opts) {
       tabLinks(() => ({ artist: f.artist.value, title: f.title.value, songsterr: meta.songsterr })),
       el("a", { class: "btn small", target: "_blank", rel: "noopener", href: "#", onclick: e => { e.currentTarget.href = ytSearch(f.artist.value, f.title.value, instr.value); } }, "🔎 YouTube ↗")),
     albumsBox, foundCard,
-    el("div", { class: "grid3" }, gtr(field("Stemming", f.tuning)), gtr(field("Capo", f.capo)), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
-    el("div", { class: "grid2" }, tonal(field("Toonsoort", f.key)), field("Maatsoort", f.maat)),
     factsNote,
-    el("p", { class: "hint", style: "margin-top:-4px" }, "De metronoom telt de maatsoort. Bij 6/8 en 12/8 tikt hij de achtsten, met een accent op elke groep van drie."),
     el("label", { class: "field" }, "Blad van de leraar (PDF of foto)", flist,
       el("button", { class: "small", type: "button", onclick: e => { e.preventDefault(); picker.click(); } }, "+ PDF of foto"), picker,
       el("p", { class: "hint" }, "Op je gsm kan je ook meteen een foto nemen van het blad.")),
@@ -372,6 +369,11 @@ function songForm(song, prefill, opts) {
     } }, "📋 Plak tab uit klembord")),
     el("label", { class: "field" }, tabLabel, f.tab, tabHint),
     found,
+    // what you need now and then: folded away (it fills itself from the search and the tab)
+    el("details", { class: "more-opts" }, el("summary", null, "Meer opties", el("span", { class: "hint" }, " · tempo, stemming, toonsoort, links, songtekst")),
+    el("div", { class: "grid3" }, gtr(field("Stemming", f.tuning)), gtr(field("Capo", f.capo)), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
+    el("div", { class: "grid2" }, tonal(field("Toonsoort", f.key)), field("Maatsoort", f.maat)),
+    el("p", { class: "hint", style: "margin-top:-4px" }, "De metronoom telt de maatsoort. Bij 6/8 en 12/8 tikt hij de achtsten, met een accent op elke groep van drie."),
     ugField(field("Link Ultimate Guitar", f.ug)),
     field("Video", f.video),
     field("Notitie", f.notes),
@@ -385,7 +387,7 @@ function songForm(song, prefill, opts) {
         if (r) { f.lyrics.value = r.text; f.lyrics.dataset.source = r.source; toast("📝 Tekst gevonden (" + r.source + ")"); }
         else toast("Geen tekst gevonden. Plak hem gerust zelf.", 3500);
       } }, "🔎 Tekst opzoeken")),
-      el("p", { class: "hint" }, "Alleen voor jezelf: de tekst wordt bewaard in je eigen (privé) Firebase.")),
+      el("p", { class: "hint" }, "Alleen voor jezelf: de tekst wordt bewaard in je eigen (privé) Firebase."))),
     el("div", { class: "row" },
       saveBtn,
       el("button", { onclick: close }, "Annuleren"),

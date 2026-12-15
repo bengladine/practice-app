@@ -1265,7 +1265,7 @@ const FR = {
   "Tik mee": "Tape le tempo",
   "bv. let op de crash in maat {#}": "ex. attention à la crash mesure {#}",
   "+ Notitie": "+ Note",
-  "Meer opties": "Plus d'options",
+  "Meer opties": "Plus d’options",
   "Doeltempo tussen {#} en {#} bpm": "Tempo cible entre {#} et {#} bpm",
   "Bijlage": "Pièce jointe",
   "PDF/foto": "PDF/photo",
@@ -1308,7 +1308,7 @@ const FR = {
   "Koebel tegen bass drum, Drumsheet speelt mee.": "Cloche contre grosse caisse, Drumsheet joue avec toi.",
   "Geavanceerd": "Avancé",
   "Andere geluiden, een anker, wie speelt wat, sticking.": "Autres sons, un repère, qui joue quoi, sticking.",
-  "Zelf samenstellen": "Composer toi-même",
+  "Zelf samenstellen": "Composer le tien",
   "Kies het ostinato, de stem en welke variaties.": "Choisis l'ostinato, la voix et les variations.",
   "Elke keer nieuwe maten op dit niveau. Snare en bass drum kies je bij het oefenen.": "De nouvelles mesures à ce niveau à chaque fois. Caisse claire et grosse caisse se choisissent en travaillant.",
   "Schrijf er een": "En écrire un",
@@ -1426,6 +1426,14 @@ const FR = {
   "Tik op een snaar om ze te horen.": "Touche une corde pour l’entendre.",
   "Snel kiezen": "Choix rapide",
   "normaal": "normal",
+  "Liedje of oefening": "Morceau ou exercice",
+  "Zoek een nummer of maak je eigen": "Cherche un morceau ou crée le tien",
+  "Bv. een liedje op tempo binnen 3 maanden": "Ex. un morceau au tempo en 3 mois",
+  "Toonladders, akkoorden en meer oefensoorten": "Gammes, accords et d’autres types d’exercices",
+  "Liedjes kiezen": "Choisir des morceaux",
+  "Bekende nummers om mee te beginnen": "Des morceaux connus pour commencer",
+  "Wat anderen delen, komt hier binnenkort.": "Ce que les autres partagent arrivera ici bientôt.",
+  " · tempo, stemming, toonsoort, links, songtekst": " · tempo, accordage, tonalité, liens, paroles",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
