@@ -185,6 +185,8 @@
   svg.fb .fb-dot.hit text { fill: var(--ink); }
   .chords { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   .chord { width: calc((100% - 20px) / 3); max-width: 130px; border-radius: 12px; padding: 4px; border: 3px solid transparent; transition: border-color .08s, background .08s; }
+  /* four chords (I–V–vi–IV…): one row of four, not 3 + 1 */
+  .chord:first-child:nth-last-child(4), .chord:first-child:nth-last-child(4) ~ .chord { width: calc((100% - 30px) / 4); }
   details.resting { margin-bottom: 10px; }
   details.resting > summary { cursor: pointer; color: var(--muted); font-weight: 700; padding: 8px 2px; font-size: .95rem; }
   .miclvl { display: inline-block; width: 46px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
