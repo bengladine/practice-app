@@ -9,7 +9,7 @@ const shareFailed = e => e && e.code === "limit"
 import { meta, reload, songs } from "../core/state.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
-import { MODULES, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
+import { MODULES, drillForm, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
 import { DRUMSHEET, grooveCardPreview, grooveQuery } from "../modules/groove.js";
 import { drumCategories } from "./drum-library.js";
 import { route } from "../router.js";
@@ -145,6 +145,22 @@ const kindsFor = ins => {
   });
   return out;
 };
+// the other instruments: a tile per exercise kind (Toonladders, Akkoorden, …), like the drum categories; a tap makes
+// one of your own (the kind's form). With every instrument on screen: the kinds of all the ones you play.
+function kindTiles(ins) {
+  const list = ins ? [ins] : myInstruments().filter(k => k !== "drums");
+  const seen = new Set(), tiles = [];
+  MODULES.filter(m => m.kind !== "timing").forEach(m => {
+    const k = list.find(x => instrumentsOf(m).includes(x));
+    if (!k) return;
+    const t = ((m.labels && m.labels[k]) || m.addLabel).replace(/^\S+\s+/, "").replace(/\s*\(.*\)$/, "");
+    if (seen.has(t)) return;
+    seen.add(t);
+    tiles.push(el("button", { type: "button", class: "card dl-cat", onclick: () => drillForm(m.kind, null, k) },
+      el("span", { class: "dl-cat-ic", "aria-hidden": "true" }, m.icon || "•"), el("span", { class: "dl-cat-t" }, t), el("span", { class: "hint dl-cat-s" }, "Zelf samenstellen")));
+  });
+  return tiles.length ? el("div", { class: "dl-cats" }, tiles) : null;
+}
 const activeFilters = () => !!(filters.kind || filters.level || filters.sort === "new" || filters.list);
 
 function libraryScreen(returning) {
@@ -158,9 +174,10 @@ function libraryScreen(returning) {
   // drums: the built-in categories first (screens/drum-library.js), what others shared below
   const drums = filters.ins === "drums";
   if (drums) app.append(drumCategories());
+  else { const t = kindTiles(filters.ins); if (t) app.append(t); }
   if (!visible) {
     // not open yet (and you're not a curator); first ask once whether it is
-    if (openKnown()) app.append(el("p", { class: drums ? "hint" : "empty" }, drums ? "Wat andere drummers delen, komt hier binnenkort." : "De bibliotheek is nog niet open. Binnenkort!"));
+    if (openKnown()) app.append(el("p", { class: "hint" }, drums ? "Wat andere drummers delen, komt hier binnenkort." : "Wat anderen delen, komt hier binnenkort."));
     else { const wait = el("p", { class: "hint" }, "Laden…"); app.append(wait); loadOpen().then(() => { if (wait.isConnected) route(); }); }
     return;
   }

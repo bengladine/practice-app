@@ -1,4 +1,5 @@
 import { app, el, prefs, savePrefs, toast } from "../core/dom.js";
+import { overlay } from "./forms.js";
 import { pop } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { audio } from "../core/metronome.js";
@@ -97,8 +98,16 @@ function tunerScreen() {
   const meter = el("div", { class: "tuner-meter" }, el("span", { class: "tuner-zone" }), el("span", { class: "tuner-mid" }),
     el("span", { class: "tuner-lbl l" }, "−50"), el("span", { class: "tuner-lbl r" }, "+50"), needle);
   const strings = el("div", { class: "tuner-strings" });
-  const autoBtn = el("button", { class: "small" });
-  const micBtn = el("button", { class: "primary" });
+  const autoBtn = el("button", { class: "linkish tuner-auto" });
+  // instrument, tuning and pitch in one row (opens a sheet)
+  const pickTxt = el("b", { class: "tuner-pick-t" }), pickSub = el("span", { class: "hint tuner-pick-s", "data-notr": "" });
+  const INS_NAMES = { guitar: "Gitaar", bass: "Bas", ukulele: "Ukulele", cello: "Cello" };
+  const pickRow = el("button", { type: "button", class: "tuner-pick", onclick: () => {
+    const ov = overlay("Stemming", insSeg, el("label", { class: "field", style: "margin-top:12px" }, "Stemming", tunSel), el("label", { class: "field" }, "Toonhoogte", shiftSel), custom,
+      el("div", { class: "row", style: "justify-content:flex-end;margin-top:14px" }, el("button", { class: "primary", onclick: () => ov.remove() }, "Klaar")));
+    ov.canClose = () => true;   // applies at once
+  } }, el("span", { class: "grow" }, pickTxt, pickSub), icon("right", 18));
+  const micBtn = el("button", { class: "primary tuner-go" });
 
   const flat = () => (+t.shift || 0) < 0;
   const drawStrings = () => {
@@ -108,7 +117,8 @@ function tunerScreen() {
       title: "Tik: deze snaar stemmen en hem horen", onclick: () => { lock = i; ensureAudio(); if (t.ins === "cello") bowed(audio.currentTime + .03, m, .4, 2.5); else pluck(audio.currentTime + .03, m, .6, 2.5, t.ins); drawStrings(); drawAuto(); } },
       el("b", null, short(m, flat())), el("small", null, String(Math.floor(m / 12) - 1)))));
   };
-  const drawAuto = () => { autoBtn.textContent = lock == null ? "✓ Automatisch" : "Automatisch"; autoBtn.classList.toggle("on", lock == null); };
+  // automatic is the default; only once you picked a string there's a way back
+  const drawAuto = () => { autoBtn.textContent = "Terug naar automatisch"; autoBtn.hidden = lock == null; };
   autoBtn.onclick = () => { lock = null; drawStrings(); drawAuto(); };
   const drawCustom = () => {
     custom.textContent = "";
@@ -125,11 +135,16 @@ function tunerScreen() {
     insSeg.textContent = "";
     // the instruments you play (and the one on screen), so the row stays short
     [["guitar", "Gitaar"], ["bass", "Bas"], ["ukulele", "Ukulele"], ["cello", "Cello"]].filter(([k]) => k === t.ins || myInstruments().includes(k)).forEach(([k, n]) => insSeg.append(el("button", { class: t.ins === k ? "on" : "", onclick: () => { t.ins = k; save(t); load(); lock = null; tuned.clear(); drawAll(); } }, n)));
+    insSeg.hidden = insSeg.children.length < 2;   // one instrument: nothing to pick
     tunSel.textContent = "";
     TUNINGS[t.ins].forEach(([k, n, m]) => tunSel.append(el("option", { value: k, selected: k === (t[t.ins] || "std") }, n + (m ? " (" + m.map(x => short(x, false)).join(" ") + ")" : ""))));
     shiftSel.value = String(t.shift || 0);
     shiftSel.disabled = t[t.ins] === "eigen";
     drawCustom(); drawStrings(); drawAuto();
+    const key = t[t.ins] || "std", tun = TUNINGS[t.ins].find(x => x[0] === key) || TUNINGS[t.ins][0];
+    pickTxt.textContent = ""; pickTxt.append(el("span", null, INS_NAMES[t.ins]), el("span", { "data-notr": "" }, " · "), el("span", null, tun[1]));
+    pickSub.textContent = stringsOf(t).map(m => short(m, flat())).join(" ") + " · ";
+    pickSub.append(el("span", null, (SHIFTS.find(([v]) => v === (+t.shift || 0)) || SHIFTS[0])[1].toLowerCase()));
   };
   tunSel.onchange = () => { t[t.ins] = tunSel.value; if (tunSel.value === "eigen" && !t.custom[t.ins]) t.custom[t.ins] = TUNINGS[t.ins][0][2].slice(); save(t); lock = null; tuned.clear(); drawAll(); };
   shiftSel.onchange = () => { t.shift = +shiftSel.value; save(t); tuned.clear(); drawAll(); };
@@ -171,12 +186,11 @@ function tunerScreen() {
   drawAll(); drawMic(); meter.classList.add("idle");
   app.append(el("div", { class: "top" }, back, el("h1", { class: "grow", style: "font-size:1.25em;margin:0" }, "Stemmen")),
     el("section", { class: "card tuner" },
-      el("div", { class: "row", style: "margin:0 0 10px;justify-content:space-between" }, insSeg, autoBtn),
-      el("div", { class: "grid2" }, el("label", { class: "field" }, "Stemming", tunSel), el("label", { class: "field" }, "Toonhoogte", shiftSel)),
-      custom,
+      pickRow,
       big, sub, meter, strings,
-      el("div", { class: "row", style: "margin:14px 0 0;justify-content:center" }, micBtn),
-      el("p", { class: "hint", style: "text-align:center" }, "Tik op een snaar om zijn toon te horen en alleen die snaar te stemmen. Groen = juist (binnen " + IN_TUNE + " cent).")));
+      el("div", { class: "tuner-autorow" }, autoBtn),
+      micBtn,
+      el("p", { class: "hint", style: "text-align:center" }, "Tik op een snaar om ze te horen.")));
 }
 
 export { tunerScreen };

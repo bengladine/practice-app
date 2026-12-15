@@ -109,11 +109,11 @@ startI18n();
 // An original exercise (not a real song), so the demo has something to click. Made in the visitor's language:
 // it's stored like your own songs, and those aren't translated afterwards.
 function exampleSong() { const EXAMPLE = {     // inside the function: boot() above runs before a top-level const exists
-  nl: ["Voorbeeld", "Powerchord-rock (oefenliedje)", "Demo. Tik op 📌 Vastzetten bij een stuk; het komt dan bovenaan onder ‘Nu oefenen’."],
-  en: ["Example", "Power-chord rock (practice song)", "Demo. Tap 📌 Pin on a part; it then goes to the top under ‘Practising now’."],
-  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche 📌 Épingler sur une partie ; elle se place alors en haut sous « En cours »."],
-  es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca 📌 Fijar en una parte; entonces sube arriba, en ‘Practicando ahora’."],
-  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp bei einem Teil auf 📌 Anheften; er steht dann oben unter ‚Jetzt üben‘."]
+  nl: ["Voorbeeld", "Powerchord-rock (oefenliedje)", "Demo. Tik rechtsboven op ⋯ → Op ‘Nu oefenen’ zetten; het stuk komt dan bovenaan je lijst."],
+  en: ["Example", "Power-chord rock (practice song)", "Demo. Tap ⋯ (top right) → Add to ‘Practising now’; the part then goes to the top of your list."],
+  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche ⋯ (en haut à droite) → Ajouter à ‘En cours’ ; la partie se place alors en haut de ta liste."],
+  es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
+  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."]
 };
   const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
   kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,

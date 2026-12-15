@@ -43,8 +43,10 @@ function draw() {
   if (!screen || !screen.line) return;
   const s = playedToday(), l = screen.line;
   l.textContent = "";
-  if (s >= PLAY_SEC) { l.classList.add("ok"); l.append("✓ Vandaag telt als oefendag"); return; }
+  if (s >= PLAY_SEC) { l.hidden = false; l.classList.add("ok"); l.append("✓ Vandaag telt als oefendag"); return; }
   l.classList.remove("ok");
+  // nothing played yet: no line (how it counts is under ⋯ → "Hoe telt oefenen?")
+  l.hidden = !s && !screen.started;
   l.append(s ? "⏱ " + mmss(s) + " gespeeld vandaag · na " + PLAY_MIN + " minuten telt het als oefendag"
     : "⏱ Speel " + PLAY_MIN + " minuten (of vink iets af): dan telt vandaag als oefendag");
 }
