@@ -1409,6 +1409,19 @@ const FR = {
   "▶ = elke noot max. … seconden": "▶ = chaque note max. … secondes",
   "🥁 = groove op dat tempo": "🥁 = groove à ce tempo",
   "🥁 = rudiment op dat tempo": "🥁 = rudiment à ce tempo",
+  "Les": "Cours",
+  "Gegevens": "Coordonnées",
+  "Afdrukken": "Imprimer",
+  "of als PDF bewaren": "ou enregistrer en PDF",
+  "Les plannen": "Planifier un cours",
+  "1 nieuwe vraag": "1 nouvelle question",
+  "{#} nieuwe vragen": "{#} nouvelles questions",
+  "{#} van 7 dagen": "{#} jours sur 7",
+  "{#} van {#} dagen": "{#} jours sur {#}",
+  "dagen op rij · {#} in {#} weken": "jours d’affilée · {#} en {#} semaines",
+  "dag op rij · {#} in {#} weken": "jour d’affilée · {#} en {#} semaines",
+  "Laatste {#} weken": "{#} dernières semaines",
+  "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet : écrire un groove et l’ajouter aux devoirs d’un élève",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

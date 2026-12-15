@@ -2486,6 +2486,19 @@ const ES = {
   "▶ = elke noot max. … seconden": "▶ = cada nota máx. … segundos",
   "🥁 = groove op dat tempo": "🥁 = groove a ese tempo",
   "🥁 = rudiment op dat tempo": "🥁 = rudimento a ese tempo",
+  "Les": "Clase",
+  "Gegevens": "Datos",
+  "Afdrukken": "Imprimir",
+  "of als PDF bewaren": "o guardar como PDF",
+  "Les plannen": "Planificar una clase",
+  "1 nieuwe vraag": "1 pregunta nueva",
+  "{#} nieuwe vragen": "{#} preguntas nuevas",
+  "{#} van 7 dagen": "{#} de 7 días",
+  "{#} van {#} dagen": "{#} de {#} días",
+  "dagen op rij · {#} in {#} weken": "días seguidos · {#} en {#} semanas",
+  "dag op rij · {#} in {#} weken": "día seguido · {#} en {#} semanas",
+  "Laatste {#} weken": "Últimas {#} semanas",
+  "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet: escribe un groove y añádelo a los deberes de un alumno",
 };
 
 const ES_RULES = [

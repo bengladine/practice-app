@@ -7,12 +7,13 @@ import { grooveCardPreview, grooveQuery, previewOf } from "../modules/groove.js"
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage, store } from "../core/store.js";
 import { meta } from "../core/state.js";
-import { addStudent, dateLabel, dayDots, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
+import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
 import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
-import { field, overlay } from "./forms.js";
+import { field, overlay, popMenu } from "./forms.js";
+import { icon } from "../core/icons.js";
 import { messageCard } from "./messages.js";
 import { previewExercise, routineRow } from "./preview.js";
 import { goalCards, goalForm } from "./teacher-goals.js";
@@ -102,12 +103,6 @@ function calendarCard() {
     cal.calError() ? el("p", { class: "hint" }, cal.calError()) : null,
     el("div", { class: "week-grid" }, days),
     el("p", { class: "hint", style: "margin:6px 0 0" }, n + (n === 1 ? " les" : " lessen")));
-}
-function nextLessonLine(e) {
-  if (!cal.connected()) return null;
-  const ev = cal.nextLesson(e.id);
-  return el("div", { class: "since" }, ev ? ["📅 Volgende les: ", el("b", null, dayName(ev.start) + " " + hm(ev.start)), " ",
-    el("button", { class: "small ghost", onclick: () => cancelLesson(e, ev) }, "afzeggen")] : el("span", { class: "hint" }, "📅 Geen volgende les gepland"));
 }
 // put a lesson in your calendar ("<Name> 🥁"), a week after the next/last one by default
 function planForm(e) {
@@ -286,14 +281,14 @@ function entryForm(e, existing, kind) {
 // a student's lessons and payments with the balance after each line (newest first, 6 unless you ask for all)
 const showAll = new Set();
 function ledgerSection(e) {
-  if (!e.money) return el("p", { class: "hint" }, "Boekhouding: publiceer de nieuwe database-regels om ze hier te zien.");
+  if (!e.money) return null;   // no bookkeeping data (yet): nothing to show
   let run = num(e.money.opening);
   const after = new Map();
   e.ledger.slice().reverse().forEach(x => { run += num(x.paid) - num(x.price); after.set(x.id, run); });
   const shown = showAll.has(e.id) ? e.ledger : e.ledger.slice(0, 6);
   const rate = e.money.price ? eur(num(e.money.price)) + " / " + (e.money.duration || 60) + " min" : "nog geen tarief";
-  return el("section", { class: "card" },
-    el("div", { class: "row", style: "margin:0;justify-content:space-between" },
+  return foldable(el("details", { class: "card ledger-card" },
+    el("summary", { class: "row", style: "margin:0;justify-content:space-between" },
       el("span", null, el("b", null, "Lessen & betalingen"), el("span", { class: "hint" }, " · " + rate)), balanceChip(e)),
     el("div", { class: "row" }, el("button", { class: "small", onclick: () => entryForm(e, null, "les") }, "+ Les"),
       el("button", { class: "small", onclick: () => entryForm(e, null, "betaling") }, "+ Betaling")),
@@ -307,7 +302,7 @@ function ledgerSection(e) {
         el("span", { class: after.get(x.id) < -0.005 ? "owe-txt" : "hint" }, balanceText(after.get(x.id))));
     })) : el("p", { class: "hint" }, "Nog niets gelogd." + (num(e.money.opening) ? " Startsaldo: " + balanceText(num(e.money.opening)) + "." : "")),
     e.ledger.length > 6 ? el("button", { class: "small ghost", onclick: () => { if (showAll.has(e.id)) showAll.delete(e.id); else showAll.add(e.id); route(); } },
-      showAll.has(e.id) ? "Minder tonen" : "Alles tonen (" + e.ledger.length + ")") : null);
+      showAll.has(e.id) ? "Minder tonen" : "Alles tonen (" + e.ledger.length + ")") : null), "ledger~" + e.id, false);
 }
 // all students: still owed, credit, received this month / this school year, CSV
 function overviewCard() {
@@ -765,33 +760,15 @@ const goalsLine = (e, hw) => {
   const done = p.filter(x => x.done || (x.of && x.ticks === x.of)).length;
   return done + "/" + p.length + " doelen";
 };
-// One student, like the old teacher page: name (+ unread), the last homework, what they did since the last lesson,
-// and the last 14 days (green = practised, light = only opened the app, outlined = today) with streak and x/7.
-// The "Sinds les" day is the newest homework's date (bookkeeping and calendar lessons join later).
-function practiceLine(e) {
-  const d = e.progress.days || {}, days = new Set(d.days || []), opened = new Set(d.opened || []);
-  const dots = [];
-  let week = 0;
-  for (let n = 13; n >= 0; n--) {
-    const day = addDays(today, -n), k = ymd(day), did = days.has(k), saw = opened.has(k);
-    if (n < 7 && did) week++;
-    dots.push(el("span", { class: "pday" + (did ? " on" : saw ? " seen" : "") + (n === 0 ? " today" : ""),
-      title: dateLabel(k) + (did ? " · geoefend" : saw ? " · app geopend" : "") }));
-  }
-  const last = [...days].sort().pop(), streak = streakOf([...days]);
-  const chip = days.has(todayKey) ? el("span", { class: "chip ok" }, "✓ vandaag geoefend") : opened.has(todayKey) ? el("span", { class: "chip" }, "👀 vandaag geopend") : null;
-  return el("div", { class: "practice" }, chip, el("span", { class: "pdots" }, dots),
-    el("span", { class: "hint", style: "margin:0" }, el("span", null, (streak ? "🔥 " + streak + " · " : "") + week + "/7 dagen"),
-      last ? [" · ", el("span", null, "laatst"), " ", el("span", { "data-notr": "" }, dateLabel(last))] : null));
-}
+// on the student's page: what they did since the last lesson (the newest homework's date)
 function sinceLine(e) {
   const L = lastLessonDate(e), d = e.progress.days || {};
   if (!L) return null;
   const practised = (d.days || []).filter(x => x > L).length, opened = (d.opened || []).filter(x => x > L).length;
   return el("div", { class: "since" }, el("b", null, "Sinds les " + dateLabel(L) + ": "), practised + "× geoefend · " + opened + "× geopend");
 }
-// The list: one line per student (name, new messages, the last 7 days, what they owe or have left); tap it for the
-// rest (homework, since the last lesson, 14 days, the buttons). Whoever has a new question comes first.
+// The list: one tappable row per student (name, new questions, next lesson or how many days they practised, the
+// last 7 days as blocks, what they owe or have left). Tap = the student's page. Whoever has a new question comes first.
 function studentRow(e) {
   const fresh = unread(e, "teacher").length, d = e.progress.days || {}, days = new Set(d.days || []), opened = new Set(d.opened || []);
   const joined = e.student && e.student !== "left";
@@ -801,29 +778,21 @@ function studentRow(e) {
     if (did) week++;
     return el("span", { class: "pday" + (did ? " on" : opened.has(k) ? " seen" : "") + (n === 0 ? " today" : "") });
   });
-  const b = e.money ? balance(e) : 0, streak = joined ? streakOf([...days]) : 0;
-  return foldable(el("details", { class: "card st-row" + (fresh ? " hot" : "") },
-    el("summary", null,
-      el("span", { class: "st-name", "data-notr": "" }, e.name),
-      fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null,
-      el("span", { class: "st-sum-right" },
-        joined ? [el("span", { class: "pdots", title: "Laatste 7 dagen" }, dots), el("span", { class: "hint st-wk" }, (streak ? "🔥 " + streak + " · " : "") + week + "/7")]
-          : el("span", { class: "hint st-wk" }, e.student === "left" ? "Account verwijderd" : "Nog niet ingelogd"),
-        Math.abs(b) >= 0.005 ? balanceChip(e) : null)),
-    el("div", { class: "st-body" }, studentCard(e))), "row~" + e.id, false);
-}
-function studentCard(e) {
-  const hw = e.homework[0], open = "#/leraar/" + encodeURIComponent(e.id);
-  return el("div", { class: "st-card" },
-    el("div", { class: "hint", style: "margin:2px 0 0" }, hw ? "Laatste: " + dateLabel(hw.date || hw.id) + " · " + e.homework.length + (e.homework.length === 1 ? " opdracht" : " opdrachten") : "Nog geen huiswerk"),
-    nextLessonLine(e),
-    e.student === "left" ? el("p", { class: "hint", style: "margin:4px 0 0" }, "Account verwijderd door de leerling")
-      : e.student ? [sinceLine(e), practiceLine(e)] : el("p", { class: "hint", style: "margin:4px 0 0" }, "Nog niet ingelogd · stuur de link"),
-    el("div", { class: "row" },
-      el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
-      writesDrums(e) ? el("a", { class: "btn", href: "#/leraar/drumsheet/" + encodeURIComponent(e.id) }, "Drumsheet") : null,
-      el("button", { onclick: () => copyLink(e) }, "Link"),
-      el("a", { class: "btn", href: open }, "Openen")));
+  const b = e.money ? balance(e) : 0, ev = cal.connected() ? cal.nextLesson(e.id) : null;
+  const sub = [];
+  if (ev) sub.push([el("span", null, "Les"), el("span", { "data-notr": "" }, " " + dayName(ev.start) + " " + hm(ev.start))]);
+  if (fresh) sub.push(el("span", { class: "owe-txt" }, fresh === 1 ? "1 nieuwe vraag" : fresh + " nieuwe vragen"));
+  else if (joined) sub.push(el("span", null, week + " van 7 dagen"));
+  else sub.push(el("span", null, e.student === "left" ? "Account verwijderd" : "Nog niet ingelogd"));
+  return el("div", { class: "st-line" + (fresh ? " hot" : "") },
+    el("a", { class: "st-open", href: "#/leraar/" + encodeURIComponent(e.id) },
+      el("span", { class: "st-av", "aria-hidden": "true", "data-notr": "" }, (e.name || "?").trim().charAt(0).toUpperCase()),
+      el("span", { class: "grow st-txt" },
+        el("span", { class: "st-name", "data-notr": "" }, e.name, fresh ? el("span", { class: "badge inline", title: "Nieuwe berichten" }, String(fresh)) : null),
+        el("span", { class: "hint st-sub" }, sub.flatMap((x, i) => i ? [el("span", { "data-notr": "" }, " · "), x] : [x]).flat())),
+      Math.abs(b) >= 0.005 ? balanceChip(e) : null,
+      joined ? el("span", { class: "pdots", title: "Laatste 7 dagen" }, dots) : null),
+    !e.student ? el("button", { class: "small st-link", onclick: () => copyLink(e) }, "Link") : null);
 }
 // ---- getting started, for a new teacher: four steps that tick themselves, until all are done or it's hidden ----
 function startCard() {
@@ -848,14 +817,13 @@ function startCard() {
 function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
-  put(app, header("👩‍🏫 Leerlingen"),
-    el("div", { class: "row", style: "margin-bottom:14px" }, el("button", { class: "primary", onclick: () => studentForm(null) }, "+ Leerling"),
-      el("a", { class: "btn", href: "#/leraar/drumsheet", title: "Groove schrijven en aan het huiswerk van een leerling toevoegen" }, "✏️ Drumsheet")));
+  const top = header("Leerlingen");
+  top.append(el("a", { class: "btn small icon-btn", href: "#/leraar/drumsheet", "aria-label": "Drumsheet", title: "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen" }, icon("edit", 20)));
+  put(app, top, el("button", { class: "primary wide-btn", onclick: () => studentForm(null) }, icon("plus", 18), "Leerling"));
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); if (!loading) refresh(); return; }
   if (!students.length && prefs.teachStartHidden) app.append(el("p", { class: "empty" }, "Nog geen leerlingen. Voeg er een toe, en stuur de link (🔗). Na één keer inloggen ziet je leerling het huiswerk in de app."));
-  put(app, startCard(), calendarCard(), overviewCard());
   const sorted = students.slice().sort((a, b) => (unread(b, "teacher").length > 0) - (unread(a, "teacher").length > 0));
-  sorted.forEach(e => app.append(studentRow(e)));
+  put(app, startCard(), sorted.length ? el("section", { class: "card st-list" }, sorted.map(studentRow)) : null, calendarCard(), overviewCard());
 }
 // this week's minutes: on exercises and "Gewoon spelen" (core/played.js; the student's copy has minutes only)
 function playedLine(played) {
@@ -866,26 +834,47 @@ function playedLine(played) {
     w.ex && w.free ? el("span", { "data-notr": "" }, " · ") : null,
     w.free ? [el("span", { "data-notr": "" }, hoursMin(w.free) + " "), el("span", null, "gewoon gespeeld")] : null);
 }
+function weekGrid(days, opened) {
+  const set = new Set(days || []), seen = new Set(opened || []);
+  const mon = addDays(today, -((today.getDay() + 6) % 7) - 21), cells = [];
+  for (let k = 0; k < 28; k++) {
+    const d = addDays(mon, k), key = ymd(d), future = d > today;
+    cells.push(el("i", { class: (set.has(key) ? "f" : seen.has(key) ? "s" : "") + (future ? " fut" : "") + (key === todayKey ? " today" : ""), title: dateLabel(key) }));
+  }
+  const names = Array.from({ length: 7 }, (_, k) => el("span", null, addDays(mon, k).toLocaleDateString(locale(), { weekday: "narrow" })));
+  return el("div", { class: "wk-grid", title: "Laatste 4 weken" }, cells, names);
+}
 function studentScreen(sid, view, hid, i) {
   app.className = "";
   const e = students && students.find(x => x.id === sid);
   if (e && view && hid != null) { previewExercise(e, hid, i); markSeen(e, "teacher").catch(() => {}); return; }
   if (view) { history.replaceState(history.state, "", "#/leraar/" + encodeURIComponent(sid)); }   // old 👀 Bekijk link: it's this page now
   if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
-  const days = (e.progress.days || {}).days || [];
-  put(app, header(e.name, () => { location.hash = "#/leraar"; }),
+  const days = (e.progress.days || {}).days || [], joined = e.student && e.student !== "left";
+  const ev = cal.connected() ? cal.nextLesson(e.id) : null;
+  // what you need now and then is behind ⋯; + Huiswerk is the one main button
+  const ledger = ledgerSection(e);
+  const more = el("button", { class: "small icon-btn", "aria-label": "Meer", title: "Meer", "aria-haspopup": "menu", onclick: ev2 => popMenu(ev2.currentTarget, [
+    ["link", "Link sturen", () => copyLink(e)],
+    ["calendar", "Les plannen", () => planForm(e)],
+    ["target", "Doel", () => goalForm(e)],
+    ["user", "Gegevens", () => studentForm(e)],
+    e.money ? ["money", "Boekhouding", () => { ledger.open = true; ledger.scrollIntoView({ behavior: "smooth", block: "start" }); }, Math.abs(balance(e)) >= 0.005 ? balanceText(balance(e)) : null] : null]) }, icon("more", 20));
+  const top = el("div", { class: "top" },
+    el("button", { class: "back small icon-btn", "aria-label": "Terug", title: "Terug", onclick: () => { location.hash = "#/leraar"; } }, icon("left", 20)),
+    el("div", { class: "grow" }, ev ? el("div", { class: "kicker" }, el("span", null, "Les"), el("span", { "data-notr": "" }, " " + dayName(ev.start) + " " + hm(ev.start))) : null, el("div", { class: "ttl", "data-notr": "" }, e.name)),
+    more);
+  const n28 = days.filter(d => d > ymd(addDays(today, -28))).length, streak = streakOf(days);
+  put(app, top,
     el("section", { class: "card" },
-      el("p", { style: "margin:0 0 6px" }, e.student === "left" ? "Account verwijderd door de leerling." : e.student ? "🔥 " + streakOf(days) + (streakOf(days) === 1 ? " dag" : " dagen") + " op rij · " + days.filter(d => d > todayKey.slice(0, 7)).length + " geoefend deze maand" : "Nog niet ingelogd."),
-      e.student && e.student !== "left" ? dayDots(days, 28) : null,
-      e.student && e.student !== "left" ? playedLine((e.progress.days || {}).played) : null,
-      el("div", { class: "row" },
-        el("button", { class: "primary", onclick: () => homeworkForm(e) }, "+ Huiswerk"),
-        el("button", { onclick: () => copyLink(e) }, "🔗 Link"),
-        el("button", { onclick: () => planForm(e) }, "📅 Les plannen"),
-        el("button", { onclick: () => studentForm(e) }, "✏️ Leerling"),
-        el("button", { onclick: () => goalForm(e) }, "🎯 Doel"))),
-    el("p", { class: "hint", style: "margin:-4px 0 12px" }, "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt."));
-  app.append(ledgerSection(e));
+      !joined ? el("p", { style: "margin:0" }, e.student === "left" ? "Account verwijderd door de leerling." : "Nog niet ingelogd.",
+          !e.student ? [" ", el("button", { class: "linkish", onclick: () => copyLink(e) }, "Link sturen")] : null)
+        : [el("div", { class: "st-streak" }, el("b", null, String(streak)), el("span", { class: "hint" }, (streak === 1 ? "dag op rij" : "dagen op rij") + " · " + n28 + " in 4 weken")),
+          weekGrid(days, (e.progress.days || {}).opened), playedLine((e.progress.days || {}).played), sinceLine(e)]),
+    el("button", { class: "primary wide-btn", onclick: () => homeworkForm(e) }, icon("plus", 18), "Huiswerk"),
+    // the tip comes once
+    !prefs.teachTapTip && e.homework.length ? el("p", { class: "hint", style: "margin:0 0 12px" }, "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt.") : null);
+  if (!prefs.teachTapTip && e.homework.length) { prefs.teachTapTip = 1; savePrefs(); }
   put(app, goalCards(e, true));
   if (!e.homework.length) app.append(el("p", { class: "empty" }, "Nog geen huiswerk."));
   const [cur, ...older] = e.homework;
@@ -903,6 +892,7 @@ function studentScreen(sid, view, hid, i) {
       el("div", { class: "song-body" }, hwBody(e, hw, true))), e.id + "~" + hw.id, hotHw(e, hw))));
     app.append(box);
   });
+  if (ledger) app.append(ledger);
   markSeen(e, "teacher").catch(() => {});   // the "nieuw" labels stay until you leave this screen
 }
 // <details> that stay open or shut when the screen is drawn again (💬, saving), and open by themselves when hot
@@ -921,8 +911,8 @@ function hwBody(e, hw, folded) {
     folded ? null : el("div", { class: "row", style: "margin:0;align-items:center" },
         el("span", { class: "grow" }, el("div", { class: "kicker", "data-notr": "" }, dateLabel(hw.date || hw.id)), el("b", { "data-notr": "" }, hw.title)),
         el("span", { class: "hint", style: "margin:0" }, goalsLine(e, hw)),
-        el("button", { class: "small", title: "Afdrukken of als PDF bewaren", onclick: () => printHomework(e, hw) }, "🖨"),
-        el("button", { class: "small", onclick: () => homeworkForm(e, hw) }, "✏️")),
+        el("button", { class: "small ghost icon-btn", "aria-label": "Meer", title: "Meer", "aria-haspopup": "menu", onclick: ev => popMenu(ev.currentTarget, [
+          ["edit", "Bewerken", () => homeworkForm(e, hw)], ["file", "Afdrukken", () => printHomework(e, hw), "of als PDF bewaren"]]) }, icon("more", 20))),
     (hw.notes || []).length ? noteBlock(hw.notes) : null,
     routineLine(hw) ? routineRow(routineLine(hw)) : null,
     ...hw.exercises.flatMap((x, i) => {

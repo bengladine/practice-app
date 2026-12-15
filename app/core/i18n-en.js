@@ -1493,6 +1493,19 @@ const EN = {
   "▶ = elke noot max. … seconden": "▶ = each note max. … seconds",
   "🥁 = groove op dat tempo": "🥁 = groove at that tempo",
   "🥁 = rudiment op dat tempo": "🥁 = rudiment at that tempo",
+  "Les": "Lesson",
+  "Gegevens": "Details",
+  "Afdrukken": "Print",
+  "of als PDF bewaren": "or save as PDF",
+  "Les plannen": "Plan a lesson",
+  "1 nieuwe vraag": "1 new question",
+  "{#} nieuwe vragen": "{#} new questions",
+  "{#} van 7 dagen": "{#} of 7 days",
+  "{#} van {#} dagen": "{#} of {#} days",
+  "dagen op rij · {#} in {#} weken": "days in a row · {#} in {#} weeks",
+  "dag op rij · {#} in {#} weken": "day in a row · {#} in {#} weeks",
+  "Laatste {#} weken": "Last {#} weeks",
+  "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet: write a groove and add it to a student’s homework",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
