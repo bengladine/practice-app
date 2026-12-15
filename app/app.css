@@ -929,10 +929,6 @@ button.busy::after { content: ""; display: inline-block; width: 13px; height: 13
 .play-line.ok { color: var(--ok); font-weight: 600; }
 .streak-how { margin: 8px 0 0; font-size: .8rem; text-align: center; color: var(--hero-muted); }
 /* Practising | Got it on the practice screen: the state you're in is filled */
-.status-seg { margin: 0; border-radius: 999px; }
-.status-seg button { border-radius: 0; padding: 7px 14px; }
-.status-seg button + button { border-left: 1.5px solid var(--line); }
-.status-seg button.on { background: var(--ink); color: var(--bg); }
 /* the tempo ladder: the button that plays shows ■ (tap = stop) instead of its own icon; in a groove the buttons only
    pick the tempo for the player's own ▶, the picked one filled */
 .ladder .step > button .ic-stop { display: none; }
@@ -1381,3 +1377,21 @@ body:has(main.freeplay) .mt { display: none; }
 .lib-everything .lib-count { color: var(--muted); font-weight: 500; }
 .lib-mine-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; font-size: .95rem; }
 .lib-mine-note > span:last-of-type { color: var(--accent-ink); font-weight: 600; }
+
+/* ---- practice screen, decluttered: ⋯ menu, ⓘ on the ladder, "Ik kan dit" at the bottom, one sticky ▶ ---- */
+.lad-head { display: flex; align-items: center; justify-content: space-between; margin: -6px 0 0; }
+.lad-head .label { margin: 0; }
+.lad-help { margin: 0 0 8px; }
+.lad-other { display: block; margin: 10px 0 0; color: var(--muted); }
+.lad-other .hint { font-weight: 400; }
+.done-card { padding: 6px; }
+.done-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; box-shadow: none; padding: 12px; text-align: left; font: inherit; font-weight: 600; color: var(--ink); min-height: 52px; }
+.done-row .grow { flex: 1; }
+.done-row .hint { margin: 0; font-weight: 400; }
+.done-row svg { color: var(--muted); }
+.done-row.is-done svg, .done-row.is-done .grow { color: var(--ok, #2e7d32); }
+.play-foot { position: sticky; bottom: 0; z-index: 5; margin: 12px 0 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 22%); }
+.play-foot .play-line { margin: 0 0 8px; text-align: center; }
+.big-play { width: 100%; min-height: 52px; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+body.mt-on .play-foot { bottom: calc(110px + env(safe-area-inset-bottom)); background: none; }
+body.mt-on .big-play { display: none; }   /* the metronome bar has its own Stop */

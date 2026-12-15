@@ -20,7 +20,7 @@ const when = at => { const d = new Date(at), today = new Date().toDateString() =
 function recordCard(song, sec) {
   const key = song.id + "/" + sec.key;
   const list = el("div", { class: "takes" });
-  const btn = el("button", { class: "rec-btn" });
+  const btn = el("button", { class: "rec-btn", title: "Opnames blijven op dit toestel (de laatste " + KEEP + ")." });
   const clock = el("span", { class: "rec-clock" });
   let rec = null;
   const drawBtn = () => { btn.textContent = ""; btn.classList.toggle("on", !!rec); btn.append(icon(rec ? "stop" : "mic", 18), rec ? " Stop" : " Opnemen"); clock.textContent = rec ? "0:00" : ""; };
@@ -37,7 +37,8 @@ function recordCard(song, sec) {
           el("button", { class: "small ghost", title: "Verwijderen", "aria-label": "Verwijderen", onclick: async () => { await deleteTake(t.id); drawList(); } }, icon("trash", 16))),
         el("audio", { controls: "", src: url, preload: "metadata" })));
     });
-    if (!takes.length) list.append(el("p", { class: "hint", style: "margin:4px 0 0" }, "Neem jezelf op en luister terug: je hoort dingen die je tijdens het spelen mist. Opnames blijven op dit toestel (de laatste " + KEEP + ")."));
+    // no takes yet: one short line (the full explanation is the button's tooltip)
+    if (!takes.length) list.append(el("p", { class: "hint", style: "margin:4px 0 0" }, "Luister terug wat je tijdens het spelen mist."));
   };
   const stop = () => { if (rec && rec.mr.state === "recording") rec.mr.stop(); };
   btn.onclick = async () => {
