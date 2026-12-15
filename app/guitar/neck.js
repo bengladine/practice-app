@@ -36,7 +36,7 @@ function fretboard(d, notes, label) {
       sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
       txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
     dots[n.s + ":" + n.f] = g;
-    g.addEventListener("click", () => { ensureAudio(); pluck(audio.currentTime + .02, n.p, .45, 1.6); g.classList.add("hit"); setTimeout(() => g.classList.remove("hit"), 400); });
+    g.addEventListener("click", () => { ensureAudio(); pluck(audio.currentTime + .02, n.p, .45, 1.6, d.instrument || "guitar"); g.classList.add("hit"); setTimeout(() => g.classList.remove("hit"), 400); });
     s.append(g);
   });
   let lit = [];

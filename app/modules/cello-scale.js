@@ -1,6 +1,6 @@
 import { el } from "../core/dom.js";
 import { abcKey, abcNote, keySig, placeOf, scaleRange, spell, STRINGS } from "../cello/data.js";
-import { bowed } from "../cello/sound.js";
+import { bowed, loadCello } from "../cello/sound.js";
 import { ROOTS, SCALES } from "../guitar/theory.js";
 import { playSheet, sheet, sheetSwitches } from "../piano/abc.js";
 import { field } from "../screens/forms.js";
@@ -45,6 +45,7 @@ const celloScaleModule = {
   title: s => { const d = defaults(s); return name(d) + " · " + build(d).octaves + " octa" + (build(d).octaves === 1 ? "af" : "ven"); },
   defaultTempos: () => [60, 72, 88],
   practice(item) {
+    loadCello();
     const d = defaults(item), b = build(d), box = sheet(b.abc), sw = sheetSwitches("celloLoop", false);
     const cards = [el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, name(d) + " · " + b.octaves + " octa" + (b.octaves === 1 ? "af" : "ven")), box, sw.row,
       el("p", { class: "hint" }, "Boven de noten: de vinger (0 = open snaar). Onder: de snaar." +

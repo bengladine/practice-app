@@ -1,6 +1,7 @@
 import { el, prefs, savePrefs } from "../core/dom.js";
 import { startMetronome } from "../core/metronome.js";
 import { fretboard } from "../guitar/neck.js";
+import { instrumentOf } from "../core/instruments.js";
 import { click, pluck, startSeq } from "../guitar/sound.js";
 import { IVNAME, OPEN, ROOTS, SCALES, STR, TUNINGS, defaultTuning, linearOpen, reentrant, mod12, noteName, pcOf, tuningKeyOf, tuningOf, tuningSuffix, tuningsFor } from "../guitar/theory.js";
 import { field } from "../screens/forms.js";
@@ -109,7 +110,7 @@ const scaleModule = {
     if (item.pos === "hals") { startMetronome(t, () => btn.classList.remove("on")); btn.classList.add("on"); return; }
     startSeq(t, 2, (i, time, later) => {
       const n = seq[i % seq.length];
-      pluck(time, n.p, .45, 60 / t * .9);
+      pluck(time, n.p, .45, 60 / t * .9, instrumentOf(item));
       if (i % 2 === 0) click(time, i % 8 === 0);
       later(time, () => fb && fb.hit(n));
     }, () => { btn.classList.remove("on"); fb && fb.hit(null); });

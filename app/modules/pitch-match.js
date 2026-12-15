@@ -8,7 +8,7 @@ import { sel } from "./index.js";
 import { VOICE_TYPES, noteLabel, offTarget, voiceType } from "../voice/data.js";
 import { instrumentOf } from "../core/instruments.js";
 import { STRINGS, placeOf } from "../cello/data.js";
-import { bowed } from "../cello/sound.js";
+import { bowed, loadCello } from "../cello/sound.js";
 
 // ================= module: toonraken (voice, pitch matching) =================
 // The piano plays a note in your range; you sing it. The microphone hears you: a meter shows how many cents you're
@@ -36,6 +36,7 @@ const pitchMatchModule = {
   defaultTempos: () => [8, 5, 3],
   practice(item) {
     const d = defaults(item), [, , lo, hi] = rangeOf(d), tol = d.strict ? 15 : 25, cello = d.instrument === "cello";
+    if (cello) loadCello();
     const pool = []; for (let m = lo; m <= hi; m++) if (d.pool === "alle" || WHITE.includes(m % 12)) pool.push(m);
     let target = null, inSince = 0, done = false, right = 0, asked = 0, round = null, timer = null, nextT = null, micOn = false;
     const big = el("div", { class: "notebig", "data-notr": "" }, "🎯");
