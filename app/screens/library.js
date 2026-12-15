@@ -233,7 +233,9 @@ function libraryScreen(returning) {
     else {
       // a mixed list: each card says what it is, and Bewezen
       if (!browsing) list.append(el("p", { class: "hint lib-count-line" }, el("span", { "data-notr": "" }, shown.length + " "), el("span", null, shown.length === 1 ? "resultaat" : "resultaten"),
-        el("span", { "data-notr": "" }, " · "), el("span", null, filters.sort === "new" ? "Nieuwste eerst" : "Beste eerst")));
+        el("span", { "data-notr": "" }, " · "), el("span", null, filters.sort === "new" ? "Nieuwste eerst" : "Beste eerst"),
+        filters.list && !filters.kind && !filters.level && !filters.tag && !words()
+          ? el("button", { type: "button", class: "linkish lib-back-ov", onclick: () => { filters.list = false; again(); } }, "Overzicht") : null));
       shown.slice(0, limit).forEach(x => list.append(card(x)));
       if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
     }
@@ -253,7 +255,9 @@ function libraryScreen(returning) {
           help.hidden = !help.hidden; e.currentTarget.setAttribute("aria-expanded", String(!help.hidden)); } }, icon("info", 18))), help);
       picks.forEach(x => list.append(card(x, null, { bare: true })));
     }
-    if (drums) return;
+    const everything = el("button", { type: "button", class: "lib-everything", onclick: () => { filters.list = true; again(); bar.scrollIntoView({ block: "start" }); } },
+      "Alles bekijken", el("span", { class: "lib-count", "data-notr": "" }, " · " + shown.length), icon("right", 18));
+    if (drums) return list.append(everything);
     const groups = new Map();
     shown.forEach(x => {
       const k = x.type === "item" ? (moduleOf(x.kind) || {}).kind || x.kind : x.type;
@@ -271,6 +275,7 @@ function libraryScreen(returning) {
         xs.length > rest.length ? el("button", { type: "button", class: "linkish lib-all", onclick: all }, "Alles →") : null));
       rest.forEach(x => list.append(card(x, null, { bare: true, noKind: true })));
     });
+    list.append(everything);
   }
   // back from an item: to where you were, once the cards are there
   const restore = () => {

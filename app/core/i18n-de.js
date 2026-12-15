@@ -2461,6 +2461,9 @@ const DE = {
   "Nog geen gedeelde routines.": "Noch keine geteilten Routinen.",
   "Filters wissen": "Filter zurücksetzen",
   "Welke bibliotheek?": "Welche Bibliothek?",
+  "Alles bekijken": "Alles ansehen",
+  "Overzicht": "Übersicht",
+  "door jou gedeeld": "von dir geteilt",
 };
 
 const DE_RULES = [

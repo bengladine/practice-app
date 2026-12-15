@@ -1371,3 +1371,8 @@ body:has(main.freeplay) .mt { display: none; }
 .lib-clear { text-align: center; margin: 8px 0 0; }
 .lib-share { display: flex; width: 100%; justify-content: center; align-items: center; gap: 6px; min-height: 52px; }
 .dl-page .lib-find { margin-top: 14px; }
+.lib-back-ov { float: right; }
+.lib-everything { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; margin: 4px 0 8px; font-weight: 600; }
+.lib-everything .lib-count { color: var(--muted); font-weight: 500; }
+.lib-mine-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; font-size: .95rem; }
+.lib-mine-note > span:last-of-type { color: var(--accent-ink); font-weight: 600; }
