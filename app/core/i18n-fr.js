@@ -1383,6 +1383,9 @@ const FR = {
   "Nog geen gedeelde routines.": "Pas encore de routines partagées.",
   "Filters wissen": "Effacer les filtres",
   "Welke bibliotheek?": "Quelle bibliothèque ?",
+  "Alles bekijken": "Tout voir",
+  "Overzicht": "Aperçu",
+  "door jou gedeeld": "partagé(s) par toi",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

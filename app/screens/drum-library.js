@@ -131,7 +131,8 @@ function sharedList(box, kind, none) {
   if (!libraryVisible()) return box.append(el("p", { class: "hint" }, "Wat andere drummers delen, komt hier binnenkort."));
   const q = el("input", { type: "search", placeholder: "Zoek of kies een tag", "aria-label": "Zoeken" });
   const head = el("h2", { class: "grow" }, "Van andere drummers"), list = el("div");
-  box.append(el("div", { class: "lib-find" }, el("span", { class: "lib-find-ic" }, icon("search", 18)), q),
+  const find = el("div", { class: "lib-find" }, el("span", { class: "lib-find-ic" }, icon("search", 18)), q);
+  box.append(find,
     el("div", { class: "lib-shelf" }, icon("star", 20), head), list);
   list.append(el("p", { class: "hint" }, "Laden…"));
   let all = [], limit = PAGE;
@@ -147,6 +148,10 @@ function sharedList(box, kind, none) {
   q.oninput = () => { limit = PAGE; draw(); };
   libraryList().then(xs => {
     all = othersOf(xs, kind);
+    // what you shared yourself lives in Mijn bibliotheek: say so, with the way there
+    const mine = xs.filter(x => x.instrument === "drums" && SHARED[kind][1](x) && x.uid === myUid()).length;
+    if (mine) box.insertBefore(el("a", { class: "lib-mine-note", href: "#/bibliotheek/mijn" }, icon("user", 18),
+      el("span", { class: "grow" }, el("span", { "data-notr": "" }, mine + " "), el("span", null, "door jou gedeeld")), el("span", null, "Mijn bibliotheek"), icon("right", 16)), find);
     head.textContent = "";
     head.append("Van andere drummers", el("span", { class: "lib-count", "data-notr": "" }, " · " + all.length));
     draw();

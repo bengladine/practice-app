@@ -1467,6 +1467,9 @@ const EN = {
   "Nog geen gedeelde routines.": "No shared routines yet.",
   "Filters wissen": "Clear filters",
   "Welke bibliotheek?": "Which library?",
+  "Alles bekijken": "See everything",
+  "Overzicht": "Overview",
+  "door jou gedeeld": "shared by you",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

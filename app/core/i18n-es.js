@@ -2461,6 +2461,9 @@ const ES = {
   "Nog geen gedeelde routines.": "Aún no hay rutinas compartidas.",
   "Filters wissen": "Quitar filtros",
   "Welke bibliotheek?": "¿Qué biblioteca?",
+  "Alles bekijken": "Ver todo",
+  "Overzicht": "Resumen",
+  "door jou gedeeld": "compartido(s) por ti",
 };
 
 const ES_RULES = [
