@@ -16,7 +16,8 @@ function fretboard(d, notes, label) {
   const T0 = tuningOf(d), n = T0.open.length, top = n - 1;   // strings: 6 on a guitar, 4 or 5 on a bass
   const minF = Math.min(...notes.map(n => n.f)), maxF = Math.max(...notes.map(n => n.f));
   const lo = hals || minF === 0 ? 0 : minF - 1, hi = hals ? (d.hi || 15) : Math.max(maxF, lo + 4);
-  const W = hals ? 46 : 58, G = 26, L = 34, T = 14;
+  // L: room left of the nut; with open strings (lo 0) more, so the string names stay left of the strings
+  const W = hals ? 46 : 58, G = 26, L = lo === 0 ? 48 : 34, T = 14;
   const width = L + (hi - lo) * W + 12, height = T + top * G + 34;
   const s = sv("svg", { viewBox: "0 0 " + width + " " + height, class: "fb" + (hals ? " hals" : ""), role: "img", "aria-label": d.title || "hals" });
   const x = f => L + (f - lo) * W, xc = f => f === 0 ? L - 16 : L + (f - lo - .5) * W, y = st => T + (top - st) * G;

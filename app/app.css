@@ -180,11 +180,13 @@
   svg.fb .fb-dot.open text { fill: var(--ink); }
   svg.fb .fb-dot.root circle { fill: var(--pin); stroke: none; }
   svg.fb .fb-dot.blue circle { fill: var(--ok); }
-  svg.fb .fb-dot text { fill: #fff; font: 700 11px system-ui, sans-serif; }
+  svg.fb .fb-dot text { fill: var(--card);   /* the opposite of the dot (var(--ink)), also in dark mode */  font: 700 11px system-ui, sans-serif; }
   svg.fb .fb-dot.hit circle { fill: #f2b705; stroke: var(--ink); stroke-width: 2; }
   svg.fb .fb-dot.hit text { fill: var(--ink); }
   .chords { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   .chord { width: calc((100% - 20px) / 3); max-width: 130px; border-radius: 12px; padding: 4px; border: 3px solid transparent; transition: border-color .08s, background .08s; }
+  /* four chords (I–V–vi–IV…): one row of four, not 3 + 1 */
+  .chord:first-child:nth-last-child(4), .chord:first-child:nth-last-child(4) ~ .chord { width: calc((100% - 30px) / 4); }
   details.resting { margin-bottom: 10px; }
   details.resting > summary { cursor: pointer; color: var(--muted); font-weight: 700; padding: 8px 2px; font-size: .95rem; }
   .miclvl { display: inline-block; width: 46px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -334,6 +336,8 @@
   .st-n small { font-size: .5em; vertical-align: super; margin-right: 1px; }
   .st-n.rest { color: var(--line); }
   .song-body .sticking, .fb-wrap .sticking { font-size: 1.2rem; }
+  /* a phone: four groups of four (16ths) on one line instead of 3 + 1 */
+  @media (max-width: 420px) { .sticking { font-size: 1.3rem; gap: 6px 8px; } .st-beat { gap: 2px; padding: 2px 6px; } }
   iframe.groove-frame.playing { box-shadow: 0 0 0 3px var(--ok); }
   /* song form and song: guitar-only parts hide for other instruments, key-only parts (key) hide for drums */
   .overlay.notgtr .gtr-only, .notgtr .gtr-only, .overlay.drums .gtr-only, .drums .gtr-only { display: none !important; }
@@ -341,7 +345,7 @@
 
   /* piano keyboard (piano/keyboard.js) */
   .kb-wrap { overflow-x: auto; }
-  .kb { width: 100%; min-width: 300px; display: block; }
+  .kb { width: 100%; min-width: 260px;   /* fits a 360px phone (card inside: 288px) */ display: block; }
   .kb-w { fill: #fff; stroke: #333; stroke-width: 1; }
   .kb-b { fill: #222; stroke: #111; }
   .kb-w.in { fill: #9fd3cb; } .kb-b.in { fill: var(--accent); }
@@ -662,8 +666,9 @@ body.no-scroll { overflow: hidden; }
 .tuner-meter.good .tuner-needle { background: var(--ok); }
 .tuner-meter.good .tuner-zone { opacity: .3; }
 .tuner-meter.idle .tuner-needle { opacity: .25; left: 50% !important; }
-.tuner-strings { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
-.tuner-str { width: 50px; height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; gap: 0; }
+/* all strings on one line, also 6 on a small phone: equal columns that may shrink */
+.tuner-strings { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 50px); justify-content: center; gap: 6px; margin-top: 26px; }
+.tuner-str { width: auto; min-width: 0; height: 58px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; gap: 0; }
 .tuner-str b { font-size: 1.15rem; } .tuner-str small { font-size: .7rem; color: var(--muted); }
 .tuner-str.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .tuner-str.on { background: var(--accent-soft); }
@@ -679,7 +684,7 @@ body.no-scroll { overflow: hidden; }
 .step:has(.clean) { gap: 8px; }
 .step:has(.clean) > button { min-width: 78px; }
 .clean-dots { display: inline-flex; gap: 4px; margin-right: 2px; }
-.clean-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-block; }
+.clean-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-block; }
 .clean-dots i.f { background: var(--ok); border-color: var(--ok); }
 .step .clean-btn { min-width: 0; width: 32px; height: 32px; padding: 0; flex: none; justify-content: center; border-radius: 17px; }
 .step .check { white-space: nowrap; }

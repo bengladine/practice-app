@@ -292,6 +292,7 @@ async function checkTeacher() {
 // just signed up as a teacher (screens/teacher-signup.js)
 function setTeacherOk(v) { teacherOk = !!v; }
 async function loadTeaching() {
+  if (!store.F) return [];        // without an account (local/demo store) there are no students to load
   const q = await store.F.getDocs(store.F.query(col("students"), store.F.where("teacher", "==", uid())));
   const list = await Promise.all(q.docs.map(withData));
   list.forEach(e => { teacherCounts[e.id] = unread(e, "teacher").length; });
