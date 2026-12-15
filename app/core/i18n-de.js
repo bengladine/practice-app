@@ -2499,6 +2499,10 @@ const DE = {
   "dag op rij · {#} in {#} weken": "Tag am Stück · {#} in {#} Wochen",
   "Laatste {#} weken": "Letzte {#} Wochen",
   "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet: einen Groove schreiben und zu den Hausaufgaben hinzufügen",
+  "Terug naar automatisch": "Zurück zu automatisch",
+  "Tik op een snaar om ze te horen.": "Tipp auf eine Saite, um sie zu hören.",
+  "Snel kiezen": "Schnellwahl",
+  "normaal": "normal",
 };
 
 const DE_RULES = [

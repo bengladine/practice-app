@@ -1506,6 +1506,10 @@ const EN = {
   "dag op rij · {#} in {#} weken": "day in a row · {#} in {#} weeks",
   "Laatste {#} weken": "Last {#} weeks",
   "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet: write a groove and add it to a student’s homework",
+  "Terug naar automatisch": "Back to automatic",
+  "Tik op een snaar om ze te horen.": "Tap a string to hear it.",
+  "Snel kiezen": "Quick pick",
+  "normaal": "normal",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

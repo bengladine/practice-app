@@ -1422,6 +1422,10 @@ const FR = {
   "dag op rij · {#} in {#} weken": "jour d’affilée · {#} en {#} semaines",
   "Laatste {#} weken": "{#} dernières semaines",
   "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet : écrire un groove et l’ajouter aux devoirs d’un élève",
+  "Terug naar automatisch": "Revenir en automatique",
+  "Tik op een snaar om ze te horen.": "Touche une corde pour l’entendre.",
+  "Snel kiezen": "Choix rapide",
+  "normaal": "normal",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

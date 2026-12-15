@@ -2499,6 +2499,10 @@ const ES = {
   "dag op rij · {#} in {#} weken": "día seguido · {#} en {#} semanas",
   "Laatste {#} weken": "Últimas {#} semanas",
   "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen": "Drumsheet: escribe un groove y añádelo a los deberes de un alumno",
+  "Terug naar automatisch": "Volver a automático",
+  "Tik op een snaar om ze te horen.": "Toca una cuerda para oírla.",
+  "Snel kiezen": "Elección rápida",
+  "normaal": "normal",
 };
 
 const ES_RULES = [
