@@ -55,7 +55,9 @@ function sizeGroove(f) {
   const stubs = hide.filter((k, i) => k - 1 !== hide[i - 1]).length * 26;
   const lines = /^4\//.test(ts) ? bars : Math.ceil(bars / 2);
   const extra = /[RLB]/.test(grooveParam(q, "Stickings") || "") ? 20 : 0;
-  f.style.height = Math.round(85 + (0.14 * (f.offsetWidth || 340) + extra) * lines + stubs) + "px";
+  // per line: the staff (0.14 × width) plus room for the bar's hide / solo buttons above it (Drumsheet makes room
+  // when a line has nothing over the staff)
+  f.style.height = Math.round(85 + (0.157 * (f.offsetWidth || 340) + extra) * lines + stubs) + "px";
 }
 window.addEventListener("resize", () => document.querySelectorAll("iframe.groove-frame").forEach(sizeGroove));
 // the bars you chose per groove (key: the item), kept while the app is open
