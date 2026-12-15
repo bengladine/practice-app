@@ -180,7 +180,7 @@
   svg.fb .fb-dot.open text { fill: var(--ink); }
   svg.fb .fb-dot.root circle { fill: var(--pin); stroke: none; }
   svg.fb .fb-dot.blue circle { fill: var(--ok); }
-  svg.fb .fb-dot text { fill: #fff; font: 700 11px system-ui, sans-serif; }
+  svg.fb .fb-dot text { fill: var(--card);   /* the opposite of the dot (var(--ink)), also in dark mode */  font: 700 11px system-ui, sans-serif; }
   svg.fb .fb-dot.hit circle { fill: #f2b705; stroke: var(--ink); stroke-width: 2; }
   svg.fb .fb-dot.hit text { fill: var(--ink); }
   .chords { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -684,7 +684,7 @@ body.no-scroll { overflow: hidden; }
 .step:has(.clean) { gap: 8px; }
 .step:has(.clean) > button { min-width: 78px; }
 .clean-dots { display: inline-flex; gap: 4px; margin-right: 2px; }
-.clean-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); display: inline-block; }
+.clean-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-block; }
 .clean-dots i.f { background: var(--ok); border-color: var(--ok); }
 .step .clean-btn { min-width: 0; width: 32px; height: 32px; padding: 0; flex: none; justify-content: center; border-radius: 17px; }
 .step .check { white-space: nowrap; }
