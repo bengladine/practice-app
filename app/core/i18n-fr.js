@@ -1434,6 +1434,15 @@ const FR = {
   "Bekende nummers om mee te beginnen": "Des morceaux connus pour commencer",
   "Wat anderen delen, komt hier binnenkort.": "Ce que les autres partagent arrivera ici bientôt.",
   " · tempo, stemming, toonsoort, links, songtekst": " · tempo, accordage, tonalité, liens, paroles",
+  "Voor wie": "Pour qui",
+  "Voor wie?": "Pour qui ?",
+  "Mezelf (eigen oefening)": "Moi-même (mon propre exercice)",
+  "Huiswerk voor een leerling": "Devoirs pour un élève",
+  "Voor jezelf: de groove komt bij je eigen oefeningen": "Pour toi : le groove rejoint tes propres exercices",
+  "Aan mijn oefeningen toevoegen": "Ajouter à mes exercices",
+  "Kies eerst voor wie": "Choisis d'abord pour qui",
+  "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Ajouté à « En cours »",
+  "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} exercices ajoutés à « En cours »",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

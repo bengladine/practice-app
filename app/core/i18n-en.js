@@ -1518,6 +1518,15 @@ const EN = {
   "Bekende nummers om mee te beginnen": "Well-known songs to start with",
   "Wat anderen delen, komt hier binnenkort.": "What others share will appear here soon.",
   " · tempo, stemming, toonsoort, links, songtekst": " · tempo, tuning, key, links, lyrics",
+  "Voor wie": "For whom",
+  "Voor wie?": "For whom?",
+  "Mezelf (eigen oefening)": "Myself (my own exercise)",
+  "Huiswerk voor een leerling": "Homework for a student",
+  "Voor jezelf: de groove komt bij je eigen oefeningen": "For yourself: the groove goes into your own exercises",
+  "Aan mijn oefeningen toevoegen": "Add to my exercises",
+  "Kies eerst voor wie": "Choose who it's for first",
+  "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Added to ‘Practising now’",
+  "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} exercises added to ‘Practising now’",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
