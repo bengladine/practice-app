@@ -53,10 +53,12 @@ function syncBalances(list) {
   });
 }
 let drawnWriting = false;
+// not a teacher (Drumsheet's Homework button opens this for everyone): only "for yourself", no students to load
 function drumsheetScreen(sid) {
+  if (!teacherOk) { drawnWriting = true; return writeScreen([], null, homeworkForm, false); }
   if (!students) { app.append(el("p", { class: "empty" }, "Laden…")); drawnWriting = false; if (!loading) refresh(); return; }
   drawnWriting = true;
-  writeScreen(students, sid, homeworkForm);
+  writeScreen(students, sid, homeworkForm, true);
 }
 // ---- Google Calendar (core/calendar.js) ----
 let calWeek = 0;   // 0 = this week

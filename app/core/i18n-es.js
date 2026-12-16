@@ -2510,6 +2510,15 @@ const ES = {
   "Bekende nummers om mee te beginnen": "Canciones conocidas para empezar",
   "Wat anderen delen, komt hier binnenkort.": "Lo que compartan otros aparecerá aquí pronto.",
   " · tempo, stemming, toonsoort, links, songtekst": " · tempo, afinación, tonalidad, enlaces, letra",
+  "Voor wie": "Para quién",
+  "Voor wie?": "¿Para quién?",
+  "Mezelf (eigen oefening)": "Yo mismo (mi propio ejercicio)",
+  "Huiswerk voor een leerling": "Deberes para un alumno",
+  "Voor jezelf: de groove komt bij je eigen oefeningen": "Para ti: el groove va a tus propios ejercicios",
+  "Aan mijn oefeningen toevoegen": "Añadir a mis ejercicios",
+  "Kies eerst voor wie": "Elige primero para quién",
+  "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Añadido a ‘Practicando ahora’",
+  "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} ejercicios añadidos a ‘Practicando ahora’",
 };
 
 const ES_RULES = [
