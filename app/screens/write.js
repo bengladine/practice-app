@@ -33,6 +33,10 @@ window.addEventListener("message", e => {
   if (onGroove) onGroove();
 });
 let onGroove = null;
+// counted in Drumsheet's own visitor count (GoatCounter there, js/hostBridge.js): which way grooves go, for yourself or a
+// student, and who opens this screen. Only the event's name is sent, nothing about you or the groove.
+let dsFrame = null;
+const count = name => { try { if (dsFrame && dsFrame.contentWindow) dsFrame.contentWindow.postMessage({ type: "drumsheet-count", name }, DRUMSHEET); } catch (e) { /* not counted */ } };
 
 const measureCount = url => Math.max(1, +((url.match(/[?&]Measures=(\d+)/) || [])[1]) || 1);
 const barList = ks => { const r = []; ks.forEach(k => { const l = r[r.length - 1]; if (l && k === l[1] + 1) l[1] = k; else r.push([k, k]); }); return r.map(([a, b]) => a === b ? "" + a : a + "–" + b).join(", "); };
@@ -118,7 +122,14 @@ function writeScreen(students, sid, homeworkForm, teacher) {
     const t = (latest.title || "").trim();
     if (!titleTouched && t && !/drumsheet|groove scribe/i.test(t)) title.value = t;
   };
-  onGroove = update;
+  // the screen opened (once Drumsheet is there to count it): by a teacher with students, a teacher without, or anyone else
+  let opened = false;
+  onGroove = () => {
+    update();
+    if (opened) return;
+    opened = true;
+    setTimeout(() => count("practime-ds-open-" + (students.length ? "teacher" : teacher ? "teacher-nostudents" : "player")), 3000);
+  };
   paste.addEventListener("change", () => { if (/[?&](H|S|K|Measures|TimeSig)=/.test(paste.value)) { latest = { url: paste.value.trim().replace(/%7C/gi, "|"), title: "" }; update(); paste.value = ""; } else toast("Dat is geen Drumsheet-link"); });
   bars.addEventListener("change", fillBars);
   fromBar.addEventListener("change", () => { if (+toBar.value < +fromBar.value) toBar.value = fromBar.value; });
@@ -143,6 +154,7 @@ function writeScreen(students, sid, homeworkForm, teacher) {
       try {
         // a name you typed stays; the whole sheet without one gets the module's own title ("Groove · 2 maten 4/4")
         for (const p of parts) await saveForMe(p.url, pick === "all" && !title.value.trim() ? "" : p.t, steps);
+        count("practime-ds-add-me");
         toast(parts.length > 1 ? "✓ " + parts.length + " oefeningen toegevoegd aan ‘Nu oefenen’" : "✓ Toegevoegd aan ‘Nu oefenen’", 3500);
         title.value = ""; titleTouched = false; temposTouched = false;
         if (pick === "range" && ks[ks.length - 1] < n) { fromBar.value = String(ks[ks.length - 1] + 1); toBar.value = String(n); }
@@ -164,6 +176,7 @@ function writeScreen(students, sid, homeworkForm, teacher) {
         await saveHomework(s.id, hid, doc);
         s.homework.unshift(Object.assign({ id: hid }, doc));
       }
+      count("practime-ds-add-student");
       toast("✓ " + (exs.length > 1 ? exs.length + " oefeningen" : exs[0].title) + " → " + s.name, 3500);
       title.value = ""; titleTouched = false; temposTouched = false;
       if (pick === "range" && ks[ks.length - 1] < n) { fromBar.value = String(ks[ks.length - 1] + 1); toBar.value = String(n); }
@@ -175,7 +188,7 @@ function writeScreen(students, sid, homeworkForm, teacher) {
   try { sent = sessionStorage.getItem("dsGroove"); sessionStorage.removeItem("dsGroove"); } catch (e) { /* none */ }
   if (sent) latest = { url: DRUMSHEET + "/?" + sent.replace(/%7C/gi, "|"), title: "" };
   fillTarget(); update();
-  const frame = el("iframe", { class: "ds-frame", src: DRUMSHEET + "/" + (sent ? "?" + sent : ""), title: "Drumsheet", allow: "autoplay; clipboard-write" });
+  const frame = dsFrame = el("iframe", { class: "ds-frame", src: DRUMSHEET + "/" + (sent ? "?" + sent : ""), title: "Drumsheet", allow: "autoplay; clipboard-write" });
   app.append(el("div", { class: "ds-bar" },
     el("div", { class: "row", style: "margin:0" }, back, student, onlyMe, target),
     el("div", { class: "row" }, title, tempos, bars, range),
