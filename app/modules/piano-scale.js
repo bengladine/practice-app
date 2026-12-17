@@ -1,6 +1,6 @@
 import { el } from "../core/dom.js";
 import { click, startSeq } from "../guitar/sound.js";
-import { IVNAME, ROOTS, SCALES, noteName, pcOf } from "../guitar/theory.js";
+import { ROOTS, SCALES, noteName, pcOf } from "../guitar/theory.js";
 import { keyboard, rangeFor } from "../piano/keyboard.js";
 import { keysSound } from "../piano/sound.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
@@ -11,6 +11,16 @@ import { sel } from "./index.js";
 // A scale on the keyboard (root red), 1 or 2 octaves, right hand, left hand or both (an octave apart). ▶ on the
 // ladder plays it up and down in eighths with the keys lighting up. Item fields: root, type (SCALES), octaves, hands, bpm.
 const HANDS = [["r", "Rechterhand"], ["l", "Linkerhand"], ["beide", "Beide handen"]];
+// Standard fingerings, one octave going up (right hand, left hand), only for the scales where every method agrees:
+// the white-key majors and the minors on A, E and D. Other scales show no fingering (the teacher can note one).
+// The note line shows no numbers: a pianist reads 1–5 as fingers, not as scale degrees.
+const C_SHAPE = ["1 2 3 1 2 3 4 5", "5 4 3 2 1 3 2 1"];
+const FINGERS = {
+  majeur: { C: C_SHAPE, G: C_SHAPE, D: C_SHAPE, A: C_SHAPE, E: C_SHAPE, B: ["1 2 3 1 2 3 4 5", "4 3 2 1 4 3 2 1"], F: ["1 2 3 4 1 2 3 4", "5 4 3 2 1 3 2 1"] },
+  mineur: { A: C_SHAPE, E: C_SHAPE, D: C_SHAPE },
+  harmmin: { A: C_SHAPE, E: C_SHAPE, D: C_SHAPE }
+};
+const fingering = d => d.octaves === 1 && (FINGERS[d.type] || {})[d.root] || null;
 const defaults = s => ({ root: ROOTS.includes(s.root) ? s.root : "C", type: SCALES[s.type] ? s.type : "majeur",
   octaves: +s.octaves === 2 ? 2 : 1, hands: HANDS.some(h => h[0] === s.hands) ? s.hands : "r", bpm: +s.bpm || 80 });
 
@@ -42,8 +52,11 @@ const pianoScaleModule = {
     const iv = SCALES[d.type].iv.concat(SCALES[d.type].blue != null ? [SCALES[d.type].blue] : []).sort((a, b) => a - b);
     const cards = [el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, "Klavier"),
       el("div", { class: "kb-wrap" }, kb.svg),
-      el("p", { class: "hint", style: "margin-top:8px" }, "Noten: " + iv.map(x => noteName(d.root, d.type, pcOf(d.root) + x) + " (" + IVNAME[x] + ")").join(" · ") +
-        ". Rood = grondtoon."), d.hands === "beide" ? el("p", { class: "hint", style: "margin-top:0" }, "Beide handen spelen dezelfde noten, een octaaf uit elkaar.") : null)];
+      el("p", { class: "hint", style: "margin-top:8px" }, "Noten: " + iv.map(x => noteName(d.root, d.type, pcOf(d.root) + x)).join(" · ") +
+        ". Rood = grondtoon."),
+      ...(fingering(d) ? hands.slice().reverse().map(h => el("p", { class: "hint", style: "margin-top:0" },
+        (h === "r" ? "Vingerzetting rechterhand: " : "Vingerzetting linkerhand: ") + fingering(d)[h === "r" ? 0 : 1])) : []),
+      d.hands === "beide" ? el("p", { class: "hint", style: "margin-top:0" }, "Beide handen spelen dezelfde noten, een octaaf uit elkaar.") : null)];
     // up and down: the top note once
     const seqs = lines.map(l => l.concat(l.slice(1, -1).reverse()));
     const play = (t, btn) => {

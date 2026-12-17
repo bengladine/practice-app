@@ -1575,6 +1575,7 @@ const FR_RULES = [
   [/^Stukken: (.+)$/, (m, tr) => "Parties : " + m[1].split(" · ").map(tr).join(" · ")],
   [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "Ça n'a pas marché (" + m[1] + "). Réessaie plus tard, ou écris à " + m[2] + "."],
   [/^(.+) · (\d+) aan, (\d+) stil$/, (m, tr) => tr(m[1]) + " · " + m[2] + " avec clic, " + m[3] + " en silence"],
+  [/^Vingerzetting (rechter|linker)hand: ([\d ]+)$/, m => "Doigté main " + (m[1] === "rechter" ? "droite" : "gauche") + " : " + m[2]],
 ];
 
 export { FR, FR_RULES };

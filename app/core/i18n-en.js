@@ -1659,6 +1659,7 @@ const EN_RULES = [
   [/^Stukken: (.+)$/, (m, tr) => "Parts: " + m[1].split(" · ").map(tr).join(" · ")],
   [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "That didn't work (" + m[1] + "). Try again later, or e-mail " + m[2] + "."],
   [/^(.+) · (\d+) aan, (\d+) stil$/, (m, tr) => tr(m[1]) + " · " + m[2] + " on, " + m[3] + " silent"],
+  [/^Vingerzetting (rechter|linker)hand: ([\d ]+)$/, m => "Fingering, " + (m[1] === "rechter" ? "right" : "left") + " hand: " + m[2]],
 ];
 
 export { EN, EN_RULES };
