@@ -1443,6 +1443,16 @@ const FR = {
   "Kies eerst voor wie": "Choisis d'abord pour qui",
   "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Ajouté à « En cours »",
   "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} exercices ajoutés à « En cours »",
+  "Meldingen op dit toestel": "Notifications sur cet appareil",
+  "Je kiest daarna zelf welke meldingen je krijgt.": "Tu choisis ensuite quelles notifications tu reçois.",
+  "Herinnering om te oefenen": "Rappel pour pratiquer",
+  "Nieuw huiswerk": "Nouveaux devoirs",
+  "Nieuw in de bibliotheek": "Nouveau dans la bibliothèque",
+  "Nieuwe en gemelde items in de bibliotheek.": "Éléments nouveaux et signalés dans la bibliothèque.",
+  "Meldingen uitgezet": "Notifications désactivées",
+  "🔔 Meldingen aan. Kies hieronder welke je wilt.": "🔔 Notifications activées. Choisis ci-dessous lesquelles tu veux.",
+  "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.": "Les notifications sont désactivées pour cette app. Active-les dans les réglages de ton navigateur ou téléphone, puis ici à nouveau.",
+  "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Des notifications sur ton iPhone ? Ajoute d'abord l'app à ton écran d'accueil (📲 App) et ouvre-la de là.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
