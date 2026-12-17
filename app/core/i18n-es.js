@@ -2648,6 +2648,7 @@ const ES_RULES = [
   [/^Stukken: (.+)$/, (m, tr) => "Partes: " + m[1].split(" · ").map(tr).join(" · ")],
   [/^Dat lukte niet \((.+)\)\. Probeer het later opnieuw, of mail (.+)\.$/, m => "No funcionó (" + m[1] + "). Inténtalo más tarde o escribe a " + m[2] + "."],
   [/^(.+) · (\d+) aan, (\d+) stil$/, (m, tr) => tr(m[1]) + " · " + m[2] + " con clic, " + m[3] + " en silencio"],
+  [/^Vingerzetting (rechter|linker)hand: ([\d ]+)$/, m => "Digitación mano " + (m[1] === "rechter" ? "derecha" : "izquierda") + ": " + m[2]],
 ];
 
 
