@@ -3,7 +3,7 @@ import { addDays, app, el, prefs, put, rid, savePrefs, today, todayKey, toast, y
 import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { pickFromLibrary, pickRow, shareExercise } from "./library.js";
-import { grooveCardPreview, grooveQuery, previewOf } from "../modules/groove.js";
+import { grooveCardPreview, grooveParam, grooveQuery, pickMeasures, previewOf } from "../modules/groove.js";
 import { locale } from "../core/i18n.js";
 import { readB64, shrinkImage, store } from "../core/store.js";
 import { meta } from "../core/state.js";
@@ -507,11 +507,24 @@ async function giveAsHomework(x) {
 }
 // ---- 🖨 a homework on paper (or as PDF from the print dialog): notes, routine, each exercise with its goal, what to
 // watch, the tempo steps and the notation (grooves, drawn by Drumsheet). Only this sheet is printed (app.css @media print).
+// Drumsheet's preview draws only the first 2 bars, and a second staff line narrower than the first: on paper every
+// staff line is asked for on its own (1 bar of 4/x, 2 of a shorter meter), so all of them come out the same size.
+// Returns [{ svg, width }] per line; width in % of the page (a short meter's last odd bar takes half a line).
+async function printLines(q) {
+  if (!q) return [];
+  const total = +grooveParam(q, "Measures") || 1, perLine = /^4\//.test(grooveParam(q, "TimeSig") || "4/4") ? 1 : 2;
+  const groups = [];
+  for (let k = 1; k <= total; k += perLine) groups.push(Array.from({ length: Math.min(perLine, total - k + 1) }, (_, j) => k + j));
+  return Promise.all(groups.map(ks => {
+    const part = total === ks.length ? q : pickMeasures("?" + q, ks).slice(1);
+    const svg = Promise.race([previewOf(part), new Promise(r => setTimeout(() => r(""), 9000))]).catch(() => "");
+    return svg.then(svg => ({ svg, width: Math.round(100 * ks.length / perLine) }));
+  }));
+}
 async function printHomework(e, hw) {
   toast("Afdruk klaarmaken…");
   const sheet = el("div", { id: "print-sheet" });
-  const pics = await Promise.all(hw.exercises.map(x => x.kind === "groove" && typeof x.groove === "string"
-    ? Promise.race([previewOf(grooveQuery(x.groove)), new Promise(r => setTimeout(() => r(""), 9000))]).catch(() => "") : ""));
+  const pics = await Promise.all(hw.exercises.map(x => x.kind === "groove" && typeof x.groove === "string" ? printLines(grooveQuery(x.groove)) : []));
   const rl = routineLine(hw);
   put(sheet,
     el("div", { class: "ps-head" }, el("div", null, el("div", { class: "ps-kicker" }, "Huiswerk · ", el("span", { "data-notr": "" }, e.name)),
@@ -525,7 +538,11 @@ async function printHomework(e, hw) {
         x.goal ? el("p", null, "🎯 ", el("span", { "data-notr": "" }, x.goal)) : null,
         (x.focus || []).length ? noteBlock(x.focus) : null,
         (x.tempos || []).length ? el("p", null, "Tempo's: ", el("span", { "data-notr": "" }, x.tempos.join(" · ") + " bpm")) : null);
-      if (pics[i]) { const pic = el("div", { class: "ps-notation" }); pic.innerHTML = pics[i]; box.append(pic); }
+      if (pics[i].some(l => l.svg)) box.append(el("div", { class: "ps-notation" }, pics[i].map(l => {
+        const line = el("div", { class: "ps-line", style: "width:" + l.width + "%" });
+        line.innerHTML = l.svg;
+        return line;
+      })));
       if (x.text) box.append(el("pre", { class: "ps-text", "data-notr": "" }, x.text));
       if ((x.files || []).length) box.append(el("p", { class: "hint" }, "In de app: ", el("span", { "data-notr": "" }, x.files.map(f => f.name).join(", "))));
       if (x.video) box.append(el("p", { class: "hint", "data-notr": "" }, "▶ " + x.video));
