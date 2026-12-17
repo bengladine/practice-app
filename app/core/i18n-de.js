@@ -2519,6 +2519,15 @@ const DE = {
   "Kies eerst voor wie": "Wähle zuerst, für wen",
   "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Zu ‚Jetzt üben‘ hinzugefügt",
   "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} Übungen zu ‚Jetzt üben‘ hinzugefügt",
+  "Meldingen op dit toestel": "Mitteilungen auf diesem Gerät",
+  "Je kiest daarna zelf welke meldingen je krijgt.": "Danach wählst du selbst, welche Mitteilungen du bekommst.",
+  "Herinnering om te oefenen": "Erinnerung zum Üben",
+  "Nieuw in de bibliotheek": "Neu in der Bibliothek",
+  "Nieuwe en gemelde items in de bibliotheek.": "Neue und gemeldete Einträge in der Bibliothek.",
+  "Meldingen uitgezet": "Mitteilungen ausgeschaltet",
+  "🔔 Meldingen aan. Kies hieronder welke je wilt.": "🔔 Mitteilungen an. Wähle unten, welche du willst.",
+  "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.": "Mitteilungen sind für diese App aus. Schalte sie in den Einstellungen deines Browsers oder Handys ein und danach hier erneut.",
+  "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Mitteilungen auf deinem iPhone? Leg die App zuerst auf deinen Home-Bildschirm (📲 App) und öffne sie von dort.",
 };
 
 const DE_RULES = [

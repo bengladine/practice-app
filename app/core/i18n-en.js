@@ -1527,6 +1527,17 @@ const EN = {
   "Kies eerst voor wie": "Choose who it's for first",
   "✓ Toegevoegd aan ‘Nu oefenen’": "✓ Added to ‘Practising now’",
   "✓ {#} oefeningen toegevoegd aan ‘Nu oefenen’": "✓ {#} exercises added to ‘Practising now’",
+  "Meldingen op dit toestel": "Notifications on this device",
+  "Je kiest daarna zelf welke meldingen je krijgt.": "You then choose which notifications you get.",
+  "Herinnering om te oefenen": "Reminder to practise",
+  "Berichten": "Messages",
+  "Nieuw huiswerk": "New homework",
+  "Nieuw in de bibliotheek": "New in the library",
+  "Nieuwe en gemelde items in de bibliotheek.": "New and reported items in the library.",
+  "Meldingen uitgezet": "Notifications turned off",
+  "🔔 Meldingen aan. Kies hieronder welke je wilt.": "🔔 Notifications on. Choose below which ones you want.",
+  "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.": "Notifications are off for this app. Turn them on in your browser or phone settings, then here again.",
+  "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Notifications on your iPhone? First add the app to your home screen (📲 App) and open it from there.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

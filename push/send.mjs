@@ -10,16 +10,23 @@
 // A device just turned on (test: true, app/core/remind.js) first gets one "🔔 Notifications work", then the flag is
 // cleared: proof that it arrives. The log below only prints counts, never names (it is public).
 //
-// Teacher ↔ student (app/core/homework.js), to every device of the other side (also "only messages", hour -1):
+// Per device switches (app/core/remind.js): hour -1 = no daily reminder; msgs / hw false = no messages / homework
+// (missing = on: devices saved before the switches existed); lib true = library notifications (missing = off).
+//
+// Teacher ↔ student (app/core/homework.js), to every device of the other side that has them on:
 //   - a new message since the last run (pushState/main.lastMsgCheck): from a student → the teacher ("💬 <name>",
 //     opens #/leraar/<sid>); from the teacher → the student ("💬 Je leraar heeft geantwoord", opens the exercise)
-//   - new homework (an id not in pushState/main.hwSeen) → the student, once the teacher stopped editing it for
-//     10 minutes (they may still be adding exercises). A student seen for the first time is only recorded.
+//   - new homework (an id not in pushState/main.hwSeen), or exercises added to a homework the student already had
+//     (e.g. from Drumsheet) → the student, once the teacher stopped editing it for 10 minutes (they may still be
+//     adding exercises). hwSeen: { sid: { hid: [exercise keys] } } (older runs kept only [hid, …]: those homeworks'
+//     exercises are then recorded without a notification). A student seen for the first time is only recorded.
+//     Not when you are your own teacher (you just wrote it yourself).
 //
-// The library (app/core/library.js), to every device of the owner (OWNER below), so strangers' posts get looked at:
+// The library (app/core/library.js), to the owner's devices (OWNER below) with lib on, so strangers' posts get looked at:
 //   - items shared by others since the last run ("📚 New in the library", opens #/bibliotheek)
 //   - an item with more reports than at the last run ("🚩 Reported", opens it; hidden once it has 3)
 //   The first run only records what is there. pushState/main keeps libCheck and libReports { id: count }.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -115,17 +122,22 @@ for (const [uid, devs] of byUser) {
 }
 // ---- teacher ↔ student ----
 const MSG = {
-  nl: { reply: "💬 Je leraar heeft geantwoord", rec: "🎙️ Opname", hw: "📒 Nieuw huiswerk" },
-  en: { reply: "💬 Your teacher replied", rec: "🎙️ Recording", hw: "📒 New homework" }
+  nl: { reply: "💬 Je leraar heeft geantwoord", rec: "🎙️ Opname", hw: "📒 Nieuw huiswerk", hwMore: "📒 Nieuwe oefeningen in je huiswerk" },
+  en: { reply: "💬 Your teacher replied", rec: "🎙️ Recording", hw: "📒 New homework", hwMore: "📒 New exercises in your homework" }
 };
 const HW_SETTLE = 10 * 60000, HW_MAX_AGE = 3 * 24 * 3600000;
 const now = Date.now();
 const stateRef = db.doc("pushState/main");
 const state = (await stateRef.get()).data() || {};
 const since = state.lastMsgCheck || now - 20 * 60000;
-let newest = since, messages = 0;
+let newest = since, messages = 0, homework = 0;
 const hwSeen = state.hwSeen || {};
-const devsOf = uid => (byUser.get(uid) || []).filter(d => !gone.has(d.ref.path));
+const devsOf = (uid, kind) => (byUser.get(uid) || []).filter(d => !gone.has(d.ref.path) && wants(d.data(), kind));
+// the switches of one device (see the top): msgs and hw on unless switched off, lib only when switched on
+const wants = (v, kind) => kind === "lib" ? v.lib === true : v[kind] !== false;
+// what makes an exercise "the same" between runs: not its verdict or other marks the teacher adds later
+// (hashed short: pushState/main keeps one per exercise of every homework)
+const exKey = x => createHash("sha1").update([x.kind || "", x.title || "", x.groove || x.item || x.id || x.url || ""].join("|")).digest("base64url").slice(0, 10);
 const appUrl = d => String(d.data().url || DEFAULT_URL).split("#")[0];
 const txt = d => MSG[d.data().lang === "nl" ? "nl" : "en"];
 for (const st of (await db.collection("students").get()).docs) {
@@ -137,27 +149,36 @@ for (const st of (await db.collection("students").get()).docs) {
     messages++;
     const what = d => (v.exTitle ? v.exTitle + ": " : "") + (v.text || (v.clip ? txt(d).rec : ""));
     if (v.from === "student" && e.teacher) {
-      for (const d of devsOf(e.teacher)) await send(d, { title: "💬 " + (e.name || ""), body: what(d), url: appUrl(d) + "#/leraar/" + sid, tag: "msg-" + sid });
+      for (const d of devsOf(e.teacher, "msgs")) await send(d, { title: "💬 " + (e.name || ""), body: what(d), url: appUrl(d) + "#/leraar/" + sid, tag: "msg-" + sid });
     } else if (v.from === "teacher" && e.student) {
-      for (const d of devsOf(e.student)) await send(d, { title: txt(d).reply, body: what(d),
+      for (const d of devsOf(e.student, "msgs")) await send(d, { title: txt(d).reply, body: what(d),
         url: appUrl(d) + "#/huiswerk/" + sid + "/" + encodeURIComponent(v.hw) + "/" + v.ex, tag: "reply-" + sid });
     }
   }
   if (!e.student) continue;   // nobody joined yet: their homework is seen when they join
-  const before = hwSeen[sid] ? new Set(hwSeen[sid]) : null, ids = [], fresh = [];
+  const prev = hwSeen[sid], seen = {}, fresh = [];
+  // older state: only the ids, no exercises (those homeworks count as fully seen once)
+  const known = prev ? (Array.isArray(prev) ? Object.fromEntries(prev.map(h => [h, null])) : prev) : null;
   for (const h of (await db.collection(`students/${sid}/homework`).get()).docs) {
-    const upd = h.get("updated") || 0;
-    if (before && !before.has(h.id)) {
-      if (now - upd < HW_SETTLE) continue;           // still being edited: not recorded, picked up by a later run
-      if (now - upd < HW_MAX_AGE) fresh.push(h.data());
+    const upd = h.get("updated") || 0, exs = h.get("exercises") || [], keys = exs.map(exKey);
+    const had = known && h.id in known ? known[h.id] : undefined;   // undefined = new homework, null = exercises unknown
+    if (known && had !== null) {
+      const old = new Set(had || []), added = exs.filter((x, i) => !old.has(keys[i]));
+      if (added.length) {
+        // still being edited: keep what was seen before, a later run picks it up
+        if (now - upd < HW_SETTLE) { if (had) seen[h.id] = had; continue; }
+        if (now - upd < HW_MAX_AGE) fresh.push({ hw: h.data(), added, isNew: had === undefined });
+      }
     }
-    ids.push(h.id);
+    seen[h.id] = keys;
   }
-  hwSeen[sid] = ids;
-  if (fresh.length) {
-    const exs = fresh.flatMap(h => (h.exercises || []).map(x => x.title).filter(Boolean));
-    const body = [fresh.map(h => h.title || h.date).filter(Boolean).join(", "), exs.join(", ")].filter(Boolean).join(": ").slice(0, 180);
-    for (const d of devsOf(e.student)) await send(d, { title: txt(d).hw, body, url: appUrl(d) + "#/", tag: "homework-" + sid });
+  hwSeen[sid] = seen;
+  if (fresh.length && e.teacher !== e.student) {
+    const exs = fresh.flatMap(f => f.added.map(x => x.title).filter(Boolean));
+    const body = [fresh.map(f => f.hw.title || f.hw.date).filter(Boolean).join(", "), exs.join(", ")].filter(Boolean).join(": ").slice(0, 180);
+    const onlyAdded = fresh.every(f => !f.isNew);
+    for (const d of devsOf(e.student, "hw")) await send(d, { title: onlyAdded ? txt(d).hwMore : txt(d).hw, body, url: appUrl(d) + "#/", tag: "homework-" + sid });
+    homework++;
   }
 }
 
@@ -180,18 +201,21 @@ if (ownerUid && libSince) {
   libNew = fresh.length;
   if (fresh.length) {
     const body = fresh.map(d => d.get("title")).filter(Boolean).join(", ").slice(0, 180);
-    for (const d of devsOf(ownerUid)) await send(d, { title: libTxt(d).fresh(fresh.length), body, url: appUrl(d) + "#/bibliotheek", tag: "library-new" });
+    for (const d of devsOf(ownerUid, "lib")) await send(d, { title: libTxt(d).fresh(fresh.length), body, url: appUrl(d) + "#/bibliotheek", tag: "library-new" });
   }
   const before = state.libReports || {};
   for (const [id, n] of Object.entries(libReports)) {
     if (n <= (before[id] || 0)) continue;
     libReported++;
     const it = (await db.doc(`library/${id}`).get()).data() || {};
-    for (const d of devsOf(ownerUid)) await send(d, { title: libTxt(d).report, body: (it.title || id) + (it.hidden ? libTxt(d).hidden : ""),
+    for (const d of devsOf(ownerUid, "lib")) await send(d, { title: libTxt(d).report, body: (it.title || id) + (it.hidden ? libTxt(d).hidden : ""),
       url: appUrl(d) + "#/bibliotheek/" + encodeURIComponent(id), tag: "library-report-" + id });
   }
 }
 
 await stateRef.set({ lastMsgCheck: newest, lastRun: new Date(now).toISOString(), hwSeen, libCheck: libUntil, libReports });
 
-console.log(`Done: ${all.length} devices, ${messages} new messages, ${tests} test notifications, ${libNew} new in the library, ${libReported} reported, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);
+// what the devices have switched on (counts only: the log is public)
+const on = k => all.filter(d => !gone.has(d.ref.path) && (k === "daily" ? d.data().hour >= 0 : wants(d.data(), k))).length;
+console.log(`Devices on: ${on("daily")} daily reminder, ${on("msgs")} messages, ${on("hw")} homework, ${on("lib")} library.`);
+console.log(`Done: ${all.length} devices, ${messages} new messages, ${homework} homework notices, ${tests} test notifications, ${libNew} new in the library, ${libReported} reported, ${sent} sent, ${failed} failed, ${removed} dead subscriptions removed.`);

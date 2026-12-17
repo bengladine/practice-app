@@ -1,13 +1,25 @@
 # Practice reminders (push notifications)
 
-Under the streak (🔥) a user picks **🔔 Herinnering: elke dag om [tijd]**. On days without a tick they get
-"🔥 Al geoefend vandaag?" / "🔥 Practised yet today?" on that phone, from that time (sent at the next run, up to 3 h later).
+Under ⚙︎ Instellingen › Meldingen a user turns on **Meldingen op dit toestel**, then picks per kind (saved on the device
+doc `gitaar/<uid>/devices/<id>`):
 
-- App side: `app/core/remind.js` (the row, subscription, saved as `gitaar/<uid>/devices/<id>`), `app/sw.js` (shows it),
-  `app/push-config.js` (public key). iPhone: only from the home-screen app (iOS 16.4+); the app says so.
-- **Teachers and students** choose "🔔 Alleen berichten en huiswerk" (device hour -1) or "Berichten + herinnering om":
-  a student gets new homework (once the teacher stopped editing it for 10 min) and the teacher's replies; the teacher
-  gets the students' questions and recordings. Tapping one opens the exercise or the student. State in `pushState/main`.
+| Switch | Who sees it | When turned on | Field |
+|---|---|---|---|
+| Herinnering om te oefenen (+ time) | everyone | on, 18:00 | `hour`/`minute` (-1 = off) |
+| Berichten | teachers and students | on | `msgs` (missing = on) |
+| Nieuw huiswerk | students | on | `hw` (missing = on) |
+| Nieuw in de bibliotheek (new + reported items) | the owner | **off** | `lib` (missing = off) |
+
+Turning every switch off unsubscribes the device (the same as the top switch). Devices saved before these switches
+existed keep what they had (`hour`, messages and homework on); only the library is off until the owner turns it on.
+
+- Practice: on days without a tick, "🔥 Al geoefend vandaag?" / "🔥 Practised yet today?" from that time (sent at
+  the next run, up to 3 h later).
+- App side: `app/core/remind.js` (the switches, subscription), `app/sw.js` (shows it), `app/push-config.js` (public
+  key). iPhone: only from the home-screen app (iOS 16.4+); the app says so.
+- **Teachers and students**: a student gets new homework, and exercises added to a homework they already had (once the
+  teacher stopped editing it for 10 min), and the teacher's replies; the teacher gets the students' questions and
+  recordings. Tapping one opens the exercise or the student. State in `pushState/main`.
 - Sending: `push/send.mjs`, run by `.github/workflows/push.yml`. No rules change needed: devices live in the user's own folder.
 
 ## Setup (once)
