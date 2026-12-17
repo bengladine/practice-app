@@ -2528,6 +2528,11 @@ const DE = {
   "🔔 Meldingen aan. Kies hieronder welke je wilt.": "🔔 Mitteilungen an. Wähle unten, welche du willst.",
   "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.": "Mitteilungen sind für diese App aus. Schalte sie in den Einstellungen deines Browsers oder Handys ein und danach hier erneut.",
   "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Mitteilungen auf deinem iPhone? Leg die App zuerst auf deinen Home-Bildschirm (📲 App) und öffne sie von dort.",
+  "Practime is in bèta": "Practime ist in der Beta",
+  "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit.": "Kostenlos für dich bis zum Start im September 2027. Schüler zahlen nie.",
+  "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet.": "Danach kostet es 5 € pro Monat; als Beta-Lehrkraft zahlst du im ersten Jahr 3 € pro Monat. Dann entscheidest du selbst, ob du weitermachst.",
+  "Ik ga akkoord met de bètavoorwaarden hierboven.": "Ich bin mit den Beta-Bedingungen oben einverstanden.",
+  "Voor scholen": "Für Schulen",
 };
 
 const DE_RULES = [

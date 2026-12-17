@@ -7,12 +7,14 @@ import { overlay } from "./forms.js";
 
 // ================= signing up as a teacher =================
 // Without the owner: practime.app/leraren/ → "Ik doe mee" opens the app with ?rol=leraar → sign in (Google or e-mail)
-// → this sheet: the pilot terms and "Ja, ik ben leraar" → teachers/<uid> {name, email, self: true, terms, added}
+// → this sheet: the beta terms and "Ja, ik ben leraar" → teachers/<uid> {name, email, self: true, terms, added}
 // (firestore.rules allow that for yourself) → the teacher screen, ready to add a student. Also from the Account
 // sheet ("Ik geef les"). The owner sees everyone in ⚙︎ → Delen → Leraren and can switch someone off (teacherOff/<uid>).
 // The teacher links from the owner (screens/teacher-invite.js) keep working as before.
 // TERMS: which terms they agreed to; change it when the terms change (the admin list shows it per teacher).
-const TERMS = "pilot-2026-12";
+// "pilot-2026-12": 6 months free after the launch. "beta-2026-12": free until the launch in September 2027, then €3 a
+// month for the first year (normally €5). Teachers who agreed to the pilot terms keep them.
+const TERMS = "beta-2026-12";
 const KEY = "pa-want-teacher";
 // ?rol=leraar in the address (kept on this device until answered, also through signing in)
 const wantsTeacher = (() => {
@@ -28,12 +30,12 @@ function forget() {
   }
 }
 
-// the pilot terms, as on practime.app/leraren/
+// the beta terms, as on practime.app/leraren/ (and practime.app/scholen/)
 const pilotTerms = () => el("div", { class: "pilot-terms" },
-  el("p", { class: "label", style: "margin:0 0 4px" }, "De pilot"),
+  el("p", { class: "label", style: "margin:0 0 4px" }, "Practime is in bèta"),
   el("ul", null,
-    el("li", null, "Gratis voor jou tijdens de pilot. Leerlingen betalen nooit."),
-    el("li", null, "Na de lancering krijg je als pilotleraar nog 6 maanden gratis. Daarna beslis je zelf of je verder doet."),
+    el("li", null, "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit."),
+    el("li", null, "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet."),
     el("li", null, "Stoppen kan altijd: Account → Account verwijderen.")));
 
 // the sheet; done() after a yes (default: to the teacher screen)
@@ -68,7 +70,7 @@ function teacherSignup() {
     el("p", { style: "margin-top:0" }, "Je krijgt een lijst van je leerlingen. Voeg een leerling toe, stuur de link, en zie voor de les wat ze oefenden: dagen, afgevinkt huiswerk, opnames en vragen."),
     pilotTerms(),
     el("label", { class: "field" }, "Je naam (zo zien je leerlingen je)", name),
-    el("label", { class: "check", style: "margin:4px 0 0" }, agree, "Ik ga akkoord met de pilotvoorwaarden hierboven."),
+    el("label", { class: "check", style: "margin:4px 0 0" }, agree, "Ik ga akkoord met de bètavoorwaarden hierboven."),
     el("p", { class: "hint", style: "margin:4px 0 0" }, el("a", { href: "privacy/", target: "_blank", rel: "noopener" }, "Privacy"), " · ",
       el("a", { href: "leraren/", target: "_blank", rel: "noopener" }, "Hoe het werkt voor leraren")),
     el("div", { class: "row" }, yes, el("button", { onclick: () => ov.remove() }, "Nee, ik ben leerling")));
