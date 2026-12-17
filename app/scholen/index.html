@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://practime.app/scholen/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- practime.app/scholen/: Practime for music schools and academies, for whoever decides for several teachers (a
+     coordinator, the director), in Dutch, English, French, Spanish and German. Same layout as the teacher page
+     (app/leraren/index.html), which it links to for how it works for a teacher. Plain HTML: no sign-in, no Firebase.
+     There is no school account in the app yet: each teacher has their own teacher account. Say only what the app does;
+     the school management is announced for September 2027. The beta terms and prices are the same as in the beta box
+     on the teacher page and in app/screens/teacher-signup.js. The per-language pages are built by tools/build-pages.mjs.
+     The contact address is also CONTACT in app/core/brand.js. -->
+<base href="../">
+<title>Practime voor muziekscholen</title>
+<meta name="description" content="Eén oefenapp voor al je leraren en leerlingen: huiswerk met metronoom, en leraren zien vóór de les wat er geoefend werd. Gratis tijdens de bèta.">
+<meta property="og:title" content="Practime voor muziekscholen">
+<meta property="og:description" content="Eén oefenapp voor al je leraren en leerlingen. Gratis tijdens de bèta.">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<meta name="theme-color" content="#f6f1ea">
+<script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  main.teach { max-width: 720px; margin: 0 auto; padding: 24px 18px 64px; line-height: 1.55; }
+  main.teach h1 { margin: 8px 0 4px; font-size: 1.9rem; }
+  main.teach .lead { font-size: 1.15rem; margin: 6px 0 18px; }
+  main.teach h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+  main.teach li { margin: 5px 0; }
+  main.teach ol.steps { padding-left: 1.3em; }
+  main.teach ol.steps li::marker { font-weight: 700; color: var(--accent, #e4632b); }
+  main.teach .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  main.teach .cta .btn { padding: 10px 16px; }
+  main.teach .pilot { border: 2px solid var(--accent, #e4632b); border-radius: 16px; padding: 4px 18px 10px; margin-top: 28px; }
+  main.teach table.price { border-collapse: collapse; margin: 6px 0 10px; }
+  main.teach table.price td { padding: 4px 18px 4px 0; vertical-align: top; }
+  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .langs button, .langs .btn { padding: 6px 12px; font-size: .9rem; }
+  .langs button.on { background: var(--accent, #e4632b); border-color: var(--accent, #e4632b); color: #fff; }
+  [data-l] { display: none; }
+  html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"],
+  html[data-lang="es"] [data-l="es"], html[data-lang="de"] [data-l="de"] { display: block; }
+</style>
+</head>
+<body>
+<main class="teach">
+<nav class="langs" aria-label="Taal / Language / Langue / Idioma / Sprache">
+  <button type="button" data-set="nl">Nederlands</button>
+  <button type="button" data-set="en">English</button>
+  <button type="button" data-set="fr">Français</button>
+  <button type="button" data-set="es">Español</button>
+  <button type="button" data-set="de">Deutsch</button>
+  <a class="btn" style="margin-left:auto;padding:6px 12px" href="./">← Practime</a>
+</nav>
+
+<!-- ================= Nederlands ================= -->
+<section data-l="nl" lang="nl">
+<h1>Practime voor muziekscholen</h1>
+<p class="lead">Eén oefenapp voor al jullie leraren en leerlingen. Het huiswerk staat in de app, leerlingen oefenen thuis met metronoom en tempo-ladder, en de leraar ziet vóór de les wat er geoefend werd.</p>
+
+<h2>Wat het jullie school oplevert</h2>
+<ul>
+<li><b>Gerichter oefenen tussen de lessen.</b> Geen vergeten huiswerkbriefjes: de oefening staat in de app, met het juiste tempo.</li>
+<li><b>Lessen die beginnen waar het nodig is.</b> De leraar ziet op welke dagen er geoefend werd, wat afgevinkt is en welke vragen er zijn.</li>
+<li><b>Eén app voor de hele school</b>: drums, gitaar, bas, ukelele, piano, orgel, cello en zang, in vijf talen. Op gsm, tablet en computer, niets te installeren.</li>
+<li><b>Gratis voor leerlingen en ouders.</b> Altijd.</li>
+</ul>
+
+<h2>Zo werkt het voor een school</h2>
+<ol class="steps">
+<li>Elke leraar die meedoet, krijgt een eigen <b>leraarsaccount</b>. Ik help jullie graag op weg.</li>
+<li>De leraar voegt zijn of haar leerlingen toe, geeft huiswerk en volgt het oefenen op. <a href="leraren/#nl">Zo werkt het voor leraren</a>.</li>
+<li>Leerlingen zien elkaar niet, en alleen hun eigen leraar ziet wat ze oefenen.</li>
+<li>Na de bèta betaalt de school voor haar leraren, met <b>één factuur per jaar</b>.</li>
+</ol>
+
+<h2>Schoolbeheer: komt in september</h2>
+<p>Tegen de lancering in september 2027 bouw ik een overzicht voor de school: welke leraren meedoen, leraren uitnodigen en
+uitschrijven, en de facturatie op één plek. Scholen die in de bèta meedoen, <b>bepalen mee hoe dat eruitziet</b>.</p>
+
+<div class="pilot">
+<h2>Practime is in bèta</h2>
+<ul>
+<li><b>Gratis</b> voor jullie leraren tot de officiële lancering in <b>september 2027</b>. Leerlingen betalen nooit.</li>
+<li>Begin met een paar leraren, of met de hele school: wat voor jullie past.</li>
+<li>Wat ik vraag: eerlijke feedback van jullie leraren, met een berichtje of een kort gesprek. Wat jullie missen, komt bovenaan mijn lijst.</li>
+</ul>
+<p style="margin-bottom:4px"><b>Vanaf september 2027</b></p>
+<table class="price">
+<tr><td>Per leraar</td><td><b>€5 per maand</b> (€60 per jaar)</td></tr>
+<tr><td>Scholen uit de bèta, het eerste jaar</td><td><b>€3 per maand</b> (€36 per jaar)</td></tr>
+<tr><td>Leerlingen</td><td>altijd gratis</td></tr>
+</table>
+<p class="hint">Daarna beslissen jullie zelf of jullie verder doen.</p>
+</div>
+
+<h2>Privacy</h2>
+<p>Een voornaam is genoeg om een leerling toe te voegen. Iedereen kan zijn gegevens zelf downloaden en zijn account wissen.
+Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles staat in de <a href="privacy/#nl">privacyverklaring</a>;
+voor jullie vragen over gegevensverwerking maak ik graag tijd.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20voor%20onze%20school">Plan een kennismaking</a>
+<a class="btn" href="leraren/#nl">Uitleg voor leraren</a>
+<a class="btn" href="./">Zelf proberen (zonder account)</a>
+</div>
+<p class="hint">Vragen? Mail me: <a href="mailto:hello@practime.app?subject=Practime%20voor%20onze%20school">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent</p>
+</section>
+
+<!-- ================= English ================= -->
+<section data-l="en" lang="en">
+<h1>Practime for music schools</h1>
+<p class="lead">One practice app for all your teachers and students. The homework is in the app, students practise at home with the metronome and tempo ladder, and the teacher sees what was practised before the lesson.</p>
+
+<h2>What it brings your school</h2>
+<ul>
+<li><b>More focused practice between lessons.</b> No more forgotten homework notes: the exercise is in the app, at the right tempo.</li>
+<li><b>Lessons that start where they're needed.</b> The teacher sees which days were practised, what was ticked off and which questions came up.</li>
+<li><b>One app for the whole school</b>: drums, guitar, bass, ukulele, piano, organ, cello and voice, in five languages. On phone, tablet and computer, nothing to install.</li>
+<li><b>Free for students and parents.</b> Always.</li>
+</ul>
+
+<h2>How it works for a school</h2>
+<ol class="steps">
+<li>Every teacher who joins gets their own <b>teacher account</b>. I'm happy to help you get started.</li>
+<li>The teacher adds their students, gives homework and follows their practice. <a href="leraren/#en">How it works for teachers</a>.</li>
+<li>Students don't see each other, and only their own teacher sees what they practise.</li>
+<li>After the beta, the school pays for its teachers, with <b>one invoice a year</b>.</li>
+</ol>
+
+<h2>School management: coming in September</h2>
+<p>By the launch in September 2027 I'm building an overview for the school: which teachers take part, inviting and
+removing teachers, and billing in one place. Schools that join the beta <b>help decide what it looks like</b>.</p>
+
+<div class="pilot">
+<h2>Practime is in beta</h2>
+<ul>
+<li><b>Free</b> for your teachers until the official launch in <b>September 2027</b>. Students never pay.</li>
+<li>Start with a few teachers, or with the whole school: whatever suits you.</li>
+<li>What I ask: honest feedback from your teachers, in a message or a short talk. What you miss goes to the top of my list.</li>
+</ul>
+<p style="margin-bottom:4px"><b>From September 2027</b></p>
+<table class="price">
+<tr><td>Per teacher</td><td><b>€5 a month</b> (€60 a year)</td></tr>
+<tr><td>Beta schools, the first year</td><td><b>€3 a month</b> (€36 a year)</td></tr>
+<tr><td>Students</td><td>always free</td></tr>
+</table>
+<p class="hint">After that, you decide whether to continue.</p>
+</div>
+
+<h2>Privacy</h2>
+<p>A first name is enough to add a student. Everyone can download their own data and delete their account.
+Students under 13 use the app with a parent's consent. It's all in the <a href="privacy/#en">privacy notice</a>,
+and I'm happy to make time for your questions about data processing.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">Arrange a meeting</a>
+<a class="btn" href="leraren/#en">For teachers</a>
+<a class="btn" href="./">Try it yourself (no account)</a>
+</div>
+<p class="hint">Questions? E-mail me: <a href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Ghent, Belgium</p>
+</section>
+
+<!-- ================= Français ================= -->
+<section data-l="fr" lang="fr">
+<h1>Practime pour les écoles de musique</h1>
+<p class="lead">Une seule app d'entraînement pour tous vos professeurs et élèves. Les devoirs sont dans l'app, les élèves s'entraînent à la maison avec le métronome et l'échelle de tempo, et le prof voit avant le cours ce qui a été travaillé.</p>
+
+<h2>Ce que ça apporte à votre école</h2>
+<ul>
+<li><b>Un entraînement plus ciblé entre les cours.</b> Fini les feuilles de devoirs oubliées : l'exercice est dans l'app, au bon tempo.</li>
+<li><b>Des cours qui commencent là où il le faut.</b> Le prof voit quels jours l'élève s'est entraîné, ce qui est coché et quelles questions il y a.</li>
+<li><b>Une app pour toute l'école</b> : batterie, guitare, basse, ukulélé, piano, orgue, violoncelle et chant, en cinq langues. Sur téléphone, tablette et ordinateur, rien à installer.</li>
+<li><b>Gratuit pour les élèves et les parents.</b> Toujours.</li>
+</ul>
+
+<h2>Comment ça marche pour une école</h2>
+<ol class="steps">
+<li>Chaque prof qui participe reçoit son propre <b>compte prof</b>. Je vous aide volontiers à démarrer.</li>
+<li>Le prof ajoute ses élèves, donne des devoirs et suit leur entraînement. <a href="leraren/#fr">Comment ça marche pour les profs</a>.</li>
+<li>Les élèves ne se voient pas entre eux, et seul leur propre prof voit ce qu'ils travaillent.</li>
+<li>Après la bêta, l'école paie pour ses profs, avec <b>une seule facture par an</b>.</li>
+</ol>
+
+<h2>Gestion de l'école : en septembre</h2>
+<p>D'ici le lancement en septembre 2027, je construis un aperçu pour l'école : quels profs participent, inviter et retirer
+des profs, et la facturation au même endroit. Les écoles qui participent à la bêta <b>décident avec moi de ce à quoi ça ressemblera</b>.</p>
+
+<div class="pilot">
+<h2>Practime est en bêta</h2>
+<ul>
+<li><b>Gratuit</b> pour vos profs jusqu'au lancement officiel en <b>septembre 2027</b>. Les élèves ne paient jamais.</li>
+<li>Commencez avec quelques profs, ou avec toute l'école : comme cela vous convient.</li>
+<li>Ce que je demande : un avis franc de vos profs, par message ou lors d'une courte conversation. Ce qui vous manque passe en tête de ma liste.</li>
+</ul>
+<p style="margin-bottom:4px"><b>À partir de septembre 2027</b></p>
+<table class="price">
+<tr><td>Par prof</td><td><b>5 € par mois</b> (60 € par an)</td></tr>
+<tr><td>Écoles de la bêta, la première année</td><td><b>3 € par mois</b> (36 € par an)</td></tr>
+<tr><td>Élèves</td><td>toujours gratuit</td></tr>
+</table>
+<p class="hint">Ensuite, vous décidez vous-mêmes de continuer ou non.</p>
+</div>
+
+<h2>Confidentialité</h2>
+<p>Un prénom suffit pour ajouter un élève. Chacun peut télécharger ses données et supprimer son compte.
+Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout est dans la <a href="privacy/#fr">déclaration de confidentialité</a>,
+et je prends volontiers le temps de répondre à vos questions sur le traitement des données.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20pour%20notre%20%C3%A9cole">Prendre rendez-vous</a>
+<a class="btn" href="leraren/#fr">Pour les profs</a>
+<a class="btn" href="./">Essayer vous-même (sans compte)</a>
+</div>
+<p class="hint">Des questions ? Écrivez-moi : <a href="mailto:hello@practime.app?subject=Practime%20pour%20notre%20%C3%A9cole">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gand, Belgique</p>
+</section>
+
+<!-- ================= Español ================= -->
+<section data-l="es" lang="es">
+<h1>Practime para escuelas de música</h1>
+<p class="lead">Una sola app de práctica para todos vuestros profesores y alumnos. Los deberes están en la app, los alumnos practican en casa con el metrónomo y la escalera de tempo, y el profe ve antes de la clase qué se ha practicado.</p>
+
+<h2>Qué aporta a vuestra escuela</h2>
+<ul>
+<li><b>Práctica más enfocada entre clases.</b> Se acabaron las hojas de deberes olvidadas: el ejercicio está en la app, al tempo correcto.</li>
+<li><b>Clases que empiezan donde hace falta.</b> El profe ve qué días se practicó, qué se marcó y qué preguntas hay.</li>
+<li><b>Una app para toda la escuela</b>: batería, guitarra, bajo, ukelele, piano, órgano, violonchelo y voz, en cinco idiomas. En móvil, tableta y ordenador, sin instalar nada.</li>
+<li><b>Gratis para alumnos y familias.</b> Siempre.</li>
+</ul>
+
+<h2>Cómo funciona para una escuela</h2>
+<ol class="steps">
+<li>Cada profe que participa recibe su propia <b>cuenta de profe</b>. Os ayudo con gusto a empezar.</li>
+<li>El profe añade a sus alumnos, pone deberes y sigue su práctica. <a href="leraren/#es">Cómo funciona para los profes</a>.</li>
+<li>Los alumnos no se ven entre sí, y solo su propio profe ve lo que practican.</li>
+<li>Después de la beta, la escuela paga por sus profes, con <b>una sola factura al año</b>.</li>
+</ol>
+
+<h2>Gestión de la escuela: llega en septiembre</h2>
+<p>Para el lanzamiento en septiembre de 2027 estoy construyendo un resumen para la escuela: qué profes participan, invitar
+y dar de baja a profes, y la facturación en un solo sitio. Las escuelas que participan en la beta <b>deciden conmigo cómo será</b>.</p>
+
+<div class="pilot">
+<h2>Practime está en beta</h2>
+<ul>
+<li><b>Gratis</b> para vuestros profes hasta el lanzamiento oficial en <b>septiembre de 2027</b>. Los alumnos nunca pagan.</li>
+<li>Empezad con unos pocos profes, o con toda la escuela: lo que mejor os venga.</li>
+<li>Lo que pido: opiniones sinceras de vuestros profes, con un mensaje o una charla corta. Lo que os falte pasa al primer puesto de mi lista.</li>
+</ul>
+<p style="margin-bottom:4px"><b>A partir de septiembre de 2027</b></p>
+<table class="price">
+<tr><td>Por profe</td><td><b>5 € al mes</b> (60 € al año)</td></tr>
+<tr><td>Escuelas de la beta, el primer año</td><td><b>3 € al mes</b> (36 € al año)</td></tr>
+<tr><td>Alumnos</td><td>siempre gratis</td></tr>
+</table>
+<p class="hint">Después, decidís vosotros si seguís.</p>
+</div>
+
+<h2>Privacidad</h2>
+<p>Basta con un nombre para añadir a un alumno. Cada uno puede descargar sus datos y eliminar su cuenta.
+Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. Todo está en la <a href="privacy/#es">política de privacidad</a>,
+y con gusto respondo a vuestras preguntas sobre el tratamiento de datos.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20para%20nuestra%20escuela">Concertar una reunión</a>
+<a class="btn" href="leraren/#es">Para profes</a>
+<a class="btn" href="./">Probarlo (sin cuenta)</a>
+</div>
+<p class="hint">¿Preguntas? Escríbeme: <a href="mailto:hello@practime.app?subject=Practime%20para%20nuestra%20escuela">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gante, Bélgica</p>
+</section>
+
+<!-- ================= Deutsch ================= -->
+<section data-l="de" lang="de">
+<h1>Practime für Musikschulen</h1>
+<p class="lead">Eine Übe-App für alle Ihre Lehrkräfte und Schüler. Die Hausaufgaben stehen in der App, die Schüler üben zu Hause mit Metronom und Tempoleiter, und die Lehrkraft sieht vor der Stunde, was geübt wurde.</p>
+
+<h2>Was es Ihrer Schule bringt</h2>
+<ul>
+<li><b>Gezielteres Üben zwischen den Stunden.</b> Keine vergessenen Hausaufgabenzettel mehr: Die Übung steht in der App, im richtigen Tempo.</li>
+<li><b>Stunden, die dort beginnen, wo es nötig ist.</b> Die Lehrkraft sieht, an welchen Tagen geübt wurde, was abgehakt ist und welche Fragen es gibt.</li>
+<li><b>Eine App für die ganze Schule</b>: Schlagzeug, Gitarre, Bass, Ukulele, Klavier, Orgel, Cello und Gesang, in fünf Sprachen. Auf Handy, Tablet und Computer, nichts zu installieren.</li>
+<li><b>Kostenlos für Schüler und Eltern.</b> Immer.</li>
+</ul>
+
+<h2>So funktioniert es für eine Schule</h2>
+<ol class="steps">
+<li>Jede Lehrkraft, die mitmacht, bekommt ein eigenes <b>Lehrkraft-Konto</b>. Ich helfe Ihnen gern beim Start.</li>
+<li>Die Lehrkraft fügt ihre Schüler hinzu, gibt Hausaufgaben und verfolgt das Üben. <a href="leraren/#de">So funktioniert es für Lehrkräfte</a>.</li>
+<li>Schüler sehen sich gegenseitig nicht, und nur ihre eigene Lehrkraft sieht, was sie üben.</li>
+<li>Nach der Beta zahlt die Schule für ihre Lehrkräfte, mit <b>einer Rechnung pro Jahr</b>.</li>
+</ol>
+
+<h2>Schulverwaltung: kommt im September</h2>
+<p>Bis zum Start im September 2027 baue ich eine Übersicht für die Schule: welche Lehrkräfte mitmachen, Lehrkräfte einladen
+und austragen, und die Abrechnung an einem Ort. Schulen, die an der Beta teilnehmen, <b>bestimmen mit, wie sie aussieht</b>.</p>
+
+<div class="pilot">
+<h2>Practime ist in der Beta</h2>
+<ul>
+<li><b>Kostenlos</b> für Ihre Lehrkräfte bis zum offiziellen Start im <b>September 2027</b>. Schüler zahlen nie.</li>
+<li>Beginnen Sie mit ein paar Lehrkräften oder mit der ganzen Schule: wie es für Sie passt.</li>
+<li>Was ich mir wünsche: ehrliches Feedback Ihrer Lehrkräfte, per Nachricht oder in einem kurzen Gespräch. Was Ihnen fehlt, kommt ganz oben auf meine Liste.</li>
+</ul>
+<p style="margin-bottom:4px"><b>Ab September 2027</b></p>
+<table class="price">
+<tr><td>Pro Lehrkraft</td><td><b>5 € pro Monat</b> (60 € pro Jahr)</td></tr>
+<tr><td>Beta-Schulen, im ersten Jahr</td><td><b>3 € pro Monat</b> (36 € pro Jahr)</td></tr>
+<tr><td>Schüler</td><td>immer kostenlos</td></tr>
+</table>
+<p class="hint">Danach entscheiden Sie selbst, ob Sie weitermachen.</p>
+</div>
+
+<h2>Datenschutz</h2>
+<p>Ein Vorname reicht, um einen Schüler hinzuzufügen. Jeder kann seine Daten selbst herunterladen und sein Konto löschen.
+Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in der <a href="privacy/#de">Datenschutzerklärung</a>,
+und für Ihre Fragen zur Datenverarbeitung nehme ich mir gern Zeit.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20f%C3%BCr%20unsere%20Schule">Termin vereinbaren</a>
+<a class="btn" href="leraren/#de">Für Lehrkräfte</a>
+<a class="btn" href="./">Selbst ausprobieren (ohne Konto)</a>
+</div>
+<p class="hint">Fragen? Schreiben Sie mir: <a href="mailto:hello@practime.app?subject=Practime%20f%C3%BCr%20unsere%20Schule">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgien</p>
+</section>
+</main>
+<script>
+(function () {
+  var L = /^(nl|en|fr|es|de)$/;
+  var pick = function (l) {
+    document.documentElement.setAttribute("data-lang", l);
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-set]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-set") === l); });
+  };
+  var want = (location.hash || "").slice(1);
+  if (!L.test(want)) { try { want = JSON.parse(localStorage.getItem("gitaar-prefs") || "{}").lang || ""; } catch (e) {} }
+  if (!L.test(want)) want = (navigator.language || "").slice(0, 2);
+  pick(L.test(want) ? want : "en");
+  document.querySelectorAll("[data-set]").forEach(function (b) {
+    b.addEventListener("click", function () { var l = b.getAttribute("data-set"); pick(l); history.replaceState(null, "", "#" + l); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1453,6 +1453,11 @@ const FR = {
   "🔔 Meldingen aan. Kies hieronder welke je wilt.": "🔔 Notifications activées. Choisis ci-dessous lesquelles tu veux.",
   "Meldingen staan uit voor deze app. Zet ze aan in de instellingen van je browser of gsm, en daarna hier opnieuw.": "Les notifications sont désactivées pour cette app. Active-les dans les réglages de ton navigateur ou téléphone, puis ici à nouveau.",
   "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Des notifications sur ton iPhone ? Ajoute d'abord l'app à ton écran d'accueil (📲 App) et ouvre-la de là.",
+  "Practime is in bèta": "Practime est en bêta",
+  "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit.": "Gratuit pour toi jusqu'au lancement en septembre 2027. Les élèves ne paient jamais.",
+  "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet.": "Ensuite, c'est 5 € par mois ; comme prof de la bêta, tu paies 3 € par mois la première année. Tu décides alors toi-même de continuer ou non.",
+  "Ik ga akkoord met de bètavoorwaarden hierboven.": "J'accepte les conditions de la bêta ci-dessus.",
+  "Voor scholen": "Pour les écoles",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

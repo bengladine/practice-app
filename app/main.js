@@ -62,7 +62,7 @@ startI18n();
         // what this is, for a first visitor (and for search engines, which see this screen)
         el("section", { class: "about" },
           el("p", null, "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
-          el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
+          el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "scholen/" }, "Voor scholen"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
       // a new account with a password: first confirm the address (the database only opens for a confirmed one)
       if (!u.emailVerified) return screen(verifyScreen(u));
       screen(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice

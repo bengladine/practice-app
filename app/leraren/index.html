@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <link rel="canonical" href="https://practime.app/leraren/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- practime.app/leraren/: what Practime does for a teacher and what the pilot asks, in Dutch, English, French, Spanish
-     and German. Sent along with a pilot invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
+<!-- practime.app/leraren/: what Practime does for a teacher and what the beta asks, in Dutch, English, French, Spanish
+     and German. Sent along with an invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
      page: no sign-in, no Firebase. Keep the feature list in step with what app/screens/teacher.js really does.
      "Ik doe mee" opens the app with ?rol=leraar: sign in, then the teacher sign-up (app/screens/teacher-signup.js),
-     whose pilot terms say the same as the pilot box here.
+     whose beta terms say the same as the beta box here. Schools have their own page: app/scholen/index.html.
      The contact address is also CONTACT in app/core/brand.js. -->
 <base href="../">
 <title>Practime voor leraren</title>
-<meta name="description" content="Huiswerk dat je leerlingen echt openen: oefeningen met metronoom, vinkjes, vragen en opnames. Gratis tijdens de pilot.">
+<meta name="description" content="Huiswerk dat je leerlingen echt openen: oefeningen met metronoom, vinkjes, vragen en opnames. Gratis tijdens de bèta.">
 <meta property="og:title" content="Practime voor leraren">
-<meta property="og:description" content="Huiswerk dat je leerlingen echt openen. Gratis tijdens de pilot.">
+<meta property="og:description" content="Huiswerk dat je leerlingen echt openen. Gratis tijdens de bèta.">
 <link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <meta name="theme-color" content="#f6f1ea">
 <script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -85,14 +85,17 @@ een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil e
 <p>Drums, gitaar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> en <span data-ins="voice">zang</span>. De app werkt in het Nederlands, Engels, Frans, Spaans en Duits;
 per leerling kies je de taal. Op gsm, tablet en computer, zonder iets te installeren.</p>
 
+<p>Geef je les in een muziekschool of academie? Zie <a href="scholen/#nl">Practime voor muziekscholen</a>.</p>
+
 <div class="pilot">
-<h2>De pilot</h2>
+<h2>Practime is in bèta</h2>
 <ul>
-<li><b>Gratis</b> voor jou tijdens de pilot. Leerlingen betalen nooit.</li>
-<li>Gebruik het een week of zes voor het huiswerk van een paar leerlingen (2 à 5 is genoeg).</li>
-<li>Wat ik vraag: zeg me eerlijk wat werkt en wat niet, met een berichtje of een kort gesprek. Wat je mist, bouw ik.</li>
-<li>Wie meedoet aan de pilot, krijgt na de lancering nog <b>6 maanden gratis</b>. Daarna beslis je zelf of je verder doet.</li>
+<li><b>Gratis</b> voor jou tot de officiële lancering in <b>september 2027</b>. Leerlingen betalen nooit.</li>
+<li>Begin met een paar leerlingen (2 à 5 is genoeg) en breid uit wanneer je wil.</li>
+<li>Wat ik vraag: zeg me eerlijk wat werkt en wat niet, met een berichtje of een kort gesprek. Wat je mist, komt bovenaan mijn lijst.</li>
+<li>Vanaf september 2027 kost Practime voor leraren <b>€5 per maand</b>. Wie in de bèta meedoet, betaalt het eerste jaar <b>€3 per maand</b>. Daarna beslis je zelf of je verder doet.</li>
 </ul>
+<p class="hint">Al aangemeld tijdens de pilot? Wat we toen afspraken, blijft: 6 maanden gratis na de lancering.</p>
 </div>
 
 <h2>Privacy</h2>
@@ -103,7 +106,7 @@ Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles s
 <a class="btn primary" href="./?rol=leraar">Ik doe mee</a>
 <a class="btn" href="./">Eerst zelf proberen (zonder account)</a>
 </div>
-<p class="hint">Vragen? Mail me: <a href="mailto:hello@practime.app?subject=Practime%20pilot">hello@practime.app</a></p>
+<p class="hint">Vragen? Mail me: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Gent</p>
 </section>
 
@@ -142,14 +145,17 @@ a tab, or your own exercise with a PDF or photo. With tempos, and if you like a 
 <p>Drums, guitar, <span data-ins="bass">bass</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">organ</span>, <span data-ins="cello">cello</span> and <span data-ins="voice">voice</span>. The app works in Dutch, English, French, Spanish and German;
 you pick the language per student. On phone, tablet and computer, nothing to install.</p>
 
+<p>Teaching at a music school? See <a href="scholen/#en">Practime for music schools</a>.</p>
+
 <div class="pilot">
-<h2>The pilot</h2>
+<h2>Practime is in beta</h2>
 <ul>
-<li><b>Free</b> for you during the pilot. Students never pay.</li>
-<li>Use it for about six weeks for the homework of a few students (2 to 5 is enough).</li>
-<li>What I ask: tell me honestly what works and what doesn't, in a message or a short talk. What you miss, I build.</li>
-<li>Pilot teachers get <b>6 months free</b> after launch. After that, you decide whether to continue.</li>
+<li><b>Free</b> for you until the official launch in <b>September 2027</b>. Students never pay.</li>
+<li>Start with a few students (2 to 5 is enough) and add more whenever you like.</li>
+<li>What I ask: tell me honestly what works and what doesn't, in a message or a short talk. What you miss goes to the top of my list.</li>
+<li>From September 2027, Practime for teachers costs <b>€5 a month</b>. If you join during the beta, you pay <b>€3 a month</b> for the first year. After that, you decide whether to continue.</li>
 </ul>
+<p class="hint">Signed up during the pilot? What we agreed then still stands: 6 months free after the launch.</p>
 </div>
 
 <h2>Privacy</h2>
@@ -160,7 +166,7 @@ Students under 13 use the app with a parent's consent. It's all in the <a href="
 <a class="btn primary" href="./?rol=leraar">I'm in</a>
 <a class="btn" href="./">Try it first (no account)</a>
 </div>
-<p class="hint">Questions? E-mail me: <a href="mailto:hello@practime.app?subject=Practime%20pilot">hello@practime.app</a></p>
+<p class="hint">Questions? E-mail me: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Ghent, Belgium</p>
 </section>
 
@@ -199,14 +205,17 @@ une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos 
 <p>Batterie, guitare, <span data-ins="bass">basse</span>, <span data-ins="ukulele">ukulélé</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgue</span>, <span data-ins="cello">violoncelle</span> et <span data-ins="voice">chant</span>. L'app fonctionne en néerlandais, anglais, français, espagnol et allemand ;
 tu choisis la langue par élève. Sur téléphone, tablette et ordinateur, sans rien installer.</p>
 
+<p>Tu enseignes dans une école de musique ou une académie ? Voir <a href="scholen/#fr">Practime pour les écoles de musique</a>.</p>
+
 <div class="pilot">
-<h2>Le pilote</h2>
+<h2>Practime est en bêta</h2>
 <ul>
-<li><b>Gratuit</b> pour toi pendant le pilote. Les élèves ne paient jamais.</li>
-<li>Utilise-le environ six semaines pour les devoirs de quelques élèves (2 à 5 suffisent).</li>
-<li>Ce que je demande : dis-moi franchement ce qui marche et ce qui ne marche pas, par message ou lors d'une courte conversation. Ce qui te manque, je le construis.</li>
-<li>Les profs du pilote ont encore <b>6 mois gratuits</b> après le lancement. Ensuite, tu décides toi-même de continuer ou non.</li>
+<li><b>Gratuit</b> pour toi jusqu'au lancement officiel en <b>septembre 2027</b>. Les élèves ne paient jamais.</li>
+<li>Commence avec quelques élèves (2 à 5 suffisent) et ajoutes-en quand tu veux.</li>
+<li>Ce que je demande : dis-moi franchement ce qui marche et ce qui ne marche pas, par message ou lors d'une courte conversation. Ce qui te manque passe en tête de ma liste.</li>
+<li>À partir de septembre 2027, Practime pour les profs coûte <b>5 € par mois</b>. Si tu participes à la bêta, tu paies <b>3 € par mois</b> la première année. Ensuite, tu décides toi-même de continuer ou non.</li>
 </ul>
+<p class="hint">Inscrit·e pendant le pilote ? Ce qu'on avait convenu reste valable : 6 mois gratuits après le lancement.</p>
 </div>
 
 <h2>Confidentialité</h2>
@@ -217,7 +226,7 @@ Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout 
 <a class="btn primary" href="./?rol=leraar">Je participe</a>
 <a class="btn" href="./">Essayer d'abord (sans compte)</a>
 </div>
-<p class="hint">Des questions ? Écris-moi: <a href="mailto:hello@practime.app?subject=Practime%20pilot">hello@practime.app</a></p>
+<p class="hint">Des questions ? Écris-moi: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Gand, Belgique</p>
 </section>
 
@@ -256,14 +265,17 @@ una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si qui
 <p>Batería, guitarra, <span data-ins="bass">bajo</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgano</span>, <span data-ins="cello">violonchelo</span> y <span data-ins="voice">voz</span>. La app funciona en neerlandés, inglés, francés, español y alemán;
 eliges el idioma por alumno. En móvil, tableta y ordenador, sin instalar nada.</p>
 
+<p>¿Das clase en una escuela de música? Mira <a href="scholen/#es">Practime para escuelas de música</a>.</p>
+
 <div class="pilot">
-<h2>El piloto</h2>
+<h2>Practime está en beta</h2>
 <ul>
-<li><b>Gratis</b> para ti durante el piloto. Los alumnos nunca pagan.</li>
-<li>Úsalo unas seis semanas para los deberes de algunos alumnos (con 2 a 5 basta).</li>
-<li>Lo que te pido: dime con sinceridad qué funciona y qué no, con un mensaje o una charla corta. Lo que te falte, lo construyo.</li>
-<li>Los profes del piloto tienen <b>6 meses gratis</b> después del lanzamiento. Después, tú decides si sigues.</li>
+<li><b>Gratis</b> para ti hasta el lanzamiento oficial en <b>septiembre de 2027</b>. Los alumnos nunca pagan.</li>
+<li>Empieza con algunos alumnos (con 2 a 5 basta) y añade más cuando quieras.</li>
+<li>Lo que te pido: dime con sinceridad qué funciona y qué no, con un mensaje o una charla corta. Lo que te falte pasa al primer puesto de mi lista.</li>
+<li>A partir de septiembre de 2027, Practime para profes cuesta <b>5 € al mes</b>. Si participas en la beta, pagas <b>3 € al mes</b> el primer año. Después, tú decides si sigues.</li>
 </ul>
+<p class="hint">¿Te apuntaste durante el piloto? Lo que acordamos sigue en pie: 6 meses gratis después del lanzamiento.</p>
 </div>
 
 <h2>Privacidad</h2>
@@ -274,7 +286,7 @@ Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. T
 <a class="btn primary" href="./?rol=leraar">Me apunto</a>
 <a class="btn" href="./">Probar primero (sin cuenta)</a>
 </div>
-<p class="hint">¿Preguntas? Escríbeme: <a href="mailto:hello@practime.app?subject=Practime%20pilot">hello@practime.app</a></p>
+<p class="hint">¿Preguntas? Escríbeme: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Gante, Bélgica</p>
 </section>
 
@@ -313,14 +325,17 @@ eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du
 <p>Schlagzeug, Gitarre, <span data-ins="bass">Bass</span>, <span data-ins="ukulele">Ukulele</span>, <span data-ins="piano">Klavier</span>, <span data-ins="organ">Orgel</span>, <span data-ins="cello">Cello</span> und <span data-ins="voice">Gesang</span>. Die App gibt es auf Niederländisch, Englisch, Französisch, Spanisch und Deutsch;
 die Sprache wählst du pro Schüler. Auf Handy, Tablet und Computer, ohne etwas zu installieren.</p>
 
+<p>Du unterrichtest an einer Musikschule? Siehe <a href="scholen/#de">Practime für Musikschulen</a>.</p>
+
 <div class="pilot">
-<h2>Der Pilot</h2>
+<h2>Practime ist in der Beta</h2>
 <ul>
-<li><b>Kostenlos</b> für dich während des Pilots. Schüler zahlen nie.</li>
-<li>Nutze es etwa sechs Wochen für die Hausaufgaben von ein paar Schülern (2 bis 5 reichen).</li>
-<li>Was ich mir wünsche: Sag mir ehrlich, was funktioniert und was nicht, per Nachricht oder in einem kurzen Gespräch. Was dir fehlt, baue ich.</li>
-<li>Pilot-Lehrkräfte bekommen nach dem Start noch <b>6 Monate kostenlos</b>. Danach entscheidest du selbst, ob du weitermachst.</li>
+<li><b>Kostenlos</b> für dich bis zum offiziellen Start im <b>September 2027</b>. Schüler zahlen nie.</li>
+<li>Fang mit ein paar Schülern an (2 bis 5 reichen) und nimm weitere dazu, wann du willst.</li>
+<li>Was ich mir wünsche: Sag mir ehrlich, was funktioniert und was nicht, per Nachricht oder in einem kurzen Gespräch. Was dir fehlt, kommt ganz oben auf meine Liste.</li>
+<li>Ab September 2027 kostet Practime für Lehrkräfte <b>5 € pro Monat</b>. Wer in der Beta mitmacht, zahlt im ersten Jahr <b>3 € pro Monat</b>. Danach entscheidest du selbst, ob du weitermachst.</li>
 </ul>
+<p class="hint">Schon während des Pilots angemeldet? Was wir damals vereinbart haben, gilt weiter: 6 Monate kostenlos nach dem Start.</p>
 </div>
 
 <h2>Datenschutz</h2>
@@ -331,7 +346,7 @@ Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in
 <a class="btn primary" href="./?rol=leraar">Ich mache mit</a>
 <a class="btn" href="./">Erst selbst ausprobieren (ohne Konto)</a>
 </div>
-<p class="hint">Fragen? Schreib mir: <a href="mailto:hello@practime.app?subject=Practime%20pilot">hello@practime.app</a></p>
+<p class="hint">Fragen? Schreib mir: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Gent, Belgien</p>
 </section>
 </main>
