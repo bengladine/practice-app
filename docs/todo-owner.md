@@ -46,6 +46,20 @@ delete a line once it's done. Newest at the bottom of each list.
       the public pages (practime.app/en/library/… after the next deploy) in the visitor's language.
 - [x] **Practime e-mail address**: hello@practime.app, done 2026-12-09 (see "Contact address" above).
 
+- [ ] **Google Calendar for every teacher (2026-12-19)**: lessons now live in the app's own agenda; syncing with
+      Google Calendar is optional. For a teacher to sync with *any* Google account (also one who signs in with
+      e-mail, or wants a school account), the app needs this project's Google client ID:
+      1. ~~Web client ID into `googleClientId` in `app/firebase-config.js`~~: done 2026-12-19.
+      2. Google Cloud console (project practice-app-503d7) → APIs & Services → Credentials → that same web client →
+         Authorized JavaScript origins: add `https://practime.app`.
+      3. Google Cloud → APIs & Services → OAuth consent screen (Google Auth Platform → Audience): if it says
+         "Testing", only the test users listed there can connect a calendar; everyone else gets "access blocked".
+         Either add each teacher's Google address as a test user, or press "Publish app". Calendar access is a
+         "sensitive" scope: until Google verifies the app, teachers see a "Google hasn't verified this app"
+         warning they can click through (Advanced → Go to …), and there's a cap of 100 users.
+      4. Check that the Google Calendar API is switched on (APIs & Services → Library → Google Calendar API).
+      Without step 1, syncing works only for teachers who sign in to Practime with Google, with that same account.
+
 ## Before teachers pay
 
 - [ ] **Enterprise number (KBO/BCE)** and VAT status; put them on the privacy page (and later the terms).

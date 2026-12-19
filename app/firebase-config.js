@@ -8,3 +8,10 @@ export const firebaseConfig = {
   messagingSenderId: "692430198464",
   appId: "1:692430198464:web:e7304626a3379a30bdbf25"
 };
+
+// Google Calendar syncing (core/calendar.js) with any Google account, also one that isn't the Practime sign-in (e.g. a
+// school account): the OAuth "Web client ID" of this project (Firebase console → Authentication → Sign-in method →
+// Google → Web SDK configuration), with https://practime.app under its Authorized JavaScript origins in Google Cloud
+// → APIs & Services → Credentials. Public by design, like the config above. Empty: syncing only works for teachers
+// who sign in to Practime with Google, with that same account.
+export const googleClientId = "692430198464-krj5tfrbv07al6slm6vbcbd6fjtvbjqm.apps.googleusercontent.com";

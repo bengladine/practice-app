@@ -60,75 +60,137 @@ function drumsheetScreen(sid) {
   drawnWriting = true;
   writeScreen(students, sid, homeworkForm, true);
 }
-// ---- Google Calendar (core/calendar.js) ----
+// ---- the agenda (core/calendar.js): lessons in the app, synced to Google Calendar if you turn that on ----
 let calWeek = 0;   // 0 = this week
 const pad2 = n => String(n).padStart(2, "0");
 const hm = d => pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 const dayName = d => d.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }).replace(".", "");
-async function connectCalendar() {
-  try { await cal.connect(); await cal.load(students || [], calWeek); route(); }
-  catch (err) { toast("Agenda verbinden lukte niet: " + (err.code || err.message), 6000); }
+// Google's answers, in words a teacher can act on; null = you closed the window yourself (say nothing)
+function googleTrouble(err) {
+  const c = String(err.code || err.message || "");
+  if (/closed|popup-closed|cancelled-popup|access_denied/.test(c)) return null;
+  if (c === "no-google") return "Synchroniseren met Google Agenda kan nu alleen als je in Practime inlogt met Google. Je agenda in de app werkt wel.";
+  if (/user-mismatch/.test(c)) return "Kies het Google-account waarmee je in Practime inlogt.";
+  if (/popup-blocked|popup_failed/.test(c)) return "Je browser hield het venster van Google tegen: sta pop-ups toe voor deze site en probeer opnieuw.";
+  return "Google Agenda lukte niet: " + c;
 }
-async function cancelLesson(e, ev) {
-  if (!cal.connected()) return connectCalendar();
+const sayTrouble = err => { const t = googleTrouble(err); if (t) toast(t, 7000); };
+// after saving: where it went
+function savedToast(waiting, what) {
+  if (!cal.syncOn()) return toast("✓ " + what);
+  toast(waiting ? "✓ " + what + " · nog niet in Google Agenda (tik op Synchroniseren)" : "✓ " + what + " · ook in Google Agenda", waiting ? 5000 : 2500);
+}
+// a key from Google on the tap itself (the browser blocks Google's window if it opens later)
+const keyFirst = async () => { if (cal.syncOn() && !cal.connected()) await cal.ensureKey(); };
+async function syncStart() {
+  try { const n = await cal.syncStart(); await cal.load(students || [], calWeek); route();
+    toast("✓ Je agenda synchroniseert nu met " + (cal.syncEmail() || "Google Agenda") + (n ? " · " + n + " wachten nog" : ""), 5000); }
+  catch (err) { sayTrouble(err); }
+}
+async function syncNow() {
+  try { const n = await cal.syncNow(); await cal.load(students || [], calWeek); route(); toast(n ? n + " wachten nog op Google Agenda" : "✓ Alles staat in Google Agenda"); }
+  catch (err) { sayTrouble(err); }
+}
+async function syncStop() {
+  if (!confirm("Stoppen met synchroniseren? Wat al in je Google Agenda staat, blijft daar staan.")) return;
+  try { await cal.syncStop(); route(); toast("Je agenda staat nu alleen in de app"); }
+  catch (err) { toast("Lukte niet: " + (err.code || err.message), 5000); }
+}
+async function cancelLesson(ev) {
   const s = (students || []).find(x => x.id === ev.sid);
-  if (!confirm("Les van " + (s ? s.name : ev.title) + " op " + dayName(ev.start) + " " + hm(ev.start) + " uit je Google Agenda verwijderen?")) return;
-  try { await cal.remove(ev); toast("✓ Les verwijderd uit je agenda"); route(); }
-  catch (err) { toast(err.message === "expired" ? "De agenda-verbinding is verlopen: verbind opnieuw" : "Verwijderen lukte niet: " + err.message, 5000); }
+  const also = cal.syncOn() ? " (ook uit je Google Agenda)" : "";
+  if (!confirm((s ? "Les van " + s.name : ev.title) + " op " + dayName(ev.start) + " " + hm(ev.start) + " verwijderen" + also + "?")) return false;
+  try { await keyFirst(); const n = await cal.remove(ev); savedToast(n, "Verwijderd"); route(); return true; }
+  catch (err) { toast(err.message === "expired" ? "Verbind eerst met Google Agenda (Synchroniseren)" : "Verwijderen lukte niet: " + err.message, 5000); return false; }
 }
-// your lessons this week (from your calendar), ‹ › for other weeks; not connected: one line with the button
+// the line under the week: syncing with Google Calendar or not
+function syncLine() {
+  if (!cal.syncOn()) return el("div", { class: "row cal-sync" },
+    el("span", { class: "hint grow" }, "Alleen in de app."),
+    el("button", { class: "small ghost", onclick: syncStart }, "Synchroniseren met Google Agenda"));
+  const n = cal.pending();
+  return el("div", { class: "row cal-sync" },
+    el("span", { class: "hint grow" }, n ? el("span", null, n === 1 ? "1 wijziging wacht op Google Agenda" : n + " wijzigingen wachten op Google Agenda")
+      : [el("span", null, "Gesynchroniseerd met Google Agenda"), cal.syncEmail() ? el("span", { "data-notr": "" }, " · " + cal.syncEmail()) : null]),
+    n || !cal.connected() ? el("button", { class: "small", onclick: syncNow }, "Synchroniseren") : null,
+    el("button", { class: "small ghost", onclick: syncStop }, "Stoppen"));
+}
+// your lessons this week, ‹ › for other weeks; tap a lesson to change or delete it
 function calendarCard() {
-  if (!cal.connected()) return el("section", { class: "card cal-off" },
-    el("span", { class: "grow" }, "📅 Lessen uit je Google Agenda"),
-    el("button", { class: "small", onclick: connectCalendar }, cal.wasConnected() ? "Opnieuw verbinden" : "Agenda verbinden"));
   const wk = cal.addD(cal.mondayOf(new Date()), calWeek * 7), end = cal.addD(wk, 7);
   const go = n => async () => { calWeek = n; await cal.load(students, calWeek); route(); };
-  const title = calWeek === 0 ? "Deze week" : calWeek === 1 ? "Volgende week" : calWeek === -1 ? "Vorige week" : "Week van " + dateLabel(cal.mondayOf(wk).toISOString().slice(0, 10));
+  const title = calWeek === 0 ? "Deze week" : calWeek === 1 ? "Volgende week" : calWeek === -1 ? "Vorige week" : "Week van " + dateLabel(ymd(cal.mondayOf(wk)));
   const now = new Date(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = cal.addD(wk, i), dn = cal.addD(d, 1), evs = cal.lessons().filter(e => e.start >= d && e.start < dn);
     return el("div", { class: "wday" + (d.getTime() === t0.getTime() ? " today" : "") + (evs.length ? "" : " empty") },
-      el("div", { class: "wday-head" }, dayName(d)),
+      el("div", { class: "wday-head", "data-notr": "" }, dayName(d)),
       evs.map(ev => {
         const st = students.find(x => x.id === ev.sid);
+        const open = ev.own ? () => planForm(st || null, ev) : ev.link ? () => window.open(ev.link, "_blank") : null;
         return el("div", { class: "wles-row" },
-          el("a", { class: "wles" + (ev.end < now ? " past" : ""), href: st ? "#/leraar/" + encodeURIComponent(st.id) : ev.link, target: st ? null : "_blank" },
-            el("b", null, hm(ev.start)), " ", el("span", { "data-notr": "" }, st ? st.name : ev.title)),
-          el("button", { class: "wles-del", title: "Les verwijderen (afgezegd)", onclick: () => cancelLesson(null, ev) }, "✕"));
+          el("button", { type: "button", class: "wles" + (ev.end < now ? " past" : ""), onclick: open,
+              title: ev.google ? "Uit je Google Agenda" : ev.waiting ? "Wacht op Google Agenda" : "Wijzigen" },
+            el("b", null, hm(ev.start)), " ", el("span", { "data-notr": "" }, st ? st.name : ev.title),
+            ev.google ? el("span", { class: "wles-tag" }, "G") : ev.waiting ? el("span", { class: "wles-tag" }, "⏳") : null),
+          ev.google ? el("button", { class: "wles-del", title: "Les verwijderen (afgezegd)", onclick: () => cancelLesson(ev) }, "✕") : null);
       }));
   });
   const n = cal.lessons().filter(e => e.start >= wk && e.start < end).length;
   return el("section", { class: "card" },
-    el("div", { class: "row", style: "margin:0;justify-content:space-between" }, el("b", null, "📅 " + title),
+    el("div", { class: "row", style: "margin:0;justify-content:space-between;align-items:center" }, el("b", null, "📅 " + title),
       el("span", null, el("button", { class: "small ghost", onclick: go(calWeek - 1) }, "‹"), calWeek ? el("button", { class: "small ghost", onclick: go(0) }, "Vandaag") : null,
-        el("button", { class: "small ghost", onclick: go(calWeek + 1) }, "›"))),
+        el("button", { class: "small ghost", onclick: go(calWeek + 1) }, "›"),
+        el("button", { class: "small", onclick: () => planForm(null) }, icon("plus", 16), "Les"))),
     cal.calError() ? el("p", { class: "hint" }, cal.calError()) : null,
     el("div", { class: "week-grid" }, days),
-    el("p", { class: "hint", style: "margin:6px 0 0" }, n + (n === 1 ? " les" : " lessen")));
+    el("p", { class: "hint", style: "margin:6px 0 0" }, n + (n === 1 ? " les" : " lessen")),
+    syncLine());
 }
-// put a lesson in your calendar ("<Name> 🥁"), a week after the next/last one by default
-function planForm(e) {
-  if (!cal.connected()) return connectCalendar();
-  const prev = cal.lastLesson(e.id), nxt = cal.nextLesson(e.id);
-  const base = nxt ? cal.addD(nxt.start, 7) : prev ? cal.addD(prev.start, 7) : cal.addD(new Date(), 7);
-  while (base < new Date()) base.setDate(base.getDate() + 7);
+const lessonTitle = e => e ? e.name + (writesDrums(e) ? " 🥁" : " · les") : "";
+// plan a lesson for a student (or pick one; or another appointment), a week after the next/last one by default;
+// with ev (a lesson of the app): change or delete it
+function planForm(e, ev) {
+  const prev = e && cal.lastLesson(e.id), nxt = e && cal.nextLesson(e.id);
+  let base;
+  if (ev) base = ev.start;
+  else { base = nxt ? cal.addD(nxt.start, 7) : prev ? cal.addD(prev.start, 7) : cal.addD(new Date(), calWeek * 7 + 7); while (base < new Date()) base.setDate(base.getDate() + 7); }
   const date = el("input", { type: "date", value: ymd(base) });
-  const time = el("input", { type: "time", step: "300", value: prev || nxt ? hm((prev || nxt).start) : "17:00" });
-  const dur = durationSelect((e.money && e.money.duration) || (prev ? Math.round((prev.end - prev.start) / 60000) : 60));
-  const title = el("input", { value: e.name + " 🥁" });
-  const repeat = el("select", null, el("option", { value: "1" }, "Eén keer"), el("option", { value: "4" }, "4 weken (wekelijks)"), el("option", { value: "8" }, "8 weken (wekelijks)"));
+  const time = el("input", { type: "time", step: "300", value: ev ? hm(ev.start) : prev || nxt ? hm((prev || nxt).start) : "17:00" });
+  const dur = durationSelect(ev ? Math.round((ev.end - ev.start) / 60000) : (e && e.money && e.money.duration) || (prev ? Math.round((prev.end - prev.start) / 60000) : 60));
+  const title = el("input", { value: ev ? ev.title : lessonTitle(e) });
+  // no student given and not changing a lesson: choose who it's for
+  let who = null, typed = !!ev;
+  title.addEventListener("input", () => { typed = true; });
+  if (!e && !ev) {
+    who = el("select", null, (students || []).slice().sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(s => el("option", { value: s.id, "data-notr": "" }, s.name)),
+      el("option", { value: "" }, "Andere afspraak"));
+    who.addEventListener("change", () => { if (!typed) title.value = lessonTitle((students || []).find(s => s.id === who.value)); });
+    title.value = lessonTitle((students || []).find(s => s.id === who.value));
+  }
+  const repeat = el("select", null, el("option", { value: "1" }, "Eén keer"), el("option", { value: "4" }, "4 weken (wekelijks)"), el("option", { value: "8" }, "8 weken (wekelijks)"), el("option", { value: "12" }, "12 weken (wekelijks)"));
+  const sidOf = () => who ? who.value || null : e ? e.id : null;
   const save = async () => {
     if (!date.value || !time.value) return toast("Kies een datum en uur");
-    try { await cal.plan(title.value.trim() || e.name + " 🥁", new Date(date.value + "T" + time.value + ":00"), +dur.value, +repeat.value);
-      ov.remove(); toast("✓ Les in je agenda gezet"); await cal.load(students, calWeek); route(); }
-    catch (err) { toast(err.message === "expired" ? "De agenda-verbinding is verlopen: verbind opnieuw" : "Lukte niet: " + err.message, 5000); }
+    const start = new Date(date.value + "T" + time.value + ":00");
+    const sid = sidOf(), t = title.value.trim() || lessonTitle((students || []).find(s => s.id === sid)) || "Afspraak";
+    try {
+      await keyFirst();
+      const n = ev ? await cal.update(ev.own, { start: start.getTime(), minutes: +dur.value, title: t })
+        : await cal.plan(t, start, +dur.value, +repeat.value, sid);
+      ov.remove(); savedToast(n, ev ? "Opgeslagen" : "In je agenda gezet"); await cal.load(students, calWeek); route();
+    } catch (err) { toast("Lukte niet: " + (err.code || err.message), 5000); }
   };
-  const ov = overlay("Les plannen · " + e.name,
-    nxt ? el("p", { class: "hint" }, "Volgende les staat al op " + dayName(nxt.start) + " " + hm(nxt.start) + ".") : null,
+  const ov = overlay(ev ? "Les wijzigen" : "Les plannen" + (e ? " · " + e.name : ""),
+    !ev && nxt ? el("p", { class: "hint" }, "Volgende les staat al op " + dayName(nxt.start) + " " + hm(nxt.start) + ".") : null,
+    who ? field("Voor", who) : null,
     el("div", { class: "grid2" }, field("Datum", date), field("Uur", time)),
-    el("div", { class: "grid2" }, field("Duur", dur), field("Herhalen", repeat)),
-    field("Titel in je agenda", title),
-    el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, "In agenda zetten"), el("button", { onclick: () => ov.remove() }, "Annuleren")));
+    el("div", { class: "grid2" }, field("Duur", dur), ev ? null : field("Herhalen", repeat)),
+    field("Titel", title),
+    cal.syncOn() ? el("p", { class: "hint" }, "Komt ook in je Google Agenda.") : null,
+    el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, ev ? "Opslaan" : "In agenda zetten"),
+      ev ? el("button", { onclick: async () => { if (await cancelLesson(ev)) ov.remove(); } }, "Verwijderen") : null,
+      el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 // the last lesson: the newest homework, a lesson in the bookkeeping or a past lesson in your calendar
 function lastLessonDate(e) {
@@ -797,7 +859,7 @@ function studentRow(e) {
     if (did) week++;
     return el("span", { class: "pday" + (did ? " on" : opened.has(k) ? " seen" : "") + (n === 0 ? " today" : "") });
   });
-  const b = e.money ? balance(e) : 0, ev = cal.connected() ? cal.nextLesson(e.id) : null;
+  const b = e.money ? balance(e) : 0, ev = cal.nextLesson(e.id);
   const sub = [];
   if (ev) sub.push([el("span", null, "Les"), el("span", { "data-notr": "" }, " " + dayName(ev.start) + " " + hm(ev.start))]);
   if (fresh) sub.push(el("span", { class: "owe-txt" }, fresh === 1 ? "1 nieuwe vraag" : fresh + " nieuwe vragen"));
@@ -836,6 +898,7 @@ function startCard() {
 function teacherScreen() {
   app.className = "";
   if (!teacherOk) { put(app, header("Leerlingen"), el("p", { class: "empty" }, "Dit is voor leraren.")); return; }
+  cal.prepare();
   const top = header("Leerlingen");
   top.append(el("a", { class: "btn small icon-btn", href: "#/leraar/drumsheet", "aria-label": "Drumsheet", title: "Drumsheet: groove schrijven en aan het huiswerk van een leerling toevoegen" }, icon("edit", 20)));
   put(app, top, el("button", { class: "primary wide-btn", onclick: () => studentForm(null) }, icon("plus", 18), "Leerling"));
@@ -870,7 +933,7 @@ function studentScreen(sid, view, hid, i) {
   if (view) { history.replaceState(history.state, "", "#/leraar/" + encodeURIComponent(sid)); }   // old 👀 Bekijk link: it's this page now
   if (!e) { put(app, header("Leerling", () => { location.hash = "#/leraar"; })); app.append(el("p", { class: "empty" }, students ? "Deze leerling bestaat niet meer." : "Laden…")); if (!students && !loading) refresh(); return; }
   const days = (e.progress.days || {}).days || [], joined = e.student && e.student !== "left";
-  const ev = cal.connected() ? cal.nextLesson(e.id) : null;
+  const ev = cal.nextLesson(e.id);
   // what you need now and then is behind ⋯; + Huiswerk is the one main button
   const ledger = ledgerSection(e);
   const more = el("button", { class: "small icon-btn", "aria-label": "Meer", title: "Meer", "aria-haspopup": "menu", onclick: ev2 => popMenu(ev2.currentTarget, [

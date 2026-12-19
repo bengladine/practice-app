@@ -24,8 +24,12 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   and "on schedule", shown above the student's homework), bookkeeping (rate, lessons, payments, overview, CSV: teacher
   only, `app/core/ledger.js`) and writing homework in Drumsheet (`app/screens/write.js`, needs practime.app in
   Drumsheet's `js/hostMessages.js`).
-  Lessons from Google Calendar (`app/core/calendar.js`): week overview, next lesson per student, plan / cancel;
-  needs the Google Calendar API switched on in the Google Cloud project practice-app-503d7.
+  The agenda (`app/core/calendar.js`): lessons live in the app (`gitaar/<uid>/agenda/<id>`), with a week overview,
+  next lesson per student, plan (once or weekly) / change / delete, and other appointments. Syncing with Google
+  Calendar is optional ("Synchroniseren met Google Agenda", any Google account when `googleClientId` in
+  `app/firebase-config.js` is set): every change then goes to that account's primary calendar, changes made while
+  Google's one-hour key is gone wait and go with the next save or "Synchroniseren", and lessons moved or deleted in
+  Google come back. Needs the Google Calendar API switched on in the Google Cloud project practice-app-503d7.
   Under each exercise the student can ask a question or send an audio recording (≤ 60 s) and the teacher answers
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
