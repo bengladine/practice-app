@@ -14,4 +14,4 @@ export const firebaseConfig = {
 // Google → Web SDK configuration), with https://practime.app under its Authorized JavaScript origins in Google Cloud
 // → APIs & Services → Credentials. Public by design, like the config above. Empty: syncing only works for teachers
 // who sign in to Practime with Google, with that same account.
-export const googleClientId = "";
+export const googleClientId = "692430198464-krj5tfrbv07al6slm6vbcbd6fjtvbjqm.apps.googleusercontent.com";

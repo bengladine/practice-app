@@ -49,9 +49,7 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Google Calendar for every teacher (2026-12-19)**: lessons now live in the app's own agenda; syncing with
       Google Calendar is optional. For a teacher to sync with *any* Google account (also one who signs in with
       e-mail, or wants a school account), the app needs this project's Google client ID:
-      1. Firebase console → Authentication → Sign-in method → Google → Web SDK configuration → copy the "Web client
-         ID" (ends in `.apps.googleusercontent.com`) into `googleClientId` in `app/firebase-config.js` (or send it
-         to Claude in a session).
+      1. ~~Web client ID into `googleClientId` in `app/firebase-config.js`~~: done 2026-12-19.
       2. Google Cloud console (project practice-app-503d7) → APIs & Services → Credentials → that same web client →
          Authorized JavaScript origins: add `https://practime.app`.
       3. Google Cloud → APIs & Services → OAuth consent screen (Google Auth Platform → Audience): if it says
