@@ -29,9 +29,10 @@ async function exportData() {
   const base = store.base || ["gitaar", user.uid];
   const meta = await F().getDoc(F().doc(db(), ...base));
   const out = { app: "Practime", exported: new Date().toISOString(), account: { email: user.email, name: user.displayName || null },
-    meta: meta.exists() ? meta.data() : null, songs: [], files: [], requests: [], library: [], asStudent: [], asTeacher: [] };
+    meta: meta.exists() ? meta.data() : null, songs: [], files: [], requests: [], agenda: [], library: [], asStudent: [], asTeacher: [] };
   out.songs = (await docs(...base, "songs")).map(data);
   out.requests = (await docs(...base, "requests")).map(data);
+  out.agenda = (await docs(...base, "agenda").catch(() => [])).map(data);
   for (const f of await docs(...base, "files")) {
     const chunks = (await docs(...base, "files", f.id, "chunks")).sort((a, b) => +a.id - +b.id).map(c => c.data().d || "");
     out.files.push(Object.assign(data(f), { base64: chunks.join("") }));
@@ -99,7 +100,7 @@ async function deleteAccount(step = () => {}) {
   step("Je liedjes en oefeningen");
   const base = ["gitaar", uid];
   for (const f of await docs(...base, "files")) { await delAll(await docs(...base, "files", f.id, "chunks")); await del(f.ref); }
-  for (const c of ["songs", "requests", "devices"]) await delAll(await docs(...base, c));
+  for (const c of ["songs", "requests", "devices", "agenda"]) await delAll(await docs(...base, c));
   await del(F().doc(db(), ...base));
   step("Je toegang");
   await del(F().doc(db(), "teachers", uid)).catch(() => {});
