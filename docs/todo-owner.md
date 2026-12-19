@@ -59,6 +59,8 @@ delete a line once it's done. Newest at the bottom of each list.
          warning they can click through (Advanced → Go to …), and there's a cap of 100 users.
       4. Check that the Google Calendar API is switched on (APIs & Services → Library → Google Calendar API).
       Without step 1, syncing works only for teachers who sign in to Practime with Google, with that same account.
+- [ ] **Google verification for Calendar access** (before schools sync with Google Calendar): the checklist, the text to
+      paste and what to show in the demo video are in `docs/google-verification.md`.
 
 ## Before teachers pay
 
