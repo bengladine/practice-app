@@ -1410,6 +1410,7 @@ const DE = {
   "arpeggio majeur 7": "Maj7-Arpeggio",
   "Stemmen": "Stimmgerät",
   "Tik op 🎤 Start en speel een snaar.": "Tippe auf 🎤 Start und spiel eine Saite.",
+  "De microfoon geeft geen geluid. Kies de juiste microfoon in je browser (🔒 of 🎤 in de adresbalk) of in je computer.": "Das Mikrofon liefert keinen Ton. Wähl das richtige Mikrofon im Browser (🔒 oder 🎤 in der Adressleiste) oder am Computer.",
   "Speel een snaar, één tegelijk, en laat hem uitklinken.": "Spiel eine Saite nach der anderen und lass sie ausklingen.",
   "✓ Automatisch": "✓ Automatisch",
   "Toonhoogte": "Tonhöhe",

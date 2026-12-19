@@ -4,11 +4,15 @@ import { mod12 } from "./theory.js";
 
 // YIN pitch detection (de Cheveigné & Kawahara), trimmed for a guitar and voices: 70–1100 Hz (lo: lower, e.g. the
 // tuner goes down to a bass's low B)
+// The gate is low on purpose: with autoGainControl off, many PC/laptop microphones and audio interfaces give a
+// signal of only 0.002–0.005 RMS for a plucked string (phones are much louder). YIN itself doesn't care about the
+// level, and noise is still rejected by the clarity check.
+const GATE = 0.0015;
 function detectPitch(x, sr, lo = 70) {
   const n = x.length;
   let rms = 0; for (let i = 0; i < n; i++) rms += x[i] * x[i];
   rms = Math.sqrt(rms / n);
-  if (rms < 0.006) return null;
+  if (rms < GATE) return null;
   const maxLag = Math.min(Math.floor(sr / lo), Math.floor(n / 2)), minLag = Math.floor(sr / 1100);
   const W = n - maxLag;
   const d = new Float32Array(maxLag + 1);
@@ -40,13 +44,15 @@ async function startMic(onNote, onLevel, onRaw, opts = {}) {
   try {
     ensureAudio();
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    // the permission prompt can leave the context suspended (desktop Chrome/Edge): nothing would reach the analyser
+    if (audio.state !== "running") await audio.resume().catch(() => {});
     const srcN = audio.createMediaStreamSource(stream), an = audio.createAnalyser();
     an.fftSize = 4096; srcN.connect(an);
     const buf = new Float32Array(3072);
     const timer = setInterval(() => {
       an.getFloatTimeDomainData(buf);
       const r = detectPitch(buf, audio.sampleRate, opts.lo || 70);
-      onLevel && onLevel(r ? r.rms : 0);
+      if (onLevel) { let q = 0; for (let i = 0; i < buf.length; i++) q += buf[i] * buf[i]; onLevel(Math.sqrt(q / buf.length)); }
       if (!r || r.clarity < .8) return;
       onRaw && onRaw(r.freq);
       const midi = 69 + 12 * Math.log2(r.freq / 440), near = Math.round(midi);
