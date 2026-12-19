@@ -84,7 +84,7 @@ function tunerScreen() {
   const load = () => t.ins === "cello" ? loadCello() : loadStrings(t.ins);
   load();
   const recent = [];
-  let lastHeard = 0, goodSince = 0, fade = null;
+  let lastHeard = 0, goodSince = 0, fade = null, warned = false;
   const tuned = new Set();
 
   const back = el("a", { class: "btn small back", href: "#/" }, "← Terug");
@@ -173,7 +173,16 @@ function tunerScreen() {
   };
   const start = async () => {
     // down to 30 Hz: a bass's low B is 31 Hz
-    const ok = await startMic(null, null, heard, { lo: 30 });
+    // the level, to tell "the microphone gives nothing" (wrong input on a PC, muted) from "nothing clear yet"
+    let loudest = 0; const since = Date.now(); warned = false;
+    const level = v => {
+      loudest = Math.max(loudest, v);
+      if (!warned && Date.now() - since > 4000 && loudest < 0.0005) {
+        warned = true;
+        sub.textContent = "De microfoon geeft geen geluid. Kies de juiste microfoon in je browser (🔒 of 🎤 in de adresbalk) of in je computer.";
+      }
+    };
+    const ok = await startMic(null, level, heard, { lo: 30 });
     if (!ok) return toast("Geen toegang tot de microfoon. Sta die toe in je browser en probeer opnieuw.", 4500);
     on = true; drawMic();
     sub.textContent = "Speel een snaar, één tegelijk, en laat hem uitklinken.";

@@ -676,6 +676,7 @@ const EN = {
   "Begin met de grondtoon in kwarten. Zit dat goed, kies dan kwint, octaaf of arpeggio; de naderingsnoot is de stap naar walking bass.":
     "Start with the root in quarter notes. Once that sits, choose fifth, octave or arpeggio; the approach note is the step towards walking bass.",
   "arpeggio majeur": "major arpeggio", "arpeggio mineur": "minor arpeggio", "arpeggio dominant 7": "dominant 7 arpeggio", "arpeggio mineur 7": "minor 7 arpeggio", "arpeggio majeur 7": "major 7 arpeggio",
+  "De microfoon geeft geen geluid. Kies de juiste microfoon in je browser (🔒 of 🎤 in de adresbalk) of in je computer.": "The microphone gives no sound. Pick the right microphone in your browser (🔒 or 🎤 in the address bar) or on your computer.",
   "Stemmen": "Tuner", "Tik op 🎤 Start en speel een snaar.": "Tap 🎤 Start and play a string.", "Speel een snaar, één tegelijk, en laat hem uitklinken.": "Play one string at a time and let it ring.",
   "✓ Automatisch": "✓ Automatic", "Toonhoogte": "Pitch", "Normaal": "Normal", "½ toon lager": "½ step down", "1 toon lager": "1 step down", "1½ toon lager": "1½ steps down", "2 tonen lager": "2 steps down", "½ toon hoger": "½ step up",
   "Eigen stemming": "Custom tuning", "Dubbel drop D": "Double drop D", "Open D mineur": "Open D minor", "7 snaren": "7 strings", "5 snaren": "5 strings", "6 snaren": "6 strings", "5 snaren hoog (E A D G C)": "5 strings high (E A D G C)",

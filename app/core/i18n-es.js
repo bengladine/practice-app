@@ -1410,6 +1410,7 @@ const ES = {
   "arpeggio majeur 7": "arpegio mayor 7",
   "Stemmen": "Afinador",
   "Tik op 🎤 Start en speel een snaar.": "Toca 🎤 Empezar y toca una cuerda.",
+  "De microfoon geeft geen geluid. Kies de juiste microfoon in je browser (🔒 of 🎤 in de adresbalk) of in je computer.": "El micrófono no capta sonido. Elige el micrófono correcto en el navegador (🔒 o 🎤 en la barra de direcciones) o en tu ordenador.",
   "Speel een snaar, één tegelijk, en laat hem uitklinken.": "Toca una cuerda cada vez y déjala sonar.",
   "✓ Automatisch": "✓ Automático",
   "Toonhoogte": "Altura",

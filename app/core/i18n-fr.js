@@ -603,6 +603,7 @@ const FR = {
     "Commence par la fondamentale en noires. Quand c'est en place, choisis quinte, octave ou arpège ; la note d'approche est le pas vers la walking bass.",
   "arpeggio majeur": "arpège majeur", "arpeggio mineur": "arpège mineur", "arpeggio dominant 7": "arpège de septième de dominante", "arpeggio mineur 7": "arpège mineur 7", "arpeggio majeur 7": "arpège majeur 7",
   // ---- tuner ----
+  "De microfoon geeft geen geluid. Kies de juiste microfoon in je browser (🔒 of 🎤 in de adresbalk) of in je computer.": "Le micro ne capte aucun son. Choisis le bon micro dans ton navigateur (🔒 ou 🎤 dans la barre d'adresse) ou sur ton ordinateur.",
   "Stemmen": "Accordeur", "Tik op 🎤 Start en speel een snaar.": "Touche 🎤 Démarrer et joue une corde.", "Speel een snaar, één tegelijk, en laat hem uitklinken.": "Joue une corde à la fois et laisse-la résonner.",
   "✓ Automatisch": "✓ Automatique", "Toonhoogte": "Hauteur", "Normaal": "Normal", "½ toon lager": "½ ton plus bas", "1 toon lager": "1 ton plus bas", "1½ toon lager": "1½ ton plus bas",
   "2 tonen lager": "2 tons plus bas", "½ toon hoger": "½ ton plus haut", "Eigen stemming": "Accordage perso", "Dubbel drop D": "Double drop D", "Open D mineur": "Open D mineur",
