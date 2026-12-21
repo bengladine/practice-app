@@ -227,20 +227,43 @@ const grooveModule = {
       if (!nq) { status.textContent = "Dat is geen Drumsheet- of Groove Scribe-link."; return; }
       q = nq; link.value = DRUMSHEET + "/?" + q;
       status.textContent = (from === "drumsheet" ? "✓ Overgenomen uit Drumsheet · " : "✓ ") + grooveInfo(q) + (grooveParam(q, "Tempo") ? " · " + grooveParam(q, "Tempo") + " bpm" : "");
-      if (from !== "drumsheet") drawPreview();
+      // while the editor is open the preview is hidden; a link that comes after it closed is drawn right away
+      if (from !== "drumsheet" || !open) drawPreview();
     };
     link.oninput = () => take(link.value, "link");
-    onDrumsheet = url => { if (document.body.contains(editorBox)) take(url, "drumsheet"); };
-    let open = false;
-    const editBtn = el("button", { type: "button", class: "primary small", onclick: () => {
-      open = !open;
+    let heard = null;   // while closing: called when Drumsheet answers with its current link
+    onDrumsheet = url => {
+      if (!document.body.contains(editorBox)) return;
+      take(url, "drumsheet");
+      if (heard) heard();
+    };
+    let open = false, closing = false;
+    const show = on => {
+      open = on;
       editorBox.textContent = "";
       if (open) editorBox.append(el("iframe", { class: "ds-frame", title: "Drumsheet", allow: "autoplay; clipboard-write",
         src: DRUMSHEET + "/" + (q ? "?" + q : "") }));
       else drawPreview();
       preview.style.display = open ? "none" : "";
+      editBtn.disabled = false;
       editBtn.textContent = open ? "✓ Klaar met schrijven" : q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet";
-    } }, q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet");
+    };
+    // Drumsheet's phone editor (a narrow frame, as here) keeps its last edits until something else in Drumsheet is
+    // tapped; a tap out here doesn't count. So before closing, ask it for its current link ("drumsheet-get": it applies
+    // those edits and sends it) and close once it answers, or after a moment (an older Drumsheet, offline).
+    const close = () => {
+      const f = editorBox.querySelector("iframe");
+      if (closing) return;
+      if (!f || !f.contentWindow) return show(false);
+      closing = true; editBtn.disabled = true;
+      let timer = 0;
+      const done = () => { clearTimeout(timer); heard = null; closing = false; show(false); };
+      heard = () => { clearTimeout(timer); timer = setTimeout(done, 150); };   // the last of a burst of messages
+      timer = setTimeout(done, 1200);
+      try { f.contentWindow.postMessage({ type: "drumsheet-get" }, DRUMSHEET); } catch (e) { done(); }
+    };
+    const editBtn = el("button", { type: "button", class: "primary small", onclick: () => open ? close() : show(true) },
+      q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet");
     const paste = el("button", { type: "button", class: "small", onclick: async () => {
       try { link.value = (await navigator.clipboard.readText()).trim(); take(link.value, "link"); }
       catch (e) { toast("Plakken lukt niet: plak de link zelf in het veld"); }
