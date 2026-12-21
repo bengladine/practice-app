@@ -2562,6 +2562,13 @@ const DE = {
   "nog niet in Google Agenda (tik op Synchroniseren)": "noch nicht im Google Kalender (tippe auf Synchronisieren)",
   "ook in Google Agenda": "auch im Google Kalender",
   "{#} wachten nog": "{#} warten noch",
+  "⛶ Volledig scherm": "⛶ Vollbild",
+  "Volledig scherm": "Vollbild",
+  "Automatisch scrollen": "Automatisch scrollen",
+  "Snelheid": "Geschwindigkeit",
+  "Kleiner": "Verkleinern",
+  "Groter": "Vergrößern",
+  "Schermbreed": "Bildschirmbreite",
 };
 
 const DE_RULES = [
