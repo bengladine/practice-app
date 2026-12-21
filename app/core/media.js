@@ -1,7 +1,8 @@
 import { pageList } from "../guitar/tab.js";
-import { el, mmss, prefs, savePrefs, secs, ytId } from "./dom.js";
+import { el, mmss, secs, ytId } from "./dom.js";
 import { stopMetronome } from "./metronome.js";
 import { fileBytes } from "./store.js";
+import { openSheetViewer } from "./sheetview.js";
 
 // ================= pdf.js (loaded on first use) =================
 let pdfjsP = null;
@@ -34,32 +35,37 @@ function videoBlock(song, startAt, label, autoOpen) {
 }
 
 // ================= files (PDF / photo) =================
+// The sheet on the practice screen, as wide as the card. "⛶ Volledig scherm" (or a tap on a page) opens it full
+// screen with zoom and autoscroll (core/sheetview.js).
 function filesBlock(song, pages) {
   const files = song.files || [];
   if (!files.length) return null;
-  const wrap = el("div", { class: "files" + (prefs.zoom ? " zoom" : "") });
-  const zoomBtn = el("button", { class: "small" + (prefs.zoom ? " on" : ""), onclick: () => {
-    prefs.zoom = !prefs.zoom; savePrefs();
-    wrap.classList.toggle("zoom", prefs.zoom); zoomBtn.classList.toggle("on", prefs.zoom);
-    wrap.querySelectorAll("canvas[data-page]").forEach(c => c.dispatchEvent(new Event("rerender")));
-  } }, "🔍 Groter");
+  const wrap = el("div", { class: "files" });
+  // what the full screen shows: per file its pages / photo, filled in as they load (in the files' order)
+  const shown = files.map(() => []);
+  const open = () => openSheetViewer(shown.flat(), files.length === 1 ? files[0].name : "");
+  const fullBtn = el("button", { class: "small", onclick: open }, "⛶ Volledig scherm");
+  wrap.addEventListener("click", e => { if (e.target.closest("canvas, img")) open(); });
   const body = el("div");
   wrap.append(body);
-  files.forEach(f => {
+  files.forEach((f, i) => {
     const slot = el("div", null, el("p", { class: "pg" }, "📄 " + f.name + " – laden…"));
     body.append(slot);
-    showFile(f, slot, pages).catch(e => { slot.textContent = ""; slot.append(el("p", { class: "pg" }, "⚠️ " + f.name + ": " + e.message)); });
+    showFile(f, slot, pages, shown[i]).catch(e => { slot.textContent = ""; slot.append(el("p", { class: "pg" }, "⚠️ " + f.name + ": " + e.message)); });
   });
   return el("section", { class: "card" },
     el("div", { class: "row", style: "margin:0;justify-content:space-between" },
-      el("span", { class: "label", style: "margin:0" }, files.some(f => f.mime === "application/pdf") ? "Blad / PDF" : "Blad"), zoomBtn),
+      el("span", { class: "label", style: "margin:0" }, files.some(f => f.mime === "application/pdf") ? "Blad / PDF" : "Blad"), fullBtn),
     wrap);
 }
-async function showFile(f, slot, pages) {
+// out (optional): gets { page, label } per PDF page shown, or { img, label } for a photo
+async function showFile(f, slot, pages, out) {
   const { mime, bytes } = await fileBytes(f.id);
   slot.textContent = "";
   if (mime !== "application/pdf") {
-    slot.append(el("img", { src: URL.createObjectURL(new Blob([bytes], { type: mime })), alt: f.name }));
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    slot.append(el("img", { src: url, alt: f.name }));
+    if (out) out.push({ img: url, label: f.name });
     return;
   }
   const lib = await pdfjs();
@@ -69,15 +75,17 @@ async function showFile(f, slot, pages) {
     const page = await doc.getPage(n);
     const c = el("canvas", { "data-page": n });
     const draw = async () => {
-      const cssW = (slot.clientWidth || 600) * (prefs.zoom ? 2 : 1);
+      const cssW = slot.clientWidth || 600;
       const base = page.getViewport({ scale: 1 });
       const vp = page.getViewport({ scale: cssW / base.width * Math.min(window.devicePixelRatio || 1, 2) });
       c.width = vp.width; c.height = vp.height;
       await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
     };
     c.addEventListener("rerender", draw);
-    if (doc.numPages > 1) slot.append(el("p", { class: "pg" }, f.name + " · pagina " + n + " van " + doc.numPages));
+    const label = f.name + " · pagina " + n + " van " + doc.numPages;
+    if (doc.numPages > 1) slot.append(el("p", { class: "pg" }, label));
     slot.append(c);
+    if (out) out.push({ page, label: doc.numPages > 1 ? label : f.name });
     await draw();
   }
 }

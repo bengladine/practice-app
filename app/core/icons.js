@@ -15,6 +15,8 @@ const P = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.3 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
   students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
@@ -105,7 +107,7 @@ const EMOJI = {
   "🔨": "hammer", "🛠": "hammer", "🛠️": "hammer", "✅": "check", "✓": "check", "✔️": "check", "✔": "check", "🔥": "flame", "📀": "disc", "💿": "disc", "🏆": "trophy", "⚡": "zap", "⚡️": "zap",
   "⚠️": "alert", "⚠": "alert", "🏠": "home", "💬": "chat", "↩︎": "reply", "↩️": "reply", "↩": "reply", "✉️": "mail", "✉": "mail", "📧": "mail", "🎧": "headphones", "📊": "chart", "📈": "chart",
   "⬇️": "download", "⬇": "download", "📥": "download", "🔒": "lock", "❤️": "heart", "⭐": "star", "⭐️": "star", "💶": "money", "💰": "money", "💸": "money", "✋": "hand", "🖐": "hand", "🤚": "hand",
-  "←": "left", "🏫": "students", "👩‍🎓": "students", "🎚": "chart", "🎚️": "chart", "📆": "calendar", "🕒": "routine", "⏲": "routine", "⏲️": "routine",
+  "←": "left", "⛶": "expand", "🏫": "students", "👩‍🎓": "students", "🎚": "chart", "🎚️": "chart", "📆": "calendar", "🕒": "routine", "⏲": "routine", "⏲️": "routine",
 };
 const EMOJI_RE = new RegExp("^(" + Object.keys(EMOJI).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\ufe0f?(?:\\s+|$)");
 // "✏️ Bewerken" → [icon, "Bewerken"]; null when the text doesn't start with a known emoji

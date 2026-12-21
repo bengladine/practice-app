@@ -1487,6 +1487,13 @@ const FR = {
   "nog niet in Google Agenda (tik op Synchroniseren)": "pas encore dans Google Agenda (touche Synchroniser)",
   "ook in Google Agenda": "aussi dans Google Agenda",
   "{#} wachten nog": "{#} en attente",
+  "⛶ Volledig scherm": "⛶ Plein écran",
+  "Volledig scherm": "Plein écran",
+  "Automatisch scrollen": "Défilement automatique",
+  "Snelheid": "Vitesse",
+  "Kleiner": "Réduire",
+  "Groter": "Agrandir",
+  "Schermbreed": "Pleine largeur",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

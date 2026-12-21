@@ -1572,6 +1572,13 @@ const EN = {
   "nog niet in Google Agenda (tik op Synchroniseren)": "not in Google Calendar yet (tap Sync)",
   "ook in Google Agenda": "in Google Calendar too",
   "{#} wachten nog": "{#} still waiting",
+  "⛶ Volledig scherm": "⛶ Full screen",
+  "Volledig scherm": "Full screen",
+  "Automatisch scrollen": "Autoscroll",
+  "Snelheid": "Speed",
+  "Kleiner": "Zoom out",
+  "Groter": "Zoom in",
+  "Schermbreed": "Fit to width",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
