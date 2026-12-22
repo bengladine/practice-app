@@ -300,20 +300,25 @@ function lessonFields(e, entry, lessonOn, mode) {
   method.value = (entry && entry.method) || "Cash";
   const before = balance(e) + (entry ? num(entry.price) - num(entry.paid) : 0);
   const hint = el("p", { class: "hint", style: "margin:6px 0 0" });
+  const summary = el("span");   // "60 min · €30 · nog niet betaald", for the folded section in the homework form
   const lessonRow = el("div", { class: "grid2" }, field("Duur", dur), field("Lesprijs (€)", price));
   const full = el("button", { type: "button", class: "small ghost", onclick: () => { paid.value = price.value; sync(); } }, "= lesprijs");
   const payRow = el("div", { class: "grid2" }, field("Betaald (€)", el("div", null, paid, full)), field("Hoe", method));
   const inner = el("div", null, mode === "hw" ? lessonRow : null, payRow, hint);
   const sync = () => {
     if (mode === "hw") inner.style.display = on.checked ? "" : "none"; else lessonRow.style.display = on.checked ? "" : "none";
+    summary.textContent = "";
+    if (!on.checked) summary.append("Niet loggen");
+    else put(summary, el("span", null, dur.value + " min"), num(price.value) ? el("span", { "data-notr": "" }, " · " + eur(num(price.value))) : null, " · ",
+      num(paid.value) ? [el("span", null, "betaald"), el("span", { "data-notr": "" }, " " + eur(num(paid.value)))] : el("span", null, "nog niet betaald"));
     hint.textContent = "Saldo nu " + balanceText(before) + " → daarna " + balanceText(before + num(paid.value) - (mode === "entry" && !on.checked ? 0 : num(price.value)));
   };
-  [on, price, paid].forEach(x => x.addEventListener("input", sync)); on.addEventListener("change", sync);
+  [on, price, paid].forEach(x => x.addEventListener("input", sync)); [on, dur].forEach(x => x.addEventListener("change", sync));
   sync();
   const box = el("div", { class: "money-box" },
     el("label", { class: "check" }, on, mode === "hw" ? " Les loggen in de boekhouding" : " Er was een les"),
     mode === "entry" ? lessonRow : null, inner);
-  return { box, on, values: () => {
+  return { box, on, summary, values: () => {
     const lesson = mode === "hw" || on.checked;
     return { duration: lesson ? +dur.value : null, price: lesson ? num(price.value) : 0, paid: num(paid.value), method: num(paid.value) ? method.value : null };
   } };
@@ -385,6 +390,17 @@ function overviewCard() {
     el("div", { class: "row" }, el("button", { class: "small", onclick: download }, "⬇︎ CSV")));
 }
 
+// ---- the homework and exercise forms: short at first, the rest folded; the main button stays in view ----
+// A folded part of a form: title, one line that says what is in it, and the fields. open: it has something in it already.
+const fold = (title, sub, open, ...content) => put(el("details", { class: "hw-fold", open: !!open },
+  el("summary", null, el("span", { class: "grow" }, el("b", null, title), el("span", { class: "hint" }, sub)), icon("down", 20))), content);
+// ✕ (or ‹ for a window on top of another) in the corner instead of a Cancel button; asks before throwing changes away
+const closeButton = (ov, ic, label) => {
+  const b = el("button", { type: "button", class: "sheet-info sheet-close-x" + (ic === "left" ? " at-left" : ""), "aria-label": label, title: label, onclick: () => ov.dismiss() }, icon(ic, 22));
+  b.addEventListener("click", e => e.stopPropagation());   // closing isn't a change
+  ov.firstElementChild.prepend(b);
+};
+
 // ---- one exercise: a module item or a free exercise, plus goal, focus points and tempos ----
 const lines = v => String(v || "").split("\n").map(x => x.trim()).filter(Boolean);
 const numbers = v => [...new Set(String(v || "").split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
@@ -408,20 +424,24 @@ function exerciseForm(ex, onDone, e, fresh) {
   if (!choose.value) choose.selectedIndex = 0;
   const body = el("div");
   const goal = el("input", { value: (ex && ex.goal) || "", placeholder: "bv. Vlot spelen op 100 bpm" });
-  const focus = el("textarea", { rows: 3, placeholder: "bv. Hi-hat zacht houden. Begin een regel met - voor een opsomming." });
+  const focus = el("textarea", { rows: 3, class: "prose", placeholder: "bv. Hi-hat zacht houden. Begin een regel met - voor een opsomming." });
   focus.value = ((ex && ex.focus) || []).join("\n");
   const tempos = el("input", { value: ((ex && ex.tempos) || []).join(" "), inputmode: "numeric", placeholder: "bv. 70 85 100 (leeg = standaard)" });
   const video = el("input", { value: (ex && ex.video) || "", type: "url", placeholder: "YouTube-link (optioneel)" });
+  const goalField = field("Doel", goal);
+  const typeSlot = el("div"), shareSlot = el("div"), moreSub = el("span");   // in "Meer opties", depending on the kind
   let read = null, files = [];
   const build = () => {
-    body.textContent = "";
+    body.textContent = ""; typeSlot.textContent = ""; shareSlot.textContent = "";
     const [kind, insKey] = choose.value.split("|");
     const m = moduleOf(kind);
     const same = ex && (moduleOf(ex.kind) || {}).kind === (m || {}).kind;
     if (m) {
       const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
       const f = m.form(same ? ex : {}, preview);
-      put(body, f.content);
+      put(body, f.content, goalField);
+      moreSub.textContent = "Let op, tempo's, video";
+      if (changing && libraryVisible()) shareSlot.append(el("button", { class: "small", onclick: () => { const item = collect(); if (item) shareExercise(item); } }, "📤 Delen in de bibliotheek"));
       read = () => {
         const d = f.read();
         if (!d) { toast(m.emptyMessage); return null; }
@@ -433,7 +453,7 @@ function exerciseForm(ex, onDone, e, fresh) {
     } else {
       const title = el("input", { value: same ? ex.title || "" : "", placeholder: "bv. Fill uit les 3" });
       const type = el("input", { value: same ? ex.type || "" : "", placeholder: "bv. Fill, Liedje, Techniek" });
-      const text = el("textarea", { rows: 5, spellcheck: "false", placeholder: "Uitleg, tab of noten (optioneel)" });
+      const text = el("textarea", { rows: 4, class: "short", spellcheck: "false", placeholder: "Uitleg, tab of noten (optioneel)" });
       text.value = same ? ex.text || "" : "";
       // a PDF or a photo of the sheet: uploaded to the student's entry right away (photos made smaller)
       files = same ? (ex.files || []).slice() : [];
@@ -454,7 +474,9 @@ function exerciseForm(ex, onDone, e, fresh) {
         }
         pick.value = "";
       });
-      put(body, field("Titel", title), field("Soort", type), field("Tekst", text), field("PDF of foto", el("div", null, list, pick)));
+      typeSlot.append(field("Label", type));
+      moreSub.textContent = "Let op, tempo's, video, label";
+      put(body, field("Titel", title), goalField, field("Uitleg", text), field("PDF of foto", el("div", null, list, pick)));
       read = () => {
         if (!title.value.trim()) { toast("Geef de oefening een titel"); return null; }
         const item = { kind: "oefening", title: title.value.trim() };
@@ -465,28 +487,35 @@ function exerciseForm(ex, onDone, e, fresh) {
       };
     }
   };
-  choose.addEventListener("change", build);
-  build();
-  const save = again => {
+  const changing = ex && !fresh;
+  const collect = () => {
     const item = read();
-    if (!item) return;
-    lastType = choose.value;
+    if (!item) return null;
     if (goal.value.trim()) item.goal = goal.value.trim();
     const fl = noteLines(focus.value); if (fl.length) item.focus = fl;
     const tl = numbers(tempos.value); if (tl.length) item.tempos = tl;
     if (video.value.trim()) item.video = video.value.trim();
+    return item;
+  };
+  choose.addEventListener("change", build);
+  build();
+  const save = again => {
+    const item = collect();
+    if (!item) return;
+    lastType = choose.value;
     ov.remove();
     onDone(item);
     if (again === true) exerciseForm(null, onDone, e);   // "＋ Nog een": the next exercise right away
   };
-  const changing = ex && !fresh;
+  const filled = focus.value || tempos.value || video.value || (ex && !moduleOf(ex.kind) && ex.type);
   const ov = overlay(changing ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
-    field("Doel", goal), field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
-    field("Video", video),
-    el("div", { class: "row" },
+    fold("Meer opties", moreSub, filled,
+      field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
+      field("Video", video), typeSlot, shareSlot),
+    el("div", { class: "sheet-foot" },
       el("button", { class: "primary", onclick: () => save() }, changing ? "Klaar" : "Toevoegen"),
-      changing ? null : el("button", { onclick: () => save(true) }, "＋ Nog een"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren")));
+      changing ? null : el("button", { onclick: () => save(true) }, "＋ Nog een")));
+  closeButton(ov, "left", "Terug");
 }
 
 // ---- what you gave before, to all your students: to give again ----
@@ -678,7 +707,7 @@ function homeworkForm(e, hw, start) {
   const exercises = ((hw && hw.exercises) || (from && from.exercises) || []).map(x => Object.assign({}, x));
   const date = el("input", { type: "date", value: (hw && hw.date) || todayKey });
   const title = el("input", { value: (hw && hw.title) || "", placeholder: "Leeg = ‘Huiswerk’ + de datum" });
-  const notes = el("textarea", { rows: 3, placeholder: "Opmerkingen voor je leerling (optioneel). Begin een regel met - voor een opsomming." });
+  const notes = el("textarea", { rows: 3, class: "prose", placeholder: "Opmerkingen voor je leerling (optioneel). Begin een regel met - voor een opsomming." });
   notes.value = ((hw && hw.notes) || (from && from.notes) || []).join("\n");
   const list = el("div", { class: "hw-exlist" });
   // the routine (optional): steps in order, each an exercise of this homework or a free one, with minutes. While
@@ -712,32 +741,43 @@ function homeworkForm(e, hw, start) {
   const sumUp = () => { rtotal.textContent = rsteps.length ? "Samen " + rsteps.reduce((a, x) => a + (+x.min || 0), 0) + " minuten." : ""; };
   const addRStep = () => { const free = exercises.find(x => !rsteps.some(s => s.ref === x)); rsteps.push(free ? { ref: free, min: 5 } : { ref: null, label: "", min: 5 }); drawRoutine(); };
   const addAll = () => { exercises.forEach(x => { if (!rsteps.some(s => s.ref === x)) rsteps.push({ ref: x, min: 5 }); }); drawRoutine(); };
+  const carry = new Map();   // "nog niet" from earlier lessons, taken along: the source ({hw, i, ex}) → its copy in exercises
+  // changed: exercises added, changed, moved or removed (closing then asks first, like after typing)
+  let changed = false;
+  const give = el("button", { class: "primary", onclick: () => save() });
+  const change = () => { changed = true; draw(); };
+  // an exercise you edit is a new object: its routine step and its "nog niet" tick go along
+  const replace = (x, item) => {
+    exercises[exercises.indexOf(x)] = item;
+    rsteps.forEach(st => { if (st.ref === x) st.ref = item; });
+    carry.forEach((c, src) => { if (c === x) carry.set(src, item); });
+    change();
+  };
   const draw = () => {
-    if (typeof drawRoutine === "function") drawRoutine();
+    drawRoutine();
+    const n = exercises.length;
+    give.textContent = hw ? "Opslaan" : n ? "Geef " + n + (n === 1 ? " oefening" : " oefeningen") : "Geven";
     list.textContent = "";
-    if (!exercises.length) list.append(el("p", { class: "empty" }, "Nog geen oefeningen."));
+    if (!exercises.length) list.append(el("p", { class: "empty" }, "Wat oefent je leerling tegen de volgende les?"));
     exercises.forEach((x, i) => {
       const m = moduleOf(x.kind);
       list.append(el("div", { class: "rrow" },
-        el("span", { class: "grow" },
+        el("button", { class: "grow hw-ex", title: "Bewerken", onclick: () => exerciseForm(x, item => replace(x, item), e) },
           el("div", { class: "kicker" }, m ? m.icon + " " + m.kicker(x) : "📝 " + (x.type || "Oefening")),
           el("div", { class: "t", "data-notr": "" }, x.title),
           x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null),
-        i > 0 ? el("button", { class: "small", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); draw(); } }, "↑") : null,
-        el("button", { class: "small", title: "Bewerken", onclick: () => exerciseForm(x, item => { exercises[i] = item; draw(); }, e) }, "✏️"),
-        m && libraryVisible() ? el("button", { class: "small", title: "Delen in de bibliotheek", onclick: () => shareExercise(x) }, "📤") : null,
-        el("button", { class: "small", title: "Weg", onclick: () => { exercises.splice(i, 1); draw(); } }, "🗑")));
+        i > 0 ? el("button", { class: "ghost icon-btn", "aria-label": "Hoger", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); change(); } }, "↑") : null,
+        el("button", { class: "ghost icon-btn", "aria-label": "Weg", title: "Weg", onclick: () => { exercises.splice(i, 1); change(); } }, icon("x", 18))));
     });
   };
   draw();
   // new homework: what didn't sit yet in earlier lessons ("↻ Nog niet" on an exercise, opened from the student's page), to tick and take along
-  const carry = new Map();   // the source ({hw, i, ex}) → its copy in exercises
   const pending = hw ? [] : notYet(e);
   const carryBox = pending.length ? el("div", { class: "hw-exlist" }, pending.map(src => {
     const box = el("input", { type: "checkbox", onchange: () => {
       if (box.checked) { const { verdict, carried, ...copy } = src.ex; carry.set(src, copy); exercises.push(copy); }
       else { const c = carry.get(src); carry.delete(src); const k = exercises.indexOf(c); if (k >= 0) exercises.splice(k, 1); }
-      draw();
+      change();
     } });
     return el("label", { class: "check", style: "display:flex;gap:10px;align-items:center;margin:6px 0" }, box,
       el("span", null, el("span", { "data-notr": "" }, src.ex.title), el("span", { class: "hint", style: "margin:0 0 0 6px", "data-notr": "" }, dateLabel(src.hw.date || src.hw.id))));
@@ -751,7 +791,8 @@ function homeworkForm(e, hw, start) {
       el("span", { "data-notr": "" }, o.name))))) : null;
   // the lesson of this homework in the bookkeeping (entry "hw-<homework id>"), like the old teacher page
   const linked = hw && e.ledger ? e.ledger.find(x => x.id === "hw-" + hw.id) : null;
-  const money = e.money ? lessonFields(e, linked, !hw || !!linked, "hw") : null;
+  // only for who keeps the books for this student: a price set, or something logged before
+  const money = e.money && (linked || num(e.money.price) || (e.ledger || []).length) ? lessonFields(e, linked, !hw || !!linked, "hw") : null;
   const save = async () => {
     if (!exercises.length) return toast("Voeg minstens één oefening toe");
     const d = date.value || todayKey;
@@ -784,13 +825,12 @@ function homeworkForm(e, hw, start) {
     }
     catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
-  const add = item => { exercises.push(item); draw(); };
-  // the library's buttons (📚 here, 📤 on each exercise) once we know it is open (asked once, core/library.js)
+  const add = item => { exercises.push(item); change(); };
+  // the library's button once we know it is open (asked once, core/library.js)
   const libBtn = el("span", { style: "display:contents" });
   const showLib = () => {
     libBtn.textContent = "";
-    if (libraryVisible()) libBtn.append(el("button", { onclick: () => pickFromLibrary(e.instrument, x => exerciseForm(x, add, e, true)) }, "📚 Uit de bibliotheek"));
-    draw();
+    if (libraryVisible()) libBtn.append(el("button", { onclick: () => pickFromLibrary(e.instrument, x => exerciseForm(x, add, e, true)) }, "Bibliotheek"));
   };
   showLib();
   loadOpen().then(showLib).catch(() => {});
@@ -799,35 +839,43 @@ function homeworkForm(e, hw, start) {
     try { await deleteHomework(e.id, hw.id); ov.remove(); refresh(); }
     catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
-  const ov = overlay((hw ? "Huiswerk bewerken" : "Nieuw huiswerk") + " · " + e.name,
-    field("Datum van de les", date), field("Titel", title), field("Opmerkingen", notes),
-    carryBox ? el("p", { class: "label" }, "Nog niet gelukt · opnieuw meegeven?") : null, carryBox,
-    el("p", { class: "label" }, "Oefeningen"), list,
-    el("div", { class: "row" }, el("button", { onclick: () => exerciseForm(null, add, e) }, "＋ Oefening"),
-      el("button", { onclick: () => pickGiven(e, x => exerciseForm(x, add, e, true)) }, "↺ Eerder gegeven"),
-      setsOf().length ? el("button", { onclick: () => pickSet(async st => {
-        const base = exercises.length;
-        for (const x of st.exercises || []) { const c = Object.assign({}, x); if ((c.files || []).length) c.files = await copyFiles(c, e).catch(() => c.files); exercises.push(c); }
-        if (!notes.value.trim() && (st.notes || []).length) notes.value = st.notes.join("\n");
-        ((st.routine && st.routine.steps) || []).forEach(t => rsteps.push(t.ex != null ? { ref: exercises[base + t.ex], min: t.min } : { ref: null, label: t.label || "", min: t.min }));
-        draw();
-      }) }, "📦 Uit een lesset") : null,
-      libBtn),
-    el("div", { class: "row", style: "margin-top:-4px" }, el("button", { class: "small ghost", onclick: () => {
+  const ownTitle = hw && hw.title && hw.title !== hwWord(e.lang) + dateLabel(hw.date || hw.id, e.lang);
+  const more = fold("Meer opties", others.length ? "Datum, titel, routine, andere leerlingen" : "Datum, titel, routine", rsteps.length || ownTitle,
+    field("Datum van de les", date), field("Titel", title),
+    el("p", { class: "label" }, "Routine · optioneel"), rlist, rtotal,
+    el("div", { class: "row" }, el("button", { onclick: addRStep }, "+ Stap"), el("button", { onclick: addAll }, "Alle oefeningen, 5 min elk")),
+    alsoBox,
+    el("div", { class: "row", style: "margin-top:14px" }, el("button", { class: "small", onclick: () => {
       if (!exercises.length) return toast("Voeg eerst oefeningen toe");
       const routine = rsteps.filter(t => t.ref ? exercises.includes(t.ref) : (t.label || "").trim())
         .map(t => t.ref ? { ex: exercises.indexOf(t.ref), min: +t.min || 5 } : { label: t.label.trim(), min: +t.min || 5 });
       saveSetForm({ title: title.value.trim(), notes: noteLines(notes.value), routine: routine.length ? { steps: routine } : null,
         exercises: exercises.map(x => { const { verdict, carried, ...c } = x; return c; }) });
-    } }, "💾 Bewaar als lesset")),
-    el("p", { class: "label" }, "Routine · optioneel"), rlist, rtotal,
-    el("div", { class: "row" }, el("button", { onclick: addRStep }, "+ Stap"), el("button", { onclick: addAll }, "Alle oefeningen, 5 min elk")),
-    alsoBox,
-    money ? el("p", { class: "label" }, "Les & betaling · alleen voor jou") : null, money ? money.box : null,
-    el("div", { class: "row", style: "margin-top:16px" },
-      el("button", { class: "primary", onclick: save }, hw ? "Opslaan" : "Geven"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      hw ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+    } }, "💾 Bewaar als lesset")));
+  const fromSet = async st => {
+    const base = exercises.length;
+    for (const x of st.exercises || []) { const c = Object.assign({}, x); if ((c.files || []).length) c.files = await copyFiles(c, e).catch(() => c.files); exercises.push(c); }
+    if (!notes.value.trim() && (st.notes || []).length) notes.value = st.notes.join("\n");
+    const steps = (st.routine && st.routine.steps) || [];
+    steps.forEach(t => rsteps.push(t.ex != null ? { ref: exercises[base + t.ex], min: t.min } : { ref: null, label: t.label || "", min: t.min }));
+    if (steps.length) more.open = true;   // the set brought a routine: show it
+    change();
+  };
+  const ov = overlay((hw ? "Huiswerk bewerken" : "Nieuw huiswerk") + " · " + e.name,
+    carryBox ? el("p", { class: "label", style: "margin-top:0" }, "Nog niet gelukt · opnieuw meegeven?") : null, carryBox,
+    list,
+    el("button", { class: "hw-add", onclick: () => exerciseForm(null, add, e) }, icon("plus", 20), "Oefening toevoegen"),
+    el("div", { class: "hw-from" }, el("span", { class: "hint" }, "Of:"),
+      el("button", { onclick: () => pickGiven(e, x => exerciseForm(x, add, e, true)) }, "Eerder gegeven"),
+      libBtn,
+      setsOf().length ? el("button", { onclick: () => pickSet(fromSet) }, "Lesset") : null),
+    field("Opmerkingen", notes),
+    more,
+    money ? fold("Les & betaling · alleen voor jou", money.summary, false, money.box) : null,
+    hw ? el("button", { class: "ghost small", style: "margin-top:12px;color:var(--danger)", onclick: del }, "🗑 Verwijderen") : null,
+    el("div", { class: "sheet-foot" }, give));
+  ov.canClose = () => !(ov.isDirty() || changed) || confirm("Wijzigingen weggooien?");
+  closeButton(ov, "x", "Sluiten");
 }
 
 // ---- screens ----

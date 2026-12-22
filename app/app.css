@@ -1471,3 +1471,32 @@ body.mt-on .big-play { display: none; }   /* the metronome bar has its own Stop 
 .more-opts[open] > summary { margin-bottom: 6px; }
 button.dl-cat { text-align: left; font: inherit; border: 0; cursor: pointer; align-items: flex-start; }
 .dl-cat-ic { font-size: 1.2rem; }
+
+/* the homework and exercise forms (screens/teacher.js): short at first, the rest folded, the main button always in view */
+.sheet .field textarea.prose, .sheet .field textarea.short { min-height: 0; }
+.sheet .field textarea.prose { font: inherit; font-weight: 400; white-space: pre-wrap; }
+.hw-fold { border-top: 1.5px solid var(--line); }
+.hw-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 0; cursor: pointer; list-style: none; }
+.hw-fold > summary::-webkit-details-marker { display: none; }
+.hw-fold > summary .grow { flex: 1; min-width: 0; }
+.hw-fold > summary b { display: block; font-weight: 600; font-size: 1rem; }
+.hw-fold > summary .hint { display: block; margin: 0; }
+.hw-fold > summary > .ic { flex: none; transition: transform .18s; }
+.hw-fold[open] > summary > .ic { transform: rotate(180deg); }
+.hw-fold[open] { padding-bottom: 12px; }
+.hw-fold .label { font-size: 1rem; margin: 18px 0 8px; }
+.hw-fold .money-box { padding: 0; }
+button.hw-add { width: 100%; min-height: 58px; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; border-color: var(--accent); color: var(--accent-ink); }
+.hw-from { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 4px 0 12px; }
+.hw-from .hint { margin: 0; }
+.hw-from button { min-height: 44px; padding: 6px 2px; border: 0; background: none; box-shadow: none; color: var(--accent-ink); font-size: .95rem; }
+button.hw-ex { display: block; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; text-align: left; font-weight: 400; }
+.sheet:has(> .sheet-close-x) h2 { padding-right: 44px; }
+.sheet:has(> .sheet-close-x.at-left) h2 { padding: 0 0 0 34px; }
+.sheet-info.at-left { right: auto; left: 4px; }
+.sheet-foot { position: sticky; bottom: -16px; z-index: 6; display: flex; gap: 10px; margin: 16px -16px -16px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+              background: var(--bg); border-top: 1.5px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
+.sheet-foot .primary { flex: 1; justify-content: center; text-align: center; min-height: 50px; }
+.hw-exlist .rrow > .icon-btn { width: 44px; height: 44px; flex: none; padding: 0; justify-content: center; color: var(--muted); }
+.hw-fold .rstep select { width: 100%; font: inherit; min-height: 40px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.hw-fold .also-to { margin-top: 14px; }

@@ -1494,6 +1494,19 @@ const FR = {
   "Kleiner": "Réduire",
   "Groter": "Agrandir",
   "Schermbreed": "Pleine largeur",
+  "Geef {#} oefening": "Donner {#} exercice",
+  "Geef {#} oefeningen": "Donner {#} exercices",
+  "Wat oefent je leerling tegen de volgende les?": "Que doit travailler ton élève d'ici le prochain cours ?",
+  "Of:": "Ou :",
+  "Lesset": "Set de cours",
+  "Label": "Étiquette",
+  "Datum, titel, routine, andere leerlingen": "Date, titre, routine, autres élèves",
+  "Datum, titel, routine": "Date, titre, routine",
+  "Let op, tempo's, video, label": "Attention à, tempos, vidéo, étiquette",
+  "Let op, tempo's, video": "Attention à, tempos, vidéo",
+  "Niet loggen": "Pas noté",
+  "betaald": "payé",
+  "nog niet betaald": "pas encore payé",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
@@ -1619,6 +1632,7 @@ const FR_RULES = [
   [/^(Google Agenda|Verwijderen|Naar Google Agenda sturen|Google Agenda lezen|Agenda laden) lukte niet: (.+)$/, m => ({ "Google Agenda": "Google Agenda n'a pas marché", "Verwijderen": "Impossible de supprimer", "Naar Google Agenda sturen": "Impossible d'envoyer vers Google Agenda", "Google Agenda lezen": "Impossible de lire Google Agenda", "Agenda laden": "Impossible de charger l'agenda" })[m[1]] + " : " + m[2]],
   [/^Lukte niet: (.+)$/, m => "Ça n'a pas marché : " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Ton agenda se synchronise maintenant avec " + (m[1] === "Google Agenda" ? "Google Agenda" : m[1])],
+  [/^Saldo nu (.+) → daarna (.+)$/, m => "Solde actuel " + m[1] + " → ensuite " + m[2]],
 ];
 
 export { FR, FR_RULES };

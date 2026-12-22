@@ -2569,6 +2569,19 @@ const ES = {
   "Kleiner": "Reducir",
   "Groter": "Ampliar",
   "Schermbreed": "Ajustar al ancho",
+  "Geef {#} oefening": "Dar {#} ejercicio",
+  "Geef {#} oefeningen": "Dar {#} ejercicios",
+  "Wat oefent je leerling tegen de volgende les?": "¿Qué debe practicar tu alumno hasta la próxima clase?",
+  "Of:": "O:",
+  "Lesset": "Set de clase",
+  "Label": "Etiqueta",
+  "Datum, titel, routine, andere leerlingen": "Fecha, título, rutina, otros alumnos",
+  "Datum, titel, routine": "Fecha, título, rutina",
+  "Let op, tempo's, video, label": "Ojo con, tempos, vídeo, etiqueta",
+  "Let op, tempo's, video": "Ojo con, tempos, vídeo",
+  "Niet loggen": "Sin registrar",
+  "betaald": "pagado",
+  "nog niet betaald": "aún sin pagar",
 };
 
 const ES_RULES = [
@@ -2692,6 +2705,7 @@ const ES_RULES = [
   [/^(Google Agenda|Verwijderen|Naar Google Agenda sturen|Google Agenda lezen|Agenda laden) lukte niet: (.+)$/, m => ({ "Google Agenda": "Google Calendar no funcionó", "Verwijderen": "No se pudo eliminar", "Naar Google Agenda sturen": "No se pudo enviar a Google Calendar", "Google Agenda lezen": "No se pudo leer Google Calendar", "Agenda laden": "No se pudo cargar la agenda" })[m[1]] + ": " + m[2]],
   [/^Lukte niet: (.+)$/, m => "No funcionó: " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Tu agenda ahora se sincroniza con " + (m[1] === "Google Agenda" ? "Google Calendar" : m[1])],
+  [/^Saldo nu (.+) → daarna (.+)$/, m => "Saldo actual " + m[1] + " → después " + m[2]],
 ];
 
 
