@@ -81,7 +81,7 @@ function practiceScreen(song, sec, opts = {}) {
       ? el("button", { type: "button", class: "done-row is-done", onclick: () => setSec(song, sec.key, listed ? { done: false, pin: true } : { done: false }) },
           icon("check", 20), el("span", { class: "grow" }, "Kan ik"), el("span", { class: "hint" }, "Toch nog oefenen"))
       : el("button", { type: "button", class: "done-row", onclick: () => { mark("done:" + song.id + "/" + sec.key); setSec(song, sec.key, { done: true, pin: false }); } },
-          icon("check", 20), el("span", { class: "grow" }, "Ik kan dit"), el("span", { class: "hint" }, "naar Kan ik"));
+          icon("check", 20), el("span", { class: "grow" }, "Ik kan dit"));
     return el("section", { class: "card done-card" }, b);
   }
   const introCard = [...intro.childNodes].some(n => n) && intro.childNodes.length ? intro : null;   // nothing to say (e.g. the teacher's read-only look): no empty card

@@ -88,56 +88,55 @@ function messageCard(e, hw, i, role, redraw, names = {}) {
   const exTitle = ex.title || "";
   const done = msg => { delete drafts[k]; redraw(); toast(msg); };
 
-  const rec = recs[k];
-  if (rec && rec.phase === "rec") {
-    card.append(el("div", { class: "rec-box" },
-      el("div", { class: "rec-live" }, el("span", { class: "rec-dot" }), "Opnemen… ", el("span", { "data-rec-time": k }, mmss(Math.floor((Date.now() - rec.t0) / 1000)) + " / " + mmss(MAX_REC))),
-      el("p", { class: "hint" }, "Leg je gsm een paar meter van je drums of instrument, niet erop."),
-      el("div", { class: "row" },
-        el("button", { class: "primary", onclick: () => rec.mr.state === "recording" && rec.mr.stop() }, "■ Stop"),
-        el("button", { onclick: () => { cancelRec(k); redraw(); } }, "Annuleren"))));
-    return card;
-  }
-  if (rec && rec.phase === "review") {
-    const send = el("button", { class: "primary" }, "Versturen");
-    send.addEventListener("click", async () => {
-      send.disabled = true;
-      try {
-        await sendClip(e, role, rec.blob, rec.mime, rec.secs, { hw: hw.id, ex: i, exTitle });
-        clipCache[e.messages[e.messages.length - 1].clip] = rec.url;
-        delete recs[k]; done(role === "student" ? "Verstuurd ✓ Je leraar hoort het." : "Opname verstuurd ✓");
-      } catch (err) { send.disabled = false; toast(err.message === "too long" ? "De opname is te groot. Neem een kortere op." : "Versturen lukte niet. Probeer later opnieuw."); }
-    });
-    card.append(el("div", { class: "rec-box" },
-      el("audio", { controls: "", src: rec.url, preload: "metadata" }),
-      el("div", { class: "row" }, send,
-        el("button", { onclick: () => { cancelRec(k); startRec(k, redraw); } }, "Opnieuw"),
-        el("button", { onclick: () => { cancelRec(k); redraw(); } }, "Annuleren"))));
-    return card;
-  }
+  // closed: one button to write a message (a recording can go with it), and "Opgelost" for the last round
   if (drafts[k] == null) {
     const last = current[current.length - 1];
     card.append(el("div", { class: "row" },
-      el("button", { class: "small", onclick: () => { drafts[k] = ""; redraw(); } }, icon("chat", 16), role === "student" ? "Vraag stellen" : current.length ? "Antwoorden" : "Iets sturen"),
-      el("button", { class: "small", onclick: () => startRec(k, redraw) }, icon("mic", 16), "Opname"),
+      el("button", { class: "small", onclick: () => { drafts[k] = ""; redraw(); } }, icon("chat", 16), role === "teacher" && current.length ? "Antwoorden" : "Bericht sturen"),
       last ? el("button", { class: "small ghost", onclick: async () => {
         try { await markSolved(e, last); redraw(); } catch (err) { toast("Opslaan mislukt"); }
       } }, icon("check", 16), "Opgelost") : null));
     return card;
   }
+  // open: the text, and under it a recording to add (record → listen back → keep / again / remove)
+  const rec = recs[k];
   const ta = el("textarea", { rows: 3, maxlength: "1000", placeholder: role === "student" ? "Bv. de fill in maat 4 lukt nog niet…" : "Je antwoord…" });
   ta.value = drafts[k];
   ta.addEventListener("input", () => { drafts[k] = ta.value; });
-  const send = el("button", { class: "primary" }, "Versturen");
+  let recBox;
+  if (rec && rec.phase === "rec") {
+    recBox = el("div", { class: "rec-box" },
+      el("div", { class: "rec-live" }, el("span", { class: "rec-dot" }), "Opnemen… ", el("span", { "data-rec-time": k }, mmss(Math.floor((Date.now() - rec.t0) / 1000)) + " / " + mmss(MAX_REC))),
+      el("p", { class: "hint" }, "Leg je gsm een paar meter van je drums of instrument, niet erop."),
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: () => rec.mr.state === "recording" && rec.mr.stop() }, "■ Stop"),
+        el("button", { onclick: () => { cancelRec(k); redraw(); } }, "Annuleren")));
+  } else if (rec && rec.phase === "review") {
+    recBox = el("div", { class: "rec-box" },
+      el("audio", { controls: "", src: rec.url, preload: "metadata" }),
+      el("div", { class: "row" },
+        el("button", { class: "small", onclick: () => { cancelRec(k); startRec(k, redraw); } }, "Opnieuw"),
+        el("button", { class: "small ghost", onclick: () => { cancelRec(k); redraw(); } }, "🗑 Opname weg")));
+  } else {
+    recBox = el("div", { class: "row" }, el("button", { class: "small", onclick: () => startRec(k, redraw) }, icon("mic", 16), "Opname toevoegen"));
+  }
+  const send = el("button", { class: "primary", disabled: !!(rec && rec.phase === "rec") }, "Versturen");
   send.addEventListener("click", async () => {
-    const text = ta.value.trim();
-    if (!text) return ta.focus();
+    const text = ta.value.trim(), clip = rec && rec.phase === "review" ? rec : null;
+    if (!text && !clip) return ta.focus();
     send.disabled = true;
-    try { await sendMessage(e, role, { text, hw: hw.id, ex: i, exTitle }); done(role === "student" ? "Verstuurd ✓ Je leraar ziet het." : "Antwoord verstuurd ✓"); }
-    catch (err) { send.disabled = false; toast("Versturen lukte niet. Probeer later opnieuw."); }
+    const m = { text, hw: hw.id, ex: i, exTitle };
+    try {
+      if (clip) {
+        await sendClip(e, role, clip.blob, clip.mime, clip.secs, m);
+        clipCache[e.messages[e.messages.length - 1].clip] = clip.url;
+        delete recs[k];
+      } else await sendMessage(e, role, m);
+      done(role === "student" ? "Verstuurd ✓ Je leraar ziet het." : "Verstuurd ✓");
+    } catch (err) { send.disabled = false; toast(err.message === "too long" ? "De opname is te groot. Neem een kortere op." : "Versturen lukte niet. Probeer later opnieuw."); }
   });
-  card.append(ta, el("div", { class: "row" }, send, el("button", { onclick: () => { delete drafts[k]; redraw(); } }, "Annuleren")));
-  setTimeout(() => ta.focus(), 0);
+  card.append(ta, recBox, el("div", { class: "row" }, send, el("button", { onclick: () => { cancelRec(k); delete drafts[k]; redraw(); } }, "Annuleren")));
+  if (!rec) setTimeout(() => ta.focus(), 0);
   return card;
 }
 

@@ -2587,6 +2587,11 @@ const ES = {
   "Eén per regel, bv. Rechte rug\nPolsen los": "Uno por línea, p. ej. Espalda recta\nMuñecas sueltas",
   "⤢ Groot scherm": "⤢ Pantalla grande",
   "⤡ Kleiner": "⤡ Más pequeño",
+  "Bericht sturen": "Enviar un mensaje",
+  "Opname toevoegen": "Añadir una grabación",
+  "🗑 Opname weg": "🗑 Quitar la grabación",
+  "Opname weg": "Quitar la grabación",
+  "Verstuurd ✓": "Enviado ✓",
 };
 
 const ES_RULES = [

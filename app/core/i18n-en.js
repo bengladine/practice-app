@@ -1597,6 +1597,11 @@ const EN = {
   "Eén per regel, bv. Rechte rug\nPolsen los": "One per line, e.g. Straight back\nLoose wrists",
   "⤢ Groot scherm": "⤢ Large screen",
   "⤡ Kleiner": "⤡ Smaller",
+  "Bericht sturen": "Send a message",
+  "Opname toevoegen": "Add a recording",
+  "🗑 Opname weg": "🗑 Remove recording",
+  "Opname weg": "Remove recording",
+  "Verstuurd ✓": "Sent ✓",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
