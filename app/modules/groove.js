@@ -255,12 +255,29 @@ const grooveModule = {
       if (on) document.addEventListener("keydown", esc, true);
     };
     const resize = on => { if (!asking) flush(() => setBig(on)); };
+    // While you write, the rest of the window is grey and can't be pressed (inert): "Toevoegen" would else take the groove
+    // without the edits Drumsheet still holds (flush, below). "✓ Klaar met schrijven" is the one way on.
+    let locked = [];
+    const lock = on => {
+      const sheet = editorBox.closest(".sheet"), keep = [editorBox, editBtn, bigBtn];
+      locked.forEach(n => { n.inert = false; });
+      locked = [];
+      if (!sheet) return;
+      sheet.classList.toggle("ds-writing", on);
+      const walk = n => {
+        if (keep.includes(n) || n.inert) return;
+        if (keep.some(k => n.contains(k))) return [...n.children].forEach(walk);
+        n.inert = true; locked.push(n);
+      };
+      if (on) walk(sheet);
+    };
     const show = on => {
       open = on;
+      lock(on);
       setBig(open && roomy());
       editorBox.textContent = "";
       if (open) editorBox.append(el("div", { class: "ds-big-bar" },
-        el("button", { type: "button", class: "small ghost", onclick: () => resize(false) }, "⤡ Kleiner"),
+        el("button", { type: "button", class: "small ghost ds-smaller", onclick: () => resize(false) }, "⤡ Kleiner"),
         el("button", { type: "button", class: "primary small", onclick: () => close() }, "✓ Klaar met schrijven")));
       if (open) editorBox.append(el("iframe", { class: "ds-frame", title: "Drumsheet", allow: "autoplay; clipboard-write",
         src: DRUMSHEET + "/" + (q ? "?" + q : "") }));
