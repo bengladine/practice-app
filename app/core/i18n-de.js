@@ -2585,6 +2585,8 @@ const DE = {
   "Toevoegen en link sturen": "Hinzufügen und Link senden",
   "Prijs, duur, startsaldo": "Preis, Dauer, Anfangssaldo",
   "Eén per regel, bv. Rechte rug\nPolsen los": "Eins pro Zeile, z. B. Gerader Rücken\nLockere Handgelenke",
+  "⤢ Groot scherm": "⤢ Großer Bildschirm",
+  "⤡ Kleiner": "⤡ Kleiner",
 };
 
 const DE_RULES = [

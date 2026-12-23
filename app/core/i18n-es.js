@@ -2585,6 +2585,8 @@ const ES = {
   "Toevoegen en link sturen": "Añadir y enviar enlace",
   "Prijs, duur, startsaldo": "Precio, duración, saldo inicial",
   "Eén per regel, bv. Rechte rug\nPolsen los": "Uno por línea, p. ej. Espalda recta\nMuñecas sueltas",
+  "⤢ Groot scherm": "⤢ Pantalla grande",
+  "⤡ Kleiner": "⤡ Más pequeño",
 };
 
 const ES_RULES = [

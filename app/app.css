@@ -642,6 +642,18 @@ details.resting[open] > :not(summary), details.song[open] > .song-body { animati
 .groove-big iframe.groove-frame { flex: 1; height: auto !important; border-radius: 0; box-shadow: none; }
 .groove-big .groove-close { align-self: flex-end; margin-bottom: 6px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
 body.no-scroll { overflow: hidden; }
+/* the Drumsheet editor of the groove form over the whole window, with a bar on top (modules/groove.js) */
+/* in the form (not big) the bar sits under the editor, with only "Klaar met schrijven" */
+.ds-editor:not(:empty) { display: flex; flex-direction: column; }
+.ds-big-bar { order: 1; display: flex; justify-content: flex-end; gap: 8px; padding: 8px 0 0; }
+.ds-editor:not(.ds-big) .ds-smaller { display: none; }
+/* while writing, the rest of the window is grey; its sticky buttons (Toevoegen) are away */
+.sheet.ds-writing [inert] { opacity: .35; filter: grayscale(1); }
+.sheet.ds-writing .sheet-foot { display: none; }
+.ds-editor.ds-big { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--bg); display: flex; flex-direction: column; }
+.ds-big .ds-big-bar { order: 0; padding: 8px 12px; }
+.ds-editor.ds-big iframe.ds-frame { flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; }
+body:has(.ds-big), .overlay:has(.ds-big) { overflow: hidden; }
 /* the sheet full screen (core/sheetview.js): pages on a dark ground, bars on top that a tap hides */
 .sv { position: fixed; inset: 0; z-index: 50; background: #1a1816; color: #fff; }
 .sv-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;
