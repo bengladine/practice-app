@@ -1595,6 +1595,8 @@ const EN = {
   "Toevoegen en link sturen": "Add and send link",
   "Prijs, duur, startsaldo": "Price, length, opening balance",
   "Eén per regel, bv. Rechte rug\nPolsen los": "One per line, e.g. Straight back\nLoose wrists",
+  "⤢ Groot scherm": "⤢ Large screen",
+  "⤡ Kleiner": "⤡ Smaller",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

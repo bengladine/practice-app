@@ -1510,6 +1510,8 @@ const FR = {
   "Toevoegen en link sturen": "Ajouter et envoyer le lien",
   "Prijs, duur, startsaldo": "Prix, durée, solde de départ",
   "Eén per regel, bv. Rechte rug\nPolsen los": "Un par ligne, p. ex. Dos droit\nPoignets souples",
+  "⤢ Groot scherm": "⤢ Grand écran",
+  "⤡ Kleiner": "⤡ Réduire",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

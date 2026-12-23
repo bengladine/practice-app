@@ -231,16 +231,37 @@ const grooveModule = {
       if (from !== "drumsheet" || !open) drawPreview();
     };
     link.oninput = () => take(link.value, "link");
-    let heard = null;   // while closing: called when Drumsheet answers with its current link
+    let heard = null;   // while asking (flush): called when Drumsheet answers with its current link
     onDrumsheet = url => {
       if (!document.body.contains(editorBox)) return;
       take(url, "drumsheet");
       if (heard) heard();
     };
-    let open = false, closing = false;
+    let open = false, asking = false;
+    // Big: the editor fills the window. This form is at most 680px wide and Drumsheet shows its phone editor up to 720px
+    // (or 520px high), so on a computer the full editor only fits this way. The same frame is enlarged (never moved,
+    // that would reload it), so the groove stays. On a phone there is nothing to gain: no button there.
+    const roomy = () => innerWidth > 720 && innerHeight > 600;
+    const esc = e => {
+      if (!editorBox.isConnected) return document.removeEventListener("keydown", esc, true);
+      if (e.key !== "Escape") return;
+      e.preventDefault(); e.stopPropagation();   // only the editor gets smaller; the window under it stays open
+      resize(false);
+    };
+    const setBig = on => {
+      editorBox.classList.toggle("ds-big", on);
+      bigBtn.hidden = !open || on || !roomy();
+      document.removeEventListener("keydown", esc, true);
+      if (on) document.addEventListener("keydown", esc, true);
+    };
+    const resize = on => { if (!asking) flush(() => setBig(on)); };
     const show = on => {
       open = on;
+      setBig(open && roomy());
       editorBox.textContent = "";
+      if (open) editorBox.append(el("div", { class: "ds-big-bar" },
+        el("button", { type: "button", class: "small ghost", onclick: () => resize(false) }, "⤡ Kleiner"),
+        el("button", { type: "button", class: "primary small", onclick: () => close() }, "✓ Klaar met schrijven")));
       if (open) editorBox.append(el("iframe", { class: "ds-frame", title: "Drumsheet", allow: "autoplay; clipboard-write",
         src: DRUMSHEET + "/" + (q ? "?" + q : "") }));
       else drawPreview();
@@ -249,19 +270,20 @@ const grooveModule = {
       editBtn.textContent = open ? "✓ Klaar met schrijven" : q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet";
     };
     // Drumsheet's phone editor (a narrow frame, as here) keeps its last edits until something else in Drumsheet is
-    // tapped; a tap out here doesn't count. So before closing, ask it for its current link ("drumsheet-get": it applies
-    // those edits and sends it) and close once it answers, or after a moment (an older Drumsheet, offline).
-    const close = () => {
+    // tapped; a tap out here doesn't count. So before closing or resizing, ask it for its current link ("drumsheet-get":
+    // it applies those edits and sends it) and go on once it answers, or after a moment (an older Drumsheet, offline).
+    const flush = then => {
       const f = editorBox.querySelector("iframe");
-      if (closing) return;
-      if (!f || !f.contentWindow) return show(false);
-      closing = true; editBtn.disabled = true;
+      if (!f || !f.contentWindow) return then();
+      asking = true; editBtn.disabled = true;
       let timer = 0;
-      const done = () => { clearTimeout(timer); heard = null; closing = false; show(false); };
+      const done = () => { clearTimeout(timer); heard = null; asking = false; editBtn.disabled = false; then(); };
       heard = () => { clearTimeout(timer); timer = setTimeout(done, 150); };   // the last of a burst of messages
       timer = setTimeout(done, 1200);
       try { f.contentWindow.postMessage({ type: "drumsheet-get" }, DRUMSHEET); } catch (e) { done(); }
     };
+    const close = () => { if (!asking) flush(() => show(false)); };
+    const bigBtn = el("button", { type: "button", class: "small", hidden: true, onclick: () => resize(true) }, "⤢ Groot scherm");
     const editBtn = el("button", { type: "button", class: "primary small", onclick: () => open ? close() : show(true) },
       q ? "✏️ Bewerken in Drumsheet" : "✏️ Schrijf een groove in Drumsheet");
     const paste = el("button", { type: "button", class: "small", onclick: async () => {
@@ -271,7 +293,7 @@ const grooveModule = {
     if (q) take(link.value, "link"); else drawPreview();
     const content = [
       field("Naam", name),
-      el("div", { class: "row", style: "margin:4px 0 8px" }, editBtn, paste),
+      el("div", { class: "row", style: "margin:4px 0 8px" }, editBtn, bigBtn, paste),
       editorBox,
       field("Drumsheet-link", link), status, preview,
       el("p", { class: "hint" }, "Schrijf de groove in Drumsheet: hij komt vanzelf hierheen. Of plak een link uit Drumsheet of Groove Scribe. " +
