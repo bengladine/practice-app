@@ -30,7 +30,7 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   `app/firebase-config.js` is set): every change then goes to that account's primary calendar, changes made while
   Google's one-hour key is gone wait and go with the next save or "Synchroniseren", and lessons moved or deleted in
   Google come back. Needs the Google Calendar API switched on in the Google Cloud project practice-app-503d7.
-  Under each exercise the student can ask a question or send an audio recording (≤ 60 s) and the teacher answers
+  Under each exercise the student can send a message ("Bericht sturen"), with an audio recording (≤ 60 s) added if they like, and the teacher answers
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
 - **Privacy and your data** (`app/privacy/`, `app/core/erase.js`, Account sheet in `app/screens/account.js`): the

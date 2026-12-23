@@ -2587,6 +2587,11 @@ const DE = {
   "Eén per regel, bv. Rechte rug\nPolsen los": "Eins pro Zeile, z. B. Gerader Rücken\nLockere Handgelenke",
   "⤢ Groot scherm": "⤢ Großer Bildschirm",
   "⤡ Kleiner": "⤡ Kleiner",
+  "Bericht sturen": "Nachricht senden",
+  "Opname toevoegen": "Aufnahme hinzufügen",
+  "🗑 Opname weg": "🗑 Aufnahme entfernen",
+  "Opname weg": "Aufnahme entfernen",
+  "Verstuurd ✓": "Gesendet ✓",
 };
 
 const DE_RULES = [
