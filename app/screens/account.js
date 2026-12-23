@@ -14,6 +14,8 @@ import { icon } from "../core/icons.js";
 // with, and lets you sign out or switch (Google then always asks which account). In the demo: "Demo" + sign in.
 // While Google's window is open, <html> has the class "signing-in": the sign-in buttons are switched off and show
 // "Inloggen…" with a spinner (app.css), and pressing again doesn't open a second window.
+// Firebase only notices after some seconds that you closed Google's window, so coming back to this page (focus) already
+// frees the buttons. A sign-in that does succeed after that still arrives through onAuthStateChanged (main.js).
 let pending = null;
 function signIn() {
   if (pending) return pending;
@@ -21,11 +23,27 @@ function signIn() {
   const p = new A.GoogleAuthProvider();
   p.setCustomParameters({ prompt: "select_account" });           // always the account chooser, so you can switch
   document.documentElement.classList.add("signing-in");
-  pending = A.signInWithPopup(auth, p).catch(e => {
-    if (/popup|operation-not-supported|web-storage/.test(e.code || "")) return A.signInWithRedirect(auth, p);
-    if (!/cancelled|closed-by-user/.test(e.code || "")) toast(e.message);
-  }).finally(() => { pending = null; document.documentElement.classList.remove("signing-in"); });
-  return pending;
+  let mine = null, timer = 0;
+  const back = () => { clearTimeout(timer); timer = setTimeout(free, 1000); };   // a moment, for a sign-in that worked
+  const free = () => {
+    clearTimeout(timer);
+    window.removeEventListener("focus", back);
+    window.removeEventListener("pageshow", shown);
+    if (pending !== mine) return;                                // a newer attempt has started: that one is busy now
+    pending = null; document.documentElement.classList.remove("signing-in");
+  };
+  // back from Google's page (the redirect below) with the browser's back button: the page returns as it was left
+  const shown = e => { if (e.persisted) free(); };
+  window.addEventListener("focus", back);
+  window.addEventListener("pageshow", shown);
+  mine = pending = A.signInWithPopup(auth, p).catch(e => {
+    const c = e.code || "";
+    if (/cancelled|closed-by-user/.test(c)) return;       // you closed the window yourself: just stay here
+    // no window possible here (blocked, or an in-app browser): sign in on Google's own page instead
+    if (/popup|operation-not-supported|web-storage/.test(c)) return A.signInWithRedirect(auth, p);
+    toast(e.message);
+  }).finally(free);
+  return mine;
 }
 // shown while an account's data loads (main.js, after signing in or switching)
 const loadingScreen = text => el("p", { class: "loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), text);
