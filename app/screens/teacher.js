@@ -4,7 +4,7 @@ import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, r
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { pickFromLibrary, pickRow, shareExercise } from "./library.js";
 import { grooveCardPreview, grooveParam, grooveQuery, pickMeasures, previewOf } from "../modules/groove.js";
-import { locale } from "../core/i18n.js";
+import { lang, locale } from "../core/i18n.js";
 import { readB64, shrinkImage, store } from "../core/store.js";
 import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -203,9 +203,17 @@ const writesDrums = e => !e.instrument || e.instrument === "drums";
 
 // The student's link in a small window: copy it, or (on a phone) share it with an app.
 // Sharing is only offered on touch devices: on a computer it opens a system menu of apps you may not have.
+// the message that goes along with the link, in the student's language (it is sent as written)
+const INVITE = {
+  nl: (n, l) => "Hoi " + n + "! Hier is je oefen-app met je huiswerk. Open de link en log in (eenmalig): " + l,
+  en: (n, l) => "Hi " + n + "! Here is your practice app with your homework. Open the link and sign in (just once): " + l,
+  fr: (n, l) => "Salut " + n + " ! Voici ton appli d'entraînement avec tes devoirs. Ouvre le lien et connecte-toi (une seule fois) : " + l,
+  es: (n, l) => "¡Hola " + n + "! Aquí tienes tu app para practicar con tus deberes. Abre el enlace e inicia sesión (solo una vez): " + l,
+  de: (n, l) => "Hallo " + n + "! Hier ist deine Übe-App mit deinen Hausaufgaben. Öffne den Link und melde dich an (nur einmal): " + l
+};
 function copyLink(e) {
   const link = inviteLink(e.id);
-  const text = "Hoi " + e.name + "! Hier is je oefen-app met je huiswerk. Open de link en log in (eenmalig): " + link;
+  const text = (INVITE[e.lang] || INVITE.nl)(e.name, link);
   const input = el("input", { value: link, readonly: "", "data-notr": "", onfocus: ev => ev.target.select() });
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); }
@@ -215,7 +223,7 @@ function copyLink(e) {
   const phone = navigator.share && matchMedia("(pointer: coarse)").matches;
   const ov = overlay("Link voor " + e.name,
     el("p", { class: "hint", style: "margin-top:0" }, "Stuur deze link naar " + e.name + ". Na één keer openen en inloggen staat het huiswerk in de app."),
-    input,
+    el("div", { class: "field" }, input),
     el("div", { class: "row", style: "margin-top:12px" },
       el("button", { class: "primary", onclick: copy }, "📋 Kopiëren"),
       phone ? el("button", { onclick: async () => { try { await navigator.share({ text }); ov.remove(); } catch (err) {} } }, "📤 Delen") : null,
@@ -225,7 +233,7 @@ function copyLink(e) {
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
   const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"));
-  lng.value = (e && e.lang) || "nl";
+  lng.value = e ? e.lang || "nl" : lang();   // a new student: your own language
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));
   ins.value = (e && e.instrument) || (myInstruments().includes("drums") ? "drums" : myInstruments()[0]);
@@ -237,18 +245,19 @@ function studentForm(e) {
   // the student sees only what is left or still to pay (not the lessons or payments); off unless you turn it on
   const showBal = el("input", { type: "checkbox" }); showBal.checked = !!(e && e.showBalance);
   // points that stay at the top of the student's homework every week (like the old page's "Altijd op letten")
-  const always = el("textarea", { rows: 3, placeholder: "Eén per regel, bv. Rechte rug\nPolsen los" });
+  const always = el("textarea", { rows: 3, class: "prose", placeholder: "Eén per regel, bv. Rechte rug\nPolsen los" });
   always.value = ((e && e.always) || []).join("\n");
+  let sid = e && e.id;   // a new student is made once, also when something after it fails and you press again
   const save = async () => {
     const n = name.value.trim();
     if (!n) return toast("Vul een naam in");
     try {
-      const sid = e ? e.id : await addStudent(n, lng.value, ins.value);
+      if (!sid) sid = await addStudent(n, lng.value, ins.value);
       await updateStudent(sid, { name: n, lang: lng.value, instrument: ins.value, always: lines(always.value), showBalance: showBal.checked });
       if (!e || e.money) await saveRate(e || { id: sid }, { price: price.value.trim() === "" ? null : num(price.value), duration: +dur.value, opening: num(opening.value) })
         .catch(err => toast("Tarief niet bewaard: publiceer de nieuwe database-regels (" + (err.code || err.message) + ")", 6000));
       ov.remove(); refresh();
-      if (!e) toast("Toegevoegd. Stuur " + n + " de link (🔗) en laat hem/haar één keer inloggen.", 4500);
+      if (!e) copyLink({ id: sid, name: n, lang: lng.value });   // without the link they can't get in: that's the next step
     } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
@@ -259,16 +268,16 @@ function studentForm(e) {
   const ov = overlay(e ? "Leerling: " + e.name : "Nieuwe leerling",
     field("Naam", name), field("Instrument", ins, "Het huiswerk staat bij dat instrument in de app van je leerling."),
     field("Taal van de app", lng, "Alleen als voorstel; de leerling kan het zelf wijzigen."),
-    field("📌 Altijd op letten", always, "Staat elke week bovenaan het huiswerk van je leerling."),
-    el("p", { class: "label" }, "Tarief · alleen voor jou"),
-    el("div", { class: "grid2" }, field("Prijs per les (€)", price), field("Duur", dur)),
-    field("Startsaldo (€)", opening, "Van vroeger: + = tegoed (vooraf betaald), − = moet nog betalen."),
-    el("label", { class: "check" }, showBal, el("span", null, "Leerling ziet het saldo in de app")),
-    el("p", { class: "hint", style: "margin:2px 0 10px" }, "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen."),
-    el("div", { class: "row" },
-      el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      e ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+    fold("Tarief · alleen voor jou", "Prijs, duur, startsaldo", e && (num(pv.price) || num(pv.opening) || showBal.checked),
+      el("div", { class: "grid2" }, field("Prijs per les (€)", price), field("Duur", dur)),
+      field("Startsaldo (€)", opening, "Van vroeger: + = tegoed (vooraf betaald), − = moet nog betalen."),
+      el("label", { class: "check" }, showBal, el("span", null, "Leerling ziet het saldo in de app")),
+      el("p", { class: "hint", style: "margin:2px 0 10px" }, "Alleen het tegoed of wat nog te betalen is, geen lessen of betalingen.")),
+    fold("📌 Altijd op letten", "Staat elke week bovenaan het huiswerk van je leerling.", always.value, el("div", { class: "field" }, always)),
+    e ? el("button", { class: "ghost small", style: "margin-top:12px;color:var(--danger)", onclick: del }, "🗑 Verwijderen") : null,
+    el("div", { class: "sheet-foot" }, el("button", { class: "primary", onclick: save }, e ? "Opslaan" : "Toevoegen en link sturen")));
+  always.setAttribute("aria-label", "Altijd op letten");
+  closeButton(ov, "x", "Sluiten");
   name.focus();
 }
 

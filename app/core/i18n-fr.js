@@ -1507,6 +1507,9 @@ const FR = {
   "Niet loggen": "Pas noté",
   "betaald": "payé",
   "nog niet betaald": "pas encore payé",
+  "Toevoegen en link sturen": "Ajouter et envoyer le lien",
+  "Prijs, duur, startsaldo": "Prix, durée, solde de départ",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "Un par ligne, p. ex. Dos droit\nPoignets souples",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

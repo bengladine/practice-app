@@ -1592,6 +1592,9 @@ const EN = {
   "Niet loggen": "Not logged",
   "betaald": "paid",
   "nog niet betaald": "not paid yet",
+  "Toevoegen en link sturen": "Add and send link",
+  "Prijs, duur, startsaldo": "Price, length, opening balance",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "One per line, e.g. Straight back\nLoose wrists",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

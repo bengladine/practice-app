@@ -2582,6 +2582,9 @@ const DE = {
   "Niet loggen": "Nicht eintragen",
   "betaald": "bezahlt",
   "nog niet betaald": "noch nicht bezahlt",
+  "Toevoegen en link sturen": "Hinzufügen und Link senden",
+  "Prijs, duur, startsaldo": "Preis, Dauer, Anfangssaldo",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "Eins pro Zeile, z. B. Gerader Rücken\nLockere Handgelenke",
 };
 
 const DE_RULES = [

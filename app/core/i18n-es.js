@@ -2582,6 +2582,9 @@ const ES = {
   "Niet loggen": "Sin registrar",
   "betaald": "pagado",
   "nog niet betaald": "aún sin pagar",
+  "Toevoegen en link sturen": "Añadir y enviar enlace",
+  "Prijs, duur, startsaldo": "Precio, duración, saldo inicial",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "Uno por línea, p. ej. Espalda recta\nMuñecas sueltas",
 };
 
 const ES_RULES = [
