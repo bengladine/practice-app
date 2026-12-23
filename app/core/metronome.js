@@ -1,6 +1,8 @@
 import { current } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { el, prefs, savePrefs } from "./dom.js";
+import { icon } from "./icons.js";
+import { wheel } from "./wheel.js";
 import { secState } from "./state.js";
 
 // ================= metronome =================
@@ -142,33 +144,51 @@ function vizStart() {
 }
 
 
-// ⚙︎ the click's options (speed training, gaps); they apply from the next bar
+// ⚙︎ the click's options (count-in, speed training, gaps); they apply from the next bar. The same look as the
+// metronome screen (screens/metronome.js): switches that fold their settings open, scroll wheels, chips.
 function metroForm() {
   const o = metroOpts();
-  const num = (v, min, max) => el("input", { type: "number", min, max, value: v, style: "width:5em" });
-  const speed = el("input", { type: "checkbox", checked: o.speed }), step = num(o.step, 1, 20), every = num(o.every, 1, 32);
-  const upTo = el("select");
-  [[10, "+10 bpm"], [20, "+20 bpm"], [40, "+40 bpm"], [0, "zonder limiet"]].forEach(([v, t]) => upTo.append(el("option", { value: v, selected: v === o.upTo }, t)));
-  const gap = el("input", { type: "checkbox", checked: o.gap }), on = num(o.on, 1, 16), off = num(o.off, 1, 16);
-  const countIn = el("input", { type: "checkbox", checked: o.countIn });
   const save = () => {
-    prefs.metro = { speed: speed.checked, step: +step.value || 5, every: +every.value || 4, upTo: +upTo.value,
-      gap: gap.checked, on: +on.value || 2, off: +off.value || 2, countIn: countIn.checked };
+    prefs.metro = { speed: o.speed, step: o.step, every: o.every, upTo: o.upTo, gap: o.gap, on: o.on, off: o.off, countIn: o.countIn };
     savePrefs();
   };
-  [speed, step, every, upTo, gap, on, off, countIn].forEach(x => { x.onchange = save; });
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const wheels = [];
+  const syncWheels = () => wheels.forEach(w => w.sync());
+  const num = (key, values, label) => {
+    const w = wheel(values, () => o[key], v => { o[key] = v; save(); }, label);
+    wheels.push(w);
+    return el("div", { class: "wh-field" }, el("span", { class: "wh-lbl" }, label), el("div", { class: "wh-wrap" }, w));
+  };
+  const chips = (list, key) => {
+    const box = el("div", { class: "mtr-chips" });
+    const draw = () => { box.textContent = ""; list.forEach(([v, n]) => box.append(el("button", { type: "button", class: "small" + (o[key] === v ? " on" : ""), onclick: () => { o[key] = v; save(); draw(); } }, n))); };
+    draw(); return box;
+  };
+  // a switch; what belongs to it folds open under it when it's on; ⓘ shows what it does
+  const option = (key, label, hint, ...body) => {
+    const sw = el("input", { type: "checkbox", class: "mtr-sw", checked: !!o[key] });
+    const more = body.length ? el("div", { class: "mtr-more", hidden: !o[key] }, body) : null;
+    sw.onchange = () => { o[key] = sw.checked; save(); if (more) { more.hidden = !sw.checked; if (sw.checked) requestAnimationFrame(syncWheels); } };
+    const help = el("small", { hidden: true }, hint);
+    const info = el("button", { type: "button", class: "lib-info mtr-i", "aria-label": "Uitleg", "aria-expanded": "false", onclick: e => {
+      e.preventDefault(); e.stopPropagation(); help.hidden = !help.hidden; info.setAttribute("aria-expanded", String(!help.hidden)); } }, icon("info", 16));
+    return el("div", { class: "mtr-opt" }, el("label", { class: "mtr-optrow" }, el("span", { class: "grow" }, el("b", null, label), info, help), sw), more);
+  };
   const ov = overlay("Metronoom",
-    el("label", { class: "check" }, countIn, "Eén maat aftellen"),
-    el("p", { class: "hint", style: "margin-bottom:12px" }, "Eerst een maat hogere tikken, dan begin je samen met de klik."),
-    el("label", { class: "check" }, speed, "Sneller worden"),
-    el("p", { class: "row", style: "align-items:center;gap:6px;margin:4px 0 0" }, "+", step, "bpm elke", every, "maten, tot", upTo),
-    el("p", { class: "hint" }, "Begin op een tempo dat lukt; de klik gaat zelf omhoog. Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag."),
-    el("label", { class: "check", style: "margin-top:12px" }, gap, "Gaten in de klik"),
-    el("p", { class: "row", style: "align-items:center;gap:6px;margin:4px 0 0" }, on, "maten klik,", off, "maten stil"),
-    el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?"),
-    el("p", { class: "hint" }, "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo."),
-    el("div", { class: "row" }, el("button", { class: "primary", onclick: () => { save(); ov.remove(); } }, "Klaar")));
+    option("countIn", "Eén maat aftellen", "Eerst een maat hogere tikken, dan begin je samen met de klik."),
+    option("speed", "Sneller worden", "Begin op een tempo dat lukt; de klik gaat zelf omhoog.",
+      el("div", { class: "wh-row" }, num("step", range(1, 20), "+ bpm"), num("every", range(1, 32), "Elke … maten")),
+      el("p", { class: "wh-lbl", style: "margin:8px 0 4px" }, "Tot"),
+      chips([[10, "+10 bpm"], [20, "+20 bpm"], [40, "+40 bpm"], [0, "Geen limiet"]], "upTo"),
+      el("p", { class: "hint" }, "Tik ■ Stop als het niet meer lukt: dat is je tempo voor vandaag.")),
+    option("gap", "Stille maten", "Een paar maten klik, dan een paar maten stil.",
+      el("div", { class: "wh-row" }, num("on", range(1, 16), "Maten klik"), num("off", range(1, 16), "Maten stil")),
+      el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?")),
+    el("p", { class: "hint", style: "margin-top:10px" }, "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo."),
+    el("div", { class: "row", style: "justify-content:flex-end;margin-top:14px" }, el("button", { class: "primary", onclick: () => { save(); ov.remove(); } }, "Klaar")));
   ov.canClose = () => { save(); return true; };   // closing it some other way keeps what you set too
+  requestAnimationFrame(syncWheels);
 }
 
 // keep the phone screen on while practising
