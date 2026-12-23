@@ -2592,6 +2592,8 @@ const DE = {
   "🗑 Opname weg": "🗑 Aufnahme entfernen",
   "Opname weg": "Aufnahme entfernen",
   "Verstuurd ✓": "Gesendet ✓",
+  "Geen limiet": "Ohne Grenze",
+  "Tot": "Bis",
 };
 
 const DE_RULES = [

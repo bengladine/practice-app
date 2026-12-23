@@ -2592,6 +2592,8 @@ const ES = {
   "🗑 Opname weg": "🗑 Quitar la grabación",
   "Opname weg": "Quitar la grabación",
   "Verstuurd ✓": "Enviado ✓",
+  "Geen limiet": "Sin límite",
+  "Tot": "Hasta",
 };
 
 const ES_RULES = [

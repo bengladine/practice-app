@@ -1602,6 +1602,8 @@ const EN = {
   "🗑 Opname weg": "🗑 Remove recording",
   "Opname weg": "Remove recording",
   "Verstuurd ✓": "Sent ✓",
+  "Geen limiet": "No limit",
+  "Tot": "Up to",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

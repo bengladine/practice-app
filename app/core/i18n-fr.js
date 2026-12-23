@@ -1517,6 +1517,8 @@ const FR = {
   "🗑 Opname weg": "🗑 Retirer l'enregistrement",
   "Opname weg": "Retirer l'enregistrement",
   "Verstuurd ✓": "Envoyé ✓",
+  "Geen limiet": "Sans limite",
+  "Tot": "Jusqu'à",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
