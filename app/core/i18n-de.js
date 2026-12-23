@@ -2569,6 +2569,22 @@ const DE = {
   "Kleiner": "Verkleinern",
   "Groter": "Vergrößern",
   "Schermbreed": "Bildschirmbreite",
+  "Geef {#} oefening": "{#} Übung geben",
+  "Geef {#} oefeningen": "{#} Übungen geben",
+  "Wat oefent je leerling tegen de volgende les?": "Was soll dein Schüler bis zur nächsten Stunde üben?",
+  "Of:": "Oder:",
+  "Lesset": "Unterrichtsset",
+  "Label": "Label",
+  "Datum, titel, routine, andere leerlingen": "Datum, Titel, Routine, andere Schüler",
+  "Datum, titel, routine": "Datum, Titel, Routine",
+  "Let op, tempo's, video, label": "Achte auf, Tempi, Video, Label",
+  "Let op, tempo's, video": "Achte auf, Tempi, Video",
+  "Niet loggen": "Nicht eintragen",
+  "betaald": "bezahlt",
+  "nog niet betaald": "noch nicht bezahlt",
+  "Toevoegen en link sturen": "Hinzufügen und Link senden",
+  "Prijs, duur, startsaldo": "Preis, Dauer, Anfangssaldo",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "Eins pro Zeile, z. B. Gerader Rücken\nLockere Handgelenke",
 };
 
 const DE_RULES = [
@@ -2692,6 +2708,7 @@ const DE_RULES = [
   [/^(Google Agenda|Verwijderen|Naar Google Agenda sturen|Google Agenda lezen|Agenda laden) lukte niet: (.+)$/, m => ({ "Google Agenda": "Google Kalender hat nicht geklappt", "Verwijderen": "Löschen hat nicht geklappt", "Naar Google Agenda sturen": "Senden an Google Kalender hat nicht geklappt", "Google Agenda lezen": "Google Kalender lesen hat nicht geklappt", "Agenda laden": "Kalender laden hat nicht geklappt" })[m[1]] + ": " + m[2]],
   [/^Lukte niet: (.+)$/, m => "Hat nicht geklappt: " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Dein Kalender synchronisiert jetzt mit " + (m[1] === "Google Agenda" ? "Google Kalender" : m[1])],
+  [/^Saldo nu (.+) → daarna (.+)$/, m => "Saldo jetzt " + m[1] + " → danach " + m[2]],
 ];
 
 

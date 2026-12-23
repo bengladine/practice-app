@@ -1579,6 +1579,22 @@ const EN = {
   "Kleiner": "Zoom out",
   "Groter": "Zoom in",
   "Schermbreed": "Fit to width",
+  "Geef {#} oefening": "Give {#} exercise",
+  "Geef {#} oefeningen": "Give {#} exercises",
+  "Wat oefent je leerling tegen de volgende les?": "What should your student practise until the next lesson?",
+  "Of:": "Or:",
+  "Lesset": "Lesson set",
+  "Label": "Label",
+  "Datum, titel, routine, andere leerlingen": "Date, title, routine, other students",
+  "Datum, titel, routine": "Date, title, routine",
+  "Let op, tempo's, video, label": "Watch out for, tempos, video, label",
+  "Let op, tempo's, video": "Watch out for, tempos, video",
+  "Niet loggen": "Not logged",
+  "betaald": "paid",
+  "nog niet betaald": "not paid yet",
+  "Toevoegen en link sturen": "Add and send link",
+  "Prijs, duur, startsaldo": "Price, length, opening balance",
+  "Eén per regel, bv. Rechte rug\nPolsen los": "One per line, e.g. Straight back\nLoose wrists",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
@@ -1703,6 +1719,7 @@ const EN_RULES = [
   [/^(Google Agenda|Verwijderen|Naar Google Agenda sturen|Google Agenda lezen|Agenda laden) lukte niet: (.+)$/, m => ({ "Google Agenda": "Google Calendar didn't work", "Verwijderen": "Couldn't delete", "Naar Google Agenda sturen": "Couldn't send to Google Calendar", "Google Agenda lezen": "Couldn't read Google Calendar", "Agenda laden": "Couldn't load the agenda" })[m[1]] + ": " + m[2]],
   [/^Lukte niet: (.+)$/, m => "Didn't work: " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Your agenda now syncs with " + (m[1] === "Google Agenda" ? "Google Calendar" : m[1])],
+  [/^Saldo nu (.+) → daarna (.+)$/, m => "Balance now " + m[1] + " → after " + m[2]],
 ];
 
 export { EN, EN_RULES };
