@@ -2594,6 +2594,7 @@ const ES = {
   "Verstuurd ✓": "Enviado ✓",
   "Geen limiet": "Sin límite",
   "Tot": "Hasta",
+  "Tonen": "Mostrar",
 };
 
 const ES_RULES = [

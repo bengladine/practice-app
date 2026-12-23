@@ -1,5 +1,6 @@
 import { el, prefs, savePrefs } from "./dom.js";
 import { icon } from "./icons.js";
+import { autoscroll } from "./autoscroll.js";
 
 // ================= the sheet full screen (PDF pages / photos) =================
 // "⛶ Volledig scherm" on the sheet card (core/media.js): the pages fill the screen, on top of the app, with
@@ -11,23 +12,17 @@ import { icon } from "./icons.js";
 // The screen stays on while it is open (wake lock, where the browser has it).
 // items: [{ page, label }] for a PDF page (pdf.js page) or [{ img: url, label }] for a photo, in order.
 const ZMIN = 0.4, ZMAX = 5;
-const SPEED_PX = [6, 9, 13, 18, 25, 34, 46, 62, 85, 115];   // px per second at 100%, for speed 1–10
 const clampZ = z => Math.min(ZMAX, Math.max(ZMIN, z));
 
 function openSheetViewer(items, title) {
   if (!items.length) return;
   let zoom = clampZ(+prefs.sheetZoom || 1);
-  let speed = Math.min(10, Math.max(1, Math.round(+prefs.scrollSpeed || 3)));
-  let playing = false, raf = 0, last = 0, carry = 0, wake = null;
+  let wake = null;
 
   const pages = el("div", { class: "sv-pages" });
   const scroller = el("div", { class: "sv-scroll" }, pages);
   const pct = el("span", { class: "sv-pct" });
   const btn = (name, label, fn) => { const b = el("button", { class: "sv-btn", "aria-label": label, title: label, onclick: fn }); b.append(icon(name, 22)); return b; };
-  const playBtn = btn("play", "Automatisch scrollen", () => setPlaying(!playing));
-  const slider = el("input", { type: "range", min: 1, max: 10, step: 1, value: speed, class: "sv-speed", "aria-label": "Snelheid" });
-  const speedTxt = el("span", { class: "sv-pct" }, String(speed));
-  slider.addEventListener("input", () => { speed = +slider.value; speedTxt.textContent = String(speed); prefs.scrollSpeed = speed; savePrefs(); });
   const top = el("div", { class: "sv-bar sv-top" },
     btn("x", "Sluiten", () => close()),
     el("span", { class: "sv-title", "data-notr": "" }, title || ""),
@@ -35,7 +30,13 @@ function openSheetViewer(items, title) {
     pct,
     btn("plus", "Groter", () => zoomTo(zoom * 1.25)),
     btn("expand", "Schermbreed", () => zoomTo(1)));
-  const bottom = el("div", { class: "sv-bar sv-bottom" }, playBtn, el("span", { class: "sv-lbl" }, "Snelheid"), slider, speedTxt);
+  // autoscroll (core/autoscroll.js), a bit faster when zoomed in; ▶ at the end starts from the top
+  const auto = autoscroll({ btnClass: "sv-btn", size: 22,
+    step: px => { scroller.scrollTop += px; },
+    atEnd: () => scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1,
+    restart: () => { scroller.scrollTop = 0; },
+    factor: () => Math.sqrt(zoom), paused: () => !!pinch });
+  const bottom = el("div", { class: "sv-bar sv-bottom" }, auto.box);
   const box = el("div", { class: "sv", role: "dialog", "aria-modal": "true" }, scroller, top, bottom);
 
   // ---- the pages: a box per page with its size set from zoom; drawn when near the screen ----
@@ -141,39 +142,11 @@ function openSheetViewer(items, title) {
     if (tap) box.classList.toggle("bare");
   });
 
-  // ---- autoscroll ----
-  function step(t) {
-    if (!playing) return;
-    const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
-    last = t;
-    if (!pinch) {
-      carry += SPEED_PX[speed - 1] * Math.sqrt(zoom) * dt;
-      const whole = Math.floor(carry);
-      if (whole) {
-        carry -= whole;
-        const before = scroller.scrollTop;
-        scroller.scrollTop = before + whole;
-        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) return setPlaying(false);
-      }
-    }
-    raf = requestAnimationFrame(step);
-  }
-  function setPlaying(on) {
-    playing = on;
-    playBtn.textContent = ""; playBtn.append(icon(on ? "pause" : "play", 22));
-    playBtn.classList.toggle("on", on);
-    cancelAnimationFrame(raf); last = 0; carry = 0;
-    if (on) {
-      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) scroller.scrollTop = 0;   // at the end: start again from the top
-      raf = requestAnimationFrame(step);
-    }
-  }
-
   // ---- open / close ----
   const keys = e => {
     if (!box.isConnected) return document.removeEventListener("keydown", keys);
     if (e.key === "Escape") close();
-    else if (e.key === " " && e.target.tagName !== "INPUT") { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === " " && e.target.tagName !== "INPUT") { e.preventDefault(); auto.toggle(); }
     else if (e.key === "+" || e.key === "=") zoomTo(zoom * 1.25);
     else if (e.key === "-") zoomTo(zoom / 1.25);
   };
@@ -184,7 +157,7 @@ function openSheetViewer(items, title) {
   const left = () => close();   // ← Terug / the back gesture: the screen behind changes, so the viewer goes
   function close() {
     if (!box.isConnected) return;
-    setPlaying(false); clearTimeout(drawT);
+    auto.set(false); clearTimeout(drawT);
     document.removeEventListener("keydown", keys); window.removeEventListener("resize", resized);
     document.removeEventListener("visibilitychange", visible); document.removeEventListener("fullscreenchange", fsGone);
     window.removeEventListener("hashchange", left);
@@ -194,7 +167,7 @@ function openSheetViewer(items, title) {
     document.body.classList.remove("no-scroll");
     slots.forEach(s => { if (s.it.page) s.node.width = s.node.height = 0; });   // free the memory of the big pages
   }
-  setPlaying(false);
+  auto.set(false);
   document.body.append(box);
   document.body.classList.add("no-scroll");
   document.addEventListener("keydown", keys);

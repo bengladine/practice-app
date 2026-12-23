@@ -673,9 +673,18 @@ body:has(.ds-big), .overlay:has(.ds-big) { overflow: hidden; }
 .sv-btn.on { background: var(--accent, #c2410c); }
 .sv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; padding: 0 4px; }
 .sv-pct { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
-.sv-lbl { font-size: .9rem; opacity: .8; margin-left: 8px; }
-.sv-speed { flex: 1; max-width: 320px; min-width: 80px; accent-color: var(--accent, #c2410c); }
-@media (max-width: 420px) { .sv-lbl { display: none; } }
+/* autoscroll (core/autoscroll.js): ▶, "Snelheid", slider, number; in the full screen's bottom bar and on the sheet card */
+.as { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; justify-content: center; }
+.as-lbl { font-size: .9rem; opacity: .8; margin-left: 4px; }
+.as-speed { flex: 1; max-width: 320px; min-width: 80px; accent-color: var(--accent, #c2410c); }
+.as-num { min-width: 1.6em; text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; font-weight: 700; }
+.as-play.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+@media (max-width: 420px) { .as-lbl { display: none; } }
+/* the sheet card opened on the practice screen: the autoscroll bar stays at the top while you scroll through it */
+.files-bar { position: sticky; top: 0; z-index: 3; background: var(--card); margin: 8px -4px 0; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.files-bar .as { justify-content: flex-start; }
+.files-names { margin: 6px 0 0; overflow-wrap: anywhere; }
+.files[hidden], .files-names[hidden] { display: none; }
 .overlay.noug .ug-only { display: none !important; }
 .overlay.notbass .bass-only { display: none !important; }
 

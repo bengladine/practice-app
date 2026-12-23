@@ -18,6 +18,7 @@ const P = {
   minus: '<path d="M5 12h14"/>',
   expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
   right: '<path d="m9 6 6 6-6 6"/>',
   left: '<path d="m15 6-6 6 6 6"/>',
   play: '<path d="M7 4.5v15l12.5-7.5Z" fill="currentColor" stroke="none"/>',
