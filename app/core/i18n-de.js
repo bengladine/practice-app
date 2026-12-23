@@ -2594,6 +2594,7 @@ const DE = {
   "Verstuurd ✓": "Gesendet ✓",
   "Geen limiet": "Ohne Grenze",
   "Tot": "Bis",
+  "Tonen": "Anzeigen",
 };
 
 const DE_RULES = [

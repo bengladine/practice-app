@@ -1519,6 +1519,7 @@ const FR = {
   "Verstuurd ✓": "Envoyé ✓",
   "Geen limiet": "Sans limite",
   "Tot": "Jusqu'à",
+  "Tonen": "Afficher",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

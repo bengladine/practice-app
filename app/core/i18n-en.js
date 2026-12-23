@@ -1604,6 +1604,7 @@ const EN = {
   "Verstuurd ✓": "Sent ✓",
   "Geen limiet": "No limit",
   "Tot": "Up to",
+  "Tonen": "Show",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
