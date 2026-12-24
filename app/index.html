@@ -80,6 +80,7 @@ window.addEventListener("error", function (e) { __showStuck("Fout: " + (e.messag
 window.addEventListener("unhandledrejection", function (e) { __showStuck("Fout: " + ((e.reason && e.reason.message) || e.reason) + " (bij: " + window.__step + ")"); });
 </script>
 
+<script src="snow.js" async></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

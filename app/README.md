@@ -129,7 +129,7 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   app was installed: an old icon there only goes away for certain by removing and reinstalling the app.
 - **Christmas theme** (temporary: 1 December 2026 up to and including 6 January 2027, `core/xmas.js`; the dates are also in
   `index.html`, for the first paint): on by itself, off by itself, with a switch in ⚙︎ → Weergave (`pa-xmas`, this device).
-  Berry red with snow and baubles, light and dark (`xmas.css`, on `<html data-xmas>`), a red-and-white logo in the snow
+  Berry red with snow and baubles, light and dark (`xmas.css`, on `<html data-xmas>`; the falling snow is `snow.js`), a red-and-white logo in the snow
   (`img/logo-round-xmas.webp`, `tools/logo-xmas.py`), and the celebration rings "jingle
   all the way" (`core/jingle.js`) on two glockenspiel recordings (VCSL, CC0, `core/samples/LICENSE-VCSL.txt`).
 - **Visual metronome**: whenever a metronome / play-along runs (`metro.visual` {t0, bpm, bar, groups, maat}), a bar at
