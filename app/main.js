@@ -65,7 +65,10 @@ startI18n();
           el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "scholen/" }, "Voor scholen"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
       // a new account with a password: first confirm the address (the database only opens for a confirmed one)
       if (!u.emailVerified) return screen(verifyScreen(u));
-      screen(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice
+      // until your data is in: nothing to press twice. Still on the opening screen: only its text changes, the metronome swings on
+      window.__booted = true;
+      const loading = loadingScreen("Je account laden…"), boot = app.querySelector(".boot");
+      if (boot) boot.querySelector(".loading").replaceWith(loading.querySelector(".loading")); else app.replaceChildren(loading);
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },
