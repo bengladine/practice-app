@@ -87,6 +87,16 @@
 .santa b { display: block; animation: santa-bob 1.8s ease-in-out infinite alternate; }
 .santa svg { display: block; width: 100%; height: auto; overflow: visible; }
 .santa .glitter { fill: #f2c260; }
+/* the reindeer gallop: front and hind legs against each other, the far leg of a pair just behind, the body rocking along */
+.santa .leg { animation: deer-leg .38s ease-in-out infinite alternate; }
+.santa .leg.far { animation-delay: -.09s; }
+.santa .leg.hind { animation-delay: -.38s; }
+.santa .leg.hind.far { animation-delay: -.47s; }
+.santa .lead .leg { animation-duration: .41s; }
+.santa .deer { transform-origin: 9px 13px; animation: deer-rock .38s ease-in-out infinite alternate; }
+.santa .lead .deer { animation-delay: -.2s; animation-duration: .41s; }
+@keyframes deer-leg { from { transform: rotate(-58deg); } to { transform: rotate(48deg); } }
+@keyframes deer-rock { from { transform: rotate(-5deg) translateY(-.6px); } to { transform: rotate(4deg) translateY(.6px); } }
 @keyframes santa-fly { from { transform: translate(-140px, 60px) rotate(-7deg); } 55% { transform: translate(calc(55vw - 64px), 6px) rotate(-3deg); } to { transform: translate(calc(100vw + 20px), -26px) rotate(-5deg); } }
 @keyframes santa-bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 /* less motion: the flakes hang still, spread over the screen */
