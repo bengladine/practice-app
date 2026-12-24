@@ -1,0 +1,13 @@
+Glockenspiel recordings (k<midi>.mp3): the Versilian Community Sample Library (VCSL) by Versilian Studios LLC.
+Source: https://github.com/sgossner/VCSL (commit c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e; copied 2026-12-14)
+  Idiophones/Struck Idiophones/Glockenspiel/glock_medium_<note>_01.wav (it sounds an octave above the file's name)
+
+License, from the library's README.md:
+
+  "This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you
+   want with these sounds (even make commercial software), no royalties, no credit, no special terms."
+
+CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made here (tools/samples.py): retuned to exact pitch (A = 440 Hz; the recordings were 8-24 cents sharp),
+shortened to 3 s with a fade, loudness evened out, encoded as 64 kbit/s mono MP3.

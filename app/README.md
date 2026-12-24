@@ -123,6 +123,10 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   Karplus-Strong plucked strings (noise burst through a one-period delay line,
   generated per note and cached, pitch corrected with playbackRate to < 1 cent). All through a compressor. Tap any
   chord diagram to hear it strummed, tap a note on a fretboard to hear that note; ▶ uses the same sound.
+- **Christmas theme** (temporary: 1 December 2026 up to and including 6 January 2027, `core/xmas.js`; the dates are also in
+  `index.html`, for the first paint): on by itself, off by itself, with a switch in ⚙︎ → Weergave (`pa-xmas`, this device).
+  Berry red with snow and baubles, light and dark (`xmas.css`, on `<html data-xmas>`), and the celebration rings "jingle
+  all the way" (`core/jingle.js`) on two glockenspiel recordings (VCSL, CC0, `core/samples/LICENSE-VCSL.txt`).
 - **Visual metronome**: whenever a metronome / play-along runs (`metro.visual` {t0, bpm, bar, groups, maat}), a bar at
   the bottom shows a wooden metronome whose pendulum is at the end of its swing on every click (angle = 26°·cos(π·beats),
   from the audio clock minus output latency; the weight sits higher for slow tempos), one dot per beat of the bar

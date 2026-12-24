@@ -23,10 +23,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)
+// the temporary Christmas theme (core/xmas.js: the same dates), before the first paint
+var d=new Date(),n=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+if(n>=20261201&&n<=20270106&&localStorage.getItem("pa-xmas")!=="off")document.documentElement.setAttribute("data-xmas",t==="dark"||t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Practime">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="xmas.css">
 </head>
 <body>
 <main id="app"><p class="sub loading"><span class="spinner" aria-hidden="true"></span>Laden…</p>

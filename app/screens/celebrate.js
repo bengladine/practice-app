@@ -1,6 +1,8 @@
 import { addDays, el, today, todayKey, ymd } from "../core/dom.js";
 import { MILESTONES, confetti, reduced } from "../core/fx.js";
 import { icon } from "../core/icons.js";
+import { jingle, loadJingle } from "../core/jingle.js";
+import { xmasOn } from "../core/xmas.js";
 import { audio } from "../core/metronome.js";
 import { meta } from "../core/state.js";
 import { store } from "../core/store.js";
@@ -17,6 +19,7 @@ function practised() {
   const before = streakInfo(meta.days);
   meta.days = (meta.days || []).concat(todayKey);
   store.saveMeta({ days: meta.days }).catch(() => {});
+  if (xmasOn()) loadJingle();   // ready by the time it rings
   pending = { from: before.n, to: streakInfo(meta.days).n, back: before.lead > 0 && before.n > 0 };
   if (!location.hash || location.hash === "#/") setTimeout(showPending, 350);
 }
@@ -52,7 +55,7 @@ function message(p) {
   return [MSG[p.to % MSG.length], "Tot morgen? Een rustdag mag ook."];
 }
 function chime() {
-  try { ensureAudio(); const t = audio.currentTime + .02; [72, 76, 79, 84].forEach((m, i) => pluck(t + i * .085, m, .22, 1.6)); } catch (e) {}
+  try { if (xmasOn()) jingle(); else { ensureAudio(); const t = audio.currentTime + .02; [72, 76, 79, 84].forEach((m, i) => pluck(t + i * .085, m, .22, 1.6)); } } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([18, 50, 28]); } catch (e) {}
 }
 

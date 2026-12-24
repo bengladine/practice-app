@@ -1605,6 +1605,8 @@ const EN = {
   "Geen limiet": "No limit",
   "Tot": "Up to",
   "Tonen": "Show",
+  "Kerstthema": "Christmas theme",
+  "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Until 6 January, then it goes away by itself.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

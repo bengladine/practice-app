@@ -1520,6 +1520,8 @@ const FR = {
   "Geen limiet": "Sans limite",
   "Tot": "Jusqu'à",
   "Tonen": "Afficher",
+  "Kerstthema": "Thème de Noël",
+  "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Jusqu'au 6 janvier, puis il disparaît tout seul.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

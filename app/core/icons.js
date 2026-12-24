@@ -1,3 +1,4 @@
+import { xmasOn } from "./xmas.js";
 // ================= line icons (instead of emoji) =================
 // icon("chat") → <span class="ic"><svg …></span>; the stroke follows the text colour (currentColor), so it works in
 // light and dark mode. Decorative: aria-hidden; give the button around it an aria-label or text.
@@ -137,12 +138,15 @@ function applyTheme(t) {
   const v = t || theme(), root = document.documentElement;
   if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
   const dark = v === "dark" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const xmas = xmasOn() && !window.__publicPage;                          // the temporary Christmas theme (core/xmas.js, xmas.css)
+  if (xmas) root.setAttribute("data-xmas", dark ? "dark" : "light"); else root.removeAttribute("data-xmas");
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute("content", dark ? "#141210" : "#f6f1ea");
+  if (m) m.setAttribute("content", xmas ? (dark ? "#0f1519" : "#eef2f3") : dark ? "#141210" : "#f6f1ea");
 }
 function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} applyTheme(t); }
 applyTheme();
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme()); } catch (e) {}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applyTheme(); });   // an app left open past the last day
 
 // the line icon for a module's emoji (🥁 → drum, 🥢 → sticks…), or null
 const iconNameOf = emoji => EMOJI[emoji] || null;
