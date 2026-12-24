@@ -47,7 +47,7 @@ function signIn() {
 }
 // shown while an account's data loads (main.js, after signing in or switching)
 // the logo with what is loading under it: the same as in index.html, so opening the app looks like one screen
-const loadingScreen = text => el("div", { class: "boot" }, el("span", { class: "boot-logo" }, el("img", { src: "img/logo-round.webp", alt: "", width: 240, height: 240 })),
+const loadingScreen = text => el("div", { class: "boot" }, el("span", { class: "boot-logo" }, el("img", { src: "img/logo-round.webp", alt: "", width: 240, height: 240 }), el("img", { class: "boot-arm", src: "img/logo-arm.svg", alt: "" })),
   el("p", { class: "sub loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), text));
 function signOut() { return store.A.signOut(store.auth); }
 

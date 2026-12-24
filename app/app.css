@@ -1525,6 +1525,9 @@ button.hw-ex { display: block; min-width: 0; min-height: 44px; padding: 0; borde
 .boot { display: flex; flex-direction: column; align-items: center; }
 .boot-logo { position: relative; display: block; width: min(240px, 60vw); aspect-ratio: 1; }
 .boot-logo img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.boot-logo .boot-arm { position: absolute; inset: 0; border-radius: 0; transform-origin: 48.67% 69.72%; transform: rotate(26.5deg); animation: boot-swing .75s cubic-bezier(.37,0,.63,1) infinite alternate; }
+@keyframes boot-swing { from { transform: rotate(26.5deg); } to { transform: rotate(-26.5deg); } }   /* 80 bpm */
+@media (prefers-reduced-motion: reduce) { .boot-logo .boot-arm { animation: none; } }
 .boot .loading { margin: 22px 0 0; }
 @media (scripting: enabled) { .boot { position: fixed; inset: 0; justify-content: center; }
   .boot .loading { position: absolute; top: calc(50% + min(120px, 30vw) + 22px); margin: 0; } }
