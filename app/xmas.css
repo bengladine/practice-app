@@ -1,18 +1,18 @@
 /* Christmas theme (temporary; core/xmas.js sets data-xmas on <html> while it's on): berry red and snow.
-   Loaded after app.css. To remove the theme: this file, img/logo-round-xmas.webp, tools/logo-xmas.py, core/xmas.js, core/jingle.js, and where they are used. */
+   Loaded after app.css. To remove the theme: this file, snow.js, img/logo-round-xmas.webp, tools/logo-xmas.py, core/xmas.js, core/jingle.js, and where they are used. */
 :root[data-xmas] { --hat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M5 18C6 8 13 2 23 5c3 1 4 4 3.500 7-2-3-4-3-5-2 1 3 2 5 2 8Z' fill='%23c62335'/%3E%3Crect x='2' y='16' width='24' height='6.500' rx='3.200' fill='%23fff' stroke='%23d9d2c8' stroke-width='.7'/%3E%3Ccircle cx='26' cy='13' r='3.200' fill='%23fff' stroke='%23d9d2c8' stroke-width='.7'/%3E%3C/svg%3E"); }
 :root[data-xmas="light"] {
   --bg: #eef2f3; --line: #d5dfe2; --soft: #e0e9eb; --muted: #566267;
   --accent: #a91d30; --accent-ink: #a91d30; --accent-soft: #f6dde0; --pin: #a91d30;
   --hero: #7a1424; --hero-ink: #fff6f0; --hero-muted: #f0c3c0; --hero-off: #c07a80;
   --shadow: 0 1px 0 var(--line), 0 6px 16px rgba(20,50,60,.07);
-  --snow: #fff; --flakes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='360'%3E%3Cpath d='M34 46L42.9 47.3M38.9 46.7l1.7 2.7M38.9 46.7l2.4 -2.2M34 46L37.4 54.3M35.9 50.6l-1.5 2.9M35.9 50.6l3.1 1.0M34 46L28.5 53.1M31.0 49.9l-3.2 0.1M31.0 49.9l0.7 3.2M34 46L25.1 44.7M29.1 45.3l-1.7 -2.7M29.1 45.3l-2.4 2.2M34 46L30.6 37.7M32.1 41.4l1.5 -2.9M32.1 41.4l-3.1 -1.0M34 46L39.5 38.9M37.0 42.1l3.2 -0.1M37.0 42.1l-0.7 -3.2M236 92L246.3 95.8M241.7 94.1l1.4 3.7M241.7 94.1l3.4 -2.0M236 92L237.9 102.8M237.1 98.0l-2.5 3.0M237.1 98.0l3.4 2.0M236 92L227.6 99.1M231.4 95.9l-3.9 -0.7M231.4 95.9l0.0 4.0M236 92L225.7 88.2M230.3 89.9l-1.4 -3.7M230.3 89.9l-3.4 2.0M236 92L234.1 81.2M234.9 86.0l2.5 -3.0M234.9 86.0l-3.4 -2.0M236 92L244.4 84.9M240.6 88.1l3.9 0.7M240.6 88.1l-0.0 -4.0M120 176L127.0 176.0M123.8 176.0l1.6 1.9M123.8 176.0l1.6 -1.9M120 176L123.5 182.1M121.9 179.3l-0.9 2.4M121.9 179.3l2.5 0.4M120 176L116.5 182.1M118.1 179.3l-2.5 0.4M118.1 179.3l0.9 2.4M120 176L113.0 176.0M116.2 176.0l-1.6 -1.9M116.2 176.0l-1.6 1.9M120 176L116.5 169.9M118.1 172.7l0.9 -2.4M118.1 172.7l-2.5 -0.4M120 176L123.5 169.9M121.9 172.7l2.5 -0.4M121.9 172.7l-0.9 -2.4M292 214L299.8 215.9M296.3 215.1l1.3 2.6M296.3 215.1l2.3 -1.7M292 214L294.2 221.7M293.2 218.2l-1.6 2.4M293.2 218.2l2.6 1.2M292 214L286.4 219.8M288.9 217.2l-2.9 -0.2M288.9 217.2l0.3 2.9M292 214L284.2 212.1M287.7 212.9l-1.3 -2.6M287.7 212.9l-2.3 1.7M292 214L289.8 206.3M290.8 209.8l1.6 -2.4M290.8 209.8l-2.6 -1.2M292 214L297.6 208.2M295.1 210.8l2.9 0.2M295.1 210.8l-0.3 -2.9M58 282L67.1 286.2M63.0 284.3l0.9 3.5M63.0 284.3l3.3 -1.5M58 282L58.9 292.0M58.5 287.5l-2.5 2.5M58.5 287.5l2.9 2.1M58 282L49.8 287.7M53.5 285.2l-3.5 -0.9M53.5 285.2l-0.3 3.6M58 282L48.9 277.8M53.0 279.7l-0.9 -3.5M53.0 279.7l-3.3 1.5M58 282L57.1 272.0M57.5 276.5l2.5 -2.5M57.5 276.5l-2.9 -2.1M58 282L66.2 276.3M62.5 278.8l3.5 0.9M62.5 278.8l0.3 -3.6M196 322L202.9 323.2M199.8 322.7l1.3 2.2M199.8 322.7l1.9 -1.6M196 322L198.4 328.6M197.3 325.6l-1.3 2.2M197.3 325.6l2.4 0.9M196 322L191.5 327.4M193.5 324.9l-2.5 0.0M193.5 324.9l0.4 2.5M196 322L189.1 320.8M192.2 321.3l-1.3 -2.2M192.2 321.3l-1.9 1.6M196 322L193.6 315.4M194.7 318.4l1.3 -2.2M194.7 318.4l-2.4 -0.9M196 322L200.5 316.6M198.5 319.1l2.5 -0.0M198.5 319.1l-0.4 -2.5' fill='none' stroke='%237fb2cf' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg fill='%239cc5da'%3E%3Ccircle cx='142' cy='22' r='1.8'/%3E%3Ccircle cx='304' cy='30' r='1.4'/%3E%3Ccircle cx='92' cy='112' r='1.5'/%3E%3Ccircle cx='182' cy='128' r='1.9'/%3E%3Ccircle cx='16' cy='186' r='1.6'/%3E%3Ccircle cx='222' cy='246' r='1.5'/%3E%3Ccircle cx='150' cy='258' r='1.8'/%3E%3Ccircle cx='306' cy='330' r='1.7'/%3E%3Ccircle cx='112' cy='344' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --snow: #fff; --ice: #6fa9ca; --twinkle: #dfa93e; --cloud: #fff; --santa: #7a1424;
 }
 :root[data-xmas="dark"] {
   --bg: #0f1519; --card: #1a2328; --ink: #eef3f4; --muted: #9fb0b6; --line: #2c3a40; --soft: #243036;
   --accent: #ee6272; --accent-ink: #f58e99; --accent-soft: #3d1820; --on-accent: #22060a; --pin: #ee6272;
   --hero: #5a0e1b; --hero-ink: #fff6f0; --hero-muted: #e8b6b4; --hero-off: #a8636a;
-  --snow: #cfe8f7; --flakes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='360'%3E%3Cpath d='M34 46L42.9 47.3M38.9 46.7l1.7 2.7M38.9 46.7l2.4 -2.2M34 46L37.4 54.3M35.9 50.6l-1.5 2.9M35.9 50.6l3.1 1.0M34 46L28.5 53.1M31.0 49.9l-3.2 0.1M31.0 49.9l0.7 3.2M34 46L25.1 44.7M29.1 45.3l-1.7 -2.7M29.1 45.3l-2.4 2.2M34 46L30.6 37.7M32.1 41.4l1.5 -2.9M32.1 41.4l-3.1 -1.0M34 46L39.5 38.9M37.0 42.1l3.2 -0.1M37.0 42.1l-0.7 -3.2M236 92L246.3 95.8M241.7 94.1l1.4 3.7M241.7 94.1l3.4 -2.0M236 92L237.9 102.8M237.1 98.0l-2.5 3.0M237.1 98.0l3.4 2.0M236 92L227.6 99.1M231.4 95.9l-3.9 -0.7M231.4 95.9l0.0 4.0M236 92L225.7 88.2M230.3 89.9l-1.4 -3.7M230.3 89.9l-3.4 2.0M236 92L234.1 81.2M234.9 86.0l2.5 -3.0M234.9 86.0l-3.4 -2.0M236 92L244.4 84.9M240.6 88.1l3.9 0.7M240.6 88.1l-0.0 -4.0M120 176L127.0 176.0M123.8 176.0l1.6 1.9M123.8 176.0l1.6 -1.9M120 176L123.5 182.1M121.9 179.3l-0.9 2.4M121.9 179.3l2.5 0.4M120 176L116.5 182.1M118.1 179.3l-2.5 0.4M118.1 179.3l0.9 2.4M120 176L113.0 176.0M116.2 176.0l-1.6 -1.9M116.2 176.0l-1.6 1.9M120 176L116.5 169.9M118.1 172.7l0.9 -2.4M118.1 172.7l-2.5 -0.4M120 176L123.5 169.9M121.9 172.7l2.5 -0.4M121.9 172.7l-0.9 -2.4M292 214L299.8 215.9M296.3 215.1l1.3 2.6M296.3 215.1l2.3 -1.7M292 214L294.2 221.7M293.2 218.2l-1.6 2.4M293.2 218.2l2.6 1.2M292 214L286.4 219.8M288.9 217.2l-2.9 -0.2M288.9 217.2l0.3 2.9M292 214L284.2 212.1M287.7 212.9l-1.3 -2.6M287.7 212.9l-2.3 1.7M292 214L289.8 206.3M290.8 209.8l1.6 -2.4M290.8 209.8l-2.6 -1.2M292 214L297.6 208.2M295.1 210.8l2.9 0.2M295.1 210.8l-0.3 -2.9M58 282L67.1 286.2M63.0 284.3l0.9 3.5M63.0 284.3l3.3 -1.5M58 282L58.9 292.0M58.5 287.5l-2.5 2.5M58.5 287.5l2.9 2.1M58 282L49.8 287.7M53.5 285.2l-3.5 -0.9M53.5 285.2l-0.3 3.6M58 282L48.9 277.8M53.0 279.7l-0.9 -3.5M53.0 279.7l-3.3 1.5M58 282L57.1 272.0M57.5 276.5l2.5 -2.5M57.5 276.5l-2.9 -2.1M58 282L66.2 276.3M62.5 278.8l3.5 0.9M62.5 278.8l0.3 -3.6M196 322L202.9 323.2M199.8 322.7l1.3 2.2M199.8 322.7l1.9 -1.6M196 322L198.4 328.6M197.3 325.6l-1.3 2.2M197.3 325.6l2.4 0.9M196 322L191.5 327.4M193.5 324.9l-2.5 0.0M193.5 324.9l0.4 2.5M196 322L189.1 320.8M192.2 321.3l-1.3 -2.2M192.2 321.3l-1.9 1.6M196 322L193.6 315.4M194.7 318.4l1.3 -2.2M194.7 318.4l-2.4 -0.9M196 322L200.5 316.6M198.5 319.1l2.5 -0.0M198.5 319.1l-0.4 -2.5' fill='none' stroke='%239fdcff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cg fill='%23c4eaff'%3E%3Ccircle cx='142' cy='22' r='1.8'/%3E%3Ccircle cx='304' cy='30' r='1.4'/%3E%3Ccircle cx='92' cy='112' r='1.5'/%3E%3Ccircle cx='182' cy='128' r='1.9'/%3E%3Ccircle cx='16' cy='186' r='1.6'/%3E%3Ccircle cx='222' cy='246' r='1.5'/%3E%3Ccircle cx='150' cy='258' r='1.8'/%3E%3Ccircle cx='306' cy='330' r='1.7'/%3E%3Ccircle cx='112' cy='344' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --snow: #cfe8f7; --ice: #a9e0ff; --twinkle: #fff0c2; --cloud: #22323b; --santa: #d9f0fd;
 }
 /* on the red (streak card, celebration, free playing) the accent is gold: red would disappear */
 :root[data-xmas] :is(.streak-card, .cele, main.freeplay) { --accent: #f2c260; --accent-ink: #f2c260; --on-accent: #33150a; }
@@ -48,12 +48,52 @@
 [data-xmas] .streak-card .day.on:nth-child(even) b { background: #f2c260; }
 [data-xmas] .streak-card .day:is(.on, .rest) b::before { bottom: calc(100% - 1px); }
 
-/* falling snow, behind the cards, only on the home screen and while the app opens (never while practising) */
-[data-xmas] body:has(.streak-card, .boot)::before { content: ""; position: fixed; z-index: -1; inset: -360px 0 0; pointer-events: none; opacity: .9;
-  background: var(--flakes); animation: xmas-snow 28s linear infinite; }
-@keyframes xmas-snow { to { transform: translateY(360px); } }
-@media (prefers-reduced-motion: reduce) { [data-xmas] body:has(.streak-card, .boot)::before { animation: none; } }
-@media print { [data-xmas] body::before { display: none !important; } }
+/* falling snow (snow.js makes the flakes), behind the cards, only on the home screen and while the app opens (never while practising) */
+.snow { display: none; }
+[data-xmas] body:has(.streak-card, .boot) .snow { display: block; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; color: var(--ice); }
+.snow i, .snow b { display: block; animation: snow-fall linear infinite; }
+.snow i { position: absolute; top: -40px; }
+.snow b { animation-name: snow-sway; animation-direction: alternate; }
+.snow .speck { border-radius: 50%; background: currentColor; }
+.snow svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+@keyframes snow-fall { to { transform: translateY(calc(100vh + 80px)); transform: translateY(calc(100lvh + 80px)); } }
+/* an arc, like something light on the air: highest at the sides, lowest in the middle */
+@keyframes snow-sway {
+  from { transform: translate(calc(var(--sway) * -1), calc(var(--sway) * -.35)) rotate(calc(var(--tilt) * -1)); animation-timing-function: cubic-bezier(.45,0,.8,.6); }
+  50% { transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(.2,.4,.55,1); }
+  to { transform: translate(var(--sway), calc(var(--sway) * -.35)) rotate(var(--tilt)); }
+}
+/* behind the snow: clouds that drift by, a twinkle now and then, the moon in the dark */
+.snow :is(.cloud, .twinkle, .moon) svg { width: 100%; height: auto; stroke: none; fill: currentColor; }
+.snow .cloud { left: -230px; color: var(--cloud); opacity: .75; animation-name: snow-cloud; }
+.snow .twinkle { color: var(--twinkle); opacity: 0; animation-name: snow-twinkle; animation-timing-function: ease-in-out; }
+.snow .moon { display: none; top: 12%; right: 13%; width: 68px; animation: none; color: #fff0c2; filter: drop-shadow(0 0 14px rgba(255,240,194,.45)); }
+[data-xmas="dark"] body:has(.boot) .snow .moon { display: block; }
+@keyframes snow-cloud { to { transform: translateX(calc(100vw + 240px)); } }
+@keyframes snow-twinkle { 0%, 30%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(-20deg); } 50% { opacity: .9; transform: scale(1) rotate(10deg); } }
+/* on the home screen the moon hangs in the empty corner of the streak card */
+[data-xmas="dark"] .streak-card::after { content: ""; position: absolute; top: 34px; right: 20px; width: 38px; height: 38px; pointer-events: none; filter: drop-shadow(0 0 9px rgba(255,240,194,.4));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M23 3A17.5 17.5 0 1 0 37 25 14.5 14.5 0 0 1 23 3Z' fill='%23fff0c2'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* a glint on the baubles, one after the other */
+[data-xmas] .streak-card .day.on b::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; opacity: 0; pointer-events: none; animation: snow-twinkle 9s ease-in-out infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z' fill='%23fff' stroke='%23c98f2a' stroke-width='.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+[data-xmas] .streak-card .day:nth-child(2) b::after { animation-delay: 1.3s; }
+[data-xmas] .streak-card .day:nth-child(3) b::after { animation-delay: 2.6s; }
+[data-xmas] .streak-card .day:nth-child(4) b::after { animation-delay: 3.9s; }
+[data-xmas] .streak-card .day:nth-child(n+5) b::after { animation-delay: 5.2s; }
+/* Santa flies by, rarely (snow.js): small, in front of the cards, never in the way of a tap */
+.santa { display: none; }
+[data-xmas] body:has(.streak-card, .boot) .santa { display: block; position: fixed; z-index: 8; left: 0; width: 128px; pointer-events: none; color: var(--santa); animation: santa-fly 11s linear both; }
+.santa b { display: block; animation: santa-bob 1.8s ease-in-out infinite alternate; }
+.santa svg { display: block; width: 100%; height: auto; overflow: visible; }
+.santa .glitter { fill: #f2c260; }
+@keyframes santa-fly { from { transform: translate(-140px, 60px) rotate(-7deg); } 55% { transform: translate(calc(55vw - 64px), 6px) rotate(-3deg); } to { transform: translate(calc(100vw + 20px), -26px) rotate(-5deg); } }
+@keyframes santa-bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
+/* less motion: the flakes hang still, spread over the screen */
+@media (prefers-reduced-motion: reduce) { .snow i, .snow b { animation: none; } .snow i { top: calc(var(--at) * 100%); }
+  .snow .cloud { left: calc(var(--at) * 70%); } .snow .twinkle { opacity: .5; } .santa { display: none !important; }
+  [data-xmas] .streak-card .day.on b::after { animation: none; } }
+@media print { .snow, .santa { display: none !important; } }
 
 /* the switch in ⚙︎ › Weergave */
 .xmas-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); cursor: pointer; }

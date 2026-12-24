@@ -139,7 +139,7 @@ function applyTheme(t) {
   if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
   const dark = v === "dark" || (v === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   const xmas = xmasOn() && !window.__publicPage;                          // the temporary Christmas theme (core/xmas.js, xmas.css)
-  if (xmas) root.setAttribute("data-xmas", dark ? "dark" : "light"); else root.removeAttribute("data-xmas");
+  if (xmas) { root.setAttribute("data-xmas", dark ? "dark" : "light"); if (window.__snow) window.__snow(); } else root.removeAttribute("data-xmas");
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute("content", xmas ? (dark ? "#0f1519" : "#eef2f3") : dark ? "#141210" : "#f6f1ea");
 }
