@@ -37,11 +37,15 @@
     }
   }
   // Santa: a small silhouette, drawn facing right: sleigh, sack, Santa, two reindeer, and a bit of glitter behind him
-  var DEER = '<path d="M4 13H14" stroke-width="6"/><path d="M15 12 19 6 23 7.5" stroke-width="3"/><path d="M19 4.5 17 0M18 2 20.5-.500M19.5 4.5 21.5 1M1 12-1 10" stroke-width="1.1"/><path d="M14 15 19 19 22 17M13 15 16 20M4 15 0 19-3 17.500M5 15 2 20.5" stroke-width="1.5"/>';
+  // (each leg hangs from its own hinge, so xmas.css can make them gallop)
+  var leg = function (x, cls, d) { return '<g transform="translate(' + x + ' 14.5)"><path class="leg ' + cls + '" d="' + d + '" stroke-width="1.6"/></g>'; };
+  var DEER = '<g class="deer">' + leg(13, "front far", "M0 0 1.8 4.2.6 8.2") + leg(5.5, "hind far", "M0 0-1.6 4-.2 8.2") +
+    '<path d="M4 13H14" stroke-width="6"/><path d="M15 12 19 6 23 7.5" stroke-width="3"/><path d="M19 4.5 17 0M18 2 20.5-.5M19.5 4.5 21.5 1M1 12-1 10" stroke-width="1.1"/>' +
+    leg(14.5, "front", "M0 0 1.8 4.2.6 8.2") + leg(4, "hind", "M0 0-1.6 4-.2 8.2") + '</g>';
   var SANTA = '<svg viewBox="-34 -2 152 52"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-    '<g transform="translate(50 15)">' + DEER + '</g><g transform="translate(88 10)">' + DEER + '</g>' +
+    '<g transform="translate(50 15)">' + DEER + '</g><g transform="translate(88 10)" class="lead">' + DEER + '</g>' +
     '<path d="M20 25Q38 30 60 26T100 21" stroke-width=".8"/><path d="M0 45H28C33 45 35 42 34 39M8 40V45M22 40V45" stroke-width="1.6"/></g>' +
-    '<g fill="currentColor"><path d="M0 26C1 24 4 25 5 28 7 33 12 33 18 32 24 31 28 28 30 23 32 28 31 38 24 40H8C2 40 1 32 0 26Z"/><circle cx="5" cy="22" r="6"/><circle cx="15" cy="25" r="6.5"/><circle cx="16.5" cy="16" r="3.6"/><path d="M12.8 15C12 10 14 8 17 8.5 12 7 8 9 8.5 13L10 13C10.5 12 11.5 12 12.8 15ZM12.8 14.5 20 13.5 17 8.5 12.5 11Z"/></g>' +
+    '<g fill="currentColor"><path d="M0 26C1 24 4 25 5 28 7 33 12 33 18 32 24 31 28 28 30 23 32 28 31 38 24 40H8C2 40 1 32 0 26Z"/><circle cx="5" cy="22" r="6"/><circle cx="15" cy="25" r="6.5"/><circle cx="16.5" cy="16" r="3.6"/><path d="M12.6 15.2 20.4 13.6C19.4 8.6 14.5 6.8 9 9.6 11.6 10.4 12.4 12.4 12.6 15.2Z"/><circle cx="8.6" cy="10.8" r="1.7"/></g>' +
     '<g class="glitter"><circle cx="-8" cy="38" r="1.3"/><circle cx="-15" cy="32" r="1"/><circle cx="-20" cy="41" r="1.2"/><circle cx="-28" cy="35" r=".9"/></g></svg>';
   var still = function () { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; };
   function santa() {
