@@ -6,13 +6,13 @@
   --accent: #a91d30; --accent-ink: #a91d30; --accent-soft: #f6dde0; --pin: #a91d30;
   --hero: #7a1424; --hero-ink: #fff6f0; --hero-muted: #f0c3c0; --hero-off: #c07a80;
   --shadow: 0 1px 0 var(--line), 0 6px 16px rgba(20,50,60,.07);
-  --snow: #fff; --ice: #6fa9ca;
+  --snow: #fff; --ice: #6fa9ca; --twinkle: #dfa93e; --cloud: #fff; --santa: #7a1424;
 }
 :root[data-xmas="dark"] {
   --bg: #0f1519; --card: #1a2328; --ink: #eef3f4; --muted: #9fb0b6; --line: #2c3a40; --soft: #243036;
   --accent: #ee6272; --accent-ink: #f58e99; --accent-soft: #3d1820; --on-accent: #22060a; --pin: #ee6272;
   --hero: #5a0e1b; --hero-ink: #fff6f0; --hero-muted: #e8b6b4; --hero-off: #a8636a;
-  --snow: #cfe8f7; --ice: #a9e0ff;
+  --snow: #cfe8f7; --ice: #a9e0ff; --twinkle: #fff0c2; --cloud: #22323b; --santa: #d9f0fd;
 }
 /* on the red (streak card, celebration, free playing) the accent is gold: red would disappear */
 :root[data-xmas] :is(.streak-card, .cele, main.freeplay) { --accent: #f2c260; --accent-ink: #f2c260; --on-accent: #33150a; }
@@ -63,9 +63,37 @@
   50% { transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(.2,.4,.55,1); }
   to { transform: translate(var(--sway), calc(var(--sway) * -.35)) rotate(var(--tilt)); }
 }
+/* behind the snow: clouds that drift by, a twinkle now and then, the moon in the dark */
+.snow :is(.cloud, .twinkle, .moon) svg { width: 100%; height: auto; stroke: none; fill: currentColor; }
+.snow .cloud { left: -230px; color: var(--cloud); opacity: .75; animation-name: snow-cloud; }
+.snow .twinkle { color: var(--twinkle); opacity: 0; animation-name: snow-twinkle; animation-timing-function: ease-in-out; }
+.snow .moon { display: none; top: 12%; right: 13%; width: 68px; animation: none; color: #fff0c2; filter: drop-shadow(0 0 14px rgba(255,240,194,.45)); }
+[data-xmas="dark"] body:has(.boot) .snow .moon { display: block; }
+@keyframes snow-cloud { to { transform: translateX(calc(100vw + 240px)); } }
+@keyframes snow-twinkle { 0%, 30%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(-20deg); } 50% { opacity: .9; transform: scale(1) rotate(10deg); } }
+/* on the home screen the moon hangs in the empty corner of the streak card */
+[data-xmas="dark"] .streak-card::after { content: ""; position: absolute; top: 34px; right: 20px; width: 38px; height: 38px; pointer-events: none; filter: drop-shadow(0 0 9px rgba(255,240,194,.4));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M23 3A17.5 17.5 0 1 0 37 25 14.5 14.5 0 0 1 23 3Z' fill='%23fff0c2'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* a glint on the baubles, one after the other */
+[data-xmas] .streak-card .day.on b::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; opacity: 0; pointer-events: none; animation: snow-twinkle 9s ease-in-out infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10Q1.2-1.2 10 0 1.2 1.2 0 10-1.2 1.2-10 0-1.2-1.2 0-10Z' fill='%23fff' stroke='%23c98f2a' stroke-width='.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+[data-xmas] .streak-card .day:nth-child(2) b::after { animation-delay: 1.3s; }
+[data-xmas] .streak-card .day:nth-child(3) b::after { animation-delay: 2.6s; }
+[data-xmas] .streak-card .day:nth-child(4) b::after { animation-delay: 3.9s; }
+[data-xmas] .streak-card .day:nth-child(n+5) b::after { animation-delay: 5.2s; }
+/* Santa flies by, rarely (snow.js): small, in front of the cards, never in the way of a tap */
+.santa { display: none; }
+[data-xmas] body:has(.streak-card, .boot) .santa { display: block; position: fixed; z-index: 8; left: 0; width: 128px; pointer-events: none; color: var(--santa); animation: santa-fly 11s linear both; }
+.santa b { display: block; animation: santa-bob 1.8s ease-in-out infinite alternate; }
+.santa svg { display: block; width: 100%; height: auto; overflow: visible; }
+.santa .glitter { fill: #f2c260; }
+@keyframes santa-fly { from { transform: translate(-140px, 60px) rotate(-7deg); } 55% { transform: translate(calc(55vw - 64px), 6px) rotate(-3deg); } to { transform: translate(calc(100vw + 20px), -26px) rotate(-5deg); } }
+@keyframes santa-bob { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 /* less motion: the flakes hang still, spread over the screen */
-@media (prefers-reduced-motion: reduce) { .snow i, .snow b { animation: none; } .snow i { top: calc(var(--at) * 100%); } }
-@media print { .snow { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .snow i, .snow b { animation: none; } .snow i { top: calc(var(--at) * 100%); }
+  .snow .cloud { left: calc(var(--at) * 70%); } .snow .twinkle { opacity: .5; } .santa { display: none !important; }
+  [data-xmas] .streak-card .day.on b::after { animation: none; } }
+@media print { .snow, .santa { display: none !important; } }
 
 /* the switch in ⚙︎ › Weergave */
 .xmas-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); cursor: pointer; }
