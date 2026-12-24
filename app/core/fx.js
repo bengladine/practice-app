@@ -15,16 +15,18 @@ function pop(node, from = 0.6) {
 }
 // orange confetti dots from the middle of an element; big = more, further (streak milestones)
 const COLORS = ["#e8622c", "#f59a6e", "#ffd23f", "#2f7d5b", "#b8461a"];
+const SNOW = ["#ffffff", "#f2c260", "#c62335", "#dce7ea", "#f2c260"];   // the Christmas theme (core/xmas.js)
 function confetti(node, big) {
   if (!node || reduced() || !document.body.animate) return;
   const r = node.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const colors = document.documentElement.hasAttribute("data-xmas") ? SNOW : COLORS;
   const n = big ? 42 : 16, dist = big ? 170 : 80;
   for (let i = 0; i < n; i++) {
     const d = document.createElement("i");
     d.className = "confetti";
     const size = (big ? 6 : 5) + Math.random() * 4;
     Object.assign(d.style, { left: cx + "px", top: cy + "px", width: size + "px", height: size * (Math.random() < .5 ? 1 : 1.8) + "px",
-      background: COLORS[i % COLORS.length], borderRadius: Math.random() < .5 ? "50%" : "2px" });
+      background: colors[i % colors.length], borderRadius: Math.random() < .5 ? "50%" : "2px" });
     document.body.append(d);
     const a = Math.random() * Math.PI * 2, s = dist * (0.5 + Math.random() * 0.6);
     const dx = Math.cos(a) * s, dy = Math.sin(a) * s - (big ? 60 : 30);

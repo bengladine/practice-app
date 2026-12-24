@@ -2595,6 +2595,8 @@ const DE = {
   "Geen limiet": "Ohne Grenze",
   "Tot": "Bis",
   "Tonen": "Anzeigen",
+  "Kerstthema": "Weihnachtsdesign",
+  "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Bis zum 6. Januar, danach verschwindet es von selbst.",
 };
 
 const DE_RULES = [

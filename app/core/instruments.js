@@ -6,7 +6,8 @@ import { LANGS, lang, setLang } from "./i18n.js";
 import { kicker, meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderSettings, reminderSummary } from "./remind.js";
-import { icon, setTheme, theme } from "./icons.js";
+import { applyTheme, icon, setTheme, theme } from "./icons.js";
+import { wantXmas, xmasSeason, xmasWanted } from "./xmas.js";
 
 // ================= instruments =================
 // What you play (meta.instruments, chosen on the list or with ⚙︎) and which one the list shows now (prefs.tab:
@@ -145,6 +146,13 @@ function themePicker() {
   draw();
   return box;
 }
+// the temporary Christmas theme on/off (core/xmas.js); only there while it's the season
+function xmasRow() {
+  if (!xmasSeason()) return null;
+  const sw = el("input", { type: "checkbox", role: "switch", class: "mtr-sw", checked: xmasWanted() || null, onchange: () => { wantXmas(sw.checked); applyTheme(); } });
+  return el("label", { class: "xmas-row" }, el("span", { class: "grow" }, el("b", null, "Kerstthema"),
+    el("span", { class: "hint" }, "Tot en met 6 januari, daarna verdwijnt het vanzelf.")), sw);
+}
 // ⚙︎ Instellingen: a short list (what it is · its value ›); a tap opens that setting in the same window, ‹ goes back.
 // Everything is saved the moment you change it, so there is no Opslaan / Annuleren.
 function settingsForm(start) {
@@ -181,7 +189,7 @@ function settingsForm(start) {
         onclick: () => { if (k !== lang()) setLang(k); } }, el("span", { class: "grow" }, v), k === lang() ? icon("check", 18) : null)));
       return page("Taal", null, pick);
     }
-    if (what === "theme") return page("Weergave", null, themePicker());
+    if (what === "theme") return page("Weergave", null, themePicker(), xmasRow());
     if (what === "remind") return page("Meldingen", null, reminderSettings());
   }
   show(start || "list");

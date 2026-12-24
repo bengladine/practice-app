@@ -2595,6 +2595,8 @@ const ES = {
   "Geen limiet": "Sin límite",
   "Tot": "Hasta",
   "Tonen": "Mostrar",
+  "Kerstthema": "Tema de Navidad",
+  "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Hasta el 6 de enero; después desaparece solo.",
 };
 
 const ES_RULES = [
