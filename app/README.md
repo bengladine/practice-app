@@ -123,6 +123,9 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   Karplus-Strong plucked strings (noise burst through a one-period delay line,
   generated per note and cached, pitch corrected with playbackRate to < 1 cent). All through a compressor. Tap any
   chord diagram to hear it strummed, tap a note on a fretboard to hear that note; ▶ uses the same sound.
+- **Opening screen**: the logo (`img/logo-round.webp`, cut from `icon-source.png`) with "Laden…" under it, in `index.html` and
+  `loadingScreen()` (`screens/account.js`). Before it Android shows its own opening screen with the icon it stored when the
+  app was installed: an old icon there only goes away for certain by removing and reinstalling the app.
 - **Christmas theme** (temporary: 1 December 2026 up to and including 6 January 2027, `core/xmas.js`; the dates are also in
   `index.html`, for the first paint): on by itself, off by itself, with a switch in ⚙︎ → Weergave (`pa-xmas`, this device).
   Berry red with snow and baubles, light and dark (`xmas.css`, on `<html data-xmas>`), and the celebration rings "jingle

@@ -65,7 +65,7 @@ startI18n();
           el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "scholen/" }, "Voor scholen"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy"))));
       // a new account with a password: first confirm the address (the database only opens for a confirmed one)
       if (!u.emailVerified) return screen(verifyScreen(u));
-      screen(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice
+      window.__booted = true; app.replaceChildren(loadingScreen("Je account laden…"));     // until your data is in: nothing to press twice
       try {
         const how = await store.open(u);
         if (how === "denied") return screen(el("section", { class: "card" },

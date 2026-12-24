@@ -186,8 +186,9 @@ function head(html, { lang, title, desc, path, alts, base }) {
   return html.replace(/<\/title>/, "</title>\n" + tags);
 }
 // fills <main id="app">…</main> with the static text (and the spinner the app shows while it starts)
-const fillMain = (html, inner) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
-  '<main id="app"><p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>\n<div class="prerender">\n' + inner + "\n</div></main>");
+const SPIN = '<p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>';
+const fillMain = (html, inner, start = SPIN) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
+  '<main id="app">' + start + '\n<div class="prerender">\n' + inner + "\n</div></main>");
 const langNav = (l, pathOf) => '<p class="links prerender-langs">' + LANGS.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
 
 // ---- the start page per language ----
@@ -206,7 +207,9 @@ function homePages() {
       '<p class="links"><a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + '</a> · <a href="' + pre(l) + 'scholen/">' + esc(t.schLink) + '</a> · <a href="' + pre(l) + 'library/">' + esc(t.lib) + '</a> · <a href="/privacy/#' + l + '">' + esc(t.privacy) + "</a></p>",
       langNav(l, pre)].join("\n");
     let html = head(src, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: l === "nl" ? null : "../" });
-    html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner);
+    // the opening screen of index.html (the logo) stays
+    const boot = (src.match(/<div class="boot">[\s\S]*?<\/div>/) || [SPIN])[0].replace("Laden…", "…");
+    html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner, boot);
     write(l === "nl" ? "index.html" : l + "/index.html", html);
   }
   pages.push({ alts });
