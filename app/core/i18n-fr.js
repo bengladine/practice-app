@@ -1456,7 +1456,7 @@ const FR = {
   "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Des notifications sur ton iPhone ? Ajoute d'abord l'app à ton écran d'accueil (📲 App) et ouvre-la de là.",
   "Practime is in bèta": "Practime est en bêta",
   "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit.": "Gratuit pour toi jusqu'au lancement en septembre 2027. Les élèves ne paient jamais.",
-  "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet.": "Ensuite, c'est 5 € par mois ; comme prof de la bêta, tu paies 3 € par mois la première année. Tu décides alors toi-même de continuer ou non.",
+  "Daarna kost het €3 per maand. Je beslist dan zelf of je verder doet.": "Ensuite, c'est 3 € par mois. Tu décides alors toi-même de continuer ou non.",
   "Ik ga akkoord met de bètavoorwaarden hierboven.": "J'accepte les conditions de la bêta ci-dessus.",
   "Voor scholen": "Pour les écoles",
   "Synchroniseren met Google Agenda kan nu alleen als je in Practime inlogt met Google. Je agenda in de app werkt wel.": "La synchronisation avec Google Agenda ne fonctionne pour l'instant que si tu te connectes à Practime avec Google. Ton agenda dans l'app fonctionne quand même.",

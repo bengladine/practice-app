@@ -1541,7 +1541,7 @@ const EN = {
   "🔔 Meldingen op je iPhone? Zet de app eerst op je beginscherm (📲 App) en open hem van daaruit.": "🔔 Notifications on your iPhone? First add the app to your home screen (📲 App) and open it from there.",
   "Practime is in bèta": "Practime is in beta",
   "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit.": "Free for you until the launch in September 2027. Students never pay.",
-  "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet.": "After that it costs €5 a month; as a beta teacher you pay €3 a month for the first year. You decide then whether to continue.",
+  "Daarna kost het €3 per maand. Je beslist dan zelf of je verder doet.": "After that it costs €3 a month. You decide then whether to continue.",
   "Ik ga akkoord met de bètavoorwaarden hierboven.": "I agree to the beta terms above.",
   "Voor scholen": "For schools",
   "Synchroniseren met Google Agenda kan nu alleen als je in Practime inlogt met Google. Je agenda in de app werkt wel.": "Syncing with Google Calendar only works right now if you sign in to Practime with Google. Your agenda in the app works either way.",

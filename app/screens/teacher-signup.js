@@ -13,8 +13,9 @@ import { overlay } from "./forms.js";
 // The teacher links from the owner (screens/teacher-invite.js) keep working as before.
 // TERMS: which terms they agreed to; change it when the terms change (the admin list shows it per teacher).
 // "pilot-2026-12": 6 months free after the launch. "beta-2026-12": free until the launch in September 2027, then €3 a
-// month for the first year (normally €5). Teachers who agreed to the pilot terms keep them.
-const TERMS = "beta-2026-12";
+// month for the first year, normally €5. "beta-2026-12-3": free until the launch, then €3 a month for everyone.
+// Teachers who agreed to the pilot terms keep them.
+const TERMS = "beta-2026-12-3";
 const KEY = "pa-want-teacher";
 // ?rol=leraar in the address (kept on this device until answered, also through signing in)
 const wantsTeacher = (() => {
@@ -35,7 +36,7 @@ const pilotTerms = () => el("div", { class: "pilot-terms" },
   el("p", { class: "label", style: "margin:0 0 4px" }, "Practime is in bèta"),
   el("ul", null,
     el("li", null, "Gratis voor jou tot de lancering in september 2027. Leerlingen betalen nooit."),
-    el("li", null, "Daarna kost het €5 per maand; als bètaleraar betaal je het eerste jaar €3 per maand. Je beslist dan zelf of je verder doet."),
+    el("li", null, "Daarna kost het €3 per maand. Je beslist dan zelf of je verder doet."),
     el("li", null, "Stoppen kan altijd: Account → Account verwijderen.")));
 
 // the sheet; done() after a yes (default: to the teacher screen)
