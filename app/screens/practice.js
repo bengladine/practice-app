@@ -5,13 +5,14 @@ import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
 import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
-import { deleteItem, kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
+import { markPractised, deleteItem, kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
 import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { partSettings, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
+import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
 import { shareItem, shareable } from "./library.js";
 import { libraryVisible } from "../core/library.js";
@@ -62,7 +63,7 @@ function practiceScreen(song, sec, opts = {}) {
 
   // playing counts as practising (core/playtime.js): the line says how far today is
   const line = opts.view ? null : playLine();
-  const started = opts.view ? () => {} : trackPlaying(head, line);
+  const started = opts.view ? () => {} : trackPlaying(head, line, () => markPractised(song, sec.key));
   const intro = el("section", { class: "card" });
   put(intro,
     chips.length ? el("div", { class: "chips", style: "margin:0" }, chips.map(c => el("span", { class: "chip" }, c))) : null,
@@ -112,6 +113,8 @@ function practiceScreen(song, sec, opts = {}) {
   // one you tapped) counts "3× foutloos" with ✓ / ✗; the others only say "Gehaald" or "Nog niet" (a tap makes it the
   // current one). A time ladder (seconds) has no count: there ✓ ticks the step at once.
   const counting = !(drill && drill.unit === "s");
+  // an end date: the card at the top, and the day each step is due (core/due.js)
+  const dated = !!song.due && !opts.hw && !opts.view && !st.done;
   const rows = el("div", { class: "ladder-rows" });
   steps.append(rows);
   let pick = null;                     // the step you tapped to work on (this visit only)
@@ -146,7 +149,7 @@ function practiceScreen(song, sec, opts = {}) {
     const done = ticked();
     const cur = pick != null ? pick : tempos.find(t => !done.includes(t));
     rows.textContent = "";
-    tempos.forEach(t => {
+    tempos.forEach((t, i) => {
       const ok = done.includes(t), isCur = t === cur && !opts.view;
       // modules that tick a step themselves (the note finder): input[data-step] + a "sync" event
       const hook = el("input", { type: "checkbox", hidden: true, "data-step": t, checked: ok, tabindex: -1, "aria-hidden": "true" });
@@ -159,7 +162,8 @@ function practiceScreen(song, sec, opts = {}) {
       else right = el("button", { type: "button", class: "lad-state" + (ok ? " ok" : ""), disabled: !!opts.view,
         title: opts.view ? null : "Hieraan werken", onclick: () => { pick = t; drawRows(); } },
         el("span", { class: "lad-txt" }, ok ? (tickTxt ? tickTxt : "Gehaald") : "Nog niet"), el("span", { class: "lad-dot" }, ok ? icon("check", 14) : null));
-      rows.append(el("div", { class: "step" + (isCur ? " cur" : "") + (ok ? " ok" : ""), "data-t": t }, playBtn(t), right, hook));
+      rows.append(el("div", { class: "step" + (isCur ? " cur" : "") + (ok ? " ok" : ""), "data-t": t }, playBtn(t),
+        dated && !ok ? stepDate(song, i, tempos.length) : null, right, hook));
     });
   }
   // "3× foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
@@ -242,8 +246,9 @@ function practiceScreen(song, sec, opts = {}) {
   // a play button in the exercise itself (▶ in the notation, the scale, the chords…) starts it too
   if (drill) [].concat(drill.cards || []).forEach(c => c && c.addEventListener && c.addEventListener("click", e => { if (e.target.closest("button")) started(); }));
   const foot = bigPlay ? el("div", { class: "play-foot" }, line, bigPlay) : line;
-  if (drill) put(app, head, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], recCard, doneCard(), nav, foot);
-  else put(app, head, introCard, drumSong && sec.key === "geheel" && !opts.hw && !opts.view ? partsCard(song) : null, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
+  const when = dated ? dueCard(song, st, tempos) : null;
+  if (drill) put(app, head, when, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], recCard, doneCard(), nav, foot);
+  else put(app, head, when, introCard, drumSong && sec.key === "geheel" && !opts.hw && !opts.view ? partsCard(song) : null, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
     song.lyrics ? lyricsCard(song) : null, doneCard(), nav, foot);
   if (!opts.view) keepAwake(true);
 }

@@ -10,6 +10,7 @@ import { cleanTab, partsOf } from "../guitar/tab.js";
 import { isDrill, unitOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { drumSongForm } from "./drum-form.js";
+import { dueRow } from "./due.js";
 
 // ================= forms =================
 function overlay(title, ...content) {
@@ -304,9 +305,12 @@ function songForm(song, prefill, opts) {
   };
   segL.onclick = () => setKind("liedje"); segO.onclick = () => setKind("oefening");
 
+  const due = dueRow(s);
   const saveBtn = el("button", { class: "primary" }, "Opslaan");
   const save = async () => {
     if (!f.title.value.trim()) { f.title.focus(); return toast("Geef het een titel"); }
+    const when = due.read();
+    if (!when) return;
     saveBtn.disabled = true;
     const id = s.id || slug(f.artist.value + "-" + f.title.value).slice(0, 40) + "-" + rid().slice(0, 4);
     try {
@@ -326,6 +330,7 @@ function songForm(song, prefill, opts) {
         lyrics: f.lyrics.value.replace(/\r/g, "").trim(), lyricsSource: f.lyrics.value.trim() ? (f.lyrics.dataset.source || s.lyricsSource || "zelf ingevuld") : "",
         album: meta.album, year: meta.year, artwork: meta.artwork, durationMs: meta.durationMs, songsterr: meta.songsterr
       };
+      Object.assign(data, when);
       if (!s.id) data.created = Date.now(), data.sections = {};
       await store.saveSong(id, data);
       for (const x of removed) { delete fileCache[x.id]; await store.deleteFile(x.id).catch(e => console.warn(e)); }
@@ -369,6 +374,7 @@ function songForm(song, prefill, opts) {
     } }, "📋 Plak tab uit klembord")),
     el("label", { class: "field" }, tabLabel, f.tab, tabHint),
     found,
+    el("div", { class: "set-list opt-list" }, due.node),
     // what you need now and then: folded away (it fills itself from the search and the tab)
     el("details", { class: "more-opts" }, el("summary", null, "Meer opties", el("span", { class: "hint" }, " · tempo, stemming, toonsoort, links, songtekst")),
     el("div", { class: "grid3" }, gtr(field("Stemming", f.tuning)), gtr(field("Capo", f.capo)), el("label", { class: "field" }, "Tempo (bpm)", f.bpm, tapBtn)),
