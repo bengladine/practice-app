@@ -1,7 +1,7 @@
 import { partsOf } from "../guitar/tab.js";
 import { moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
-import { toast } from "./dom.js";
+import { toast, todayKey } from "./dom.js";
 import { store } from "./store.js";
 
 // ================= state =================
@@ -34,6 +34,18 @@ const secState = (song, key) => (song.sections || {})[key] || {};
 // Check-ups ("Even checken"): something you can do comes back after a week, then 2 weeks, a month, 2 and 4 months, as
 // long as it's still good (coming back after a gap makes it stick: docs/practice-research.md). checkNext = when.
 const DAY = 864e5, CHECK_DAYS = [7, 14, 30, 60, 120];
+const isHw = song => String(song.id).startsWith("hw~");
+// the days a part was practised, with or without today (the last 60)
+const pracDays = (st, on) => (st.prac || []).filter(d => d !== todayKey).concat(on ? todayKey : []).slice(-60);
+// a part played for a minute (core/playtime.js), or ticked by hand on the streak card: today counts for it, quietly
+async function markPractised(song, key, on = true) {
+  const st = secState(song, key);
+  if (song.viewOnly || isHw(song) || !songs.some(s => s.id === song.id) || (st.prac || []).includes(todayKey) === on) return;
+  const sec = Object.assign({}, st, { prac: pracDays(st, on) });
+  song.sections = Object.assign({}, song.sections, { [key]: sec });
+  try { await store.patchSection(song.id, key, sec); }
+  catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
+}
 async function setSec(song, key, patch, quiet) {
   const prev = secState(song, key);
   if (patch.done === true && !prev.done && !String(song.id).startsWith("hw~")) Object.assign(patch, { checkNext: Date.now() + CHECK_DAYS[0] * DAY, checkStep: 0 });
@@ -47,6 +59,8 @@ async function setSec(song, key, patch, quiet) {
   if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked || patch.reached ||
       (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0)))) {
     import("../screens/celebrate.js").then(m => m.practised());
+    // when each part was practised (core/due.js); homework is kept with the teacher's entry, not here
+    if (!isHw(song)) sec.prac = pracDays(prev, true);
     // a part planned for today in a goal: ticked there too (screens/goals.js)
     import("../screens/goals.js").then(m => m.practisedPart(song.id, key));
   }
@@ -99,4 +113,4 @@ async function deleteItem(s) {
   } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); return false; }
 }
 
-export { checkAnswer, deleteItem, dueChecks, defaultTempos, kicker, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };
+export { checkAnswer, deleteItem, dueChecks, defaultTempos, kicker, markPractised, meta, openSongs, pinnedParts, practiceHref, reload, secState, setSec, songs, temposOf };

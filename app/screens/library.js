@@ -63,9 +63,9 @@ export function moreButton(left, onclick) {
 
 // ---- what may be shared ----
 // fields of an item that are yours, not the exercise: progress, files, your notes, where it came from
-// (goal, focus, tempos, verdict, carried: what a teacher adds to an exercise in homework, for that student)
+// (due…: your own end date and practice days; goal, focus, tempos, verdict, carried: what a teacher adds to an exercise in homework, for that student)
 const DROP = new Set(["id", "sections", "created", "updated", "files", "libId", "fromLib", "title", "hw", "notes", "tab", "lyrics", "video", "ug", "artwork", "noTempos",
-  "goal", "focus", "tempos", "verdict", "carried"]);
+  "goal", "focus", "tempos", "verdict", "carried", "due", "dueFrom", "dueDays"]);
 function cleanConfig(s) {
   const o = {};
   for (const [k, v] of Object.entries(s)) if (!DROP.has(k) && !k.startsWith("_") && v !== undefined && typeof v !== "function") o[k] = v;

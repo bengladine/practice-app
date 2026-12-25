@@ -410,7 +410,7 @@ function goalForm(g0) {
         for (const st of data.steps) if (countsForTempo(data, st)) {
           const [it, sec] = stepTarget(st), cur = secState(it, sec.key);
           if ((cur.tempos || []).join() === ms.join()) continue;
-          const next = Object.assign({}, cur, { tempos: ms, pin: cur.pin });
+          const next = Object.assign({}, cur, { tempos: ms });
           it.sections = Object.assign({}, it.sections, { [sec.key]: next });
           await store.patchSection(it.id, sec.key, next);
         }

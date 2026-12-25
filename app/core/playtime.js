@@ -20,8 +20,9 @@ let screen = null;   // { node, started, last, line }
 let tick = null;
 
 // one practice screen: call with its root node and a line to show the time in; returns started() for play buttons
-function trackPlaying(node, line) {
-  screen = { node, started: false, last: 0, line };
+// onMinute: called once, after a minute played on this screen (this exercise was practised today)
+function trackPlaying(node, line, onMinute) {
+  screen = { node, started: false, last: 0, line, secs: 0, onMinute };
   draw();
   if (!tick) tick = setInterval(step, 1000);
   return () => { if (screen && screen.node === node) { screen.started = true; screen.last = Date.now(); draw(); } };
@@ -34,6 +35,7 @@ function step() {
   if (!metro && Date.now() - screen.last > IDLE * 1000) return;
   const before = playedToday(), now = before + 1;
   save(now);
+  if (++screen.secs === 60 && screen.onMinute) screen.onMinute();
   if (before < PLAY_SEC && now >= PLAY_SEC) import("../screens/celebrate.js").then(m => m.practised());
   if (now % 5 === 0 || now === PLAY_SEC) draw();
   if (now % 300 === 0 || now === PLAY_SEC) syncExercise(Math.floor(now / 60));

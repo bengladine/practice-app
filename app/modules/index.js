@@ -1,3 +1,4 @@
+import { dueRow } from "../screens/due.js";
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
@@ -105,14 +106,16 @@ function drillForm(kind, item, ins) {
     content.unshift(el("label", { class: "field" }, "Voor", insSel));
     // guitar ↔ bass changes what the form offers (tunings, strings): open it again for the other instrument
     if (m.byInstrument) insSel.onchange = () => {
-      const now = Object.assign({}, s, read() || {}, { instrument: insSel.value, tuning: undefined, _ask: true, _new: !item || !!item._new });
+      const now = Object.assign({}, s, read() || {}, due.read() || {}, { instrument: insSel.value, tuning: undefined, _ask: true, _new: !item || !!item._new });
       ov.remove(); drillForm(kind, now, insSel.value);
     };
   }
+  const due = dueRow(s);
   const save = async () => {
-    const d = read();
+    const d = read(), when = d && due.read();
     if (!d) return toast(m.emptyMessage);
-    const data = Object.assign({ kind: m.kind, updated: Date.now() }, d);
+    if (!when) return;
+    const data = Object.assign({ kind: m.kind, updated: Date.now() }, d, when);
     delete data._ask; delete data._new;
     if (m.instruments) data.instrument = insSel ? insSel.value : start;
     // a title that isn't the module's own (one from the library) stays when you edit it
@@ -129,6 +132,7 @@ function drillForm(kind, item, ins) {
 
   const editing = !!(item && !item._new);
   const ov = overlay((editing ? "Bewerken: " : "Nieuw: ") + m.formName, ...content,
+    el("div", { class: "set-list opt-list" }, due.node),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, editing ? "Opslaan" : "📌 Oefenen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),

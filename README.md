@@ -33,6 +33,12 @@ combine them, and a request flow where a Claude agent builds what's missing (aft
   Under each exercise the student can send a message ("Bericht sturen"), with an audio recording (≤ 60 s) added if they like, and the teacher answers
   (`app/screens/messages.js`); unread ones are marked on both sides.
   Data in `students/<id>` (+ `homework/`, `progress/`, `messages/`, `clips/`); rules in `firestore.rules`.
+- **End date on an exercise** (`app/core/due.js`, `app/screens/due.js`): any exercise or song can get an end date and
+  practice days in its own form ("Einddatum"; on the item: `due`, `dueFrom`, `dueDays`). "Nu oefenen" shows the date and
+  a thin bar with the time left (orange when it's close or you're behind), the practice screen the day each tempo step is
+  due, the streak card what's planned today. Each part keeps the days it was practised (`sections.<part>.prac`, last 60),
+  shown as "4 d" once it's 3 days ago. This replaced "Doel stellen" in the + menu; goals made before
+  (`app/screens/goals.js`) still show and can be edited.
 - **Privacy and your data** (`app/privacy/`, `app/core/erase.js`, Account sheet in `app/screens/account.js`): the
   privacy notice at practime.app/privacy/ (Dutch, English, French, Spanish, German; GDPR, Belgian DPA, digital consent from 13).
   Everyone can download their data (one JSON file) and delete their account themselves: their folder, what they shared

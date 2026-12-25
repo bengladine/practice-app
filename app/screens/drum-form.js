@@ -8,12 +8,13 @@ import { art, cleanTrack, deezerBpm, searchSongs, suggestBox, year } from "../gu
 import { partsOf } from "../guitar/tab.js";
 import { drillForm } from "../modules/index.js";
 import { route } from "../router.js";
+import { dueRow, optRow } from "./due.js";
 import { field, overlay } from "./forms.js";
 
 // ================= "Eigen oefening" for drums =================
 // One short form: a title that suggests songs while you type (a pick fills in the artist and, from Deezer, the tempo;
 // no pick keeps what you typed), what you practise from (PDF/photo, a link, or a groove written in Drumsheet), and a
-// start and target tempo that make the tempo ladder. The rest waits behind "+ Notitie" and "Meer opties".
+// start and target tempo that make the tempo ladder. The rest (end date, note, time signature) is a row each.
 // Parts ("Intro", "Refrein") are added on the saved item (partsCard below), not here.
 
 // the tempo ladder from start to target: steps of about 8 bpm, at most 6 steps
@@ -100,11 +101,11 @@ function drumSongForm(song, opts) {
   const stepsLine = el("span", { class: "hint" });
   const own = () => stepsIn.value.split(/[^0-9]+/).map(Number).filter(bpmOk);
   const steps = () => ownSteps ? own() : ladder(start.value, target.value);
-  const drawSteps = () => { if (!ownSteps) stepsIn.value = steps().join(", "); stepsLine.textContent = ""; if (steps().length) put(stepsLine, el("span", null, "Stappen:"), " " + steps().join(" · ")); };
+  const drawSteps = () => { if (!ownSteps) stepsIn.value = steps().join(", "); stepsLine.textContent = ""; if (steps().length) put(stepsLine, el("span", null, "Stappen:"), " " + steps().join(" · ")); else put(stepsLine, el("span", null, "Stappen")); };
   start.oninput = target.oninput = drawSteps;
   stepsIn.oninput = drawSteps;
   const stepsBox = el("div", { hidden: true }, field("Stappen (bpm)", stepsIn, "Gescheiden door komma's, bv. 70, 80, 90"));
-  const stepsBtn = el("button", { type: "button", class: "linkish", onclick: () => { ownSteps = true; stepsBox.hidden = false; stepsBtn.hidden = true; stepsIn.focus(); } }, "Stappen aanpassen");
+  const stepsBtn = el("button", { type: "button", class: "icon-btn ghost df-steps-btn", title: "Stappen aanpassen", "aria-label": "Stappen aanpassen", onclick: () => { ownSteps = true; stepsBox.hidden = false; stepsBtn.hidden = true; stepsIn.focus(); } }, icon("edit", 16));
   let taps = [];
   const tapBtn = el("button", { type: "button", class: "df-tap", onclick: () => {
     const now = performance.now();
@@ -119,22 +120,24 @@ function drumSongForm(song, opts) {
   tapBtn.append(tapLbl);
   drawSteps();
 
-  // the rest, folded away
-  const notes = el("input", { value: s.notes || "", placeholder: "bv. let op de crash in maat 4" });
-  const noteBox = el("div", { hidden: !s.notes }, field("Notitie", notes));
-  const noteBtn = el("button", { type: "button", class: "linkish", hidden: !!s.notes, onclick: () => { noteBox.hidden = false; noteBtn.hidden = true; notes.focus(); } }, "+ Notitie");
-  const maat = el("select");
+  // the rest: a row each, with its value; a tap opens it (screens/due.js)
+  const due = dueRow(s);
+  const notes = el("input", { value: s.notes || "", placeholder: "bv. let op de crash in maat 4", "aria-label": "Notitie" });
+  const noteRow = optRow("file", "Notitie", notes);
+  const maat = el("select", { "aria-label": "Maatsoort" });
   MAATSOORTEN.forEach(m => maat.append(el("option", { value: m, selected: m === (s.maat || "4/4") }, m)));
-  const moreBox = el("div", { hidden: true }, field("Maatsoort", maat));
-  const moreBtn = el("button", { type: "button", class: "linkish", "aria-expanded": "false", onclick: () => {
-    moreBox.hidden = !moreBox.hidden; moreBtn.setAttribute("aria-expanded", String(!moreBox.hidden));
-  } }, "Meer opties");
+  const maatRow = optRow("metronome", "Maatsoort", maat);
+  const drawRows = () => { noteRow.val(el("span", { "data-notr": "" }, notes.value.trim())); maatRow.val(el("span", { "data-notr": "" }, maat.value)); };
+  notes.oninput = maat.onchange = drawRows;
+  drawRows();
 
   const saveBtn = el("button", { class: "primary df-save" }, "Opslaan");
   const save = async () => {
     if (!title.value.trim()) { title.focus(); return toast("Geef het een titel"); }
     const t = steps();
     if (target.value && !bpmOk(+target.value)) { target.focus(); return toast("Doeltempo tussen 20 en 300 bpm"); }
+    const when = due.read();
+    if (!when) return;
     saveBtn.disabled = true;
     const id = s.id || slug(artist + "-" + title.value).slice(0, 40) + "-" + rid().slice(0, 4);
     try {
@@ -154,6 +157,7 @@ function drumSongForm(song, opts) {
         notes: notes.value.trim(), files, updated: Date.now(),
         album: found.album, year: found.year, artwork: found.artwork, durationMs: found.durationMs
       };
+      Object.assign(data, when);
       if (!s.id) { data.created = Date.now(); data.sections = { geheel: { pin: true } }; }
       await store.saveSong(id, data);
       for (const x of removed) { delete fileCache[x.id]; await store.deleteFile(x.id).catch(e => console.warn(e)); }
@@ -180,8 +184,7 @@ function drumSongForm(song, opts) {
     el("div", { class: "df-tempo" }, field("Starttempo", start), field("Doeltempo", target), tapBtn),
     el("p", { class: "df-steps" }, stepsLine, " ", stepsBtn),
     stepsBox,
-    el("div", { class: "df-more" }, noteBtn, moreBtn),
-    noteBox, moreBox,
+    el("div", { class: "set-list opt-list" }, due.node, noteRow.node, maatRow.node),
     el("div", { class: "row df-foot" }, saveBtn,
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: async () => { if (await deleteItem(s)) ov.remove(); } }, "🗑 Verwijderen") : null));
   ov.classList.add("drum-form");
