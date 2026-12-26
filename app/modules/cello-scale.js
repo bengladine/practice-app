@@ -45,6 +45,7 @@ const celloScaleModule = {
   icon: "🎼", kicker: () => "Toonladder · cello",
   title: s => { const d = defaults(s); return name(d) + " · " + build(d).octaves + " octa" + (build(d).octaves === 1 ? "af" : "ven"); },
   defaultTempos: () => [60, 72, 88],
+  listen: true,
   practice(item) {
     loadCello();
     const d = defaults(item), b = build(d), box = sheet(b.abc), sw = sheetSwitches("celloLoop", false);

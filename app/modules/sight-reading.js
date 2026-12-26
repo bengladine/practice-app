@@ -12,6 +12,7 @@ import { sel } from "./index.js";
 // on your own; then play it and listen to the app's version (▶ on the ladder, with a count-in and the bar lit).
 // 🎲 makes a new piece. Item fields: level, keysig (not "key": that is a song field shown as a chip), bpm. Progress: sections.main.seed / .studyStart.
 const STUDY = 30 * 60 * 1000;
+const SAMPLE = 7;   // the piece shown (and heard) in the form
 const defaults = s => ({ level: LEVELS.some(l => l[0] === s.level) ? s.level : "1", keysig: KEYS.some(k => k[0] === s.keysig) ? s.keysig : "C", bpm: +s.bpm || 70 });
 
 const sightReadingModule = {
@@ -20,6 +21,8 @@ const sightReadingModule = {
   icon: "📄", kicker: s => "Van blad lezen · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "bladlezen" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return "Van blad lezen · " + LEVELS.find(l => l[0] === d.level)[1].replace(/:.*$/, "") + " · " + KEYS.find(k => k[0] === d.keysig)[1]; },
   defaultTempos: s => { const b = +s.bpm || 70; return [...new Set([Math.round(b * .7 / 5) * 5, Math.round(b * .85 / 5) * 5, b])]; },
+  // the piece the form shows (its seed), not a random one
+  listen: it => Object.assign({}, it, { sections: { main: { seed: SAMPLE } } }),
   practice(item, sec) {
     const d = defaults(item), { note } = keysSound(instrumentOf(item)), st = secState(item, sec.key);
     let seed = st.seed || 1 + Math.floor(Math.random() * 1e6), start = st.studyStart || 0, piece, box = el("div"), tick = null;
@@ -64,7 +67,7 @@ const sightReadingModule = {
     const d0 = defaults(s);
     const level = sel(LEVELS, d0.level), key = sel(KEYS.map(k => [k[0], k[1]]), d0.keysig), bpm = el("input", { type: "number", min: 30, max: 200, value: d0.bpm });
     const cur = () => ({ level: level.value, keysig: key.value, bpm: Math.max(30, Math.min(200, Math.round(+bpm.value) || 70)) });
-    const draw = () => { preview.textContent = ""; const p = sightPiece({ level: level.value, key: key.value, seed: 7 }); preview.append(sheet(p.abc)); };
+    const draw = () => { preview.textContent = ""; const p = sightPiece({ level: level.value, key: key.value, seed: SAMPLE }); preview.append(sheet(p.abc)); };
     level.onchange = key.onchange = draw; draw();
     return { content: [field("Niveau", level), field("Toonsoort", key), field("Tempo om naar te luisteren (bpm)", bpm), preview], read: cur };
   }

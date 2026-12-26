@@ -52,7 +52,9 @@ import { warmupModule } from "./warmup.js";
 //   onEdit(old, config)    optional: adjust stored progress when an edit changes what it means
 //   icon, kicker(item)     the mark and the small label above the title on the list
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
-//   listen                 optional: true = the form has "▶ Beluister", which plays what you have chosen so far
+//   listen                 optional: true = the form has "▶ Beluister", which plays what you have chosen so far; a function
+//                          (item) => item changes what it plays. Not for quizzes and the microphone (nothing to play
+//                          before you start) or for drums (the Drumsheet preview in those forms has its own ▶)
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
 const MODULES = [scaleModule, chordsModule, ukeChordsModule, strumModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, timingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
@@ -151,10 +153,13 @@ function drillForm(kind, item, ins) {
     if (playing) return hush();
     const d = read();
     if (!d) return toast(m.emptyMessage);
-    const it = Object.assign({ kind: m.kind, sections: {} }, d, m.instruments ? { instrument: insSel ? insSel.value : start } : {});
+    // viewOnly: a practice screen that keeps something (a piece's seed) must not save it: this item doesn't exist yet
+    let it = Object.assign({ kind: m.kind, sections: {}, viewOnly: true }, d, m.instruments ? { instrument: insSel ? insSel.value : start } : {});
+    if (typeof m.listen === "function") it = m.listen(it);
+    // the tempo you filled in, else the middle step of the ladder
     const tempos = m.defaultTempos ? m.defaultTempos(it) : [60, 80, 100];
     // the module's own ▶; it switches its button on and off by the class "on"
-    m.practice(it, { key: "main" }).play(tempos[Math.floor(tempos.length / 2)], { classList: { add: () => drawHear(true), remove: () => drawHear(false) } });
+    m.practice(it, { key: "main" }).play(+it.bpm || tempos[Math.floor(tempos.length / 2)], { classList: { add: () => drawHear(true), remove: () => drawHear(false) } });
   };
   drawHear(false);
   const body = el("div", null, content);

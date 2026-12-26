@@ -90,6 +90,7 @@ const basslineModule = {
   icon: "🎶", kicker: () => "Baslijn",
   title: titleOf,
   defaultTempos: () => [60, 80, 100],
+  listen: true,
   practice(item) {
     const d = defaults(item), T = tuningOf(Object.assign({}, item, { instrument: "bass" })), line = lineOf(d, T);
     const box = el("div", { class: "fb-wrap" });
