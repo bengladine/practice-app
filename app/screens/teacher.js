@@ -5,7 +5,7 @@ import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, r
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { pickFromLibrary, pickRow, shareExercise } from "./library.js";
 import { grooveCardPreview, grooveParam, grooveQuery, pickMeasures, previewOf } from "../modules/groove.js";
-import { LANGS, lang, locale } from "../core/i18n.js";
+import { daysInRow, LANGS, lang, locale, tr } from "../core/i18n.js";
 import { readB64, shrinkImage, store } from "../core/store.js";
 import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -1028,7 +1028,7 @@ function studentScreen(sid, view, hid, i) {
     el("section", { class: "card" },
       !joined ? el("p", { style: "margin:0" }, e.student === "left" ? "Account verwijderd door de leerling." : "Nog niet ingelogd.",
           !e.student ? [" ", el("button", { class: "linkish", onclick: () => copyLink(e) }, "Link sturen")] : null)
-        : [el("div", { class: "st-streak" }, el("b", null, String(streak)), el("span", { class: "hint" }, (streak === 1 ? "dag op rij" : "dagen op rij") + " · " + n28 + " in 4 weken")),
+        : [el("div", { class: "st-streak" }, el("b", null, String(streak)), el("span", { class: "hint" }, daysInRow(streak) + tr("dagen op rij · " + n28 + " in 4 weken").replace(/^.*? · /, " · "))),
           weekGrid(days, (e.progress.days || {}).opened), playedLine((e.progress.days || {}).played), sinceLine(e)]),
     el("button", { class: "primary wide-btn", onclick: () => homeworkForm(e) }, icon("plus", 18), "Huiswerk"),
     // the tip comes once

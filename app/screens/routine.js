@@ -1,6 +1,7 @@
 import { ask } from "../core/ask.js";
 import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
 import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, newItemInstrument, shortKicker, shows } from "../core/instruments.js";
+import { tr } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { addPreset, ownPreset, presetGroups } from "../modules/presets.js";
 import { audio, keepAwake, metro, startMetronome, stopMetronome } from "../core/metronome.js";
@@ -308,7 +309,7 @@ function routineForm(r) {
     if (!used.length) return toast("Voeg minstens één stap toe");
     const clean = used.map(st => st.song ? { song: st.song, part: st.part, min: +st.min || 5 }
       : Object.assign({ label: (st.label || "").trim(), min: +st.min || 5 }, st.free ? { free: true } : null));
-    const data = { id: s.id || rid(), title: title.value.trim() || "Mijn routine", steps: clean };
+    const data = { id: s.id || rid(), title: title.value.trim() || tr("Mijn routine"), steps: clean };
     if (s.libId) data.libId = s.libId;        // shared in the library (screens/library.js)
     if (s.fromLib) data.fromLib = s.fromLib;  // copied from it
     const all = routinesOf().filter(x => x.id !== data.id);

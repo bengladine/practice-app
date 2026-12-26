@@ -184,6 +184,14 @@ function trText(text) {
   made.add(out);
   return lead + out + trail;
 }
+// the words next to a big number of days in a row, in the form that goes with it (27 "يومًا متتاليًا", 22 "дня подряд")
+function daysInRow(n) {
+  const nl = n === 1 ? "dag op rij" : "dagen op rij", full = tr(n + " " + nl);
+  if (!full.startsWith(n + " ")) return nl;   // a language that says it in another order: translated on screen, as any text
+  const word = full.slice(String(n).length + 1);
+  made.add(word);
+  return word;
+}
 const skip = node => { const e = node.nodeType === 1 ? node : node.parentElement; return !e || !!e.closest(SKIP); };
 function translateNode(node) {
   if (node.nodeType === 3) {
@@ -234,4 +242,4 @@ function startI18n() {
 async function setLang(l) { await loadLang(l); prefs.lang = l; savePrefs(); location.reload(); }
 function setNotes(k) { prefs.notes = k; savePrefs(); location.reload(); }
 
-export { demoTexts, LANGS, langReady, lang, loadLang, locale, note, noteStyle, H_LANGS, rtl, setLang, setNotes, setRawTitle, solfege, startI18n, tr, translate };
+export { daysInRow, demoTexts, LANGS, langReady, lang, loadLang, locale, note, noteStyle, H_LANGS, rtl, setLang, setNotes, setRawTitle, solfege, startI18n, tr, translate };

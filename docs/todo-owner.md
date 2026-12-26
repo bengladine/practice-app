@@ -5,7 +5,9 @@ delete a line once it's done. Newest at the bottom of each list.
 
 ## Before inviting teachers (pilot)
 
-- [ ] **Publish the Firestore rules**: copy all of `firestore.rules` → Firebase console → project practice-app-503d7 →
+- [x] **Firestore rules**: published by GitHub since 2026-12-26, whenever `firestore.rules` changes on main
+      (`.github/workflows/firestore-rules.yml`; the rules from before are kept on the run). No more pasting.
+- [x] **Publish the Firestore rules**: copy all of `firestore.rules` → Firebase console → project practice-app-503d7 →
       Firestore Database → Rules → Publish. Needed for "Account verwijderen" (delete account); without it the delete
       stops halfway with a permission error, and 📊 Pilotcijfers (⚙︎ → Delen) stays empty.
       **Publish again after 2026-12-07**: the new rules open sign-in to everyone (until then, a new account sees
@@ -28,7 +30,7 @@ delete a line once it's done. Newest at the bottom of each list.
       Russian, Arabic, Turkish, Indonesian, Ukrainian, Japanese, Korean, Chinese, Swedish, Danish, Norwegian, Finnish, Czech, Romanian,
       Hungarian and Greek (⚙︎ → Taal, and practime.app/pt/, /ja/, /tr/… with their /leraren/, /scholen/ and /privacy/#…): Claude wrote all of it. Terms to look at
       first: tempo-trap, sticking, rudiment, "Nu oefenen", and in Arabic كورد (or تآلف) and غروف.
-- [ ] **Publish `firestore.rules`** again: a library item can now be translated into any language, so a new language needs no new rules.
+- [x] **Publish `firestore.rules`** again: a library item can now be translated into any language, so a new language needs no new rules.
 - [x] **Note names in French**: do ré mi is the default in French and Spanish (and for Italian, Portuguese, Arabic…
       browsers), and a choice for everyone under ⚙︎ → Nootnamen. Chords (Am, G7) and tabs stay letters.
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students
@@ -41,7 +43,7 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Pick 3–5 pilot teachers** (different instruments): first send the teacher page (⚙︎ → Delen → 📤 Uitleg voor
       leraren); whoever says yes gets a teacher link (⚙︎ → Delen → Leraren).
 
-- [ ] **Publish the Firestore rules again (teachers signing up themselves, 2026-12-09)**: copy all of `firestore.rules`
+- [x] **Publish the Firestore rules again (teachers signing up themselves, 2026-12-09)**: copy all of `firestore.rules`
       → Firebase console → Firestore Database → Rules → Publish. Until then "Ik doe mee" on /leraren/ ends in an error
       for new teachers (existing teachers and teacher links keep working either way). The same publish also turns on
       translating library items (🌐 Vertalingen on an item) and the per-student numbers on 📊 Pilotcijfers (practice
