@@ -1,9 +1,9 @@
 // Static pages for search engines and link previews, written at build time (.github/workflows/pages.yml) into the
 // site folder after app/ is copied there. Without JavaScript every page of the app shows only "Laden…"; these pages
 // carry the real text, per language, with their own <title>, description, og: tags and hreflang links:
-//   /            /en/            /fr/            /es/            /de/             the app's start page + what Practime is
+//   /            /en/            /fr/  /es/  /de/  /pt/  /it/                     the app's start page + what Practime is
 //   /leraren/    /en/leraren/    …                                                for teachers (from app/leraren/index.html)
-//   /pt/  /it/  /ar/  and /pt/leraren/ …                                          languages the app doesn't speak yet (PAGE_LANGS):
+//   /ar/         /ar/leraren/                                                     languages the app doesn't speak yet (PAGE_LANGS):
 //                                                                                 a plain start page and the teacher page
 //   /scholen/    /en/scholen/    …                                                for music schools (from app/scholen/index.html)
 //   /library/    /en/library/    …                                                the public exercise library
@@ -26,11 +26,11 @@ import vm from "node:vm";
 
 const SITE = process.argv[2] || "_site";
 const ORIGIN = "https://practime.app";
-const LANGS = ["nl", "en", "fr", "es", "de"];
+const LANGS = ["nl", "en", "fr", "es", "de", "pt", "it"];
 // Languages with public pages only, to see whether people look for them: the app itself has no such dictionary (it starts
-// in English for them, or in the browser's language). So /pt/ is a page to read, not the app, and its buttons go to "/".
+// in English for them, or in the browser's language). So /ar/ is a page to read, not the app, and its buttons go to "/".
 // When the app learns one of them: move it to LANGS and give it texts in TXT, GROOVE_TXT and SCHOLEN_META.
-const PAGE_LANGS = ["pt", "it", "ar"];
+const PAGE_LANGS = ["ar"];
 const PUBLIC = LANGS.concat(PAGE_LANGS);
 const RTL = ["ar"];
 const pre = l => l === "nl" ? "/" : "/" + l + "/";           // a language's root path
@@ -51,7 +51,7 @@ globalThis.document = { getElementById: () => null, createElement: stub, querySe
 globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 const APP = new URL("../app/", import.meta.url).href;
 const { tr, loadLang } = await import(APP + "core/i18n.js");
-for (const l of ["en", "fr", "es", "de"]) await loadLang(l);
+for (const l of LANGS) await loadLang(l);
 const { prefs } = await import(APP + "core/dom.js");
 const inLang = (l, f) => { prefs.lang = l; try { return f(); } finally { prefs.lang = "nl"; } };
 const T = (l, nl) => inLang(l, () => tr(nl));
@@ -141,29 +141,31 @@ const TXT = {
     libTitle: "Übungsbibliothek – Practime", libH1: "Übungsbibliothek", libDesc: "Übungen, Routinen und Theorie, geteilt von Musikern und Lehrkräften in Practime: Grooves, Rudiments, Tonleitern und mehr.",
     libLead: "Übungen, Routinen und Theorie, geteilt von Musikern und Lehrkräften. Nimm mit, was dir hilft: In der App wird es deine eigene Übung.",
     empty: "Noch leer. Bald!", add: "Zu meiner Übungsliste hinzufügen", back: "← Bibliothek", by: "Geteilt von", proven: "Bewährt", steps: "Schritte", min: "Min.",
-    itemDesc: (t, k) => t + ": " + k + " in der Übungsbibliothek von Practime. Kostenlos üben mit Metronom und Tempoleiter." }
+    itemDesc: (t, k) => t + ": " + k + " in der Übungsbibliothek von Practime. Kostenlos üben mit Metronom und Tempoleiter." },
+  pt: { title: "Practime – app para praticar qualquer instrumento, para alunos e professores",
+    desc: "App grátis para praticar bateria, guitarra, violão, baixo, ukulele, piano, órgão, violoncelo e canto: metrônomo e andamento gradual, grooves, rudimentos, escalas, percepção musical e lição de casa do seu professor.",
+    h1: "Practime: pratique com um plano", lead: "Um app para praticar qualquer instrumento, para alunos e seus professores. Grátis para alunos, sem instalar nada.",
+    stuH: "Para alunos", stu: "Escolha seu instrumento e pratique com metrônomo e andamento gradual: grooves e rudimentos, escalas e acordes, percepção musical e leitura à primeira vista. Você vê os dias em que praticou, e o que já sabe tocar volta de vez em quando para uma revisão.",
+    teaH: "Para professores", tea: "Passe a lição de casa no app e veja antes da aula o que seus alunos praticaram: os dias, o que foi marcado como feito, gravações e perguntas. Com administração de aulas e Google Agenda incluídos. Feito por um professor em atividade, que usa o app nas próprias aulas.",
+    teaLink: "Practime para professores", schLink: "Practime para escolas de música", insH: "Instrumentos", open: "Abrir o app", lib: "Biblioteca", privacy: "Privacidade",
+    libTitle: "Biblioteca de exercícios – Practime", libH1: "Biblioteca de exercícios", libDesc: "Exercícios, rotinas e teoria compartilhados por músicos e professores no Practime: grooves, rudimentos, escalas e mais.",
+    libLead: "Exercícios, rotinas e teoria compartilhados por músicos e professores. Leve o que ajuda você: no app vira seu próprio exercício.",
+    empty: "Ainda vazia. Em breve!", add: "Adicionar à minha lista de prática", back: "← Biblioteca", by: "Compartilhado por", proven: "Comprovado", steps: "Etapas", min: "min",
+    itemDesc: (t, k) => t + ": " + k + " na biblioteca de exercícios do Practime. Pratique grátis com metrônomo e andamento gradual." },
+  it: { title: "Practime – app per esercitarsi con qualsiasi strumento, per allievi e insegnanti",
+    desc: "App gratuita per esercitarsi con batteria, chitarra, basso, ukulele, pianoforte, organo, violoncello e canto: metronomo e tempo graduale, groove, rudimenti, scale, ear training e compiti del tuo insegnante.",
+    h1: "Practime: studia con metodo", lead: "Un'app per esercitarsi con qualsiasi strumento, per gli allievi e i loro insegnanti. Gratis per gli allievi, senza installare nulla.",
+    stuH: "Per gli allievi", stu: "Scegli il tuo strumento ed esercitati con il metronomo e il tempo graduale: groove e rudimenti, scale e accordi, ear training e lettura a prima vista. Vedi i giorni in cui ti sei esercitato, e quello che sai già suonare torna ogni tanto per un ripasso.",
+    teaH: "Per gli insegnanti", tea: "Assegna i compiti nell'app e guarda prima della lezione che cosa hanno studiato i tuoi allievi: i giorni, che cosa è stato spuntato, registrazioni e domande. Con gestione delle lezioni e Google Calendar inclusi. Creata da un insegnante in attività che la usa nelle proprie lezioni.",
+    teaLink: "Practime per insegnanti", schLink: "Practime per le scuole di musica", insH: "Strumenti", open: "Apri l'app", lib: "Libreria", privacy: "Privacy",
+    libTitle: "Libreria di esercizi – Practime", libH1: "Libreria di esercizi", libDesc: "Esercizi, routine e teoria condivisi da musicisti e insegnanti in Practime: groove, rudimenti, scale e altro.",
+    libLead: "Esercizi, routine e teoria condivisi da musicisti e insegnanti. Prendi quello che ti aiuta: nell'app diventa un esercizio tutto tuo.",
+    empty: "Ancora vuota. A presto!", add: "Aggiungi alla mia lista di studio", back: "← Libreria", by: "Condiviso da", proven: "Collaudato", steps: "Passi", min: "min",
+    itemDesc: (t, k) => t + ": " + k + " nella libreria di esercizi di Practime. Esercitati gratis con il metronomo e il tempo graduale." }
 };
 // the start pages of PAGE_LANGS (ins: in the order of INSTR below)
 const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano", ar: "العربية" };
 const PAGE_TXT = {
-  pt: { title: "Practime – app para praticar qualquer instrumento, para alunos e professores",
-    desc: "App grátis para praticar bateria, guitarra, violão, baixo, ukulele, piano, órgão, violoncelo e canto: metrônomo e aumento gradual do andamento, grooves, rudimentos, escalas, percepção musical e lição de casa do seu professor.",
-    h1: "Practime: pratique com um plano", lead: "Um app para praticar qualquer instrumento, para alunos e seus professores. Grátis para alunos, sem instalar nada.",
-    note: "Esta página está em português, mas o app ainda não: por enquanto ele funciona em inglês, espanhol, francês, alemão e holandês.",
-    stuH: "Para alunos", stu: "Escolha seu instrumento e pratique com metrônomo e aumento gradual do andamento: grooves e rudimentos, escalas e acordes, percepção musical e leitura à primeira vista. Você vê os dias em que praticou, e o que já sabe tocar volta de vez em quando para uma revisão.",
-    notes: "As notas podem aparecer como dó ré mi ou como letras (C D E): você escolhe nas configurações.",
-    teaH: "Para professores", tea: "Passe a lição de casa no app e veja antes da aula o que seus alunos praticaram: os dias, o que foi marcado como feito, gravações e perguntas. Com administração de aulas e Google Agenda incluídos. Feito por um professor em atividade, que usa o app nas próprias aulas.",
-    teaLink: "Practime para professores", insH: "Instrumentos", ins: ["Bateria", "Guitarra e violão", "Baixo", "Ukulele", "Piano", "Órgão", "Violoncelo", "Canto"],
-    open: "Abrir o app (em inglês)", lib: "Biblioteca de exercícios (em inglês)", privacy: "Privacidade (em inglês)" },
-  it: { title: "Practime – app per esercitarsi con qualsiasi strumento, per allievi e insegnanti",
-    desc: "App gratuita per esercitarsi con batteria, chitarra, basso, ukulele, pianoforte, organo, violoncello e canto: metronomo e aumento graduale del tempo, groove, rudimenti, scale, ear training e compiti del tuo insegnante.",
-    h1: "Practime: studia con metodo", lead: "Un'app per esercitarsi con qualsiasi strumento, per gli allievi e i loro insegnanti. Gratis per gli allievi, senza installare nulla.",
-    note: "Questa pagina è in italiano, ma l'app non ancora: per ora funziona in inglese, francese, spagnolo, tedesco e olandese.",
-    stuH: "Per gli allievi", stu: "Scegli il tuo strumento ed esercitati con il metronomo, aumentando il tempo poco alla volta: groove e rudimenti, scale e accordi, ear training e lettura a prima vista. Vedi i giorni in cui ti sei esercitato, e quello che sai già suonare torna ogni tanto per un ripasso.",
-    notes: "Le note si possono mostrare come do re mi o come lettere (C D E): lo scegli nelle impostazioni.",
-    teaH: "Per gli insegnanti", tea: "Assegna i compiti nell'app e guarda prima della lezione che cosa hanno studiato i tuoi allievi: i giorni, che cosa è stato spuntato, registrazioni e domande. Con gestione delle lezioni e Google Calendar inclusi. Creata da un insegnante in attività che la usa nelle proprie lezioni.",
-    teaLink: "Practime per insegnanti", insH: "Strumenti", ins: ["Batteria", "Chitarra", "Basso", "Ukulele", "Pianoforte", "Organo", "Violoncello", "Canto"],
-    open: "Apri l'app (in inglese)", lib: "Libreria di esercizi (in inglese)", privacy: "Privacy (in inglese)" },
   ar: { title: "Practime – تطبيق للتمرّن على أي آلة موسيقية، للطلاب والمعلّمين",
     desc: "تطبيق مجاني للتمرّن على الدرامز والغيتار والباص واليوكوليلي والبيانو والأورغن والتشيلو والغناء: مترونوم وزيادة تدريجية للسرعة، وإيقاعات وسلالم موسيقية وتدريب الأذن وواجبات من معلّمك.",
     h1: "Practime: تمرّن وفق خطة", lead: "تطبيق للتمرّن على أي آلة موسيقية، للطلاب ومعلّميهم. مجاني للطلاب ودون تثبيت أي شيء.",
@@ -185,7 +187,11 @@ const GROOVE_TXT = {
   es: { beat: "ritmo de batería con partitura", fill: "fill de batería con partitura", Beat: "Ritmo de batería", Fill: "Fill de batería", bar: n => n + (n === 1 ? " compás" : " compases"),
     more: "Mira la partitura, escucha y practícalo gratis con metrónomo y escalera de tempo.", sheet: "Partitura", ds: "Abrir en Drumsheet (editar e imprimir)" },
   de: { beat: "Schlagzeug-Groove mit Noten", fill: "Schlagzeug-Fill mit Noten", Beat: "Schlagzeug-Groove", Fill: "Schlagzeug-Fill", bar: n => n + (n === 1 ? " Takt" : " Takte"),
-    more: "Sieh dir die Noten an, hör rein und übe kostenlos mit Metronom und Tempoleiter.", sheet: "Noten", ds: "In Drumsheet öffnen (bearbeiten und drucken)" }
+    more: "Sieh dir die Noten an, hör rein und übe kostenlos mit Metronom und Tempoleiter.", sheet: "Noten", ds: "In Drumsheet öffnen (bearbeiten und drucken)" },
+  pt: { beat: "levada de bateria com partitura", fill: "virada de bateria com partitura", Beat: "Levada de bateria", Fill: "Virada de bateria", bar: n => n + (n === 1 ? " compasso" : " compassos"),
+    more: "Veja a partitura, ouça e pratique grátis com metrônomo e andamento gradual.", sheet: "Partitura", ds: "Abrir no Drumsheet (editar e imprimir)" },
+  it: { beat: "ritmo di batteria con spartito", fill: "fill di batteria con spartito", Beat: "Ritmo di batteria", Fill: "Fill di batteria", bar: n => n + (n === 1 ? " battuta" : " battute"),
+    more: "Guarda lo spartito, ascolta ed esercitati gratis con il metronomo e il tempo graduale.", sheet: "Spartito", ds: "Apri in Drumsheet (modifica e stampa)" }
 };
 // "4/4 · 2 bars · 90 bpm"
 const grooveFacts = (l, q, bpm) => [grooveParam(q, "TimeSig") || "4/4", GROOVE_TXT[l].bar(+grooveParam(q, "Measures") || 1), (bpm || +grooveParam(q, "Tempo") || 80) + " bpm"].join(" · ");
@@ -252,7 +258,7 @@ function homePages() {
     html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner, boot);
     write(l === "nl" ? "index.html" : l + "/index.html", html);
   }
-  // Portuguese, Italian, Arabic: a page to read, in the teacher page's frame (its head and styles, no app script)
+  // Arabic: a page to read, in the teacher page's frame (its head and styles, no app script)
   for (const l of PAGE_LANGS) {
     const t = PAGE_TXT[l];
     const nav = PUBLIC.map(x => '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + '" hreflang="' + x + '" lang="' + x + '">' + LANG_NAMES[x] + "</a>").join("\n");
@@ -270,7 +276,7 @@ function homePages() {
   pages.push({ alts });
 }
 
-// ---- the teacher and school pages per language (app/leraren/ and app/scholen/ have all five; each page keeps one) ----
+// ---- the teacher and school pages per language (app/leraren/ and app/scholen/ have them all; each page keeps one) ----
 const LERAREN_META = {
   nl: ["Practime voor leraren – huiswerk dat je leerlingen echt openen", "Zie vóór de les wat je leerlingen oefenden: dagen, afgevinkt huiswerk, opnames en vragen. Lesadministratie en Google Agenda erbij. Gratis tijdens de bèta."],
   en: ["Practime for teachers – homework your students actually open", "See before the lesson what your students practised: days, ticked-off homework, recordings and questions. Lesson bookkeeping and Google Calendar built in. Free during the beta."],
@@ -286,14 +292,16 @@ const SCHOLEN_META = {
   en: ["Practime for music schools – one practice app for all your teachers and students", "Homework in the app, practice with the metronome and tempo ladder, and teachers see what was practised before the lesson. Free for students, free during the beta."],
   fr: ["Practime pour les écoles de musique – une app d'entraînement pour tous vos profs et élèves", "Les devoirs dans l'app, l'entraînement avec métronome et échelle de tempo, et les profs voient avant le cours ce qui a été travaillé. Gratuit pour les élèves, gratuit pendant la bêta."],
   es: ["Practime para escuelas de música – una app de práctica para todos vuestros profes y alumnos", "Deberes en la app, práctica con metrónomo y escalera de tempo, y los profes ven antes de la clase qué se practicó. Gratis para alumnos, gratis durante la beta."],
-  de: ["Practime für Musikschulen – eine Übe-App für alle Ihre Lehrkräfte und Schüler", "Hausaufgaben in der App, Üben mit Metronom und Tempoleiter, und Lehrkräfte sehen vor der Stunde, was geübt wurde. Kostenlos für Schüler, kostenlos während der Beta."]
+  de: ["Practime für Musikschulen – eine Übe-App für alle Ihre Lehrkräfte und Schüler", "Hausaufgaben in der App, Üben mit Metronom und Tempoleiter, und Lehrkräfte sehen vor der Stunde, was geübt wurde. Kostenlos für Schüler, kostenlos während der Beta."],
+  pt: ["Practime para escolas de música – um só app de prática para todos os seus professores e alunos", "Lição de casa no app, prática com metrônomo e andamento gradual, e os professores veem antes da aula o que foi praticado. Grátis para alunos, grátis durante o beta."],
+  it: ["Practime per le scuole di musica – un'unica app per tutti i vostri insegnanti e allievi", "Compiti nell'app, studio con metronomo e tempo graduale, e gli insegnanti vedono prima della lezione che cosa è stato studiato. Gratis per gli allievi, gratis durante la beta."]
 };
-// one page per language from a five-language page (app/leraren/, app/scholen/): dir is its folder, META its titles
+// one page per language from a page with all languages (app/leraren/, app/scholen/): dir is its folder, META its titles
 function langPages(dir, META, langs = LANGS) {
   const src = read(dir + "/index.html");
   const alts = langs.map(l => [l, pre(l) + dir + "/"]);
   for (const l of langs) {
-    const app = LANGS.includes(l) ? pre(l) : "/";   // where the app is for this language (PAGE_LANGS: not at /pt/)
+    const app = LANGS.includes(l) ? pre(l) : "/";   // where the app is for this language (PAGE_LANGS: not at /ar/)
     let html = head(src, { lang: l, title: META[l][0], desc: META[l][1], path: pre(l) + dir + "/", alts, base: l === "nl" ? "../" : "../../" });
     // only this language's section
     html = html.replace(/<!-- =+ [^=]+ =+ -->\n?/g, "").replace(/<section data-l="(\w+)"[\s\S]*?<\/section>\n?/g, (m, x) => x === l ? m : "");

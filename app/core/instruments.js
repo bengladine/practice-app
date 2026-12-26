@@ -2,7 +2,7 @@ import { instrumentsOf, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { LOCAL, el, prefs, put, savePrefs, toast } from "./dom.js";
-import { LANGS, lang, noteStyle, setLang, setNotes } from "./i18n.js";
+import { LANGS, lang, noteStyle, setLang, setNotes, solfege } from "./i18n.js";
 import { kicker, meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderSettings, reminderSummary } from "./remind.js";
@@ -156,7 +156,7 @@ function xmasRow() {
 // ⚙︎ Instellingen: a short list (what it is · its value ›); a tap opens that setting in the same window, ‹ goes back.
 // Everything is saved the moment you change it, so there is no Opslaan / Annuleren.
 // German books call B "H" (and Bb "B"): a choice when the app is in German
-const NOTE_NAMES = () => ({ abc: "C D E F G A B", ...(lang() === "de" ? { h: "C D E F G A H" } : {}), do: "Do " + (lang() === "fr" ? "Ré" : "Re") + " Mi Fa Sol La Si" });
+const NOTE_NAMES = () => ({ abc: "C D E F G A B", ...(lang() === "de" ? { h: "C D E F G A H" } : {}), do: ["C", "D", "E", "F", "G", "A", "B"].map(solfege).join(" ") });
 function settingsForm(start) {
   const ov = overlay("Instellingen");
   ov.canClose = () => true;                        // nothing to lose: every change is already saved

@@ -117,7 +117,9 @@ function exampleSong() { const EXAMPLE = {     // inside the function: boot() ab
   en: ["Example", "Power-chord rock (practice song)", "Demo. Tap ⋯ (top right) → Add to ‘Practising now’; the part then goes to the top of your list."],
   fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche ⋯ (en haut à droite) → Ajouter à ‘En cours’ ; la partie se place alors en haut de ta liste."],
   es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
-  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."]
+  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."],
+  pt: ["Exemplo", "Rock com power chords (música de estudo)", "Demo. Toque em ⋯ (no canto superior direito) → Colocar em ‘Praticando agora’; a parte vai então para o topo da sua lista."],
+  it: ["Esempio", "Rock con power chord (brano di studio)", "Demo. Tocca ⋯ (in alto a destra) → Metti in ‘In studio’; la parte va allora in cima alla tua lista."]
 };
   const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
   kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,

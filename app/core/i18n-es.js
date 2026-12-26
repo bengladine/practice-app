@@ -1802,7 +1802,7 @@ const ES = {
   "Nu haal ik (bpm)": "Ahora llego a (bpm)",
   "automatisch": "automático",
   "Leeg laten mag: dan is het plan alleen je oefendagen.": "Puedes dejarlo vacío: entonces el plan son solo tus días de práctica.",
-  "Start": "Inicio",
+  "Start": "Empezar",
   "Klaar op": "Listo el",
   "{#} maand": "{#} mes",
   "{#} maanden": "{#} meses",
@@ -2720,6 +2720,7 @@ const ES = {
   "bass drum": "bombo",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "¡Bienvenido! Ya estás conectado con tu profe. Tus deberes están arriba del todo.",
   "Deze taal laden lukt niet. Heb je internet?": "No se puede cargar este idioma. ¿Tienes internet?",
+  "Startdatum": "Fecha de inicio",
 };
 
 const ES_RULES = [

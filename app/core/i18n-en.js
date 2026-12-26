@@ -1733,6 +1733,7 @@ const EN = {
   "bass drum": "bass drum",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Welcome! You're connected with your teacher. Your homework is at the top.",
   "Deze taal laden lukt niet. Heb je internet?": "This language can't be loaded. Are you online?",
+  "Startdatum": "Start date",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

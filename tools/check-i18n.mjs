@@ -1,4 +1,4 @@
-// Finds texts in the app's code that have no translation in one of the dictionaries (app/core/i18n-en/fr/es/de.js).
+// Finds texts in the app's code that have no translation in one of the dictionaries (app/core/i18n-en/fr/es/de/pt/it.js).
 // Usage: node tools/check-i18n.mjs   (also run by agent/test/i18n.test.mjs, so by GitHub on every change to app/)
 // It reads the code itself, not the screen, so a text on a screen nobody opened is found too. (tools/ui-check/i18n-check.mjs
 // does the opposite: it opens screens and sees what stayed Dutch.)
@@ -9,19 +9,19 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const acorn = createRequire(new URL("../agent/package.json", import.meta.url))("acorn");
 const APP = new URL("../app/", import.meta.url), H = "\u0001";
-const LANGS = ["en", "fr", "es", "de"];
+const LANGS = ["en", "fr", "es", "de", "pt", "it"];
 const DIRS = ["", "core/", "screens/", "modules/", "guitar/", "piano/", "cello/", "voice/", "library/"];
 
 // code, not text: names inside the data, addresses, CSS classes
 const CODE = new Set(["pa-leerling", "leerling", "leraar", "noten", "oefening", "tik", "huiswerk", "over", "les", "noot", "alle", "op", "op-neer", "geen", "eerste", "en", "de", "op het gehoor"]);
 // the same in every language
-const SAME = new Set(["Practime", "Practime · practime.app", "Nederlands", "English", "Français", "Español", "Deutsch", "⬇︎ CSV"]);
+const SAME = new Set(["Practime", "Practime · practime.app", "Nederlands", "English", "Français", "Español", "Deutsch", "Português", "Italiano", "⬇︎ CSV"]);
 // what a helper or a name from another file puts in a text
 const KNOWN = { APP_NAME: ["Practime"], APP_ICON: [""], eur: ["€25"], balanceText: ["€25"], tuningSuffix: ["", " · Drop D"], vName: ["Snare"], 
   pulseText: ["B (Snare) speelt op de tel, 3/4, 2× per maat."], anchorText: [""], primaries: ["in G: G, C, D"] };
 // file → texts that stay as they are (true: the whole file or a function's texts are data, demo songs, or for the owner only)
 const IGNORE = [
-  [/^core\/library\.js$/, /^(?!Je |Deel).*/s, 170, 210],              // the demo library, written per language
+  [/^core\/library\.js$/, /^(?!Je |Deel).*/s, 170, 225],              // the demo library, written per language
   [/^core\/store\.js$/, /./s, 66, 76], [/^screens\/ideas\.js$/, /./s, 120, 140],   // demo ideas
   [/^main\.js$/, /./s, 110, 150],                                     // the demo song, per language
   [/^guitar\/sheets\.js$/, /./s, 200, 420],                           // song texts and titles
@@ -32,7 +32,8 @@ const IGNORE = [
   [/^modules\/scale\.js$/, /neer \(\u0001\)$/s], [/^piano\/abc\.js$/, /^(\u0001 (aan|uit)|🔊 Tik)$/s], [/^screens\/teacher\.js$/, /^\(ook uit/],   // the whole texts are in the dictionaries
   [/^screens\/forms\.js$/, /^\[Intro\]\ne\|/],                         // an example of a tab
   [/./, /^(Nieuw: \u0001|Sticking ·)$/s],                              // the names that follow are looked up whole
-  [/^screens\/teacher\.js$/, /^(Hoi|Hi|Hallo|Salut|Hola) .*link|^(en|de)$/is]   // the invite, written per language
+  [/^core\/homework\.js$/, /^Lição de casa$/],                        // a homework's title, in the student's language
+  [/^screens\/teacher\.js$/, /^(Hoi|Hi|Hallo|Salut|Hola|Oi,|Ciao) .*link|^(en|de)$/is]   // the invite, written per language
 ];
 const DUTCH = /(^|[^\p{L}])(de|het|een|je|jij|jouw|en|of|niet|geen|met|van|voor|op|is|zijn|wordt|kan|hier|deze|dit|nog|naar|bij|als|maar|ook|om|te|er|alle|elke|nieuwe|laden|zoek|kies|tik|speel|uit|aan|over|heb|hebt|noot|noten|snaar|goed|mis|dagen|dag|weken|week|maand|keer|minuten|leerling|leraar|les|huiswerk|oefening|gevonden|bewaard|verwijderd|mislukt|verstuurd|vandaag|gisteren|morgen|klaar|sluiten|opslaan|delen|laatste|eerste|volgende)(?![\p{L}])/iu;
 const FILLS = ["7", "A", "Xyzzy", "3 jan", "7 dagen", "3:05", "2/4", "C2", "Practime", "snare", "B (Snare)"];

@@ -210,7 +210,9 @@ const INVITE = {
   en: (n, l) => "Hi " + n + "! Here is your practice app with your homework. Open the link and sign in (just once): " + l,
   fr: (n, l) => "Salut " + n + " ! Voici ton appli d'entraînement avec tes devoirs. Ouvre le lien et connecte-toi (une seule fois) : " + l,
   es: (n, l) => "¡Hola " + n + "! Aquí tienes tu app para practicar con tus deberes. Abre el enlace e inicia sesión (solo una vez): " + l,
-  de: (n, l) => "Hallo " + n + "! Hier ist deine Übe-App mit deinen Hausaufgaben. Öffne den Link und melde dich an (nur einmal): " + l
+  de: (n, l) => "Hallo " + n + "! Hier ist deine Übe-App mit deinen Hausaufgaben. Öffne den Link und melde dich an (nur einmal): " + l,
+  pt: (n, l) => "Oi, " + n + "! Aqui está seu app de prática com sua lição de casa. Abra o link e entre (só uma vez): " + l,
+  it: (n, l) => "Ciao " + n + "! Ecco la tua app per esercitarti, con i tuoi compiti. Apri il link e accedi (una volta sola): " + l
 };
 function copyLink(e) {
   const link = inviteLink(e.id);
@@ -233,7 +235,7 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"));
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"), el("option", { value: "pt" }, "Português"), el("option", { value: "it" }, "Italiano"));
   lng.value = e ? e.lang || "nl" : lang();   // a new student: your own language
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));

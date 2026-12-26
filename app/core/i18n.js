@@ -1,18 +1,18 @@
 import { prefs, savePrefs } from "./dom.js";
 
 // ================= language =================
-// The app is written in Dutch. For English, French, Spanish and German, a layer on top of the page translates what is shown, using a
-// dictionary per language (core/i18n-en.js, -fr, -es, -de: Dutch text → that language). Only the dictionary of
+// The app is written in Dutch. For English, French, Spanish, German, Portuguese (Brazil) and Italian, a layer on top of the page translates what is shown, using a
+// dictionary per language (core/i18n-en.js, -fr, -es, -de, -pt, -it: Dutch text → that language). Only the dictionary of
 // the language in use is loaded (loadLang; none for Dutch), so each one has to be complete: agent/test/i18n.test.mjs. Numbers in a text don't need their own entries:
 // "Lukt op 80" is looked up as "Lukt op {#}" and the numbers go back in, in order.
 // What you write yourself is never translated: inputs, textareas, tabs/lyrics (<pre>), and anything inside
 // [data-notr]. Text that isn't in the dictionary stays Dutch (window.__i18nMissing collects it, for tests).
-// prefs.lang: "nl" / "en" / "fr" / "es" / "de"; not set = from the browser (Dutch → nl, French → fr, …, anything else → en).
-const LANGS = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch" };
+// prefs.lang: "nl" / "en" / "fr" / "es" / "de" / "pt" / "it"; not set = from the browser (Dutch → nl, French → fr, …, anything else → en).
+const LANGS = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano" };
 const browserLang = () => { const b = (navigator.language || "").slice(0, 2).toLowerCase(); return LANGS[b] ? b : "en"; };
 const lang = () => LANGS[prefs.lang] ? prefs.lang : browserLang();
-// for dates and numbers (toLocaleDateString): Belgian Dutch, French and German, British English, Spanish
-const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE", es: "es-ES", de: "de-BE" };
+// for dates and numbers (toLocaleDateString): Belgian Dutch, French and German, British English, Spanish, Brazilian Portuguese, Italian
+const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE", es: "es-ES", de: "de-BE", pt: "pt-BR", it: "it-IT" };
 const locale = l => LOCALES[l || lang()] || "nl-BE";
 const NUM = /\d+(?:[.,]\d+)*/g;   // also 1.250,50
 const SKIP = "pre, textarea, input, script, style, noscript, [data-notr], .lyrics-text";
@@ -85,8 +85,8 @@ function translate(core) {
 }
 
 // ================= note names: C D E, do ré mi or the German H =================
-// prefs.notes: "abc" / "do" / "h" (German only: B is written H, and Bb is written B); not set = by language: do ré mi for French and Spanish, and for a browser in Italian,
-// Portuguese or another do-ré-mi language (the app itself is in English then). Only what is on screen changes: items,
+// prefs.notes: "abc" / "do" / "h" (German only: B is written H, and Bb is written B); not set = by language: do ré mi for French, Spanish,
+// Portuguese and Italian, and for a browser in another do-ré-mi language (the app itself is in English then). Only what is on screen changes: items,
 // titles and options keep their letters. Notes, strings and scales change; chord symbols (Am, G7), keys of a chord
 // progression and tabs stay letters. Two ways in:
 //   note("F#")   for a note name shown on its own ("Fa♯"); anything that isn't a note name comes back as it is
@@ -97,10 +97,12 @@ const DO_LANGS = ["fr", "es", "it", "pt", "ro", "ca", "gl", "ar", "el", "tr"];
 const doremiDefault = () => DO_LANGS.includes(prefs.lang || (navigator.language || "").slice(0, 2).toLowerCase());
 const noteStyle = () => prefs.notes === "abc" || prefs.notes === "do" || (prefs.notes === "h" && lang() === "de") ? prefs.notes : doremiDefault() ? "do" : "abc";
 const WJ = "\u2060", DO = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
-const LETTER = { do: "C", re: "D", "ré": "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B" };
+const DO_AS = { fr: { D: "Ré" }, pt: { C: "Dó", D: "Ré", F: "Fá", A: "Lá" } };   // written with accents in these languages
+const solfege = l => (DO_AS[lang()] || {})[l] || DO[l];
+const LETTER = { do: "C", "dó": "C", re: "D", "ré": "D", mi: "E", fa: "F", "fá": "F", sol: "G", la: "A", "lá": "A", si: "B" };
 const doName = n => {
   if (noteStyle() === "h") return n === "B" ? WJ + "H" : n === "b" ? WJ + "h" : n === "Bb" ? WJ + "B" : n === "B#" ? WJ + "H#" : n;
-  const up = n[0].toUpperCase(), name = up === "D" && lang() === "fr" ? "Ré" : DO[up];
+  const up = n[0].toUpperCase(), name = solfege(up);
   return WJ + (n[0] === up ? name : name.toLowerCase()) + (n[1] === "#" ? "♯" : n[1] === "b" ? "♭" : "");
 };
 const note = s => noteStyle() !== "abc" ? String(s).replace(/^([A-G][#b]?|[ac-g]b?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
@@ -118,7 +120,7 @@ const NAMES_IN = /(?<![\w#])(?:[A-G][#b]?|[ac-g]b?)(?=-|'|\d|[^\w#]|$)/g;
 // text → its letters, and which of them are notes
 function toLetters(text) {
   const set = new Set();
-  const core = text.replace(/\u2060(Do|R[eé]|Mi|Fa|Sol|La|Si)([♯♭]?)/gi, (m, n, a) => {
+  const core = text.replace(/\u2060(D[oó]|R[eé]|Mi|F[aá]|Sol|L[aá]|Si)([♯♭]?)/gi, (m, n, a) => {
     const l = LETTER[n.toLowerCase()], x = (n[0] === n[0].toLowerCase() ? l.toLowerCase() : l) + (a === "♯" ? "#" : a ? "b" : "");
     set.add(x); return x; })
     .replace(/\u2060([HhB])(#?)/g, (m, n, a) => { const x = n === "B" ? "Bb" : (n === "h" ? "b" : "B") + a; set.add(x); return x; });
@@ -192,4 +194,4 @@ function startI18n() {
 async function setLang(l) { await loadLang(l); prefs.lang = l; savePrefs(); location.reload(); }
 function setNotes(k) { prefs.notes = k; savePrefs(); location.reload(); }
 
-export { LANGS, langReady, lang, loadLang, locale, note, noteStyle, setLang, setNotes, setRawTitle, startI18n, tr, translate };
+export { LANGS, langReady, lang, loadLang, locale, note, noteStyle, setLang, setNotes, setRawTitle, solfege, startI18n, tr, translate };

@@ -2720,6 +2720,7 @@ const DE = {
   "bass drum": "Bassdrum",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Willkommen! Du bist mit deinem Lehrer verbunden. Deine Hausaufgaben stehen ganz oben.",
   "Deze taal laden lukt niet. Heb je internet?": "Diese Sprache lässt sich nicht laden. Hast du Internet?",
+  "Startdatum": "Startdatum",
 };
 
 const DE_RULES = [

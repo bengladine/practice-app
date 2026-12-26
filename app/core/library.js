@@ -201,7 +201,17 @@ const DEMO_TEXT = {
         d2: ["Rock-Groove mit Achteln", "Der Groove, mit dem alles anfängt.", ["Groove", "Rock"]],
         d3: ["A-Moll-Pentatonik · Position 1", "", ["Solo", "Blues"]],
         d4: ["Warum eine Durtonleiter so klingt", "Eine Durtonleiter hat sieben Töne. Die Abstände sind immer: ganz, ganz, halb, ganz, ganz, ganz, halb.\n\nAuf der Gitarre ist ein Ganzton zwei Bünde, ein Halbton ein Bund. Spiel sie auf einer Saite ab der leeren E-Saite: dann hörst und siehst du das Muster.", ["Theorie"]],
-        d5: ["Zehn Minuten Aufwärmen auf dem Pad", "Einzelschläge, locker", ["Aufwärmen"]] }
+        d5: ["Zehn Minuten Aufwärmen auf dem Pad", "Einzelschläge, locker", ["Aufwärmen"]] },
+  pt: { d1: ["Paradiddle com bumbo no tempo", "Primeiro devagar e uniforme. Só aumente o andamento quando todos os toques soarem com o mesmo volume.", ["rudimento", "iniciante"]],
+        d2: ["Groove de rock em colcheias", "O groove por onde tudo começa.", ["groove", "rock"]],
+        d3: ["A pentatônica menor · posição 1", "", ["solo", "blues"]],
+        d4: ["Por que uma escala maior soa assim", "Uma escala maior tem sete notas. Os intervalos são sempre: tom, tom, semitom, tom, tom, tom, semitom.\n\nNa guitarra, um tom são duas casas e um semitom, uma casa. Toque-a em uma só corda a partir do mi solto: assim você ouve e vê o padrão.", ["teoria"]],
+        d5: ["Dez minutos de aquecimento no pad", "Toques simples, com calma", ["aquecimento"]] },
+  it: { d1: ["Paradiddle con la cassa sul movimento", "Prima lento e uniforme. Alza il tempo solo quando ogni colpo ha lo stesso volume.", ["rudimento", "principiante"]],
+        d2: ["Groove rock in ottavi", "Il groove da cui comincia tutto.", ["groove", "rock"]],
+        d3: ["A pentatonica minore · posizione 1", "", ["solo", "blues"]],
+        d4: ["Perché una scala maggiore suona così", "Una scala maggiore ha sette note. Gli intervalli sono sempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nSulla chitarra un tono sono due tasti, un semitono un tasto. Suonala su una sola corda a partire dal mi a vuoto: così senti e vedi lo schema.", ["teoria"]],
+        d5: ["Dieci minuti di riscaldamento sul pad", "Colpi singoli, con calma", ["riscaldamento"]] }
 };
 const demoText = () => DEMO_TEXT[lang()] || DEMO_TEXT.en;
 // the demo items' own words in the language on screen (also for a demo library made earlier in another language)

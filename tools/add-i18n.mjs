@@ -1,12 +1,12 @@
-// Adds texts to the four dictionaries (app/core/i18n-en.js, -fr, -es, -de) in one go.
-// Usage: node tools/add-i18n.mjs file.json   with { "Dutch text": { "en": "…", "fr": "…", "es": "…", "de": "…" }, … }
+// Adds texts to the six dictionaries (app/core/i18n-en.js, -fr, -es, -de, -pt, -it) in one go.
+// Usage: node tools/add-i18n.mjs file.json   with { "Dutch text": { "en": "…", "fr": "…", "es": "…", "de": "…", "pt": "…", "it": "…" }, … }
 // and optionally "__rules": { "en": ["[/^…$/, m => …],", …], "fr": […], … } for texts with your own content in them.
 // A text that is already in a dictionary is replaced there (so running it twice is harmless).
 import { readFileSync, writeFileSync } from "node:fs";
 const dir = new URL("../app/core/", import.meta.url);
 const add = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const rules = add.__rules || {}; delete add.__rules;
-for (const l of ["en", "fr", "es", "de"]) {
+for (const l of ["en", "fr", "es", "de", "pt", "it"]) {
   const U = l.toUpperCase(), file = new URL("i18n-" + l + ".js", dir);
   let src = readFileSync(file, "utf8");
   const lines = src.split("\n");

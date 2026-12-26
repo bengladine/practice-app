@@ -1696,6 +1696,7 @@ const FR = {
   "{#}×": "{#}×",
   "X:{#}\nK:C\nC D E F | G A B c |]": "X:{#}\nK:C\nC D E F | G A B c |]",
   "Deze taal laden lukt niet. Heb je internet?": "Impossible de charger cette langue. As-tu une connexion internet ?",
+  "Startdatum": "Date de début",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

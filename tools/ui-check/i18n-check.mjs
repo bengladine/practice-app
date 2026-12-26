@@ -1,5 +1,5 @@
-// Untranslated texts: opens the app (without an account, everything in the browser) in English, French, Spanish and
-// German, walks the main screens and sheets for every instrument, and lists the Dutch texts that have no translation
+// Untranslated texts: opens the app (without an account, everything in the browser) in English, French, Spanish, German,
+// Portuguese and Italian, walks the main screens and sheets for every instrument, and lists the Dutch texts that have no translation
 // (core/i18n.js collects them in window.__i18nMissing). Exit code 1 when there are any.
 // Run: cd tools/ui-check && npm i && npx playwright install chromium && node i18n-check.mjs [en fr …]
 // Texts the app itself fell back to English for (fr/es/de) are listed too, as a warning only.
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch (e) { res.writeHead(404); res.end("not found"); }
 }).listen(0);
 const BASE = "http://localhost:" + server.address().port + "/";
-const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ["en", "fr", "es", "de"];
+const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ["en", "fr", "es", "de", "pt", "it"];
 // texts that are fine as they are (names, or the same in that language)
 const OK = new Set(["Practime", "Drumsheet", "Groove Scribe", "bpm", "R", "L", "Beginner", "Flam", "Drag", "Flam tap", "Flam accent", "Double paradiddle",
   "Paradiddle-diddle", "Single stroke roll", "Double stroke roll", "Single stroke triplets", "Five stroke roll", "dim", "aug", "Rockbeat", "Rockbeat – Practime",

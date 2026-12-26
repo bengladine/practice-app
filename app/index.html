@@ -33,7 +33,7 @@ if(n>=20261201&&n<=20270106&&localStorage.getItem("pa-xmas")!=="off")document.do
 <link rel="stylesheet" href="xmas.css">
 <script>
 // start loading the dictionary of your language right away, next to the app (the same choice as lang() in core/i18n.js; none for Dutch)
-try{var q=(JSON.parse(localStorage.getItem("gitaar-prefs")||"{}")||{}).lang,L=/^(nl|en|fr|es|de)$/;
+try{var q=(JSON.parse(localStorage.getItem("gitaar-prefs")||"{}")||{}).lang,L=/^(nl|en|fr|es|de|pt|it)$/;
 var b=(navigator.language||"").slice(0,2).toLowerCase();if(!L.test(q))q=L.test(b)?b:"en";
 // the app speaks your language itself: no Google Translate on top (still possible when the app doesn't have your browser's language)
 document.documentElement.lang=q;if(L.test(b)){document.documentElement.translate=false;var m=document.createElement("meta");m.name="google";m.content="notranslate";document.head.appendChild(m)}
