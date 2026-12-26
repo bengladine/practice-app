@@ -22,6 +22,9 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Check the Spanish and German** (`app/core/i18n-es.js`, `app/core/i18n-de.js`) the same way: Claude translated
       them (informal tú / du; "profe"/"Lehrkraft"). Worth a native read before you invite Spanish or German speakers.
       German uses de-BE dates (Belgium's German-speaking community); say if you'd rather have de-DE.
+- [ ] **Check the Portuguese, Italian and Arabic pages** (practime.app/pt/, /it/, /ar/ and their /leraren/): Claude wrote
+      them; the app itself is not in these languages yet. Compare visits and sign-ups before translating the app
+      (`PAGE_LANGS` in `tools/build-pages.mjs`).
 - [x] **Note names in French**: do ré mi is the default in French and Spanish (and for Italian, Portuguese, Arabic…
       browsers), and a choice for everyone under ⚙︎ → Nootnamen. Chords (Am, G7) and tabs stay letters.
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students

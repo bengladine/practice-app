@@ -3,6 +3,8 @@
 // carry the real text, per language, with their own <title>, description, og: tags and hreflang links:
 //   /            /en/            /fr/            /es/            /de/             the app's start page + what Practime is
 //   /leraren/    /en/leraren/    …                                                for teachers (from app/leraren/index.html)
+//   /pt/  /it/  /ar/  and /pt/leraren/ …                                          languages the app doesn't speak yet (PAGE_LANGS):
+//                                                                                 a plain start page and the teacher page
 //   /scholen/    /en/scholen/    …                                                for music schools (from app/scholen/index.html)
 //   /library/    /en/library/    …                                                the public exercise library
 //   /library/<id>/  /en/library/<id>/  …                                          each public library item
@@ -25,8 +27,14 @@ import vm from "node:vm";
 const SITE = process.argv[2] || "_site";
 const ORIGIN = "https://practime.app";
 const LANGS = ["nl", "en", "fr", "es", "de"];
+// Languages with public pages only, to see whether people look for them: the app itself has no such dictionary (it starts
+// in English for them, or in the browser's language). So /pt/ is a page to read, not the app, and its buttons go to "/".
+// When the app learns one of them: move it to LANGS and give it texts in TXT, GROOVE_TXT and SCHOLEN_META.
+const PAGE_LANGS = ["pt", "it", "ar"];
+const PUBLIC = LANGS.concat(PAGE_LANGS);
+const RTL = ["ar"];
 const pre = l => l === "nl" ? "/" : "/" + l + "/";           // a language's root path
-const OG_LOCALE = { nl: "nl_BE", en: "en_GB", fr: "fr_BE", es: "es_ES", de: "de_DE" };
+const OG_LOCALE = { nl: "nl_BE", en: "en_GB", fr: "fr_BE", es: "es_ES", de: "de_DE", pt: "pt_BR", it: "it_IT", ar: "ar_AR" };
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const read = p => readFileSync(join(SITE, p), "utf8");
 const write = (p, s) => { mkdirSync(join(SITE, p, ".."), { recursive: true }); writeFileSync(join(SITE, p), s); };
@@ -134,6 +142,37 @@ const TXT = {
     empty: "Noch leer. Bald!", add: "Zu meiner Übungsliste hinzufügen", back: "← Bibliothek", by: "Geteilt von", proven: "Bewährt", steps: "Schritte", min: "Min.",
     itemDesc: (t, k) => t + ": " + k + " in der Übungsbibliothek von Practime. Kostenlos üben mit Metronom und Tempoleiter." }
 };
+// the start pages of PAGE_LANGS (ins: in the order of INSTR below)
+const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano", ar: "العربية" };
+const PAGE_TXT = {
+  pt: { title: "Practime – app para praticar qualquer instrumento, para alunos e professores",
+    desc: "App grátis para praticar bateria, guitarra, violão, baixo, ukulele, piano, órgão, violoncelo e canto: metrônomo e escada de andamento, grooves, rudimentos, escalas, percepção e lição de casa do seu professor.",
+    h1: "Practime: pratique com um plano", lead: "Um app para praticar qualquer instrumento, para alunos e seus professores. Grátis para alunos, sem instalar nada.",
+    note: "Esta página está em português, mas o app ainda não: por enquanto ele funciona em inglês, espanhol, francês, alemão e holandês.",
+    stuH: "Para alunos", stu: "Escolha seu instrumento e pratique com metrônomo e escada de andamento: grooves e rudimentos, escalas e acordes, percepção e leitura à primeira vista. Você vê os dias em que praticou, e o que já sabe tocar volta de vez em quando para uma revisão.",
+    notes: "As notas podem aparecer como dó ré mi ou como letras (C D E): você escolhe nas configurações.",
+    teaH: "Para professores", tea: "Passe a lição de casa no app e veja antes da aula o que seus alunos praticaram: os dias, o que foi marcado como feito, gravações e perguntas. Com administração de aulas e Google Agenda incluídos. Feito por um professor em atividade, que usa o app nas próprias aulas.",
+    teaLink: "Practime para professores", insH: "Instrumentos", ins: ["Bateria", "Guitarra e violão", "Baixo", "Ukulele", "Piano", "Órgão", "Violoncelo", "Canto"],
+    open: "Abrir o app (em inglês)", lib: "Biblioteca de exercícios (em inglês)", privacy: "Privacidade (em inglês)" },
+  it: { title: "Practime – app per esercitarsi con qualsiasi strumento, per allievi e insegnanti",
+    desc: "App gratuita per esercitarsi con batteria, chitarra, basso, ukulele, pianoforte, organo, violoncello e canto: metronomo e scala dei tempi, groove, rudimenti, scale, ear training e compiti del tuo insegnante.",
+    h1: "Practime: studia con metodo", lead: "Un'app per esercitarsi con qualsiasi strumento, per gli allievi e i loro insegnanti. Gratis per gli allievi, senza installare nulla.",
+    note: "Questa pagina è in italiano, ma l'app non ancora: per ora funziona in inglese, francese, spagnolo, tedesco e olandese.",
+    stuH: "Per gli allievi", stu: "Scegli il tuo strumento ed esercitati con il metronomo e la scala dei tempi: groove e rudimenti, scale e accordi, ear training e lettura a prima vista. Vedi i giorni in cui ti sei esercitato, e quello che sai già suonare torna ogni tanto per un ripasso.",
+    notes: "Le note si possono mostrare come do re mi o come lettere (C D E): lo scegli nelle impostazioni.",
+    teaH: "Per gli insegnanti", tea: "Assegna i compiti nell'app e guarda prima della lezione che cosa hanno studiato i tuoi allievi: i giorni, che cosa è stato spuntato, registrazioni e domande. Con gestione delle lezioni e Google Calendar inclusi. Creata da un insegnante in attività che la usa nelle proprie lezioni.",
+    teaLink: "Practime per insegnanti", insH: "Strumenti", ins: ["Batteria", "Chitarra", "Basso", "Ukulele", "Pianoforte", "Organo", "Violoncello", "Canto"],
+    open: "Apri l'app (in inglese)", lib: "Libreria di esercizi (in inglese)", privacy: "Privacy (in inglese)" },
+  ar: { title: "Practime – تطبيق للتمرّن على أي آلة موسيقية، للطلاب والمعلّمين",
+    desc: "تطبيق مجاني للتمرّن على الدرامز والغيتار والباص واليوكوليلي والبيانو والأورغن والتشيلو والغناء: مترونوم وزيادة تدريجية للسرعة، وإيقاعات وسلالم موسيقية وتدريب الأذن وواجبات من معلّمك.",
+    h1: "Practime: تمرّن وفق خطة", lead: "تطبيق للتمرّن على أي آلة موسيقية، للطلاب ومعلّميهم. مجاني للطلاب ودون تثبيت أي شيء.",
+    note: "هذه الصفحة بالعربية، أما التطبيق نفسه فليس بالعربية بعد: يعمل حاليًا بالإنجليزية والفرنسية والإسبانية والألمانية والهولندية.",
+    stuH: "للطلاب", stu: "اختر آلتك وتمرّن مع المترونوم وزيادة السرعة تدريجيًا: إيقاعات وأساسيات الطبول، وسلالم وتآلفات، وتدريب الأذن والقراءة الفورية للنوتة. ترى الأيام التي تمرّنت فيها، وما أتقنته يعود إليك من حين إلى آخر للمراجعة.",
+    notes: "يمكن عرض أسماء النغمات بطريقة دو ري مي (Do Re Mi) أو بالحروف (C D E)، والاختيار لك في الإعدادات.",
+    teaH: "للمعلّمين", tea: "أعطِ الواجبات في التطبيق واعرف قبل الدرس ما الذي تمرّن عليه طلابك: الأيام وما أُنجز والتسجيلات والأسئلة. ومعه إدارة الدروس وتقويم Google. صمّمه معلّم يمارس التدريس ويستخدمه في دروسه.",
+    teaLink: "Practime للمعلّمين", insH: "الآلات", ins: ["الدرامز", "الغيتار", "الباص", "اليوكوليلي", "البيانو", "الأورغن", "التشيلو", "الغناء"],
+    open: "افتح التطبيق (بالإنجليزية)", lib: "مكتبة التمارين (بالإنجليزية)", privacy: "الخصوصية (بالإنجليزية)" }
+};
 // a drum groove's page: what people search for
 const GROOVE_TXT = {
   nl: { beat: "drumbeat met bladmuziek", fill: "drumfill met bladmuziek", Beat: "Drumbeat", Fill: "Drumfill", bar: n => n + (n === 1 ? " maat" : " maten"),
@@ -161,7 +200,7 @@ const instrName = (l, k) => T(l, (INSTR.find(i => i[0] === k) || [k, k])[1]);
 // ---- <head>: title, description, canonical, languages, link previews ----
 function head(html, { lang, title, desc, path, alts, base }) {
   const url = ORIGIN + path;
-  html = html.replace(/<html lang="[^"]*"/, '<html lang="' + lang + '"');
+  html = html.replace(/<html lang="[^"]*"/, '<html lang="' + lang + '"' + (RTL.includes(lang) ? ' dir="rtl"' : ""));
   html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + "</title>");
   // drop what this page sets itself, then add it again
   html = html.replace(/\s*<link rel="canonical"[^>]*>/g, "").replace(/\s*<link rel="alternate" hreflang[^>]*>/g, "")
@@ -181,7 +220,7 @@ function head(html, { lang, title, desc, path, alts, base }) {
     // the static text is for search engines and browsers without scripts: hidden as soon as scripts run
     '<style>html.js .prerender{display:none}</style><script>document.documentElement.classList.add("js")</script>',
     // a language page: the app in that language, unless the visitor chose one before
-    lang !== "nl" ? '<script>try{var p=JSON.parse(localStorage.getItem("gitaar-prefs")||"{}");if(!p.lang){p.lang="' + lang + '";localStorage.setItem("gitaar-prefs",JSON.stringify(p))}}catch(e){}</script>' : ""
+    lang !== "nl" && LANGS.includes(lang) ? '<script>try{var p=JSON.parse(localStorage.getItem("gitaar-prefs")||"{}");if(!p.lang){p.lang="' + lang + '";localStorage.setItem("gitaar-prefs",JSON.stringify(p))}}catch(e){}</script>' : ""
   ].filter(Boolean).join("\n");
   return html.replace(/<\/title>/, "</title>\n" + tags);
 }
@@ -189,12 +228,12 @@ function head(html, { lang, title, desc, path, alts, base }) {
 const SPIN = '<p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>';
 const fillMain = (html, inner, start = SPIN) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
   '<main id="app">' + start + '\n<div class="prerender">\n' + inner + "\n</div></main>");
-const langNav = (l, pathOf) => '<p class="links prerender-langs">' + LANGS.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
+const langNav = (l, pathOf, langs = LANGS) => '<p class="links prerender-langs">' + langs.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
 
 // ---- the start page per language ----
 function homePages() {
-  const src = read("index.html");
-  const alts = LANGS.map(l => [l, pre(l)]);
+  const src = read("index.html"), shell = read("leraren/index.html");
+  const alts = PUBLIC.map(l => [l, pre(l)]);
   for (const l of LANGS) {
     const t = TXT[l];
     const instruments = INSTR.map(([k, nl]) => "<li>" + esc(T(l, nl)) + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : "") + "</li>").join("");
@@ -205,12 +244,27 @@ function homePages() {
       "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
       "<h2>" + esc(t.insH) + "</h2>", "<ul>" + instruments + "</ul>",
       '<p class="links"><a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + '</a> · <a href="' + pre(l) + 'scholen/">' + esc(t.schLink) + '</a> · <a href="' + pre(l) + 'library/">' + esc(t.lib) + '</a> · <a href="/privacy/#' + l + '">' + esc(t.privacy) + "</a></p>",
-      langNav(l, pre)].join("\n");
+      langNav(l, pre, PUBLIC)].join("\n");
     let html = head(src, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: l === "nl" ? null : "../" });
     // the opening screen of index.html (the logo) stays
     const boot = (src.match(/<div class="boot">[\s\S]*?<\/div>/) || [SPIN])[0].replace("Laden…", "…");
     html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner, boot);
     write(l === "nl" ? "index.html" : l + "/index.html", html);
+  }
+  // Portuguese, Italian, Arabic: a page to read, in the teacher page's frame (its head and styles, no app script)
+  for (const l of PAGE_LANGS) {
+    const t = PAGE_TXT[l];
+    const nav = PUBLIC.map(x => '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + '" hreflang="' + x + '" lang="' + x + '">' + LANG_NAMES[x] + "</a>").join("\n");
+    const main = ['<nav class="langs">', nav, "</nav>", "<h1>" + esc(t.h1) + "</h1>", '<p class="lead">' + esc(t.lead) + "</p>",
+      '<p class="hint">' + esc(t.note) + "</p>",
+      '<div class="cta"><a class="btn primary" href="/">' + esc(t.open) + '</a> <a class="btn" href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></div>",
+      "<h2>" + esc(t.stuH) + "</h2>", "<p>" + esc(t.stu) + "</p>", "<p>" + esc(t.notes) + "</p>",
+      "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
+      "<h2>" + esc(t.insH) + "</h2>",
+      "<ul>" + INSTR.map(([k], i) => "<li>" + esc(t.ins[i]) + (BETA[k] ? ' <span class="beta-tag">beta</span>' : "") + "</li>").join("") + "</ul>",
+      '<p class="links"><a href="/en/library/">' + esc(t.lib) + '</a> · <a href="/privacy/#en">' + esc(t.privacy) + "</a></p>"].join("\n");
+    write(l + "/index.html", head(shell, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: "../" })
+      .replace(/<main class="teach">[\s\S]*<\/script>/, () => '<main class="teach">\n' + main + "\n</main>").replace(/\.langs button\.on/g, ".langs .btn.on"));
   }
   pages.push({ alts });
 }
@@ -221,7 +275,10 @@ const LERAREN_META = {
   en: ["Practime for teachers – homework your students actually open", "See before the lesson what your students practised: days, ticked-off homework, recordings and questions. Lesson bookkeeping and Google Calendar built in. Free during the beta."],
   fr: ["Practime pour les profs – des devoirs que tes élèves ouvrent vraiment", "Vois avant le cours ce que tes élèves ont travaillé : jours, devoirs cochés, enregistrements et questions. Gestion des cours et Google Agenda intégrés. Gratuit pendant la bêta."],
   es: ["Practime para profes – deberes que tus alumnos de verdad abren", "Mira antes de la clase qué practicaron tus alumnos: días, deberes marcados, grabaciones y preguntas. Administración de clases y Google Calendar incluidos. Gratis durante la beta."],
-  de: ["Practime für Lehrkräfte – Hausaufgaben, die deine Schüler wirklich öffnen", "Sieh vor der Stunde, was deine Schüler geübt haben: Tage, abgehakte Hausaufgaben, Aufnahmen und Fragen. Unterrichtsverwaltung und Google Kalender inklusive. Kostenlos während der Beta."]
+  de: ["Practime für Lehrkräfte – Hausaufgaben, die deine Schüler wirklich öffnen", "Sieh vor der Stunde, was deine Schüler geübt haben: Tage, abgehakte Hausaufgaben, Aufnahmen und Fragen. Unterrichtsverwaltung und Google Kalender inklusive. Kostenlos während der Beta."],
+  pt: ["Practime para professores – lição de casa que seus alunos abrem de verdade", "Veja antes da aula o que seus alunos praticaram: dias, lição marcada, gravações e perguntas. Com administração de aulas e Google Agenda. Grátis durante o beta."],
+  it: ["Practime per insegnanti – compiti che i tuoi allievi aprono davvero", "Vedi prima della lezione che cosa hanno studiato i tuoi allievi: giorni, compiti spuntati, registrazioni e domande. Con gestione delle lezioni e Google Calendar. Gratis durante la beta."],
+  ar: ["Practime للمعلّمين – واجبات يفتحها طلابك فعلًا", "اعرف قبل الدرس ما الذي تمرّن عليه طلابك: الأيام والواجبات المنجزة والتسجيلات والأسئلة. مع إدارة الدروس وتقويم Google. مجاني خلال المرحلة التجريبية."]
 };
 const SCHOLEN_META = {
   nl: ["Practime voor muziekscholen – één oefenapp voor al je leraren en leerlingen", "Huiswerk in de app, oefenen met metronoom en tempo-ladder, en leraren zien vóór de les wat er geoefend werd. Gratis voor leerlingen, gratis tijdens de bèta."],
@@ -231,25 +288,26 @@ const SCHOLEN_META = {
   de: ["Practime für Musikschulen – eine Übe-App für alle Ihre Lehrkräfte und Schüler", "Hausaufgaben in der App, Üben mit Metronom und Tempoleiter, und Lehrkräfte sehen vor der Stunde, was geübt wurde. Kostenlos für Schüler, kostenlos während der Beta."]
 };
 // one page per language from a five-language page (app/leraren/, app/scholen/): dir is its folder, META its titles
-function langPages(dir, META) {
+function langPages(dir, META, langs = LANGS) {
   const src = read(dir + "/index.html");
-  const alts = LANGS.map(l => [l, pre(l) + dir + "/"]);
-  for (const l of LANGS) {
+  const alts = langs.map(l => [l, pre(l) + dir + "/"]);
+  for (const l of langs) {
+    const app = LANGS.includes(l) ? pre(l) : "/";   // where the app is for this language (PAGE_LANGS: not at /pt/)
     let html = head(src, { lang: l, title: META[l][0], desc: META[l][1], path: pre(l) + dir + "/", alts, base: l === "nl" ? "../" : "../../" });
     // only this language's section
     html = html.replace(/<!-- =+ [^=]+ =+ -->\n?/g, "").replace(/<section data-l="(\w+)"[\s\S]*?<\/section>\n?/g, (m, x) => x === l ? m : "");
-    html = html.replace(/<html lang="(\w+)"/, '<html lang="$1" data-lang="' + l + '"');
+    html = html.replace(/<html lang="(\w+)"/, '<html lang="$1" data-lang="' + l + '"').replace('href="./">← Practime', () => 'href="' + pre(l) + '">← Practime');
     // the language buttons become links to the other pages; the app's start page and sign-up in this language
     html = html.replace(/<button type="button" data-set="(\w+)">([^<]*)<\/button>/g, (m, x, name) =>
       '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + dir + '/" hreflang="' + x + '">' + name + "</a>");
-    html = html.replace(/href="\.\/\?rol=leraar"/g, 'href="' + pre(l) + '?rol=leraar"').replace(/href="\.\/"/g, 'href="' + pre(l) + '"');
+    html = html.replace(/href="\.\/\?rol=leraar"/g, 'href="' + app + '?rol=leraar"').replace(/href="\.\/"/g, 'href="' + app + '"');
     // links between the teacher and the school page (leraren/#en, scholen/#en): to that page in this language
-    html = html.replace(/href="(leraren|scholen)\/(#\w+)?"/g, (m, p) => 'href="' + pre(l) + p + '/"');
+    html = html.replace(/href="(leraren|scholen)\/(#\w+)?"/g, (m, p) => 'href="' + (LANGS.includes(l) || p === "leraren" ? pre(l) : "/en/") + p + '/"');
     // beta labels on the instruments (<span data-ins="bass">…</span> in the source)
     html = html.replace(/<span data-ins="(\w+)">([^<]*)<\/span>/g, (m, k, name) => name + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : ""));
     // the page's own script switched languages with #nl/#en…: here, an old link /leraren/#en goes to /en/leraren/
     html = html.replace(/<script>\n\(function \(\) \{\n  var L =[\s\S]*?<\/script>/, l === "nl"
-      ? '<script>(function(){var h=(location.hash||"").slice(1);if(/^(en|fr|es|de)$/.test(h))location.replace("/"+h+"/' + dir + '/");})();</script>' : "");
+      ? '<script>(function(){var h=(location.hash||"").slice(1);if(/^(' + langs.slice(1).join("|") + ')$/.test(h))location.replace("/"+h+"/' + dir + '/");})();</script>' : "");
     html = html.replace(/\.langs button\.on/g, ".langs .btn.on");
     write(l === "nl" ? dir + "/index.html" : l + "/" + dir + "/index.html", html);
   }
@@ -347,11 +405,11 @@ function sitemap() {
 }
 
 homePages();
-langPages("leraren", LERAREN_META);
+langPages("leraren", LERAREN_META, PUBLIC);
 langPages("scholen", SCHOLEN_META);
 let items = [];
 try { items = await libraryItems(); } catch (e) { console.warn("library items not read (" + e.message + "): no item pages this time"); }
 libraryPages(items);
-console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
+console.log("pages: " + PUBLIC.length + " start pages, " + PUBLIC.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
 // the app code borrowed above leaves timers behind that would keep Node running (and the deploy waiting) forever
 process.exit(0);
