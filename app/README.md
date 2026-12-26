@@ -352,6 +352,8 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   browser-tab title are translated too. A teacher picks the student's language (nl/en/fr/es/de) for homework titles.
   **New text in the code?** Add its English to `core/i18n-en.js` and the same key to `-fr`, `-es` and `-de`. In a test,
   `window.__i18nMissing` lists what is shown but in no dictionary; `window.__i18nFallback` what showed in English instead.
+  `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the four languages; it is
+  also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all four.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).

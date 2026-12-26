@@ -3,6 +3,7 @@ import { exampleSong } from "../main.js";
 import { overlay } from "../screens/forms.js";
 import { APP_NAME } from "./brand.js";
 import { el, toast } from "./dom.js";
+import { tr } from "./i18n.js";
 import { meta, reload, songs } from "./state.js";
 import { teachersBox } from "../screens/teacher-invite.js";
 
@@ -269,9 +270,10 @@ async function migrateLegacy(st, to) {
 // account is its own. The owner also gets the teacher links (teachersBox) and the pilot numbers below.
 async function shareScreen(owner) {
   const url = new URL("./", location.href).href, teach = new URL("./leraren/", location.href).href;
-  const send = async (msg) => {
+  const send = async (text) => {
+    const msg = tr(text);   // your friend gets it in your language
     if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt(tr("Kopieer dit bericht:"), msg); }
   };
   const ov = overlay("Practime delen",
     el("p", { class: "hint", style: "margin-top:0" }, "Stuur een vriend de link. Iedereen krijgt een eigen app: jullie zien elkaars oefeningen niet."),

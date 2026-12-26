@@ -22,6 +22,8 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Check the Spanish and German** (`app/core/i18n-es.js`, `app/core/i18n-de.js`) the same way: Claude translated
       them (informal tú / du; "profe"/"Lehrkraft"). Worth a native read before you invite Spanish or German speakers.
       German uses de-BE dates (Belgium's German-speaking community); say if you'd rather have de-DE.
+      Music terms were compared with sources in December 2026 (Griffbrett, polirritmia). To decide for German: the note
+      is called H in German books, but B on tuners and in notation software; the app says B.
 - [ ] **Check the Portuguese, Italian and Arabic pages** (practime.app/pt/, /it/, /ar/ and their /leraren/): Claude wrote
       them; the app itself is not in these languages yet. Compare visits and sign-ups before translating the app
       (`PAGE_LANGS` in `tools/build-pages.mjs`).

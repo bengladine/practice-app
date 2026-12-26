@@ -2,9 +2,9 @@
 name: Agent tests
 on:
   push:
-    paths: ["agent/**", "app/**", ".github/workflows/**"]
+    paths: ["agent/**", "app/**", "tools/*i18n.mjs", ".github/workflows/**"]
   pull_request:
-    paths: ["agent/**", "app/**", ".github/workflows/**"]
+    paths: ["agent/**", "app/**", "tools/*i18n.mjs", ".github/workflows/**"]
 permissions:
   contents: read
 jobs:

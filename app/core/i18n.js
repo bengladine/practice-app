@@ -18,7 +18,7 @@ const lang = () => LANGS[prefs.lang] ? prefs.lang : browserLang();
 // for dates and numbers (toLocaleDateString): Belgian Dutch, French and German, British English, Spanish
 const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-BE", es: "es-ES", de: "de-BE" };
 const locale = l => LOCALES[l || lang()] || "nl-BE";
-const NUM = /\d+(?:[.,]\d+)?/g;
+const NUM = /\d+(?:[.,]\d+)*/g;   // also 1.250,50
 const SKIP = "pre, textarea, input, script, style, noscript, [data-notr], .lyrics-text";
 const ATTRS = ["placeholder", "title", "aria-label"];
 
