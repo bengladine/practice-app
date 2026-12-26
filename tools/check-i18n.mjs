@@ -1,4 +1,4 @@
-// Finds texts in the app's code that have no translation in one of the dictionaries (app/core/i18n-en/fr/es/de/pt/it/pl/ru/ar.js).
+// Finds texts in the app's code that have no translation in one of the dictionaries (app/core/i18n-<language>.js).
 // Usage: node tools/check-i18n.mjs   (also run by agent/test/i18n.test.mjs, so by GitHub on every change to app/)
 // It reads the code itself, not the screen, so a text on a screen nobody opened is found too. (tools/ui-check/i18n-check.mjs
 // does the opposite: it opens screens and sees what stayed Dutch.)
@@ -9,13 +9,13 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const acorn = createRequire(new URL("../agent/package.json", import.meta.url))("acorn");
 const APP = new URL("../app/", import.meta.url), H = "\u0001";
-const LANGS = ["en", "fr", "es", "de", "pt", "it", "pl", "ru", "ar"];
+const LANGS = ["en", "fr", "es", "de", "pt", "it", "pl", "ru", "ar", "tr", "id", "uk", "ja", "ko", "zh", "sv", "da", "no", "fi", "cs", "ro", "hu", "el"];
 const DIRS = ["", "core/", "screens/", "modules/", "guitar/", "piano/", "cello/", "voice/", "library/"];
 
 // code, not text: names inside the data, addresses, CSS classes
 const CODE = new Set(["pa-leerling", "leerling", "leraar", "noten", "oefening", "tik", "huiswerk", "over", "les", "noot", "alle", "op", "op-neer", "geen", "eerste", "en", "de", "op het gehoor"]);
 // the same in every language
-const SAME = new Set(["Practime", "Practime · practime.app", "Nederlands", "English", "Français", "Español", "Deutsch", "Português", "Italiano", "Polski", "Русский", "العربية", "⬇︎ CSV"]);
+const SAME = new Set(["Practime", "Practime · practime.app", "Nederlands", "English", "Français", "Español", "Deutsch", "Português", "Italiano", "Polski", "Русский", "العربية", "Türkçe", "Bahasa Indonesia", "Українська", "日本語", "한국어", "简体中文", "Svenska", "Dansk", "Norsk", "Suomi", "Čeština", "Română", "Magyar", "Ελληνικά", "⬇︎ CSV"]);
 // what a helper or a name from another file puts in a text
 const KNOWN = { APP_NAME: ["Practime"], APP_ICON: [""], eur: ["€25"], balanceText: ["€25"], tuningSuffix: ["", " · Drop D"], vName: ["Snare"], 
   pulseText: ["B (Snare) speelt op de tel, 3/4, 2× per maat."], anchorText: [""], primaries: ["in G: G, C, D"] };
@@ -91,6 +91,8 @@ export function collect() {
     const walk = (n, skip, sure) => {
       if (!n || typeof n.type !== "string" || /^(Import|Export)/.test(n.type)) return;
       const line = n.loc.start.line;
+      // a text per language ({ en: "Homework ", fr: "Devoirs ", … }): written out, not looked up
+      if (n.type === "ObjectExpression" && ["en", "fr", "de"].every(l => n.properties.some(p => p.key && p.key.name === l))) return;
       if (n.type === "CallExpression") {
         const name = n.callee.name || (n.callee.property && n.callee.property.name);
         // el(tag, attributes, ...what is on screen): not inside [data-notr]

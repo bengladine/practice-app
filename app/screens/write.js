@@ -142,8 +142,10 @@ function writeScreen(students, sid, homeworkForm, teacher) {
     const steps = [...new Set(tempos.value.split(/[^\d]+/).map(Number).filter(n => n > 0))].sort((a, b) => a - b);
     // the student's language for homework, yours for your own exercise
     const l = me ? lang() : s.lang, n = measureCount(latest.url);
-    const base = title.value.trim() || (me ? "Groove" : { en: "Exercise", fr: "Exercice", es: "Ejercicio", de: "Übung", pt: "Exercício", it: "Esercizio", pl: "Ćwiczenie", ru: "Упражнение", ar: "تمرين" }[l] || "Oefening");
-    const pick = bars.hidden ? "all" : bars.value, word = { en: " – bar ", fr: " – mesure ", es: " – compás ", de: " – Takt ", pt: " – compasso ", it: " – battuta ", pl: " – takt ", ru: " – такт ", ar: " – مازورة " }[l] || " – maat ";
+    const base = title.value.trim() || (me ? "Groove" : { en: "Exercise", fr: "Exercice", es: "Ejercicio", de: "Übung", pt: "Exercício", it: "Esercizio", pl: "Ćwiczenie", ru: "Упражнение", ar: "تمرين",
+      tr: "Egzersiz", id: "Latihan", uk: "Вправа", ja: "練習", ko: "연습", zh: "练习", sv: "Övning", da: "Øvelse", no: "Øvelse", fi: "Harjoitus", cs: "Cvičení", ro: "Exercițiu", hu: "Gyakorlat", el: "Άσκηση" }[l] || "Oefening");
+    const pick = bars.hidden ? "all" : bars.value, word = { en: " – bar ", fr: " – mesure ", es: " – compás ", de: " – Takt ", pt: " – compasso ", it: " – battuta ", pl: " – takt ", ru: " – такт ", ar: " – مازورة ",
+      tr: " – ölçü ", id: " – birama ", uk: " – такт ", ja: " – 小節 ", ko: " – 마디 ", zh: " – 小节 ", sv: " – takt ", da: " – takt ", no: " – takt ", fi: " – tahti ", cs: " – takt ", ro: " – măsura ", hu: " – ütem: ", el: " – μέτρο " }[l] || " – maat ";
     const ks = pick === "range" ? Array.from({ length: +toBar.value - +fromBar.value + 1 }, (_, i) => +fromBar.value + i) : [];
     const parts = pick === "all" ? [{ url: latest.url, t: base }]
       : pick === "range" ? [{ url: pickMeasures(latest.url, ks), t: title.value.trim() ? base : base + word + barList(ks) }]

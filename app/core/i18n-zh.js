@@ -889,13 +889,13 @@ const ZH = {
   "Neuriën {#}-{#}-{#}-{#}-{#}": "哼鸣 1-2-3-2-1",
   "Neuriën": "哼鸣",
   "Stemsoort": "声部",
-  "Bas": "男低音",
+  "Bas": "贝斯",
   "Bariton": "男中音",
   "Tenor": "男高音",
   "Alt": "女低音",
   "Mezzosopraan": "女中音",
   "Sopraan": "女高音",
-  "bas": "男低音",
+  "bas": "贝斯",
   "bariton": "男中音",
   "tenor": "男高音",
   "alt": "女低音",
@@ -2903,4 +2903,16 @@ const ZH_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `每月可以提 ${m[1]} 个需求。下一个从 ${m[2]} 起。`],
 ];
 
-export { ZH, ZH_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const ZH_DEMO = {
+  song: ["示例","强力和弦摇滚（练习曲）","演示。点按右上角的 ⋯ → 加入“正在练习”；这一部分就会移到列表最上面。"],
+  library: {
+    d1: ["每拍加底鼓的复合跳","先慢而均匀。每一下都一样响时，再提高速度。",["基本功","入门"]],
+    d2: ["八分音符摇滚律动","一切从这个律动开始。",["律动","摇滚"]],
+    d3: ["A 小调五声音阶 · 把位 1","",["独奏","布鲁斯"]],
+    d4: ["大调音阶为什么是这种声音","大调音阶有七个音。间隔总是：全、全、半、全、全、全、半。\n\n在吉他上，全音是两品，半音是一品。从空弦 E 开始，只在一根弦上弹：这样既能听到也能看到规律。",["乐理"]],
+    d5: ["哑鼓垫热身十分钟","单击，放松地打",["热身"]]
+  }
+};
+
+export { ZH, ZH_RULES, ZH_DEMO };

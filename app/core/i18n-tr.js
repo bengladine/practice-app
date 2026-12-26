@@ -2903,4 +2903,16 @@ const TR_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Ayda ${m[1]} şey isteyebilirsin. Sonraki isteğini şu tarihten itibaren gönderebilirsin: ${m[2]}.`],
 ];
 
-export { TR, TR_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const TR_DEMO = {
+  song: ["Örnek","Power akorlarla rock (çalışma şarkısı)","Demo. ⋯ simgesine dokun (sağ üstte) → ‘Şu an çalışılanlar’a ekle; bölüm o zaman listenin başına geçer."],
+  library: {
+    d1: ["Her vuruşta kick ile paradiddle","Önce yavaş ve eşit. Tempoyu ancak tüm vuruşlar aynı güçte duyulunca artır.",["rudiment","başlangıç"]],
+    d2: ["Sekizliklerle rock groove","Her şeyin başladığı groove.",["groove","rock"]],
+    d3: ["A minör pentatonik · pozisyon 1","",["solo","blues"]],
+    d4: ["Majör gam neden böyle duyulur","Majör gamda yedi nota vardır. Aralıklar hep aynıdır: tam, tam, yarım, tam, tam, tam, yarım.\n\nGitarda tam ses iki perde, yarım ses bir perdedir. Açık Mi telinden başlayarak tek telde çal: böylece kalıbı hem duyar hem görürsün.",["teori"]],
+    d5: ["Pad üzerinde on dakika ısınma","Tekli vuruşlar, sakince",["ısınma"]]
+  }
+};
+
+export { TR, TR_RULES, TR_DEMO };

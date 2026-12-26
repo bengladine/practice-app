@@ -2915,4 +2915,16 @@ const ES_RULES = [
 ];
 
 
-export { ES, ES_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const ES_DEMO = {
+  song: ["Ejemplo","Rock con power chords (canción de práctica)","Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
+  library: {
+    d1: ["Paradiddle con bombo en el tiempo","Primero lento y parejo. Sube el tempo solo cuando cada golpe suene igual de fuerte.",["rudimento","principiante"]],
+    d2: ["Groove de rock en corcheas","El groove con el que empieza todo.",["groove","rock"]],
+    d3: ["A pentatónica menor · posición 1","",["solo","blues"]],
+    d4: ["Por qué una escala mayor suena así","Una escala mayor tiene siete notas. Los intervalos son siempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nEn la guitarra, un tono son dos trastes y un semitono un traste. Tócala en una cuerda desde el mi al aire: así oyes y ves el patrón.",["teoría"]],
+    d5: ["Diez minutos de calentamiento en el pad","Golpes simples, con calma",["calentamiento"]]
+  }
+};
+
+export { ES, ES_RULES, ES_DEMO };

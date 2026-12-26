@@ -1,5 +1,5 @@
 import { DEMO } from "./dom.js";
-import { lang } from "./i18n.js";
+import { demoTexts, lang } from "./i18n.js";
 import { OWNER, store, user } from "./store.js";
 import { teacherOk } from "./homework.js";
 
@@ -175,60 +175,16 @@ function demoLib() {
   };
 }
 const ROCK = "TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-x-x-x-x-x-x-|&S=|----o-------o---|&K=|o-------o-o-----|";
-// the demo's texts in the visitor's language (they're stored like anyone's items, and those aren't translated)
+// the demo's texts in the visitor's language (they're stored like anyone's items, and those aren't translated);
+// here in Dutch, the other languages next to their dictionary (XX_DEMO in core/i18n-xx.js)
 const DEMO_TEXT = {
-  nl: { d1: ["Paradiddle met bassdrum op de tel", "Eerst traag en gelijk. Pas als elke slag even luid is, het tempo omhoog.", ["rudiment", "beginner"]],
-        d2: ["Rock-groove met achtsten", "De groove waar alles mee begint.", ["groove", "rock"]],
-        d3: ["A pentatonisch mineur · positie 1", "", ["solo", "blues"]],
-        d4: ["Waarom een majeurtoonladder zo klinkt", "Een majeurtoonladder heeft zeven tonen. De afstanden zijn altijd: heel, heel, half, heel, heel, heel, half.\n\nOp gitaar is een hele toon twee fretten, een halve toon één fret. Speel het op één snaar vanaf de open E: dan hoor en zie je het patroon.", ["theorie"]],
-        d5: ["Tien minuten opwarmen op de pad", "Enkele slagen, rustig", ["opwarmen"]] },
-  en: { d1: ["Paradiddle with bass drum on the beat", "Slow and even first. Only when every stroke is equally loud, raise the tempo.", ["rudiment", "beginner"]],
-        d2: ["Rock groove with eighth notes", "The groove where it all starts.", ["groove", "rock"]],
-        d3: ["A minor pentatonic · position 1", "", ["solo", "blues"]],
-        d4: ["Why a major scale sounds the way it does", "A major scale has seven notes. The steps are always: whole, whole, half, whole, whole, whole, half.\n\nOn guitar a whole step is two frets, a half step one fret. Play it on one string from the open E: then you hear and see the pattern.", ["theory"]],
-        d5: ["Ten-minute warm-up on the pad", "Single strokes, relaxed", ["warm-up"]] },
-  fr: { d1: ["Paradiddle avec grosse caisse sur le temps", "D'abord lent et régulier. Monte le tempo seulement quand chaque coup a le même volume.", ["rudiment", "débutant"]],
-        d2: ["Groove rock en croches", "Le groove par lequel tout commence.", ["groove", "rock"]],
-        d3: ["A pentatonique mineure · position 1", "", ["solo", "blues"]],
-        d4: ["Pourquoi une gamme majeure sonne ainsi", "Une gamme majeure a sept notes. Les intervalles sont toujours : ton, ton, demi-ton, ton, ton, ton, demi-ton.\n\nÀ la guitare, un ton fait deux cases, un demi-ton une case. Joue-la sur une corde à partir du mi à vide : tu entends et tu vois le motif.", ["théorie"]],
-        d5: ["Dix minutes d'échauffement sur le pad", "Coups simples, calmement", ["échauffement"]] },
-  es: { d1: ["Paradiddle con bombo en el tiempo", "Primero lento y parejo. Sube el tempo solo cuando cada golpe suene igual de fuerte.", ["rudimento", "principiante"]],
-        d2: ["Groove de rock en corcheas", "El groove con el que empieza todo.", ["groove", "rock"]],
-        d3: ["A pentatónica menor · posición 1", "", ["solo", "blues"]],
-        d4: ["Por qué una escala mayor suena así", "Una escala mayor tiene siete notas. Los intervalos son siempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nEn la guitarra, un tono son dos trastes y un semitono un traste. Tócala en una cuerda desde el mi al aire: así oyes y ves el patrón.", ["teoría"]],
-        d5: ["Diez minutos de calentamiento en el pad", "Golpes simples, con calma", ["calentamiento"]] },
-  de: { d1: ["Paradiddle mit Bassdrum auf der Zählzeit", "Erst langsam und gleichmäßig. Erst wenn jeder Schlag gleich laut ist, das Tempo erhöhen.", ["Rudiment", "Anfänger"]],
-        d2: ["Rock-Groove mit Achteln", "Der Groove, mit dem alles anfängt.", ["Groove", "Rock"]],
-        d3: ["A-Moll-Pentatonik · Position 1", "", ["Solo", "Blues"]],
-        d4: ["Warum eine Durtonleiter so klingt", "Eine Durtonleiter hat sieben Töne. Die Abstände sind immer: ganz, ganz, halb, ganz, ganz, ganz, halb.\n\nAuf der Gitarre ist ein Ganzton zwei Bünde, ein Halbton ein Bund. Spiel sie auf einer Saite ab der leeren E-Saite: dann hörst und siehst du das Muster.", ["Theorie"]],
-        d5: ["Zehn Minuten Aufwärmen auf dem Pad", "Einzelschläge, locker", ["Aufwärmen"]] },
-  pt: { d1: ["Paradiddle com bumbo no tempo", "Primeiro devagar e uniforme. Só aumente o andamento quando todos os toques soarem com o mesmo volume.", ["rudimento", "iniciante"]],
-        d2: ["Groove de rock em colcheias", "O groove por onde tudo começa.", ["groove", "rock"]],
-        d3: ["A pentatônica menor · posição 1", "", ["solo", "blues"]],
-        d4: ["Por que uma escala maior soa assim", "Uma escala maior tem sete notas. Os intervalos são sempre: tom, tom, semitom, tom, tom, tom, semitom.\n\nNa guitarra, um tom são duas casas e um semitom, uma casa. Toque-a em uma só corda a partir do mi solto: assim você ouve e vê o padrão.", ["teoria"]],
-        d5: ["Dez minutos de aquecimento no pad", "Toques simples, com calma", ["aquecimento"]] },
-  it: { d1: ["Paradiddle con la cassa sul movimento", "Prima lento e uniforme. Alza il tempo solo quando ogni colpo ha lo stesso volume.", ["rudimento", "principiante"]],
-        d2: ["Groove rock in ottavi", "Il groove da cui comincia tutto.", ["groove", "rock"]],
-        d3: ["A pentatonica minore · posizione 1", "", ["solo", "blues"]],
-        d4: ["Perché una scala maggiore suona così", "Una scala maggiore ha sette note. Gli intervalli sono sempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nSulla chitarra un tono sono due tasti, un semitono un tasto. Suonala su una sola corda a partire dal mi a vuoto: così senti e vedi lo schema.", ["teoria"]],
-        d5: ["Dieci minuti di riscaldamento sul pad", "Colpi singoli, con calma", ["riscaldamento"]] },
-  pl: { d1: ["Paradiddle ze stopą na każdą miarę", "Najpierw wolno i równo. Przyspiesz dopiero wtedy, gdy każde uderzenie brzmi tak samo głośno.", ["rudyment", "początkujący"]],
-        d2: ["Rockowy groove ósemkami", "Groove, od którego wszystko się zaczyna.", ["groove", "rock"]],
-        d3: ["Pentatonika a-moll · pozycja 1", "", ["solo", "blues"]],
-        d4: ["Dlaczego gama durowa tak brzmi", "Gama durowa ma siedem dźwięków. Odległości są zawsze takie: cały ton, cały ton, półton, cały ton, cały ton, cały ton, półton.\n\nNa gitarze cały ton to dwa progi, a półton to jeden próg. Zagraj ją na jednej strunie, zaczynając od pustej struny E: wtedy słyszysz i widzisz wzór.", ["teoria"]],
-        d5: ["Dziesięć minut rozgrzewki na padzie", "Pojedyncze uderzenia, na luzie", ["rozgrzewka"]] },
-  ru: { d1: ["Парадиддл с бочкой на каждую долю", "Сначала медленно и ровно. Прибавляй темп, только когда все удары звучат одинаково громко.", ["рудимент", "начинающим"]],
-        d2: ["Рок-грув восьмыми", "Грув, с которого всё начинается.", ["грув", "рок"]],
-        d3: ["Минорная пентатоника ля · позиция 1", "", ["соло", "блюз"]],
-        d4: ["Почему мажорная гамма так звучит", "В мажорной гамме семь нот. Расстояния всегда такие: тон, тон, полутон, тон, тон, тон, полутон.\n\nНа гитаре тон — это два лада, полутон — один лад. Сыграй её на одной струне от открытой ми: так ты слышишь и видишь рисунок.", ["теория"]],
-        d5: ["Десять минут разминки на пэде", "Одиночные удары, спокойно", ["разминка"]] },
-  ar: { d1: ["بارادِدل مع الباص درام على النبضة", "ابدأ ببطء وانتظام. ارفع السرعة فقط حين يصبح لكل الضربات الصوت نفسه.", ["رودمنت", "مبتدئ"]],
-        d2: ["غروف روك بذات السن", "الغروف الذي يبدأ منه كل شيء.", ["غروف", "روك"]],
-        d3: ["خماسي لا الصغير · الوضعية 1", "", ["سولو", "بلوز"]],
-        d4: ["لماذا يبدو السلّم الكبير هكذا", "في السلّم الكبير سبع نغمات. والمسافات بينها دائمًا: بُعد، بُعد، نصف بُعد، بُعد، بُعد، بُعد، نصف بُعد.\n\nعلى الغيتار، البُعد الكامل خانتان ونصف البُعد خانة واحدة. اعزفه على وتر واحد بدءًا من وتر مي المفتوح: فتسمع النمط وتراه.", ["نظرية"]],
-        d5: ["عشر دقائق إحماء على الباد", "ضربات مفردة، بهدوء", ["إحماء"]] }
+  d1: ["Paradiddle met bassdrum op de tel", "Eerst traag en gelijk. Pas als elke slag even luid is, het tempo omhoog.", ["rudiment", "beginner"]],
+  d2: ["Rock-groove met achtsten", "De groove waar alles mee begint.", ["groove", "rock"]],
+  d3: ["A pentatonisch mineur · positie 1", "", ["solo", "blues"]],
+  d4: ["Waarom een majeurtoonladder zo klinkt", "Een majeurtoonladder heeft zeven tonen. De afstanden zijn altijd: heel, heel, half, heel, heel, heel, half.\n\nOp gitaar is een hele toon twee fretten, een halve toon één fret. Speel het op één snaar vanaf de open E: dan hoor en zie je het patroon.", ["theorie"]],
+  d5: ["Tien minuten opwarmen op de pad", "Enkele slagen, rustig", ["opwarmen"]]
 };
-const demoText = () => DEMO_TEXT[lang()] || DEMO_TEXT.en;
+const demoText = () => (demoTexts() || {}).library || DEMO_TEXT;
 // the demo items' own words in the language on screen (also for a demo library made earlier in another language)
 function localizeDemo(items) {
   const t = demoText();

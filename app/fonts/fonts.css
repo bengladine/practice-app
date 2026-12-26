@@ -1,6 +1,6 @@
 /* Inter and Bricolage Grotesque (SIL Open Font License, see OFL-*.txt), served from this site instead of Google Fonts:
    nothing goes to Google, and the app has its fonts offline too. Latin and Latin Extended; Inter also in Cyrillic
-   (Russian). Arabic uses the font of the phone or computer itself.
+   (Russian, Ukrainian) and Greek. Arabic, Japanese, Korean and Chinese use the font of the phone or computer itself.
    Variable fonts, one file per script, so one face covers all the weights. */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap;
   src: url(inter-latin-ext.woff2) format('woff2');
@@ -17,3 +17,6 @@
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap;
   src: url(inter-cyrillic.woff2) format('woff2');
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(inter-greek.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }

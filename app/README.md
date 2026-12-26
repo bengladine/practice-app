@@ -339,24 +339,28 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
   browser code, so the agent can check answers against it. The start screen only shows requests that want a look
   (an answer to add, or news from the last 7 days), small at the bottom; all of them are folded on the ideas board.
-- **Language** (`core/i18n.js`, `core/i18n-en.js`, `-fr`, `-es`, `-de`, `-pt`, `-it`, `-pl`, `-ru`, `-ar`): the app is written in Dutch; English, French,
-  Spanish, German, Portuguese (Brazil), Italian, Polish, Russian and Arabic are a layer on top that translates what's on screen with a dictionary per language (Dutch →
+- **Language** (`core/i18n.js`, one `core/i18n-<language>.js` each): the app is written in Dutch; the other 23 languages (`LANGS`: English,
+  French, Spanish, German, Portuguese (Brazil), Italian, Polish, Russian, Arabic, Turkish, Indonesian, Ukrainian, Japanese, Korean,
+  Chinese (simplified), Swedish, Danish, Norwegian, Finnish, Czech, Romanian, Hungarian, Greek) are a layer on top that translates what's on screen with a dictionary per language (Dutch →
   that language). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` / … handle texts
   with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
   are translated piece by piece; a leading note name or emoji stays. Only the dictionary of the language in use is
   loaded (`loadLang`; none for Dutch; `index.html` starts it next to the app), so every dictionary has to be complete: there is no
-  fallback to another language. Players are addressed informally (tu / tú / du / você / tu / ty / ты / أنت; Polish and Russian without a gendered past tense: "Gotowe", not "zrobiłeś").
-  Polish, Russian and Arabic plurals: `{#} [takt|takty|taktów]` in a dictionary or rule; the form follows the number (`FORMS`). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
-  `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in French, Spanish, Portuguese, Italian, Russian (До Ре Ми) and Arabic (دو ري مي) and for a browser in Romanian, Greek…; only on screen,
-  items keep letters, and chord symbols, keys of a progression and tabs are always letters. In German and Polish there is a third choice: H for B, and B for Bb. Show a note name in new code with `note("F#")`.
+  fallback to another language. Players are addressed informally (tu / tú / du / ty / sen…; Japanese です・ます, Korean 해요; Polish, Russian, Ukrainian and Czech without a gendered past tense: "Gotowe", not "zrobiłeś").
+  Plurals in Polish, Russian, Ukrainian, Czech, Romanian and Arabic: `{#} [takt|takty|taktów]` in a dictionary or rule; the form follows the number (`FORMS`). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
+  `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in the languages of `DO_LANGS`, written their own way (`DO_AS`: До Ре Ми, دو ري مي, Ντο Ρε Μι); only on screen,
+  items keep letters, and chord symbols, keys of a progression and tabs are always letters. In German, Polish, Czech, Hungarian, Finnish and the Scandinavian languages (`H_LANGS`) there is a third choice: H for B, and B for Bb. Show a note name in new code with `note("F#")`.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
-  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`; the page reloads once the dictionary is in); not set = the browser's (Dutch → nl,
-  French → fr, Spanish → es, German → de, Portuguese → pt, Italian → it, Polish → pl, Russian → ru, Arabic → ar, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE, es-ES, de-BE, pt-BR, it-IT, pl-PL, ru-RU, ar-EG with 1 2 3). confirm()/alert() and the
-  browser-tab title are translated too. A teacher picks the student's language (all ten) for homework titles.
-  **New text in the code?** Add its English to `core/i18n-en.js` and the same key to `-fr`, `-es`, `-de`, `-pt`, `-it`, `-pl`, `-ru` and `-ar`. In a test,
+  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`; the page reloads once the dictionary is in); not set = the browser's (a language
+  the app doesn't have → en; nb and nn → no). Dates use `locale()` (`LOCALES`). The demo's own texts are next to each dictionary (`XX_DEMO`). confirm()/alert() and the
+  browser-tab title are translated too. A teacher picks the student's language (any of them) for homework titles.
+  **New text in the code?** Add its English to `core/i18n-en.js` and the same key to every other `core/i18n-<language>.js`. In a test,
   `window.__i18nMissing` lists what is shown but in no dictionary.
-  `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the nine languages; it is
-  also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all nine.
+  `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the languages; it is
+  also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all of them.
+  **A new language?** Besides its dictionary: `LANGS`, `LOCALES` (+ `H_LANGS`/`DO_LANGS`) in `core/i18n.js`, the lists in `index.html` and
+  `library/index.html`, the per-language texts in `homework.js`, `teacher.js`, `write.js`, `agent/lib.mjs`, a section in `leraren/`, `scholen/`
+  and `privacy/`, `tools/build-pages.mjs`, and the lists in `tools/` and `agent/test/i18n.test.mjs`.
 - **Right to left** (Arabic): `<html dir="rtl">`, set before the first paint in `index.html` and by `core/i18n.js`. So in `app.css` and inline styles write
   `margin-inline-start`, `inset-inline-end`, `text-align: start`… instead of left and right. What musicians read from left to right
   in every language (necks, keyboards, staves, tabs, sticking, strums, beats, chords) is set to `direction: ltr` at the end of
@@ -409,7 +413,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
 - `gitaarInvites/<code>` {created}: the old invite links; teacher links still carry one (`?invite=…&teacher=…`).
   👥 Delen (owner only): the app's address to send, "📤 Uitleg voor leraren" (practime.app/leraren/, the pilot page for
-  teachers in ten languages), the teacher links and 📊 Pilotcijfers.
+  teachers in every language), the teacher links and 📊 Pilotcijfers.
 
 - `library/<id>` {type: item | routine | theory, title, desc, instrument, kind, level, tags, author, item | routine |
   theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, hidden, created, updated} + `votes/<uid>`,

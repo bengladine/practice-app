@@ -119,7 +119,7 @@ const UK = {
   "Zonder account staat alles alleen in deze browser. Log in om je oefeningen en je reeks te bewaren; je neemt alles mee.": "Без акаунта все залишається лише в цьому браузері. Увійди, щоб зберегти вправи та серію; усе перейде разом із тобою.",
   "Welkom! Probeer alles meteen, zonder account. Log in wanneer je wil om je voortgang op elk toestel te bewaren.": "Вітаємо! Пробуй усе одразу, акаунт не потрібен. Увійди, коли захочеш мати свій прогрес на всіх пристроях.",
   "Geef je les?": "Викладаєш?",
-  "Practime is een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Practime – застосунок для занять на гітарі, басі, укулеле, ударних, фортепіано, органі, віолончелі та вокалом: метроном і темпові сходи, гами й акорди, груви та рудименти, розвиток слуху й читання з листа. Викладач може задавати тут завдання й бачить, що ти вчиш. Для учнів безкоштовно.",
+  "Practime is een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Practime – застосунок для занять на гітарі, басі, укулеле, ударних, фортепіано, органі, віолончелі та вокалом: метроном і темпові сходи, гами й акорди, груви та рудименти, розвиток слуху й читання з аркуша. Викладач може задавати тут завдання й бачить, що ти вчиш. Для учнів безкоштовно.",
   "{#} · {#} opdracht": "{#} · {#} [завдання|завдання|завдань]",
   "{#} · {#} opdrachten": "{#} · {#} [завдання|завдання|завдань]",
   "Tik op een oefening om ze te zien zoals je leerling, en duid in de les aan of ze al lukt.": "Торкнись вправи, щоб побачити її очима учня, і познач на уроці, чи вона вже виходить.",
@@ -889,13 +889,13 @@ const UK = {
   "Neuriën {#}-{#}-{#}-{#}-{#}": "Мугикання 1-2-3-2-1",
   "Neuriën": "Мугикання",
   "Stemsoort": "Тип голосу",
-  "Bas": "Бас",
+  "Bas": "Бас-гітара",
   "Bariton": "Баритон",
   "Tenor": "Тенор",
   "Alt": "Альт",
   "Mezzosopraan": "Мецо-сопрано",
   "Sopraan": "Сопрано",
-  "bas": "бас",
+  "bas": "бас-гітара",
   "bariton": "баритон",
   "tenor": "тенор",
   "alt": "альт",
@@ -1024,10 +1024,10 @@ const UK = {
   "De C onder het klavier is de middelste C (C{#}).": "C під клавіатурою – це до першої октави (C{#}).",
   "Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "Порада: спершу вивчи «ноти-орієнтири»: до першої октави, соль скрипкового ключа й фа басового.",
   "De C onder het klavier is de middelste C (C{#}). Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "C під клавіатурою – це до першої октави (C{#}). Порада: спершу вивчи «ноти-орієнтири»: до першої октави, соль скрипкового ключа й фа басового.",
-  "📄 Van blad lezen": "📄 Читання з листа",
-  "Van blad lezen": "Читання з листа",
-  "Nieuw: van blad lezen": "Нова: читання з листа",
-  "Bewerken: van blad lezen": "Редагувати: читання з листа",
+  "📄 Van blad lezen": "📄 Читання з аркуша",
+  "Van blad lezen": "Читання з аркуша",
+  "Nieuw: van blad lezen": "Нова: читання з аркуша",
+  "Bewerken: van blad lezen": "Редагувати: читання з аркуша",
   "Niveau {#}": "Рівень {#}",
   "Niveau {#}: vijf noten, rechterhand": "Рівень {#}: п’ять нот, права рука",
   "Niveau {#}: een octaaf, linkerhand erbij": "Рівень {#}: октава, також ліва рука",
@@ -1994,7 +1994,7 @@ const UK = {
   "Iedereen kan de app gebruiken, met of zonder account. Wie inlogt, krijgt een eigen app: jij ziet hun oefeningen niet, zij de jouwe niet.": "Користуватися застосунком може кожен, з акаунтом чи без. Хто входить, отримує власний застосунок: ви не бачите вправ одне одного.",
   "Een leraar die je vraagt om te testen: stuur eerst de uitleg voor leraren, daarna een leraarlink.": "Просиш викладача протестувати? Спершу надішли пояснення для викладачів, потім посилання викладача.",
   "📤 Uitleg voor leraren": "📤 Пояснення для викладачів",
-  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Застосунок для занять на гітарі, басі, укулеле, ударних, фортепіано, органі, віолончелі та вокалом: метроном і темпові сходи, гами й акорди, груви та рудименти, розвиток слуху й читання з листа. Викладач може додавати тут завдання й бачить, що ти вчиш. Для учнів безкоштовно.",
+  "Een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen.": "Застосунок для занять на гітарі, басі, укулеле, ударних, фортепіано, органі, віолончелі та вокалом: метроном і темпові сходи, гами й акорди, груви та рудименти, розвиток слуху й читання з аркуша. Викладач може додавати тут завдання й бачить, що ти вчиш. Для учнів безкоштовно.",
   "Voor leraren": "Для викладачів",
   "Practime – oefenapp voor elk instrument, voor leerlingen en leraren": "Practime – застосунок для занять на будь-якому інструменті, для учнів і викладачів",
   "Je leraar": "Твій викладач",
@@ -2903,4 +2903,16 @@ const UK_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Можна зробити ${m[1]} [запит|запити|запитів] на місяць. Наступний можливий з ${m[2]}.`],
 ];
 
-export { UK, UK_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const UK_DEMO = {
+  song: ["Приклад","Рок на пауер-акордах (навчальна пісня)","Демо. Натисни ⋯ (угорі праворуч) → Додати до «Зараз вчу»; ця частина підніметься на початок списку."],
+  library: {
+    d1: ["Парадидл із бочкою на кожну долю","Спершу повільно й рівно. Додавай темп, лише коли всі удари звучать однаково гучно.",["рудимент","початківцям"]],
+    d2: ["Рок-грув вісімками","Грув, з якого все починається.",["грув","рок"]],
+    d3: ["A мінорна пентатоніка · позиція 1","",["соло","блюз"]],
+    d4: ["Чому мажорна гама звучить саме так","У мажорній гамі сім нот. Відстані завжди такі: тон, тон, півтон, тон, тон, тон, півтон.\n\nНа гітарі тон — це два лади, півтон — один. Зіграй її на одній струні від відкритої мі: так ти чуєш і бачиш малюнок.",["теорія"]],
+    d5: ["Десять хвилин розминки на педі","Одиночні удари, спокійно",["розминка"]]
+  }
+};
+
+export { UK, UK_RULES, UK_DEMO };

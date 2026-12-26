@@ -2903,4 +2903,16 @@ const NO_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Du kan be om ${m[1]} ting i måneden. Neste fra ${m[2]}.`],
 ];
 
-export { NO, NO_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const NO_DEMO = {
+  song: ["Eksempel","Powerchord-rock (øvelåt)","Demo. Trykk på ⋯ (øverst til høyre) → Legg til i «Øver nå»; delen havner da øverst på lista di."],
+  library: {
+    d1: ["Paradiddle med basstromme på slaget","Først sakte og jevnt. Øk tempoet først når alle slag høres like sterke ut.",["rudiment","nybegynner"]],
+    d2: ["Rockegroove i åttedeler","Grooven der alt begynner.",["groove","rock"]],
+    d3: ["A mollpentaton · posisjon 1","",["solo","blues"]],
+    d4: ["Hvorfor en durskala høres ut som den gjør","En durskala har sju toner. Avstandene er alltid: hel, hel, halv, hel, hel, hel, halv.\n\nPå gitaren er et helt trinn to bånd og et halvt trinn ett bånd. Spill den på én streng fra den løse E-strengen: da hører og ser du mønsteret.",["teori"]],
+    d5: ["Ti minutter oppvarming på øvepute","Enkeltslag, i rolig tempo",["oppvarming"]]
+  }
+};
+
+export { NO, NO_RULES, NO_DEMO };

@@ -889,13 +889,13 @@ const HU = {
   "Neuriën {#}-{#}-{#}-{#}-{#}": "Zümmögés 1-2-3-2-1",
   "Neuriën": "Zümmögés",
   "Stemsoort": "Hangfaj",
-  "Bas": "Basszus",
+  "Bas": "Basszusgitár",
   "Bariton": "Bariton",
   "Tenor": "Tenor",
   "Alt": "Alt",
   "Mezzosopraan": "Mezzoszoprán",
   "Sopraan": "Szoprán",
-  "bas": "basszus",
+  "bas": "basszusgitár",
   "bariton": "bariton",
   "tenor": "tenor",
   "alt": "alt",
@@ -2903,4 +2903,16 @@ const HU_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Havonta ${m[1]} dolgot kérhetsz. A következőt ettől: ${m[2]}.`],
 ];
 
-export { HU, HU_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const HU_DEMO = {
+  song: ["Példa","Power chord rock (gyakorlódal)","Demó. Koppints a ⋯ jelre (jobbra fent) → Hozzáadás a „Most gyakorlom” listához; a rész ekkor a listád elejére kerül."],
+  library: {
+    d1: ["Paradiddle nagydobbal minden ütésre","Először lassan és egyenletesen. Csak akkor gyorsíts, ha minden ütés egyforma hangos.",["rudiment","kezdő"]],
+    d2: ["Rock groove nyolcadokban","A groove, amivel minden kezdődik.",["groove","rock"]],
+    d3: ["A moll pentaton · 1. fekvés","",["szóló","blues"]],
+    d4: ["Miért szól úgy a dúr skála, ahogy szól","A dúr skála hét hangból áll. A távolságok mindig ezek: egész, egész, fél, egész, egész, egész, fél.\n\nGitáron az egész hang két bund, a fél hang egy bund. Játszd el egyetlen húron, az üres E-húrtól indulva: így hallod és látod is a mintát.",["elmélet"]],
+    d5: ["Tíz perc bemelegítés gyakorlópadon","Egyszerű váltott ütések, nyugodtan",["bemelegítés"]]
+  }
+};
+
+export { HU, HU_RULES, HU_DEMO };

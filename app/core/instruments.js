@@ -173,7 +173,7 @@ function settingsForm(start) {
   function show(what) {
     if (what === "list") return page("Instellingen", null,
       el("div", { class: "set-list" },
-        row("drum", "Instrumenten", el("span", { "data-notr": "" }, myInstruments().map(k => tr(INSTRUMENTS[k].name)).join(lang() === "ar" ? "، " : ", ")), () => show("instruments")),
+        row("drum", "Instrumenten", el("span", { "data-notr": "" }, myInstruments().map(k => tr(INSTRUMENTS[k].name)).join({ ar: "، ", ja: "、", zh: "、" }[lang()] || ", ")), () => show("instruments")),
         row("globe", "Taal", el("span", { "data-notr": "" }, LANGS[lang()]), () => show("lang")),
         row("note", "Nootnamen", el("span", { "data-notr": "" }, { do: NOTE_NAMES().do.split(" ").slice(0, 3).join(" "), h: "C D … A H" }[noteStyle()] || "C D E"), () => show("notes")),
         row("sun", "Weergave", themeName(), () => show("theme")),
@@ -197,8 +197,14 @@ function settingsForm(start) {
       Object.entries(NOTE_NAMES()).forEach(([k, v]) => pick.append(el("button", { type: "button", class: "set-row", "aria-pressed": String(k === now), "data-notr": "",
         onclick: () => { if (k !== now) setNotes(k); } }, el("span", { class: "grow" }, v), k === now ? icon("check", 18) : null)));
       return page("Nootnamen", null, pick, el("p", { class: "hint set-foot" }, "Voor noten, snaren en toonladders. Akkoorden (Am, G7) en tabs blijven letters."),
-        lang() === "de" ? el("p", { class: "hint set-foot", "data-notr": "" }, "Mit H heißt der Ton B hier H, und Bb heißt B. In Akkorden und Tabs bleibt es beim internationalen B (= H).") : null,
-        lang() === "pl" ? el("p", { class: "hint set-foot", "data-notr": "" }, "Z H dźwięk B nazywa się tu H, a Bb nazywa się B. W akordach i tabulaturach zostaje międzynarodowe B (= H).") : null);
+        H_LANGS.includes(lang()) ? el("p", { class: "hint set-foot", "data-notr": "" }, { de: "Mit H heißt der Ton B hier H, und Bb heißt B. In Akkorden und Tabs bleibt es beim internationalen B (= H).",
+          pl: "Z H dźwięk B nazywa się tu H, a Bb nazywa się B. W akordach i tabulaturach zostaje międzynarodowe B (= H).",
+          sv: "Med H heter tonen B här H, och Bb heter B. I ackord och tabbar gäller fortfarande det internationella B (= H).",
+          da: "Med H hedder tonen B her H, og Bb hedder B. I akkorder og tabs gælder stadig det internationale B (= H).",
+          no: "Med H heter tonen B her H, og Bb heter B. I akkorder og tabber gjelder fortsatt den internasjonale B (= H).",
+          fi: "H-nimillä sävel B on tässä H ja Bb on B. Soinnuissa ja tabulatuureissa säilyy kansainvälinen B (= H).",
+          cs: "Při volbě H se tón B jmenuje H a Bb se jmenuje B. V akordech a tabulaturách zůstává mezinárodní B (= H).",
+          hu: "H-val a B hang neve itt H, a Bb neve pedig B. Az akkordokban és a tabokban marad a nemzetközi B (= H)." }[lang()]) : null);
     }
     if (what === "theme") return page("Weergave", null, themePicker(), xmasRow());
     if (what === "remind") return page("Meldingen", null, reminderSettings());

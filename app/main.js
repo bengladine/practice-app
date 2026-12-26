@@ -1,6 +1,6 @@
 import { APP_ICON, APP_NAME } from "./core/brand.js";
 import { DEMO, LOCAL, app, el, put, toast } from "./core/dom.js";
-import { lang, langReady, startI18n } from "./core/i18n.js";
+import { demoTexts, langReady, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -112,19 +112,9 @@ const i18n = langReady().then(startI18n);   // the dictionary of your language, 
 // ================= demo song =================
 // An original exercise (not a real song), so the demo has something to click. Made in the visitor's language:
 // it's stored like your own songs, and those aren't translated afterwards.
-function exampleSong() { const EXAMPLE = {     // inside the function: boot() above runs before a top-level const exists
-  nl: ["Voorbeeld", "Powerchord-rock (oefenliedje)", "Demo. Tik rechtsboven op ⋯ → Op ‘Nu oefenen’ zetten; het stuk komt dan bovenaan je lijst."],
-  en: ["Example", "Power-chord rock (practice song)", "Demo. Tap ⋯ (top right) → Add to ‘Practising now’; the part then goes to the top of your list."],
-  fr: ["Exemple", "Rock en power chords (morceau d'exercice)", "Démo. Touche ⋯ (en haut à droite) → Ajouter à ‘En cours’ ; la partie se place alors en haut de ta liste."],
-  es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
-  de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."],
-  pt: ["Exemplo", "Rock com power chords (música de estudo)", "Demo. Toque em ⋯ (no canto superior direito) → Colocar em ‘Praticando agora’; a parte vai então para o topo da sua lista."],
-  it: ["Esempio", "Rock con power chord (brano di studio)", "Demo. Tocca ⋯ (in alto a destra) → Metti in ‘In studio’; la parte va allora in cima alla tua lista."],
-  pl: ["Przykład", "Rock na power chordach (utwór do ćwiczenia)", "Demo. Stuknij ⋯ (w prawym górnym rogu) → Dodaj do „Teraz ćwiczę”; ta część trafi wtedy na górę listy."],
-  ru: ["Пример", "Рок на пауэр-аккордах (учебная песня)", "Демо. Нажми ⋯ (справа вверху) → Добавить в «Сейчас учу»; эта часть поднимется наверх списка."],
-  ar: ["مثال", "روك بالباور كورد (أغنية للتمرّن)", "نسخة تجريبية. اضغط ⋯ (في الأعلى) ← أضف إلى «أتمرّن الآن»؛ فينتقل الجزء إلى أعلى قائمتك."]
-};
-  const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
+function exampleSong() {
+  // (the other languages: XX_DEMO in core/i18n-xx.js)
+  const [artist, title, notes] = (demoTexts() || {}).song || ["Voorbeeld","Powerchord-rock (oefenliedje)","Demo. Tik rechtsboven op ⋯ → Op ‘Nu oefenen’ zetten; het stuk komt dan bovenaan je lijst."]; return {
   kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,
   notes,
   ug: "", video: "", files: [], created: 1, updated: 1,

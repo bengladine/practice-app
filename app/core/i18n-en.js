@@ -1928,4 +1928,16 @@ const EN_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, m => "You can ask " + m[1] + " things a month. You can ask your next one from " + m[2] + "."],
 ];
 
-export { EN, EN_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const EN_DEMO = {
+  song: ["Example","Power-chord rock (practice song)","Demo. Tap ⋯ (top right) → Add to ‘Practising now’; the part then goes to the top of your list."],
+  library: {
+    d1: ["Paradiddle with bass drum on the beat","Slow and even first. Only when every stroke is equally loud, raise the tempo.",["rudiment","beginner"]],
+    d2: ["Rock groove with eighth notes","The groove where it all starts.",["groove","rock"]],
+    d3: ["A minor pentatonic · position 1","",["solo","blues"]],
+    d4: ["Why a major scale sounds the way it does","A major scale has seven notes. The steps are always: whole, whole, half, whole, whole, whole, half.\n\nOn guitar a whole step is two frets, a half step one fret. Play it on one string from the open E: then you hear and see the pattern.",["theory"]],
+    d5: ["Ten-minute warm-up on the pad","Single strokes, relaxed",["warm-up"]]
+  }
+};
+
+export { EN, EN_RULES, EN_DEMO };

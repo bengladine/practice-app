@@ -736,13 +736,12 @@ function reportForm(x, done) {
 
 // the owner: the title and description in other languages (stored as i18n.<lang>; shown to people who use the app in
 // that language, also on the public pages). Empty = as written.
-const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano", pl: "Polski", ru: "Русский", ar: "العربية" };
 function translateForm(x, redraw, why) {
   const own = x.orig || x, now = x.i18n || {};
-  const rows = Object.keys(LANG_NAMES).map(l => {
+  const rows = Object.keys(LANGS).map(l => {
     const t = el("input", { maxlength: 80, value: (now[l] || {}).title || "", placeholder: own.title }),
       d = el("textarea", { rows: 2, maxlength: 1000, placeholder: own.desc || "" }, (now[l] || {}).desc || "");
-    return { l, t, d, box: el("fieldset", { class: "lib-tr" }, el("legend", { "data-notr": "" }, LANG_NAMES[l]), field("Titel", t), field("Uitleg", d)) };
+    return { l, t, d, box: el("fieldset", { class: "lib-tr" }, el("legend", { "data-notr": "" }, LANGS[l]), field("Titel", t), field("Uitleg", d)) };
   });
   const save = async () => {
     const i18n = {};

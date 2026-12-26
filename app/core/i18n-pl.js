@@ -2905,4 +2905,16 @@ const PL_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Możesz poprosić ${m[1]} [raz|razy|razy] w miesiącu. Następna prośba możliwa od ${m[2]}.`],
 ];
 
-export { PL, PL_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const PL_DEMO = {
+  song: ["Przykład","Rock na power chordach (utwór do ćwiczenia)","Demo. Stuknij ⋯ (w prawym górnym rogu) → Dodaj do „Teraz ćwiczę”; ta część trafi wtedy na górę listy."],
+  library: {
+    d1: ["Paradiddle ze stopą na każdą miarę","Najpierw wolno i równo. Przyspiesz dopiero wtedy, gdy każde uderzenie brzmi tak samo głośno.",["rudyment","początkujący"]],
+    d2: ["Rockowy groove ósemkami","Groove, od którego wszystko się zaczyna.",["groove","rock"]],
+    d3: ["Pentatonika a-moll · pozycja 1","",["solo","blues"]],
+    d4: ["Dlaczego gama durowa tak brzmi","Gama durowa ma siedem dźwięków. Odległości są zawsze takie: cały ton, cały ton, półton, cały ton, cały ton, cały ton, półton.\n\nNa gitarze cały ton to dwa progi, a półton to jeden próg. Zagraj ją na jednej strunie, zaczynając od pustej struny E: wtedy słyszysz i widzisz wzór.",["teoria"]],
+    d5: ["Dziesięć minut rozgrzewki na padzie","Pojedyncze uderzenia, na luzie",["rozgrzewka"]]
+  }
+};
+
+export { PL, PL_RULES, PL_DEMO };

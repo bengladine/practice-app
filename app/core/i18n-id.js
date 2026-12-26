@@ -2903,4 +2903,16 @@ const ID_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Kamu bisa meminta ${m[1]} hal per bulan. Permintaan berikutnya bisa mulai ${m[2]}.`],
 ];
 
-export { ID, ID_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const ID_DEMO = {
+  song: ["Contoh","Rock power chord (lagu latihan)","Demo. Ketuk ⋯ (kanan atas) → Tambahkan ke ‘Sedang dilatih’; bagian itu lalu pindah ke atas daftarmu."],
+  library: {
+    d1: ["Paradiddle dengan bass drum di setiap ketukan","Pelan dan rata dulu. Naikkan tempo hanya kalau semua pukulan terdengar sama kerasnya.",["rudimen","pemula"]],
+    d2: ["Groove rock dengan not seperdelapan","Groove tempat semuanya dimulai.",["groove","rock"]],
+    d3: ["A pentatonik minor · posisi 1","",["solo","blues"]],
+    d4: ["Mengapa tangga nada mayor terdengar seperti itu","Tangga nada mayor punya tujuh nada. Jaraknya selalu: satu, satu, setengah, satu, satu, satu, setengah.\n\nDi gitar, jarak satu sama dengan dua fret dan setengah sama dengan satu fret. Mainkan di satu senar mulai dari senar E terbuka: kamu mendengar dan melihat polanya.",["teori"]],
+    d5: ["Sepuluh menit pemanasan di pad","Pukulan tunggal, santai saja",["pemanasan"]]
+  }
+};
+
+export { ID, ID_RULES, ID_DEMO };

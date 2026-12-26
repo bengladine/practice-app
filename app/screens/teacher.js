@@ -5,7 +5,7 @@ import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, r
 import { libraryVisible, loadOpen } from "../core/library.js";
 import { pickFromLibrary, pickRow, shareExercise } from "./library.js";
 import { grooveCardPreview, grooveParam, grooveQuery, pickMeasures, previewOf } from "../modules/groove.js";
-import { lang, locale } from "../core/i18n.js";
+import { LANGS, lang, locale } from "../core/i18n.js";
 import { readB64, shrinkImage, store } from "../core/store.js";
 import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
@@ -215,7 +215,21 @@ const INVITE = {
   it: (n, l) => "Ciao " + n + "! Ecco la tua app per esercitarti, con i tuoi compiti. Apri il link e accedi (una volta sola): " + l,
   pl: (n, l) => "Cześć, " + n + "! Oto Twoja aplikacja do ćwiczenia z zadaniami. Otwórz link i zaloguj się (tylko raz): " + l,
   ru: (n, l) => "Привет, " + n + "! Вот твоё приложение для занятий с заданиями. Открой ссылку и войди (только один раз): " + l,
-  ar: (n, l) => "مرحبًا " + n + "! هذا تطبيقك للتمرّن وفيه واجباتك. افتح الرابط وسجّل الدخول (مرة واحدة فقط): " + l
+  ar: (n, l) => "مرحبًا " + n + "! هذا تطبيقك للتمرّن وفيه واجباتك. افتح الرابط وسجّل الدخول (مرة واحدة فقط): " + l,
+  tr: (n, l) => "Merhaba " + n + "! İşte ödevlerinle birlikte çalışma uygulaman. Bağlantıyı aç ve giriş yap (yalnızca bir kez): " + l,
+  id: (n, l) => "Hai " + n + "! Ini aplikasi latihanmu beserta PR-mu. Buka tautannya dan masuk (cukup sekali): " + l,
+  uk: (n, l) => "Привіт, " + n + "! Ось твій застосунок для занять із завданнями. Відкрий посилання та увійди (лише один раз): " + l,
+  ja: (n, l) => n + "さん、こんにちは！ 宿題が入った練習アプリです。リンクを開いてログインしてください（最初の1回だけ）：" + l,
+  ko: (n, l) => n + " 님, 안녕하세요! 숙제가 들어 있는 연습 앱이에요. 링크를 열고 로그인하세요(한 번만 하면 돼요): " + l,
+  zh: (n, l) => n + "，你好！这是你的练习应用，作业就在里面。打开链接并登录（只需一次）：" + l,
+  sv: (n, l) => "Hej " + n + "! Här är din övningsapp med dina läxor. Öppna länken och logga in (bara en gång): " + l,
+  da: (n, l) => "Hej " + n + "! Her er din øveapp med dine lektier. Åbn linket, og log ind (kun én gang): " + l,
+  no: (n, l) => "Hei " + n + "! Her er øveappen din med leksene dine. Åpne lenken og logg inn (bare én gang): " + l,
+  fi: (n, l) => "Hei " + n + "! Tässä on harjoittelusovelluksesi läksyineen. Avaa linkki ja kirjaudu (vain kerran): " + l,
+  cs: (n, l) => "Ahoj, " + n + "! Tady je tvoje aplikace na cvičení s domácími úkoly. Otevři odkaz a přihlas se (jen jednou): " + l,
+  ro: (n, l) => "Bună, " + n + "! Iată aplicația ta de exersat, cu temele tale. Deschide linkul și conectează-te (o singură dată): " + l,
+  hu: (n, l) => "Szia, " + n + "! Itt a gyakorlóappod a házi feladataiddal. Nyisd meg a linket, és lépj be (csak egyszer kell): " + l,
+  el: (n, l) => "Γεια σου, " + n + "! Αυτή είναι η εφαρμογή μελέτης σου με τη δουλειά για το σπίτι. Άνοιξε τον σύνδεσμο και συνδέσου (μόνο μία φορά): " + l
 };
 function copyLink(e) {
   const link = inviteLink(e.id);
@@ -238,8 +252,7 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"), el("option", { value: "pt" }, "Português"), el("option", { value: "it" }, "Italiano"),
-    el("option", { value: "pl" }, "Polski"), el("option", { value: "ru" }, "Русский"), el("option", { value: "ar" }, "العربية"));
+  const lng = el("select", { "data-notr": "" }, Object.entries(LANGS).map(([k, v]) => el("option", { value: k }, v)));
   lng.value = e ? e.lang || "nl" : lang();   // a new student: your own language
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));

@@ -2903,4 +2903,16 @@ const RO_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Poți cere ${m[1]} [lucru|lucruri|de lucruri] pe lună. Următoarea cerere din ${m[2]}.`],
 ];
 
-export { RO, RO_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const RO_DEMO = {
+  song: ["Exemplu","Rock cu power chords (piesă de exersat)","Demo. Apasă ⋯ (dreapta sus) → Adaugă la „În lucru”; partea ajunge atunci în capul listei tale."],
+  library: {
+    d1: ["Paradiddle cu toba mare pe fiecare timp","Mai întâi lent și egal. Crește tempoul abia când toate loviturile sună la fel de tare.",["rudiment","începător"]],
+    d2: ["Groove rock în optimi","Groove-ul cu care începe totul.",["groove","rock"]],
+    d3: ["A pentatonică minoră · poziția 1","",["solo","blues"]],
+    d4: ["De ce sună gama majoră așa cum sună","O gamă majoră are șapte note. Distanțele sunt mereu: ton, ton, semiton, ton, ton, ton, semiton.\n\nPe chitară, un ton înseamnă două taste, iar un semiton, una. Cânt-o pe o singură coardă, pornind de la mi liber: așa auzi și vezi modelul.",["teorie"]],
+    d5: ["Zece minute de încălzire pe pad","Lovituri simple, în liniște",["încălzire"]]
+  }
+};
+
+export { RO, RO_RULES, RO_DEMO };

@@ -889,13 +889,13 @@ const CS = {
   "Neuriën {#}-{#}-{#}-{#}-{#}": "Broukání 1-2-3-2-1",
   "Neuriën": "Broukání",
   "Stemsoort": "Hlas",
-  "Bas": "Bas",
+  "Bas": "Baskytara",
   "Bariton": "Baryton",
   "Tenor": "Tenor",
   "Alt": "Alt",
   "Mezzosopraan": "Mezzosoprán",
   "Sopraan": "Soprán",
-  "bas": "bas",
+  "bas": "baskytara",
   "bariton": "baryton",
   "tenor": "tenor",
   "alt": "alt",
@@ -2903,4 +2903,16 @@ const CS_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Měsíčně můžeš mít ${m[1]} přání. Další od ${m[2]}.`],
 ];
 
-export { CS, CS_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const CS_DEMO = {
+  song: ["Příklad","Rock na power akordech (cvičná píseň)","Ukázka. Klepni na ⋯ (vpravo nahoře) → Přidat do „Právě cvičím“; část se pak přesune na začátek seznamu."],
+  library: {
+    d1: ["Paradiddle s kopákem na každou dobu","Nejdřív pomalu a rovnoměrně. Tempo zvyš, až když všechny údery znějí stejně silně.",["rudiment","začátečník"]],
+    d2: ["Rockový groove v osminách","Groove, kterým všechno začíná.",["groove","rock"]],
+    d3: ["A mollová pentatonika · poloha 1","",["sólo","blues"]],
+    d4: ["Proč durová stupnice zní tak, jak zní","Durová stupnice má sedm tónů. Vzdálenosti jsou vždy: celý, celý, půl, celý, celý, celý, půl.\n\nNa kytaře je celý tón dva pražce a půltón jeden pražec. Zahraj ji na jedné struně od prázdné struny E: tak vzorec uslyšíš i uvidíš.",["teorie"]],
+    d5: ["Deset minut rozehrání na padu","Jednoduché údery, v klidu",["rozehrání"]]
+  }
+};
+
+export { CS, CS_RULES, CS_DEMO };

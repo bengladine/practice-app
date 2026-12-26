@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <link rel="canonical" href="https://practime.app/leraren/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- practime.app/leraren/: what Practime does for a teacher and what the beta asks, in Dutch, English, French, Spanish
-     and German, Portuguese, Italian, Polish, Russian and Arabic (the languages of the app). Sent along with an invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
+<!-- practime.app/leraren/: what Practime does for a teacher and what the beta asks, in every language of the app. Sent along with an invite (⚙︎ → 👥 Delen → "Uitleg voor leraren"). Plain HTML like the privacy
      page: no sign-in, no Firebase. Keep the feature list in step with what app/screens/teacher.js really does.
      "Ik doe mee" opens the app with ?rol=leraar: sign in, then the teacher sign-up (app/screens/teacher-signup.js),
      whose beta terms say the same as the beta box here. Schools have their own page: app/scholen/index.html.
@@ -31,30 +30,52 @@
   main.teach .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
   main.teach .cta .btn { padding: 10px 16px; }
   main.teach .pilot { border: 2px solid var(--accent, #e4632b); border-radius: 16px; padding: 4px 18px 10px; margin-top: 28px; }
-  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
-  .langs button, .langs .btn { padding: 6px 12px; font-size: .9rem; }
+  .langs { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  .langs button, .langs .btn, .langs summary { padding: 6px 12px; font-size: .9rem; }
+  .langs summary { display: inline-block; cursor: pointer; border: 1px solid var(--line, #ddd); border-radius: 10px; }
+  .langs summary::after { content: " ▾"; } .langs summary::-webkit-details-marker { display: none; }
+  .langs .all { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .langs > .btn { white-space: nowrap; }
   .langs button.on { background: var(--accent, #e4632b); border-color: var(--accent, #e4632b); color: #fff; }
   [data-l] { display: none; }
-  html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"],
-  html[data-lang="es"] [data-l="es"], html[data-lang="de"] [data-l="de"], html[data-lang="pt"] [data-l="pt"],
-  html[data-lang="it"] [data-l="it"], html[data-lang="pl"] [data-l="pl"], html[data-lang="ru"] [data-l="ru"],
-  html[data-lang="ar"] [data-l="ar"] { display: block; }
+  html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"], html[data-lang="es"] [data-l="es"],
+  html[data-lang="de"] [data-l="de"], html[data-lang="pt"] [data-l="pt"], html[data-lang="it"] [data-l="it"], html[data-lang="pl"] [data-l="pl"],
+  html[data-lang="ru"] [data-l="ru"], html[data-lang="ar"] [data-l="ar"], html[data-lang="tr"] [data-l="tr"], html[data-lang="id"] [data-l="id"],
+  html[data-lang="uk"] [data-l="uk"], html[data-lang="ja"] [data-l="ja"], html[data-lang="ko"] [data-l="ko"], html[data-lang="zh"] [data-l="zh"],
+  html[data-lang="sv"] [data-l="sv"], html[data-lang="da"] [data-l="da"], html[data-lang="no"] [data-l="no"], html[data-lang="fi"] [data-l="fi"],
+  html[data-lang="cs"] [data-l="cs"], html[data-lang="ro"] [data-l="ro"], html[data-lang="hu"] [data-l="hu"], html[data-lang="el"] [data-l="el"] { display: block; }
 </style>
 </head>
 <body>
 <main class="teach">
 <nav class="langs" aria-label="Taal / Language / Langue / Idioma / Sprache / Lingua">
-  <button type="button" data-set="nl">Nederlands</button>
-  <button type="button" data-set="en">English</button>
-  <button type="button" data-set="fr">Français</button>
-  <button type="button" data-set="es">Español</button>
-  <button type="button" data-set="de">Deutsch</button>
-  <button type="button" data-set="pt">Português</button>
-  <button type="button" data-set="it">Italiano</button>
-  <button type="button" data-set="pl">Polski</button>
-  <button type="button" data-set="ru">Русский</button>
-  <button type="button" data-set="ar">العربية</button>
-  <a class="btn" style="margin-inline-start:auto;padding:6px 12px" href="./">← Practime</a>
+  <details><summary>🌐 <span class="now">English</span></summary><div class="all">
+    <button type="button" data-set="nl">Nederlands</button>
+    <button type="button" data-set="en">English</button>
+    <button type="button" data-set="fr">Français</button>
+    <button type="button" data-set="es">Español</button>
+    <button type="button" data-set="de">Deutsch</button>
+    <button type="button" data-set="pt">Português</button>
+    <button type="button" data-set="it">Italiano</button>
+    <button type="button" data-set="pl">Polski</button>
+    <button type="button" data-set="ru">Русский</button>
+    <button type="button" data-set="ar">العربية</button>
+    <button type="button" data-set="tr">Türkçe</button>
+    <button type="button" data-set="id">Bahasa Indonesia</button>
+    <button type="button" data-set="uk">Українська</button>
+    <button type="button" data-set="ja">日本語</button>
+    <button type="button" data-set="ko">한국어</button>
+    <button type="button" data-set="zh">简体中文</button>
+    <button type="button" data-set="sv">Svenska</button>
+    <button type="button" data-set="da">Dansk</button>
+    <button type="button" data-set="no">Norsk</button>
+    <button type="button" data-set="fi">Suomi</button>
+    <button type="button" data-set="cs">Čeština</button>
+    <button type="button" data-set="ro">Română</button>
+    <button type="button" data-set="hu">Magyar</button>
+    <button type="button" data-set="el">Ελληνικά</button>
+  </div></details>
+  <a class="btn" href="./">← Practime</a>
 </nav>
 
 <!-- ================= Nederlands ================= -->
@@ -67,7 +88,7 @@
 <li><b>Geen "wat moest ik ook alweer oefenen?"</b> Het huiswerk staat in de app van je leerling, met het juiste tempo en de metronoom erbij.</li>
 <li><b>Je ziet het oefenen vóór de les</b>: op welke dagen, wat afgevinkt is, welke vragen er zijn. Je begint de les waar het nodig is.</li>
 <li><b>Je administratie op één plek</b>: lessen, tarief en betalingen, en je lesagenda (ook in Google Agenda als je wil).</li>
-<li><b>Elke leerling in zijn eigen taal</b> (tien talen), op gsm, tablet of computer. Niets te installeren.</li>
+<li><b>Elke leerling in zijn eigen taal</b> (24 talen), op gsm, tablet of computer. Niets te installeren.</li>
 </ul>
 
 <h2>Zo werkt het</h2>
@@ -89,7 +110,7 @@ een tab, of een eigen oefening met een PDF of foto. Met tempo's, en als je wil e
 </ul>
 
 <h2>Voor wie</h2>
-<p>Drums, gitaar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> en <span data-ins="voice">zang</span>. De app werkt in het Nederlands, Engels, Frans, Spaans, Duits, Portugees, Italiaans, Pools, Russisch en Arabisch;
+<p>Drums, gitaar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> en <span data-ins="voice">zang</span>. De app werkt in 24 talen;
 per leerling kies je de taal. Op gsm, tablet en computer, zonder iets te installeren.</p>
 
 <p>Geef je les in een muziekschool of academie? Zie <a href="scholen/#nl">Practime voor muziekscholen</a>.</p>
@@ -127,7 +148,7 @@ Leerlingen jonger dan 13 gebruiken de app met toestemming van een ouder. Alles s
 <li><b>No more "what was I supposed to practise?"</b> The homework is in your student's app, with the right tempo and the metronome right there.</li>
 <li><b>You see the practice before the lesson</b>: which days, what was ticked off, what questions came up. You start the lesson where it's needed.</li>
 <li><b>Your bookkeeping in one place</b>: lessons, rates and payments, and your lesson agenda (also in Google Calendar if you like).</li>
-<li><b>Each student in their own language</b> (ten languages), on phone, tablet or computer. Nothing to install.</li>
+<li><b>Each student in their own language</b> (24 languages), on phone, tablet or computer. Nothing to install.</li>
 </ul>
 
 <h2>How it works</h2>
@@ -149,7 +170,7 @@ a tab, or your own exercise with a PDF or photo. With tempos, and if you like a 
 </ul>
 
 <h2>Who it's for</h2>
-<p>Drums, guitar, <span data-ins="bass">bass</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">organ</span>, <span data-ins="cello">cello</span> and <span data-ins="voice">voice</span>. The app works in Dutch, English, French, Spanish, German, Portuguese, Italian, Polish, Russian and Arabic;
+<p>Drums, guitar, <span data-ins="bass">bass</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">organ</span>, <span data-ins="cello">cello</span> and <span data-ins="voice">voice</span>. The app works in 24 languages;
 you pick the language per student. On phone, tablet and computer, nothing to install.</p>
 
 <p>Teaching at a music school? See <a href="scholen/#en">Practime for music schools</a>.</p>
@@ -187,7 +208,7 @@ Students under 13 use the app with a parent's consent. It's all in the <a href="
 <li><b>Fini le « qu'est-ce que je devais travailler déjà ? »</b> Les devoirs sont dans l'app de ton élève, avec le bon tempo et le métronome à portée de main.</li>
 <li><b>Tu vois l'entraînement avant le cours</b> : quels jours, ce qui est coché, quelles questions. Tu commences le cours là où il le faut.</li>
 <li><b>Ta gestion au même endroit</b> : cours, tarif et paiements, et ton agenda de cours (aussi dans Google Agenda si tu veux).</li>
-<li><b>Chaque élève dans sa langue</b> (dix langues), sur téléphone, tablette ou ordinateur. Rien à installer.</li>
+<li><b>Chaque élève dans sa langue</b> (24 langues), sur téléphone, tablette ou ordinateur. Rien à installer.</li>
 </ul>
 
 <h2>Comment ça marche</h2>
@@ -209,7 +230,7 @@ une tablature, ou ton propre exercice avec un PDF ou une photo. Avec des tempos 
 </ul>
 
 <h2>Pour qui</h2>
-<p>Batterie, guitare, <span data-ins="bass">basse</span>, <span data-ins="ukulele">ukulélé</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgue</span>, <span data-ins="cello">violoncelle</span> et <span data-ins="voice">chant</span>. L'app fonctionne en néerlandais, anglais, français, espagnol, allemand, portugais, italien, polonais, russe et arabe ;
+<p>Batterie, guitare, <span data-ins="bass">basse</span>, <span data-ins="ukulele">ukulélé</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgue</span>, <span data-ins="cello">violoncelle</span> et <span data-ins="voice">chant</span>. L'app fonctionne en 24 langues ;
 tu choisis la langue par élève. Sur téléphone, tablette et ordinateur, sans rien installer.</p>
 
 <p>Tu enseignes dans une école de musique ou une académie ? Voir <a href="scholen/#fr">Practime pour les écoles de musique</a>.</p>
@@ -247,7 +268,7 @@ Les élèves de moins de 13 ans utilisent l'app avec l'accord d'un parent. Tout 
 <li><b>Se acabó el «¿qué tenía que practicar?»</b> Los deberes están en la app de tu alumno, con el tempo correcto y el metrónomo a mano.</li>
 <li><b>Ves la práctica antes de la clase</b>: qué días, qué se marcó, qué preguntas hay. Empiezas la clase donde hace falta.</li>
 <li><b>Tu administración en un solo sitio</b>: clases, tarifa y pagos, y tu agenda de clases (también en Google Calendar si quieres).</li>
-<li><b>Cada alumno en su idioma</b> (diez idiomas), en el móvil, la tableta o el ordenador. Nada que instalar.</li>
+<li><b>Cada alumno en su idioma</b> (24 idiomas), en el móvil, la tableta o el ordenador. Nada que instalar.</li>
 </ul>
 
 <h2>Cómo funciona</h2>
@@ -269,7 +290,7 @@ una tablatura, o tu propio ejercicio con un PDF o una foto. Con tempos y, si qui
 </ul>
 
 <h2>Para quién</h2>
-<p>Batería, guitarra, <span data-ins="bass">bajo</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgano</span>, <span data-ins="cello">violonchelo</span> y <span data-ins="voice">voz</span>. La app funciona en neerlandés, inglés, francés, español, alemán, portugués, italiano, polaco, ruso y árabe;
+<p>Batería, guitarra, <span data-ins="bass">bajo</span>, <span data-ins="ukulele">ukelele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgano</span>, <span data-ins="cello">violonchelo</span> y <span data-ins="voice">voz</span>. La app funciona en 24 idiomas;
 eliges el idioma por alumno. En móvil, tableta y ordenador, sin instalar nada.</p>
 
 <p>¿Das clase en una escuela de música? Mira <a href="scholen/#es">Practime para escuelas de música</a>.</p>
@@ -307,7 +328,7 @@ Los menores de 13 años usan la app con el permiso de su padre, madre o tutor. T
 <li><b>Kein „Was sollte ich nochmal üben?“ mehr.</b> Die Hausaufgaben stehen in der App deines Schülers, mit dem richtigen Tempo und dem Metronom gleich dabei.</li>
 <li><b>Du siehst das Üben vor der Stunde</b>: an welchen Tagen, was abgehakt ist, welche Fragen es gibt. Du beginnst die Stunde dort, wo es nötig ist.</li>
 <li><b>Deine Verwaltung an einem Ort</b>: Stunden, Tarif und Zahlungen, und dein Stundenkalender (auch im Google Kalender, wenn du willst).</li>
-<li><b>Jeder Schüler in seiner Sprache</b> (zehn Sprachen), auf Handy, Tablet oder Computer. Nichts zu installieren.</li>
+<li><b>Jeder Schüler in seiner Sprache</b> (24 Sprachen), auf Handy, Tablet oder Computer. Nichts zu installieren.</li>
 </ul>
 
 <h2>So funktioniert es</h2>
@@ -329,7 +350,7 @@ eine Tabulatur oder eine eigene Übung mit PDF oder Foto. Mit Tempi und, wenn du
 </ul>
 
 <h2>Für wen</h2>
-<p>Schlagzeug, Gitarre, <span data-ins="bass">Bass</span>, <span data-ins="ukulele">Ukulele</span>, <span data-ins="piano">Klavier</span>, <span data-ins="organ">Orgel</span>, <span data-ins="cello">Cello</span> und <span data-ins="voice">Gesang</span>. Die App gibt es auf Niederländisch, Englisch, Französisch, Spanisch, Deutsch, Portugiesisch, Italienisch, Polnisch, Russisch und Arabisch;
+<p>Schlagzeug, Gitarre, <span data-ins="bass">Bass</span>, <span data-ins="ukulele">Ukulele</span>, <span data-ins="piano">Klavier</span>, <span data-ins="organ">Orgel</span>, <span data-ins="cello">Cello</span> und <span data-ins="voice">Gesang</span>. Die App gibt es in 24 Sprachen;
 die Sprache wählst du pro Schüler. Auf Handy, Tablet und Computer, ohne etwas zu installieren.</p>
 
 <p>Du unterrichtest an einer Musikschule? Siehe <a href="scholen/#de">Practime für Musikschulen</a>.</p>
@@ -367,7 +388,7 @@ Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in
 <li><b>Chega de “o que era mesmo para eu praticar?”</b> A lição está no app do seu aluno, com o andamento certo e o metrônomo ali mesmo.</li>
 <li><b>Você vê a prática antes da aula</b>: em que dias, o que foi marcado como feito, quais dúvidas surgiram. A aula começa por onde precisa.</li>
 <li><b>Sua administração em um só lugar</b>: aulas, valores e pagamentos, e sua agenda de aulas (também no Google Agenda, se quiser).</li>
-<li><b>Cada aluno no seu próprio idioma</b> (dez idiomas), no celular, tablet ou computador, sem instalar nada.</li>
+<li><b>Cada aluno no seu próprio idioma</b> (24 idiomas), no celular, tablet ou computador, sem instalar nada.</li>
 </ul>
 
 <h2>Como funciona</h2>
@@ -388,7 +409,7 @@ Schüler unter 13 nutzen die App mit Erlaubnis eines Elternteils. Alles steht in
 </ul>
 
 <h2>Para quem</h2>
-<p>Bateria, guitarra e violão, <span data-ins="bass">baixo</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgão</span>, <span data-ins="cello">violoncelo</span> e <span data-ins="voice">canto</span>. O app funciona em português, inglês, espanhol, francês, alemão, italiano, holandês, polonês, russo e árabe;
+<p>Bateria, guitarra e violão, <span data-ins="bass">baixo</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">órgão</span>, <span data-ins="cello">violoncelo</span> e <span data-ins="voice">canto</span>. O app funciona em 24 idiomas;
 você escolhe o idioma de cada aluno. No celular, tablet e computador, sem instalar nada. As notas podem aparecer como dó ré mi ou como letras (C D E).</p>
 
 <p>Dá aulas em uma escola de música? Veja <a href="scholen/#pt">Practime para escolas de música</a>.</p>
@@ -424,7 +445,7 @@ você escolhe o idioma de cada aluno. No celular, tablet e computador, sem insta
 <li><b>Basta con “che cosa dovevo studiare?”</b> I compiti sono nell'app dell'allievo, con il tempo giusto e il metronomo a portata di mano.</li>
 <li><b>Vedi lo studio prima della lezione</b>: in quali giorni, che cosa è stato spuntato, quali domande ci sono. Cominci la lezione da dove serve.</li>
 <li><b>La tua gestione in un unico posto</b>: lezioni, tariffe e pagamenti, e la tua agenda (anche in Google Calendar, se vuoi).</li>
-<li><b>Ogni allievo nella sua lingua</b> (dieci lingue), su telefono, tablet o computer, senza installare nulla.</li>
+<li><b>Ogni allievo nella sua lingua</b> (24 lingue), su telefono, tablet o computer, senza installare nulla.</li>
 </ul>
 
 <h2>Come funziona</h2>
@@ -445,7 +466,7 @@ você escolhe o idioma de cada aluno. No celular, tablet e computador, sem insta
 </ul>
 
 <h2>Per chi</h2>
-<p>Batteria, chitarra, <span data-ins="bass">basso</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">pianoforte</span>, <span data-ins="organ">organo</span>, <span data-ins="cello">violoncello</span> e <span data-ins="voice">canto</span>. L'app funziona in italiano, inglese, francese, spagnolo, tedesco, portoghese, olandese, polacco, russo e arabo;
+<p>Batteria, chitarra, <span data-ins="bass">basso</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">pianoforte</span>, <span data-ins="organ">organo</span>, <span data-ins="cello">violoncello</span> e <span data-ins="voice">canto</span>. L'app funziona in 24 lingue;
 scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza installare nulla. Le note si possono mostrare come do re mi o come lettere (C D E).</p>
 
 <p>Insegni in una scuola di musica? Vedi <a href="scholen/#it">Practime per le scuole di musica</a>.</p>
@@ -481,7 +502,7 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 <li><b>Koniec z „a co ja miałem ćwiczyć?”</b> Zadanie jest w aplikacji ucznia, z właściwym tempem i metronomem pod ręką.</li>
 <li><b>Widzisz ćwiczenie przed lekcją</b>: w które dni, co jest odhaczone, jakie są pytania. Zaczynasz lekcję tam, gdzie trzeba.</li>
 <li><b>Rozliczenia w jednym miejscu</b>: lekcje, stawki i płatności oraz plan lekcji (jeśli chcesz, także w Kalendarzu Google).</li>
-<li><b>Każdy uczeń w swoim języku</b> (dziesięć języków), na telefonie, tablecie lub komputerze. Bez instalowania.</li>
+<li><b>Każdy uczeń w swoim języku</b> (24 języki), na telefonie, tablecie lub komputerze. Bez instalowania.</li>
 </ul>
 
 <h2>Jak to działa</h2>
@@ -502,7 +523,7 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 </ul>
 
 <h2>Dla kogo</h2>
-<p>Perkusja, gitara, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">pianino</span>, <span data-ins="organ">organy</span>, <span data-ins="cello">wiolonczela</span> i <span data-ins="voice">śpiew</span>. Aplikacja działa po polsku, angielsku, niemiecku, francusku, hiszpańsku, portugalsku, włosku, niderlandzku, rosyjsku i arabsku; język wybierasz osobno dla każdego ucznia. Na telefonie, tablecie i komputerze, bez instalowania.</p>
+<p>Perkusja, gitara, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">pianino</span>, <span data-ins="organ">organy</span>, <span data-ins="cello">wiolonczela</span> i <span data-ins="voice">śpiew</span>. Aplikacja działa w 24 językach; język wybierasz osobno dla każdego ucznia. Na telefonie, tablecie i komputerze, bez instalowania.</p>
 
 <p>Uczysz w szkole muzycznej? Zobacz <a href="scholen/#pl">Practime dla szkół muzycznych</a>.</p>
 
@@ -535,7 +556,7 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 <li><b>Больше никакого «а что надо было учить?»</b> Задание лежит в приложении ученика, с нужным темпом и метрономом под рукой.</li>
 <li><b>Занятия видны ещё до урока</b>: в какие дни, что отмечено, какие есть вопросы. Урок начинается с того, что нужно.</li>
 <li><b>Весь учёт в одном месте</b>: уроки, ставки и оплаты, а также расписание уроков (при желании и в Google Календаре).</li>
-<li><b>Каждый ученик на своём языке</b> (десять языков), на телефоне, планшете или компьютере. Устанавливать ничего не нужно.</li>
+<li><b>Каждый ученик на своём языке</b> (24 языка), на телефоне, планшете или компьютере. Устанавливать ничего не нужно.</li>
 </ul>
 
 <h2>Как это работает</h2>
@@ -556,7 +577,7 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 </ul>
 
 <h2>Для кого</h2>
-<p>Ударные, гитара, <span data-ins="bass">бас</span>, <span data-ins="ukulele">укулеле</span>, <span data-ins="piano">фортепиано</span>, <span data-ins="organ">орган</span>, <span data-ins="cello">виолончель</span> и <span data-ins="voice">вокал</span>. Приложение работает на русском, английском, немецком, французском, испанском, португальском, итальянском, польском, нидерландском и арабском; язык выбирается отдельно для каждого ученика. На телефоне, планшете и компьютере, без установки.</p>
+<p>Ударные, гитара, <span data-ins="bass">бас</span>, <span data-ins="ukulele">укулеле</span>, <span data-ins="piano">фортепиано</span>, <span data-ins="organ">орган</span>, <span data-ins="cello">виолончель</span> и <span data-ins="voice">вокал</span>. Приложение работает на 24 языках; язык выбирается отдельно для каждого ученика. На телефоне, планшете и компьютере, без установки.</p>
 
 <p>Преподаёшь в музыкальной школе? Смотри <a href="scholen/#ru">Practime для музыкальных школ</a>.</p>
 
@@ -589,7 +610,7 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 <li><b>وداعًا لسؤال «ماذا كان عليّ أن أتمرّن؟»</b> الواجب موجود في تطبيق الطالب، بالسرعة المناسبة ومعه المترونوم.</li>
 <li><b>ترى التمرين قبل الدرس</b>: في أي أيام، وما الذي أُنجز، وما الأسئلة المطروحة. فتبدأ الدرس من حيث يلزم.</li>
 <li><b>إدارة دروسك في مكان واحد</b>: الدروس والأجور والمدفوعات، وجدول دروسك (وفي تقويم Google أيضًا إن أردت).</li>
-<li><b>تختار لغة التطبيق لكل طالب</b> من بين لغاته العشر. على الهاتف أو الجهاز اللوحي أو الحاسوب، دون تثبيت أي شيء.</li>
+<li><b>تختار لغة التطبيق لكل طالب</b> من بين 24 لغة. على الهاتف أو الجهاز اللوحي أو الحاسوب، دون تثبيت أي شيء.</li>
 </ul>
 
 <h2>كيف يعمل</h2>
@@ -634,22 +655,820 @@ scegli la lingua per ogni allievo. Su telefono, tablet e computer, senza install
 <p class="hint">لديك سؤال؟ راسلني (بالإنجليزية إن أمكن): <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof)، غنت، بلجيكا</p>
 </section>
+
+<!-- ================= Türkçe ================= -->
+<section data-l="tr" lang="tr">
+<h1>Öğretmenler için Practime</h1>
+<p class="lead">Öğrencilerinin gerçekten açtığı ödevler ver ve kapıdan girmeden önce nasıl çalıştıklarını gör.</p>
+
+<h2>Öğretmenler neden kullanıyor</h2>
+<ul>
+<li><b>Artık “Ne çalışacaktım?” yok.</b> Ödev öğrencinin uygulamasında, doğru tempoyla ve metronomla birlikte.</li>
+<li><b>Çalışmayı dersten önce görürsün</b>: hangi günler, neler işaretlenmiş, hangi sorular var. Derse gereken yerden başlarsın.</li>
+<li><b>Tüm kayıtlar tek yerde</b>: dersler, ücret ve ödemeler, bir de ders takvimin (istersen Google Takvim’de de).</li>
+<li><b>Her öğrenci kendi dilinde</b> (24 dil), telefonda, tablette veya bilgisayarda. Kurulacak bir şey yok.</li>
+</ul>
+
+<h2>Nasıl çalışır</h2>
+<ol class="steps">
+<li><b>Ben de varım</b>’a dokun ve Google ile ya da e-posta adresinle giriş yap. <b>Evet, öğretmenim</b> seçeneğini seç: hemen öğretmen olursun.</li>
+<li>Bir öğrenci ekle (adı yeterli) ve ona kendi <b>öğrenci bağlantısını</b> gönder, ör. WhatsApp’tan.</li>
+<li><b>Ödev</b> ver: uygulamadan egzersizler (gamlar, akorlar, groove’lar, rudimentler, kulak eğitimi, deşifre…), bir tab ya da PDF’li veya fotoğraflı kendi egzersizin. Tempolarıyla ve istersen bir rutinle: ne, hangi sırayla, ne kadar süre.</li>
+<li>Öğrencin ödevi uygulamanın en üstünde görür, metronom ve tempo merdiveniyle çalışır ve işaretler.</li>
+</ol>
+
+<h2>Neleri görürsün</h2>
+<ul>
+<li>Son dersten beri hangi günler çalıştığını ve neleri işaretlediğini. Öğrencin bir egzersizi 3 dakika çalarsa ya da bir şey işaretlerse o gün sayılır.</li>
+<li>Bir egzersizle ilgili sorular ve kısa ses kayıtları (en fazla 60 saniye); uygulamada yanıtlarsın.</li>
+<li>Bir egzersize dokunup onu <b>öğrencinin gördüğü gibi</b> gör. Derste her egzersizi ✓ Yapabiliyor veya ↻ Henüz değil olarak işaretler, henüz olmayanı yeniden verirsin.</li>
+<li><b>🎯 Hedefler</b>: ör. bir tarihe kadar 80’den 120 bpm’e, ara adımlarla; öğrencin plana uyup uymadığını görür.</li>
+<li>İstersen: ders kayıtların (ücret, dersler, ödemeler) ve ders takvimin (istersen Google Takvim ile). Bunları yalnızca sen görürsün.</li>
+</ul>
+
+<h2>Kimler için</h2>
+<p>Davul, gitar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piyano</span>, <span data-ins="organ">org</span>, <span data-ins="cello">çello</span> ve <span data-ins="voice">şan</span>. Uygulama 24 dilde çalışır; dili her öğrenci için ayrı seçersin. Telefonda, tablette ve bilgisayarda, kurulacak bir şey yok.</p>
+
+<p>Bir müzik okulunda mı ders veriyorsun? Bkz. <a href="scholen/#tr">müzik okulları için Practime</a>.</p>
+
+<div class="pilot">
+<h2>Practime beta aşamasında</h2>
+<ul>
+<li><b>Eylül 2027</b>’deki resmî açılışa kadar senin için <b>ücretsiz</b>. Öğrenciler asla ödeme yapmaz.</li>
+<li>Birkaç öğrenciyle başla (2 ila 5 yeterli), istediğin zaman yenilerini ekle.</li>
+<li>Senden istediğim: neyin işe yaradığını, neyin yaramadığını bir mesajla ya da kısa bir sohbette dürüstçe söyle. Eksik bulduğun şey listemin başına geçer.</li>
+<li>Eylül 2027’den itibaren öğretmenler için Practime <b>ayda 3 €</b>. Devam edip etmeyeceğine o zaman karar verirsin.</li>
+</ul>
+<p class="hint">Pilot döneminde mi kaydoldun? O zaman anlaştığımız geçerli: açılıştan sonra 6 ay ücretsiz.</p>
+</div>
+
+<h2>Gizlilik</h2>
+<p>Öğrenciler birbirini görmez, verilerini de başka kimse görmez. Herkes kendi verilerini indirebilir ve hesabını silebilir. 13 yaşından küçük öğrenciler uygulamayı bir ebeveynin onayıyla kullanır. Hepsi <a href="privacy/#tr">gizlilik bildiriminde</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Ben de varım</a>
+<a class="btn" href="./">Önce dene (hesapsız)</a>
+</div>
+<p class="hint">Sorun mu var? Bana yaz: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belçika</p>
+</section>
+
+<!-- ================= Bahasa Indonesia ================= -->
+<section data-l="id" lang="id">
+<h1>Practime untuk guru</h1>
+<p class="lead">Beri PR yang benar-benar dibuka muridmu, dan lihat cara mereka berlatih sebelum mereka datang.</p>
+
+<h2>Mengapa guru memakainya</h2>
+<ul>
+<li><b>Tidak ada lagi “kemarin harus latihan apa, ya?”</b> PR ada di aplikasi muridmu, dengan tempo yang tepat dan metronom siap pakai.</li>
+<li><b>Kamu melihat latihannya sebelum les</b>: hari apa saja, apa yang dicentang, pertanyaan apa yang muncul. Kamu memulai les dari yang diperlukan.</li>
+<li><b>Pembukuanmu di satu tempat</b>: les, tarif, dan pembayaran, serta jadwal lesmu (juga di Google Kalender kalau mau).</li>
+<li><b>Setiap murid dalam bahasanya sendiri</b> (24 bahasa), di ponsel, tablet, atau komputer. Tidak perlu memasang apa pun.</li>
+</ul>
+
+<h2>Cara kerjanya</h2>
+<ol class="steps">
+<li>Ketuk <b>Saya ikut</b> dan masuk dengan Google atau alamat emailmu. Pilih <b>Ya, aku guru</b>: kamu langsung menjadi guru.</li>
+<li>Tambahkan murid (nama depan saja cukup) dan kirimkan <b>tautan murid</b> miliknya, mis. lewat WhatsApp.</li>
+<li>Beri <b>PR</b>: latihan dari aplikasi (tangga nada, akor, groove, rudimen, latihan pendengaran, prima vista…), tab, atau latihanmu sendiri dengan PDF atau foto. Dengan tempo, dan kalau mau dengan rutinitas: apa, urutannya, berapa lama.</li>
+<li>Muridmu melihat PR di bagian atas aplikasi, berlatih dengan metronom dan tangga tempo, lalu mencentangnya.</li>
+</ol>
+
+<h2>Yang kamu lihat</h2>
+<ul>
+<li>Hari apa saja mereka berlatih dan apa yang dicentang sejak les terakhir. Satu hari dihitung kalau muridmu memainkan latihan selama 3 menit atau mencentang sesuatu.</li>
+<li>Pertanyaan dan rekaman suara pendek (sampai 60 detik) pada sebuah latihan; kamu menjawab di aplikasi.</li>
+<li>Ketuk sebuah latihan untuk melihatnya <b>seperti muridmu</b>. Saat les, kamu menandai tiap latihan ✓ Sudah bisa atau ↻ Belum, lalu memberikan lagi yang belum bisa.</li>
+<li><b>🎯 Target</b>: mis. dari 80 ke 120 bpm sebelum tanggal tertentu, dengan langkah di antaranya; muridmu melihat apakah sesuai jadwal.</li>
+<li>Kalau mau: pembukuan les (tarif, les, pembayaran) dan jadwal lesmu (dengan Google Kalender kalau mau). Hanya kamu yang melihatnya.</li>
+</ul>
+
+<h2>Untuk siapa</h2>
+<p>Drum, gitar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">organ</span>, <span data-ins="cello">cello</span>, dan <span data-ins="voice">vokal</span>. Aplikasi ini tersedia dalam 24 bahasa; kamu memilih bahasa untuk tiap murid. Di ponsel, tablet, dan komputer, tidak perlu memasang apa pun.</p>
+
+<p>Mengajar di sekolah musik? Lihat <a href="scholen/#id">Practime untuk sekolah musik</a>.</p>
+
+<div class="pilot">
+<h2>Practime masih beta</h2>
+<ul>
+<li><b>Gratis</b> untukmu sampai peluncuran resmi pada <b>September 2027</b>. Murid tidak pernah membayar.</li>
+<li>Mulailah dengan beberapa murid (2 sampai 5 cukup) dan tambahkan kapan saja.</li>
+<li>Yang saya minta: katakan dengan jujur apa yang berhasil dan apa yang tidak, lewat pesan atau obrolan singkat. Yang kurang menurutmu masuk ke urutan teratas daftar saya.</li>
+<li>Mulai September 2027, Practime untuk guru berharga <b>€3 per bulan</b>. Saat itu kamu memutuskan mau lanjut atau tidak.</li>
+</ul>
+<p class="hint">Mendaftar selama masa uji coba? Kesepakatan kita tetap berlaku: 6 bulan gratis setelah peluncuran.</p>
+</div>
+
+<h2>Privasi</h2>
+<p>Murid tidak saling melihat, dan tidak ada orang lain yang melihat data mereka. Semua orang bisa mengunduh datanya sendiri dan menghapus akunnya. Murid di bawah 13 tahun memakai aplikasi dengan izin orang tua. Semuanya ada di <a href="privacy/#id">pemberitahuan privasi</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Saya ikut</a>
+<a class="btn" href="./">Coba dulu (tanpa akun)</a>
+</div>
+<p class="hint">Ada pertanyaan? Kirim email: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgia</p>
+</section>
+
+<!-- ================= Українська ================= -->
+<section data-l="uk" lang="uk">
+<h1>Practime для викладачів</h1>
+<p class="lead">Домашні завдання, які учні справді відкривають, і ще до уроку видно, як вони займалися.</p>
+
+<h2>Чому ним користуються викладачі</h2>
+<ul>
+<li><b>Більше ніякого «а що треба було вчити?»</b> Завдання — в застосунку учня, з потрібним темпом і метрономом поруч.</li>
+<li><b>Заняття видно ще до уроку</b>: у які дні, що позначено, які є запитання. Урок починається там, де це потрібно.</li>
+<li><b>Увесь облік в одному місці</b>: уроки, ціна й оплати, а також розклад уроків (за бажання і в Google Календарі).</li>
+<li><b>Кожен учень — своєю мовою</b> (24 мови), на телефоні, планшеті чи комп’ютері. Нічого не треба встановлювати.</li>
+</ul>
+
+<h2>Як це працює</h2>
+<ol class="steps">
+<li>Натисни <b>Я з вами</b> й увійди через Google або за адресою e-mail. Обери <b>Так, я викладаю</b>: акаунт викладача готовий одразу.</li>
+<li>Додай учня (досить імені) і надішли йому власне <b>посилання учня</b>, напр. у WhatsApp.</li>
+<li>Задавай <b>домашнє завдання</b>: вправи із застосунку (гами, акорди, груви, рудименти, розвиток слуху, читання з аркуша…), табулатуру або власну вправу з PDF чи фото. З темпами і, за бажання, з програмою занять: що, в якому порядку і скільки часу.</li>
+<li>Учень бачить завдання вгорі застосунку, займається з метрономом і темповими сходами та ставить позначку.</li>
+</ol>
+
+<h2>Що ти бачиш</h2>
+<ul>
+<li>У які дні учень займався і що позначив після минулого уроку. День зараховується, коли учень грає вправу 3 хвилини або щось позначає.</li>
+<li>Запитання й короткі аудіозаписи (до 60 секунд) до вправи; відповідаєш у застосунку.</li>
+<li>Натисни вправу, щоб побачити її <b>очима учня</b>. На уроці позначаєш кожну вправу ✓ Виходить або ↻ Ще ні, а те, що ще не виходить, задаєш знову.</li>
+<li><b>🎯 Цілі</b>: напр. від 80 до 120 bpm до певної дати, з проміжними кроками; учень бачить, чи встигає за планом.</li>
+<li>За бажання: облік уроків (ціна, уроки, оплати) і розклад (також із Google Календарем). Це бачиш лише ти.</li>
+</ul>
+
+<h2>Для кого це</h2>
+<p>Ударні, гітара, <span data-ins="bass">бас-гітара</span>, <span data-ins="ukulele">укулеле</span>, <span data-ins="piano">фортепіано</span>, <span data-ins="organ">орган</span>, <span data-ins="cello">віолончель</span> та <span data-ins="voice">вокал</span>. Застосунок працює 24 мовами; мову обираєш для кожного учня. На телефоні, планшеті й комп’ютері, нічого не треба встановлювати.</p>
+
+<p>Викладаєш у музичній школі? Дивись <a href="scholen/#uk">Practime для музичних шкіл</a>.</p>
+
+<div class="pilot">
+<h2>Practime у бета-версії</h2>
+<ul>
+<li><b>Безкоштовно</b> для тебе до офіційного запуску у <b>вересні 2027</b>. Учні не платять ніколи.</li>
+<li>Почни з кількох учнів (досить 2–5) і додавай інших, коли захочеш.</li>
+<li>Про що прошу: скажи чесно, що працює, а що ні, у повідомленні або короткій розмові. Те, чого бракує, піде на початок мого списку.</li>
+<li>Від вересня 2027 Practime для викладачів коштує <b>3 € на місяць</b>. Тоді вирішиш, чи продовжувати.</li>
+</ul>
+<p class="hint">Реєстрація була під час пілоту? Домовленість чинна: 6 місяців безкоштовно після запуску.</p>
+</div>
+
+<h2>Конфіденційність</h2>
+<p>Учні не бачать одне одного, і ніхто інший не бачить їхніх даних. Кожен може завантажити свої дані й видалити акаунт. Учні до 13 років користуються застосунком за згодою батьків. Усе описано в <a href="privacy/#uk">повідомленні про конфіденційність</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Я з вами</a>
+<a class="btn" href="./">Спершу спробувати (без акаунта)</a>
+</div>
+<p class="hint">Запитання? Напиши мені: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Гент, Бельгія</p>
+</section>
+
+<!-- ================= 日本語 ================= -->
+<section data-l="ja" lang="ja">
+<h1>先生のためのPractime</h1>
+<p class="lead">生徒が本当に開く宿題を出して、レッスンの前にどう練習したかがわかります。</p>
+
+<h2>先生に選ばれる理由</h2>
+<ul>
+<li><b>「何を練習するんでしたっけ？」はもうありません。</b> 宿題は生徒のアプリの中に。正しいテンポとメトロノームもすぐそこにあります。</li>
+<li><b>レッスン前に練習の様子がわかります</b>：何曜日に練習したか、何にチェックが付いたか、どんな質問があるか。必要なところからレッスンを始められます。</li>
+<li><b>事務作業も一か所で</b>：レッスン、料金と支払い、レッスン予定（希望すればGoogleカレンダーにも）。</li>
+<li><b>生徒ごとに自分の言語で</b>（24言語）。スマホ、タブレット、パソコンで使えて、インストールは不要です。</li>
+</ul>
+
+<h2>使い方</h2>
+<ol class="steps">
+<li><b>参加する</b>をタップし、Googleまたはメールアドレスでログインします。<b>はい、先生です</b>を選ぶと、すぐに先生として使えます。</li>
+<li>生徒を追加し（下の名前だけでOK）、その生徒専用の<b>生徒用リンク</b>をLINEやWhatsAppなどで送ります。</li>
+<li><b>宿題</b>を出します：アプリの練習（スケール、コード、グルーヴ、ルーディメンツ、イヤートレーニング、初見…）、タブ譜、またはPDFや写真を付けた自作の練習。テンポも指定でき、必要ならルーティン（何を、どの順で、何分）も付けられます。</li>
+<li>生徒はアプリの一番上で宿題を見て、メトロノームとテンポラダーで練習し、チェックを付けます。</li>
+</ol>
+
+<h2>先生に見えるもの</h2>
+<ul>
+<li>前回のレッスンからの練習日とチェックの付いた項目。練習を3分弾くか、何かにチェックを付けた日が1日と数えられます。</li>
+<li>練習に付いた質問と短い録音（60秒まで）。返事はアプリでできます。</li>
+<li>練習をタップすると、<b>生徒と同じ画面</b>で見られます。レッスンでは各練習に ✓ できる か ↻ まだ を付け、まだのものはもう一度出せます。</li>
+<li><b>🎯 目標</b>：たとえば決めた日までに80から120 bpmへ、途中のステップ付きで。生徒は予定どおりかどうかを確認できます。</li>
+<li>必要なら：レッスンの帳簿（料金、レッスン、支払い）とレッスン予定（Googleカレンダーとも連携可）。見えるのは先生だけです。</li>
+</ul>
+
+<h2>対象</h2>
+<p>ドラム、ギター、<span data-ins="bass">ベース</span>、<span data-ins="ukulele">ウクレレ</span>、<span data-ins="piano">ピアノ</span>、<span data-ins="organ">オルガン</span>、<span data-ins="cello">チェロ</span>、<span data-ins="voice">ボーカル</span>。アプリは24言語に対応していて、言語は生徒ごとに選べます。スマホ、タブレット、パソコンで使えて、インストールは不要です。</p>
+
+<p>音楽教室で教えていますか？ <a href="scholen/#ja">音楽教室のためのPractime</a>をご覧ください。</p>
+
+<div class="pilot">
+<h2>Practimeはベータ版です</h2>
+<ul>
+<li><b>2027年9月</b>の正式公開まで先生は<b>無料</b>。生徒はずっと無料です。</li>
+<li>まずは数人の生徒から（2～5人で十分）。いつでも追加できます。</li>
+<li>お願い：良い点も悪い点も、メッセージや短い会話で率直に教えてください。足りないものは最優先で取り組みます。</li>
+<li>2027年9月から、先生向けのPractimeは<b>月額3ユーロ</b>です。続けるかどうかは、そのときに決められます。</li>
+</ul>
+<p class="hint">パイロット期間に登録された方：当時の約束どおり、公開後も6か月間無料です。</p>
+</div>
+
+<h2>プライバシー</h2>
+<p>生徒どうしはお互いに見えず、データをほかの人が見ることもありません。誰でも自分のデータをダウンロードし、アカウントを削除できます。13歳未満の生徒は保護者の同意のもとで使います。詳しくは<a href="privacy/#ja">プライバシーについて</a>をご覧ください。</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">参加する</a>
+<a class="btn" href="./">まず試す（アカウント不要）</a>
+</div>
+<p class="hint">ご質問はメールでどうぞ：<a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben（Drumhof）、ベルギー・ヘント</p>
+</section>
+
+<!-- ================= 한국어 ================= -->
+<section data-l="ko" lang="ko">
+<h1>선생님을 위한 Practime</h1>
+<p class="lead">학생이 정말로 여는 숙제를 내고, 레슨에 오기 전에 어떻게 연습했는지 확인하세요.</p>
+
+<h2>선생님들이 쓰는 이유</h2>
+<ul>
+<li><b>“뭘 연습해야 했죠?”는 이제 그만.</b> 숙제는 학생의 앱에 있고, 알맞은 템포와 메트로놈도 바로 옆에 있어요.</li>
+<li><b>레슨 전에 연습을 볼 수 있어요</b>: 어느 날 했는지, 무엇을 체크했는지, 어떤 질문이 있는지. 필요한 곳부터 레슨을 시작해요.</li>
+<li><b>관리도 한곳에서</b>: 레슨, 수강료와 결제, 레슨 일정(원하면 Google 캘린더에도).</li>
+<li><b>학생마다 자기 언어로</b>(24개 언어), 휴대폰, 태블릿, 컴퓨터에서. 설치할 것이 없어요.</li>
+</ul>
+
+<h2>이용 방법</h2>
+<ol class="steps">
+<li><b>참여할게요</b>를 누르고 Google이나 이메일 주소로 로그인하세요. <b>네, 선생님이에요</b>를 고르면 바로 선생님이 돼요.</li>
+<li>학생을 추가하고(이름만 있으면 돼요) 그 학생만의 <b>학생 링크</b>를 카카오톡이나 WhatsApp 등으로 보내세요.</li>
+<li><b>숙제</b>를 내세요: 앱의 연습(스케일, 코드, 그루브, 루디먼트, 청음, 초견…), 타브 악보, 또는 PDF나 사진을 넣은 나만의 연습. 템포를 정하고, 원하면 루틴도 넣을 수 있어요: 무엇을, 어떤 순서로, 얼마나.</li>
+<li>학생은 앱 맨 위에서 숙제를 보고, 메트로놈과 템포 사다리로 연습한 뒤 체크해요.</li>
+</ol>
+
+<h2>볼 수 있는 것</h2>
+<ul>
+<li>지난 레슨 이후 연습한 날과 체크한 항목. 연습을 3분 동안 하거나 무언가를 체크하면 하루로 계산돼요.</li>
+<li>연습에 달린 질문과 짧은 녹음(최대 60초). 답장은 앱에서 해요.</li>
+<li>연습을 누르면 <b>학생이 보는 그대로</b> 볼 수 있어요. 레슨에서 각 연습에 ✓ 할 수 있음 또는 ↻ 아직 표시를 하고, 아직인 것은 다시 내 줘요.</li>
+<li><b>🎯 목표</b>: 예를 들어 정한 날까지 80에서 120 bpm으로, 중간 단계와 함께. 학생은 계획대로 가고 있는지 볼 수 있어요.</li>
+<li>원한다면: 레슨 장부(수강료, 레슨, 결제)와 레슨 일정(Google 캘린더와도 연결 가능). 선생님만 볼 수 있어요.</li>
+</ul>
+
+<h2>누구를 위한 앱인가요</h2>
+<p>드럼, 기타, <span data-ins="bass">베이스</span>, <span data-ins="ukulele">우쿨렐레</span>, <span data-ins="piano">피아노</span>, <span data-ins="organ">오르간</span>, <span data-ins="cello">첼로</span>, <span data-ins="voice">보컬</span>. 앱은 24개 언어를 지원하고, 언어는 학생마다 고를 수 있어요. 휴대폰, 태블릿, 컴퓨터에서 쓰고, 설치할 것이 없어요.</p>
+
+<p>음악 학원에서 가르치나요? <a href="scholen/#ko">음악 학원을 위한 Practime</a>을 보세요.</p>
+
+<div class="pilot">
+<h2>Practime은 베타예요</h2>
+<ul>
+<li><b>2027년 9월</b> 정식 출시까지 선생님은 <b>무료</b>예요. 학생은 언제나 무료예요.</li>
+<li>학생 몇 명으로 시작하고(2~5명이면 충분해요) 원할 때 더 추가하세요.</li>
+<li>부탁드려요: 무엇이 좋고 무엇이 아쉬운지 메시지나 짧은 대화로 솔직하게 알려 주세요. 부족한 점은 제 목록 맨 위로 올라가요.</li>
+<li>2027년 9월부터 선생님용 Practime은 <b>월 3유로</b>예요. 계속할지는 그때 정하면 돼요.</li>
+</ul>
+<p class="hint">파일럿 기간에 가입했나요? 그때 약속은 그대로예요: 출시 후 6개월 무료.</p>
+</div>
+
+<h2>개인정보</h2>
+<p>학생들은 서로를 볼 수 없고, 다른 누구도 학생의 데이터를 볼 수 없어요. 누구나 자기 데이터를 내려받고 계정을 삭제할 수 있어요. 13세 미만 학생은 보호자의 동의를 받고 써요. 자세한 내용은 <a href="privacy/#ko">개인정보 안내</a>에 있어요.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">참여할게요</a>
+<a class="btn" href="./">먼저 써 보기(계정 없이)</a>
+</div>
+<p class="hint">궁금한 점은 이메일로 보내 주세요: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben(Drumhof), 벨기에 헨트</p>
+</section>
+
+<!-- ================= 简体中文 ================= -->
+<section data-l="zh" lang="zh">
+<h1>Practime 教师版</h1>
+<p class="lead">布置学生真正会打开的作业，在他们进门之前就看到练得怎么样。</p>
+
+<h2>老师们为什么用它</h2>
+<ul>
+<li><b>再也没有“我该练什么来着？”</b> 作业就在学生的应用里，合适的速度和节拍器都在旁边。</li>
+<li><b>课前就能看到练习情况</b>：哪几天练了、勾选了什么、有什么问题。从需要的地方开始上课。</li>
+<li><b>教务集中在一处</b>：课时、课费和付款，还有课程日程（愿意的话也可放进 Google 日历）。</li>
+<li><b>每个学生用自己的语言</b>（24 种语言），手机、平板或电脑都行。无需安装。</li>
+</ul>
+
+<h2>使用方法</h2>
+<ol class="steps">
+<li>点按<b>我要参加</b>，用 Google 或邮箱登录。选择<b>是的，我是老师</b>：马上就是老师了。</li>
+<li>添加一名学生（只填名字就够），把专属的<b>学生链接</b>发过去，例如用微信或 WhatsApp。</li>
+<li>布置<b>作业</b>：应用里的练习（音阶、和弦、律动、基本功、练耳、视奏……）、六线谱，或带 PDF、照片的自编练习。可以定速度，也可以加练习计划：练什么、按什么顺序、练多久。</li>
+<li>学生在应用顶部看到作业，用节拍器和速度阶梯练习，然后勾选。</li>
+</ol>
+
+<h2>你能看到什么</h2>
+<ul>
+<li>上次课以来哪几天练了、勾选了什么。学生把一个练习弹满 3 分钟或勾选一项，当天就算练习日。</li>
+<li>练习下的问题和简短录音（最长 60 秒）；你在应用里回复。</li>
+<li>点按一个练习，就能<b>以学生的视角</b>查看。上课时给每个练习标上 ✓ 会了 或 ↻ 还没，还不会的再布置一次。</li>
+<li><b>🎯 目标</b>：例如在某天之前从 80 提到 120 bpm，中间分好台阶；学生能看到是否跟得上计划。</li>
+<li>需要的话：课时账目（课费、课时、付款）和课程日程（可连接 Google 日历）。只有你能看到。</li>
+</ul>
+
+<h2>适合谁</h2>
+<p>鼓、吉他、<span data-ins="bass">贝斯</span>、<span data-ins="ukulele">尤克里里</span>、<span data-ins="piano">钢琴</span>、<span data-ins="organ">管风琴</span>、<span data-ins="cello">大提琴</span>和<span data-ins="voice">声乐</span>。应用支持 24 种语言，可以为每个学生分别选择。手机、平板和电脑都能用，无需安装。</p>
+
+<p>在音乐学校任教？请看 <a href="scholen/#zh">Practime 音乐学校版</a>。</p>
+
+<div class="pilot">
+<h2>Practime 处于测试阶段</h2>
+<ul>
+<li>在 <b>2027 年 9 月</b>正式发布之前，对你<b>免费</b>。学生永远不用付费。</li>
+<li>先从几名学生开始（2 到 5 名就够），之后随时可以增加。</li>
+<li>我的请求：用一条消息或一次简短交谈，坦率地告诉我哪里好、哪里不好。你觉得缺少的，会排到我清单的最前面。</li>
+<li>从 2027 年 9 月起，教师使用 Practime <b>每月 3 欧元</b>。到时再决定是否继续。</li>
+</ul>
+<p class="hint">在试点期间注册的？当时的约定依然有效：发布后免费 6 个月。</p>
+</div>
+
+<h2>隐私</h2>
+<p>学生之间互相看不到，其他人也看不到他们的数据。每个人都可以下载自己的数据、删除自己的账号。13 岁以下的学生须经家长同意使用。详情见<a href="privacy/#zh">隐私说明</a>。</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">我要参加</a>
+<a class="btn" href="./">先试试（无需账号）</a>
+</div>
+<p class="hint">有问题？给我发邮件：<a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben（Drumhof），比利时根特</p>
+</section>
+
+<!-- ================= Svenska ================= -->
+<section data-l="sv" lang="sv">
+<h1>Practime för lärare</h1>
+<p class="lead">Ge läxor som eleverna faktiskt öppnar, och se hur de har övat innan de kommer in genom dörren.</p>
+
+<h2>Därför använder lärare det</h2>
+<ul>
+<li><b>Inget mer ”vad var det jag skulle öva på?”</b> Läxan finns i elevens app, med rätt tempo och metronomen på plats.</li>
+<li><b>Du ser övandet före lektionen</b>: vilka dagar, vad som är avbockat, vilka frågor som finns. Du börjar lektionen där det behövs.</li>
+<li><b>Administrationen på ett ställe</b>: lektioner, pris och betalningar, och din lektionskalender (även i Google Kalender om du vill).</li>
+<li><b>Varje elev på sitt eget språk</b> (24 språk), på mobil, surfplatta eller dator. Inget att installera.</li>
+</ul>
+
+<h2>Så fungerar det</h2>
+<ol class="steps">
+<li>Tryck på <b>Jag är med</b> och logga in med Google eller med din e-postadress. Välj <b>Ja, jag är lärare</b>: du är lärare direkt.</li>
+<li>Lägg till en elev (förnamnet räcker) och skicka elevens egen <b>elevlänk</b>, t.ex. via WhatsApp.</li>
+<li>Ge <b>läxor</b>: övningar från appen (skalor, ackord, grooves, rudiment, gehörsträning, a vista-spel …), en tab eller en egen övning med PDF eller foto. Med tempon, och om du vill en rutin: vad, i vilken ordning och hur länge.</li>
+<li>Eleven ser läxan högst upp i appen, övar med metronom och tempotrappa och bockar av den.</li>
+</ol>
+
+<h2>Det här ser du</h2>
+<ul>
+<li>Vilka dagar eleven har övat och vad som har bockats av sedan förra lektionen. En dag räknas när eleven spelar en övning i 3 minuter eller bockar av något.</li>
+<li>Frågor och korta ljudinspelningar (upp till 60 sekunder) till en övning; du svarar i appen.</li>
+<li>Tryck på en övning för att se den <b>som eleven ser den</b>. På lektionen markerar du varje övning ✓ Kan det eller ↻ Inte än, och ger det som inte sitter igen.</li>
+<li><b>🎯 Mål</b>: t.ex. från 80 till 120 bpm före ett visst datum, med steg på vägen; eleven ser om planen håller.</li>
+<li>Om du vill: din lektionsadministration (pris, lektioner, betalningar) och din lektionskalender (med Google Kalender om du vill). Bara du ser det.</li>
+</ul>
+
+<h2>Vem det är för</h2>
+<p>Trummor, gitarr, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> och <span data-ins="voice">sång</span>. Appen finns på 24 språk; du väljer språk för varje elev. På mobil, surfplatta och dator, inget att installera.</p>
+
+<p>Undervisar du på en musikskola? Se <a href="scholen/#sv">Practime för musikskolor</a>.</p>
+
+<div class="pilot">
+<h2>Practime är i beta</h2>
+<ul>
+<li><b>Gratis</b> för dig fram till den officiella lanseringen i <b>september 2027</b>. Elever betalar aldrig.</li>
+<li>Börja med några elever (2 till 5 räcker) och lägg till fler när du vill.</li>
+<li>Det jag ber om: säg ärligt vad som fungerar och inte, i ett meddelande eller ett kort samtal. Det du saknar hamnar överst på min lista.</li>
+<li>Från september 2027 kostar Practime för lärare <b>€3 i månaden</b>. Då bestämmer du om du vill fortsätta.</li>
+</ul>
+<p class="hint">Gick du med under pilotperioden? Då gäller det vi kom överens om: 6 månader gratis efter lanseringen.</p>
+</div>
+
+<h2>Integritet</h2>
+<p>Elever ser inte varandra, och ingen annan ser deras uppgifter. Alla kan ladda ner sina egna uppgifter och radera sitt konto. Elever under 13 år använder appen med en förälders samtycke. Allt står i <a href="privacy/#sv">integritetsinformationen</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Jag är med</a>
+<a class="btn" href="./">Prova först (utan konto)</a>
+</div>
+<p class="hint">Frågor? Mejla mig: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgien</p>
+</section>
+
+<!-- ================= Dansk ================= -->
+<section data-l="da" lang="da">
+<h1>Practime for lærere</h1>
+<p class="lead">Giv lektier, som dine elever faktisk åbner, og se, hvordan de har øvet, før de træder ind ad døren.</p>
+
+<h2>Derfor bruger lærere det</h2>
+<ul>
+<li><b>Slut med ”hvad var det nu, jeg skulle øve?”</b> Lektien ligger i elevens app, med det rigtige tempo og metronomen lige ved hånden.</li>
+<li><b>Du ser øvningen før timen</b>: hvilke dage, hvad der er hakket af, hvilke spørgsmål der er. Du begynder timen dér, hvor der er brug for det.</li>
+<li><b>Administrationen ét sted</b>: timer, pris og betalinger, og din undervisningskalender (også i Google Kalender, hvis du vil).</li>
+<li><b>Hver elev på sit eget sprog</b> (24 sprog), på mobil, tablet eller computer. Intet at installere.</li>
+</ul>
+
+<h2>Sådan fungerer det</h2>
+<ol class="steps">
+<li>Tryk på <b>Jeg er med</b>, og log ind med Google eller din e-mailadresse. Vælg <b>Ja, jeg er lærer</b>: så er du lærer med det samme.</li>
+<li>Tilføj en elev (fornavnet er nok), og send elevens eget <b>elevlink</b>, f.eks. på WhatsApp.</li>
+<li>Giv <b>lektier</b>: øvelser fra appen (skalaer, akkorder, grooves, rudiments, hørelære, spil fra bladet …), en tab eller din egen øvelse med PDF eller foto. Med tempoer og, hvis du vil, en rutine: hvad, i hvilken rækkefølge og hvor længe.</li>
+<li>Eleven ser lektien øverst i appen, øver med metronom og tempotrappe og hakker den af.</li>
+</ol>
+
+<h2>Det ser du</h2>
+<ul>
+<li>Hvilke dage eleven har øvet, og hvad der er hakket af siden sidste time. En dag tæller, når eleven spiller en øvelse i 3 minutter eller hakker noget af.</li>
+<li>Spørgsmål og korte lydoptagelser (op til 60 sekunder) til en øvelse; du svarer i appen.</li>
+<li>Tryk på en øvelse for at se den, <b>som eleven ser den</b>. I timen markerer du hver øvelse ✓ Kan det eller ↻ Ikke endnu og giver det, der ikke sidder endnu, for igen.</li>
+<li><b>🎯 Mål</b>: f.eks. fra 80 til 120 bpm inden en bestemt dato, med trin undervejs; eleven ser, om planen holder.</li>
+<li>Hvis du vil: din undervisningsadministration (pris, timer, betalinger) og din undervisningskalender (med Google Kalender, hvis du vil). Kun du ser det.</li>
+</ul>
+
+<h2>Hvem det er for</h2>
+<p>Trommer, guitar, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">klaver</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> og <span data-ins="voice">sang</span>. Appen findes på 24 sprog; du vælger sproget for hver elev. På mobil, tablet og computer, intet at installere.</p>
+
+<p>Underviser du på en musikskole? Se <a href="scholen/#da">Practime for musikskoler</a>.</p>
+
+<div class="pilot">
+<h2>Practime er i beta</h2>
+<ul>
+<li><b>Gratis</b> for dig indtil den officielle lancering i <b>september 2027</b>. Elever betaler aldrig.</li>
+<li>Begynd med et par elever (2 til 5 er nok), og tilføj flere, når du vil.</li>
+<li>Det beder jeg om: sig mig ærligt, hvad der virker, og hvad der ikke gør, i en besked eller en kort snak. Det, du savner, kommer øverst på min liste.</li>
+<li>Fra september 2027 koster Practime for lærere <b>€3 om måneden</b>. Så beslutter du, om du vil fortsætte.</li>
+</ul>
+<p class="hint">Kom du med under pilotperioden? Så gælder vores aftale stadig: 6 måneder gratis efter lanceringen.</p>
+</div>
+
+<h2>Privatliv</h2>
+<p>Elever ser ikke hinanden, og ingen andre ser deres data. Alle kan downloade deres egne data og slette deres konto. Elever under 13 år bruger appen med en forælders samtykke. Det hele står i <a href="privacy/#da">privatlivspolitikken</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Jeg er med</a>
+<a class="btn" href="./">Prøv først (uden konto)</a>
+</div>
+<p class="hint">Spørgsmål? Skriv til mig: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgien</p>
+</section>
+
+<!-- ================= Norsk ================= -->
+<section data-l="no" lang="no">
+<h1>Practime for lærere</h1>
+<p class="lead">Gi lekser som elevene faktisk åpner, og se hvordan de har øvd før de kommer inn døra.</p>
+
+<h2>Derfor bruker lærere det</h2>
+<ul>
+<li><b>Slutt på «hva var det jeg skulle øve på?»</b> Leksen ligger i elevens app, med riktig tempo og metronomen rett ved siden av.</li>
+<li><b>Du ser øvingen før timen</b>: hvilke dager, hva som er haket av, hvilke spørsmål som finnes. Du starter timen der det trengs.</li>
+<li><b>Administrasjonen på ett sted</b>: timer, pris og betalinger, og timeplanen din (også i Google Kalender hvis du vil).</li>
+<li><b>Hver elev på sitt eget språk</b> (24 språk), på mobil, nettbrett eller datamaskin. Ingenting å installere.</li>
+</ul>
+
+<h2>Slik fungerer det</h2>
+<ol class="steps">
+<li>Trykk på <b>Jeg er med</b> og logg inn med Google eller e-postadressen din. Velg <b>Ja, jeg er lærer</b>: da er du lærer med en gang.</li>
+<li>Legg til en elev (fornavnet er nok) og send elevens egen <b>elevlenke</b>, f.eks. på WhatsApp.</li>
+<li>Gi <b>lekser</b>: øvelser fra appen (skalaer, akkorder, groover, rudimenter, gehørtrening, prima vista …), en tab eller din egen øvelse med PDF eller bilde. Med tempoer, og en rutine hvis du vil: hva, i hvilken rekkefølge og hvor lenge.</li>
+<li>Eleven ser leksen øverst i appen, øver med metronom og tempotrapp og haker den av.</li>
+</ol>
+
+<h2>Dette ser du</h2>
+<ul>
+<li>Hvilke dager eleven har øvd og hva som er haket av siden forrige time. En dag teller når eleven spiller en øvelse i 3 minutter eller haker av noe.</li>
+<li>Spørsmål og korte lydopptak (opptil 60 sekunder) til en øvelse; du svarer i appen.</li>
+<li>Trykk på en øvelse for å se den <b>slik eleven ser den</b>. I timen merker du hver øvelse ✓ Kan det eller ↻ Ikke ennå, og gir det som ikke sitter ennå på nytt.</li>
+<li><b>🎯 Mål</b>: f.eks. fra 80 til 120 bpm innen en dato, med trinn underveis; eleven ser om planen holder.</li>
+<li>Hvis du vil: timeadministrasjonen (pris, timer, betalinger) og timeplanen din (med Google Kalender hvis du vil). Bare du ser det.</li>
+</ul>
+
+<h2>Hvem det er for</h2>
+<p>Trommer, gitar, <span data-ins="bass">bass</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">orgel</span>, <span data-ins="cello">cello</span> og <span data-ins="voice">sang</span>. Appen finnes på 24 språk; du velger språk for hver elev. På mobil, nettbrett og datamaskin, ingenting å installere.</p>
+
+<p>Underviser du på en kulturskole eller musikkskole? Se <a href="scholen/#no">Practime for musikkskoler</a>.</p>
+
+<div class="pilot">
+<h2>Practime er i beta</h2>
+<ul>
+<li><b>Gratis</b> for deg fram til den offisielle lanseringen i <b>september 2027</b>. Elever betaler aldri.</li>
+<li>Start med noen få elever (2 til 5 er nok) og legg til flere når du vil.</li>
+<li>Det jeg ber om: si ærlig hva som fungerer og ikke, i en melding eller en kort prat. Det du savner, havner øverst på lista mi.</li>
+<li>Fra september 2027 koster Practime for lærere <b>€3 i måneden</b>. Da bestemmer du om du vil fortsette.</li>
+</ul>
+<p class="hint">Ble du med i pilotperioden? Da gjelder avtalen vår fortsatt: 6 måneder gratis etter lanseringen.</p>
+</div>
+
+<h2>Personvern</h2>
+<p>Elever ser ikke hverandre, og ingen andre ser opplysningene deres. Alle kan laste ned sine egne data og slette kontoen sin. Elever under 13 år bruker appen med samtykke fra en forelder. Alt står i <a href="privacy/#no">personvernerklæringen</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Jeg er med</a>
+<a class="btn" href="./">Prøv først (uten konto)</a>
+</div>
+<p class="hint">Spørsmål? Send meg en e-post: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgia</p>
+</section>
+
+<!-- ================= Suomi ================= -->
+<section data-l="fi" lang="fi">
+<h1>Practime opettajille</h1>
+<p class="lead">Anna läksyjä, jotka oppilaasi oikeasti avaavat, ja näe jo ennen tuntia, miten he ovat harjoitelleet.</p>
+
+<h2>Miksi opettajat käyttävät sitä</h2>
+<ul>
+<li><b>Ei enää ”mitä minun pitikään harjoitella?”</b> Läksy on oppilaan sovelluksessa, oikea tempo ja metronomi valmiina.</li>
+<li><b>Näet harjoittelun ennen tuntia</b>: minä päivinä, mitä on kuitattu, mitä kysymyksiä on. Aloitat tunnin siitä, missä apua tarvitaan.</li>
+<li><b>Hallinta yhdessä paikassa</b>: tunnit, hinnat ja maksut sekä tuntikalenteri (halutessasi myös Google-kalenterissa).</li>
+<li><b>Jokainen oppilas omalla kielellään</b> (24 kieltä), puhelimella, tabletilla tai tietokoneella. Ei asennettavaa.</li>
+</ul>
+
+<h2>Näin se toimii</h2>
+<ol class="steps">
+<li>Napauta <b>Olen mukana</b> ja kirjaudu Googlella tai sähköpostiosoitteellasi. Valitse <b>Kyllä, olen opettaja</b>: olet heti opettaja.</li>
+<li>Lisää oppilas (etunimi riittää) ja lähetä hänelle oma <b>oppilaslinkki</b>, esim. WhatsAppissa.</li>
+<li>Anna <b>läksyjä</b>: harjoituksia sovelluksesta (asteikot, soinnut, groovet, rudimentit, säveltapailu, prima vista…), tabulatuuri tai oma harjoitus PDF:n tai kuvan kanssa. Tempoilla ja halutessasi rutiinilla: mitä, missä järjestyksessä ja kuinka kauan.</li>
+<li>Oppilas näkee läksyn sovelluksen yläreunassa, harjoittelee metronomin ja tempoportaiden kanssa ja kuittaa sen tehdyksi.</li>
+</ol>
+
+<h2>Mitä näet</h2>
+<ul>
+<li>Minä päivinä oppilas on harjoitellut ja mitä on kuitattu viime tunnin jälkeen. Päivä lasketaan, kun oppilas soittaa harjoitusta 3 minuuttia tai kuittaa jotain.</li>
+<li>Kysymykset ja lyhyet äänitteet (enintään 60 sekuntia) harjoituksen yhteydessä; vastaat sovelluksessa.</li>
+<li>Napauta harjoitusta, niin näet sen <b>kuten oppilaasi</b>. Tunnilla merkitset jokaiseen harjoitukseen ✓ Osaa tai ↻ Ei vielä ja annat keskeneräiset uudelleen.</li>
+<li><b>🎯 Tavoitteet</b>: esim. 80:stä 120 bpm:ään tiettyyn päivään mennessä, välivaiheiden kautta; oppilas näkee, pysyykö hän aikataulussa.</li>
+<li>Halutessasi: tuntien hallinta (hinta, tunnit, maksut) ja tuntikalenteri (halutessasi Google-kalenterin kanssa). Vain sinä näet ne.</li>
+</ul>
+
+<h2>Kenelle</h2>
+<p>Rummut, kitara, <span data-ins="bass">basso</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">piano</span>, <span data-ins="organ">urut</span>, <span data-ins="cello">sello</span> ja <span data-ins="voice">laulu</span>. Sovellus toimii 24 kielellä; valitset kielen oppilaskohtaisesti. Puhelimella, tabletilla ja tietokoneella, ei asennettavaa.</p>
+
+<p>Opetatko musiikkikoulussa? Katso <a href="scholen/#fi">Practime musiikkikouluille</a>.</p>
+
+<div class="pilot">
+<h2>Practime on betavaiheessa</h2>
+<ul>
+<li><b>Ilmainen</b> sinulle viralliseen julkaisuun asti, <b>syyskuuhun 2027</b>. Oppilaat eivät maksa koskaan.</li>
+<li>Aloita muutamalla oppilaalla (2–5 riittää) ja lisää muita milloin haluat.</li>
+<li>Mitä pyydän: kerro rehellisesti, mikä toimii ja mikä ei, viestillä tai lyhyessä keskustelussa. Se, mitä kaipaat, nousee listani kärkeen.</li>
+<li>Syyskuusta 2027 alkaen Practime maksaa opettajille <b>€3 kuukaudessa</b>. Päätät silloin, haluatko jatkaa.</li>
+</ul>
+<p class="hint">Tulitko mukaan pilottivaiheessa? Silloin sovittu pätee yhä: 6 kuukautta ilmaiseksi julkaisun jälkeen.</p>
+</div>
+
+<h2>Tietosuoja</h2>
+<p>Oppilaat eivät näe toisiaan, eikä kukaan muu näe heidän tietojaan. Jokainen voi ladata omat tietonsa ja poistaa tilinsä. Alle 13-vuotiaat käyttävät sovellusta huoltajan suostumuksella. Kaikki on kerrottu <a href="privacy/#fi">tietosuojaselosteessa</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Olen mukana</a>
+<a class="btn" href="./">Kokeile ensin (ilman tiliä)</a>
+</div>
+<p class="hint">Kysyttävää? Lähetä sähköpostia: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgia</p>
+</section>
+
+<!-- ================= Čeština ================= -->
+<section data-l="cs" lang="cs">
+<h1>Practime pro učitele</h1>
+<p class="lead">Domácí úkoly, které si žáci opravdu otevřou, a ještě před hodinou víš, jak cvičili.</p>
+
+<h2>Proč ho učitelé používají</h2>
+<ul>
+<li><b>Už žádné „co jsem to měl cvičit?“</b> Úkol je v aplikaci žáka, se správným tempem a metronomem hned po ruce.</li>
+<li><b>Cvičení vidíš před hodinou</b>: které dny, co je odškrtnuté, jaké jsou otázky. Hodinu začínáš tam, kde je potřeba.</li>
+<li><b>Administrativa na jednom místě</b>: hodiny, cena a platby, i kalendář hodin (pokud chceš, také v Kalendáři Google).</li>
+<li><b>Každý žák ve svém jazyce</b> (24 jazyků), na mobilu, tabletu nebo počítači. Nic se neinstaluje.</li>
+</ul>
+
+<h2>Jak to funguje</h2>
+<ol class="steps">
+<li>Klepni na <b>Jdu do toho</b> a přihlas se přes Google nebo e-mailem. Zvol <b>Ano, učím</b>: učitelský účet máš hned.</li>
+<li>Přidej žáka (stačí křestní jméno) a pošli mu jeho vlastní <b>žákovský odkaz</b>, např. přes WhatsApp.</li>
+<li>Zadej <b>domácí úkol</b>: cvičení z aplikace (stupnice, akordy, groovy, rudimenty, sluchová výchova, hra z listu…), tabulaturu nebo vlastní cvičení s PDF či fotkou. S tempy, a pokud chceš, i s rutinou: co, v jakém pořadí a jak dlouho.</li>
+<li>Žák vidí úkol nahoře v aplikaci, cvičí s metronomem a tempovými schody a odškrtne ho.</li>
+</ol>
+
+<h2>Co vidíš</h2>
+<ul>
+<li>Které dny žák cvičil a co odškrtl od minulé hodiny. Den se počítá, když žák hraje cvičení 3 minuty nebo něco odškrtne.</li>
+<li>Otázky a krátké zvukové nahrávky (do 60 sekund) u cvičení; odpovídáš v aplikaci.</li>
+<li>Klepnutím na cvičení ho uvidíš <b>stejně jako žák</b>. V hodině označíš každé cvičení ✓ Umí nebo ↻ Ještě ne a co ještě nejde, zadáš znovu.</li>
+<li><b>🎯 Cíle</b>: např. z 80 na 120 bpm do určitého data, s mezikroky; žák vidí, jestli plán stíhá.</li>
+<li>Pokud chceš: evidence hodin (cena, hodiny, platby) a kalendář hodin (i s Kalendářem Google). Vidíš to jen ty.</li>
+</ul>
+
+<h2>Pro koho je</h2>
+<p>Bicí, kytara, <span data-ins="bass">baskytara</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">klavír</span>, <span data-ins="organ">varhany</span>, <span data-ins="cello">violoncello</span> a <span data-ins="voice">zpěv</span>. Aplikace funguje ve 24 jazycích; jazyk volíš u každého žáka zvlášť. Na mobilu, tabletu i počítači, nic se neinstaluje.</p>
+
+<p>Učíš na hudební škole? Podívej se na <a href="scholen/#cs">Practime pro hudební školy</a>.</p>
+
+<div class="pilot">
+<h2>Practime je v betaverzi</h2>
+<ul>
+<li>Pro tebe <b>zdarma</b> až do oficiálního spuštění v <b>září 2027</b>. Žáci neplatí nikdy.</li>
+<li>Začni s pár žáky (stačí 2 až 5) a další přidávej, kdy chceš.</li>
+<li>O co prosím: řekni mi upřímně, co funguje a co ne, ve zprávě nebo v krátkém rozhovoru. Co ti chybí, jde na začátek mého seznamu.</li>
+<li>Od září 2027 stojí Practime pro učitele <b>3 € měsíčně</b>. Tehdy se rozhodneš, jestli chceš pokračovat.</li>
+</ul>
+<p class="hint">Registrace během pilotu? Naše dohoda platí dál: 6 měsíců zdarma po spuštění.</p>
+</div>
+
+<h2>Ochrana osobních údajů</h2>
+<p>Žáci se navzájem nevidí a jejich údaje nevidí nikdo jiný. Každý si může stáhnout vlastní data a smazat účet. Žáci mladší 13 let používají aplikaci se souhlasem rodiče. Vše je v <a href="privacy/#cs">zásadách ochrany osobních údajů</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Jdu do toho</a>
+<a class="btn" href="./">Nejdřív vyzkoušet (bez účtu)</a>
+</div>
+<p class="hint">Otázky? Napiš mi: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgie</p>
+</section>
+
+<!-- ================= Română ================= -->
+<section data-l="ro" lang="ro">
+<h1>Practime pentru profesori</h1>
+<p class="lead">Teme pe care elevii chiar le deschid, iar tu vezi cum au exersat înainte să intre pe ușă.</p>
+
+<h2>De ce îl folosesc profesorii</h2>
+<ul>
+<li><b>Gata cu „ce trebuia să exersez?”</b> Tema e în aplicația elevului, cu tempoul potrivit și metronomul la îndemână.</li>
+<li><b>Vezi exercițiul înainte de lecție</b>: în ce zile, ce e bifat, ce întrebări sunt. Începi lecția acolo unde e nevoie.</li>
+<li><b>Evidența într-un singur loc</b>: lecții, tarif și plăți, plus agenda lecțiilor (și în Google Calendar, dacă vrei).</li>
+<li><b>Fiecare elev în limba lui</b> (24 de limbi), pe telefon, tabletă sau calculator. Nimic de instalat.</li>
+</ul>
+
+<h2>Cum funcționează</h2>
+<ol class="steps">
+<li>Apasă pe <b>Particip</b> și conectează-te cu Google sau cu adresa ta de e-mail. Alege <b>Da, predau</b>: ai imediat cont de profesor.</li>
+<li>Adaugă un elev (e de ajuns prenumele) și trimite-i propriul <b>link de elev</b>, de ex. pe WhatsApp.</li>
+<li>Dă <b>teme</b>: exerciții din aplicație (game, acorduri, groove-uri, rudimente, educarea auzului, citit la prima vedere…), o tabulatură sau un exercițiu propriu cu PDF ori fotografie. Cu tempouri și, dacă vrei, cu o rutină: ce, în ce ordine și cât timp.</li>
+<li>Elevul vede tema în partea de sus a aplicației, exersează cu metronomul și scara de tempo și o bifează.</li>
+</ol>
+
+<h2>Ce vezi</h2>
+<ul>
+<li>În ce zile a exersat elevul și ce a bifat de la ultima lecție. O zi contează când elevul cântă un exercițiu 3 minute sau bifează ceva.</li>
+<li>Întrebări și scurte înregistrări audio (până la 60 de secunde) la un exercițiu; răspunzi în aplicație.</li>
+<li>Apasă pe un exercițiu ca să-l vezi <b>așa cum îl vede elevul</b>. La lecție marchezi fiecare exercițiu ✓ Știe sau ↻ Încă nu și dai din nou ce nu iese încă.</li>
+<li><b>🎯 Obiective</b>: de ex. de la 80 la 120 bpm până la o dată, cu pași intermediari; elevul vede dacă e în grafic.</li>
+<li>Dacă vrei: evidența lecțiilor (tarif, lecții, plăți) și agenda lecțiilor (cu Google Calendar, dacă vrei). Doar tu le vezi.</li>
+</ul>
+
+<h2>Pentru cine este</h2>
+<p>Tobe, chitară, <span data-ins="bass">bas</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">pian</span>, <span data-ins="organ">orgă</span>, <span data-ins="cello">violoncel</span> și <span data-ins="voice">voce</span>. Aplicația funcționează în 24 de limbi; alegi limba pentru fiecare elev. Pe telefon, tabletă și calculator, nimic de instalat.</p>
+
+<p>Predai la o școală de muzică? Vezi <a href="scholen/#ro">Practime pentru școli de muzică</a>.</p>
+
+<div class="pilot">
+<h2>Practime este în versiune beta</h2>
+<ul>
+<li><b>Gratuit</b> pentru tine până la lansarea oficială din <b>septembrie 2027</b>. Elevii nu plătesc niciodată.</li>
+<li>Începe cu câțiva elevi (2 până la 5 sunt de ajuns) și adaugă alții oricând.</li>
+<li>Ce te rog: spune-mi sincer ce merge și ce nu, într-un mesaj sau într-o scurtă discuție. Ce îți lipsește ajunge în capul listei mele.</li>
+<li>Din septembrie 2027, Practime pentru profesori costă <b>3 € pe lună</b>. Atunci hotărăști dacă vrei să continui.</li>
+</ul>
+<p class="hint">Te-ai înscris în perioada-pilot? Ce am stabilit atunci rămâne valabil: 6 luni gratuite după lansare.</p>
+</div>
+
+<h2>Confidențialitate</h2>
+<p>Elevii nu se văd între ei și nimeni altcineva nu le vede datele. Oricine își poate descărca datele și își poate șterge contul. Elevii sub 13 ani folosesc aplicația cu acordul unui părinte. Totul e explicat în <a href="privacy/#ro">nota de confidențialitate</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Particip</a>
+<a class="btn" href="./">Încearcă mai întâi (fără cont)</a>
+</div>
+<p class="hint">Întrebări? Scrie-mi: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgia</p>
+</section>
+
+<!-- ================= Magyar ================= -->
+<section data-l="hu" lang="hu">
+<h1>Practime tanároknak</h1>
+<p class="lead">Házi feladat, amelyet a tanítványaid tényleg megnyitnak, és már az óra előtt látod, hogyan gyakoroltak.</p>
+
+<h2>Miért használják a tanárok</h2>
+<ul>
+<li><b>Nincs több „mit is kellett gyakorolnom?”</b> A házi feladat a tanuló appjában van, a megfelelő tempóval és a metronómmal együtt.</li>
+<li><b>Már az óra előtt látod a gyakorlást</b>: melyik napokon, mi van kipipálva, milyen kérdések vannak. Ott kezded az órát, ahol szükség van rá.</li>
+<li><b>Az adminisztráció egy helyen</b>: órák, árak és befizetések, valamint az órarended (ha szeretnéd, a Google Naptárban is).</li>
+<li><b>Minden tanuló a saját nyelvén</b> (24 nyelv), telefonon, táblagépen vagy számítógépen. Nincs mit telepíteni.</li>
+</ul>
+
+<h2>Így működik</h2>
+<ol class="steps">
+<li>Koppints a <b>Benne vagyok</b> gombra, és lépj be Google-lel vagy az e-mail-címeddel. Válaszd: <b>Igen, tanár vagyok</b>, és már tanár is vagy.</li>
+<li>Vegyél fel egy tanulót (elég a keresztnév), és küldd el a saját <b>tanulói linkjét</b>, pl. WhatsAppon.</li>
+<li>Adj <b>házi feladatot</b>: gyakorlatokat az appból (skálák, akkordok, groove-ok, rudimentek, hallásfejlesztés, lapról olvasás…), tabot vagy saját gyakorlatot PDF-fel vagy fotóval. Tempókkal és ha szeretnéd, rutinnal: mit, milyen sorrendben, mennyi ideig.</li>
+<li>A tanuló felül látja a házi feladatot az appban, metronómmal és tempólépcsővel gyakorol, és kipipálja.</li>
+</ol>
+
+<h2>Mit látsz</h2>
+<ul>
+<li>Melyik napokon gyakorolt a tanuló, és mit pipált ki a múlt óra óta. Egy nap akkor számít, ha a tanuló 3 percig játszik egy gyakorlatot, vagy kipipál valamit.</li>
+<li>Kérdések és rövid hangfelvételek (legfeljebb 60 másodperc) egy gyakorlathoz; az appban válaszolsz.</li>
+<li>Koppints egy gyakorlatra, és <b>úgy látod, ahogy a tanuló</b>. Az órán minden gyakorlatot megjelölsz: ✓ Tudja vagy ↻ Még nem, és ami még nem megy, újra feladod.</li>
+<li><b>🎯 Célok</b>: pl. 80-ról 120 bpm-re egy adott napig, köztes lépésekkel; a tanuló látja, tartja-e a tervet.</li>
+<li>Ha szeretnéd: az órák könyvelése (ár, órák, befizetések) és az órarended (akár a Google Naptárral). Ezt csak te látod.</li>
+</ul>
+
+<h2>Kinek szól</h2>
+<p>Dob, gitár, <span data-ins="bass">basszusgitár</span>, <span data-ins="ukulele">ukulele</span>, <span data-ins="piano">zongora</span>, <span data-ins="organ">orgona</span>, <span data-ins="cello">cselló</span> és <span data-ins="voice">ének</span>. Az app 24 nyelven működik; a nyelvet tanulónként választod ki. Telefonon, táblagépen és számítógépen, nincs mit telepíteni.</p>
+
+<p>Zeneiskolában tanítasz? Nézd meg: <a href="scholen/#hu">Practime zeneiskoláknak</a>.</p>
+
+<div class="pilot">
+<h2>A Practime béta állapotban van</h2>
+<ul>
+<li>Neked <b>ingyenes</b> a hivatalos indulásig, <b>2027 szeptemberéig</b>. A tanulók soha nem fizetnek.</li>
+<li>Kezdd néhány tanulóval (2–5 elég), és bármikor felvehetsz többet.</li>
+<li>Amit kérek: mondd el őszintén, mi működik és mi nem, üzenetben vagy egy rövid beszélgetésben. Ami hiányzik neked, a listám elejére kerül.</li>
+<li>2027 szeptemberétől a Practime tanároknak <b>havi €3</b>. Akkor eldöntöd, folytatod-e.</li>
+</ul>
+<p class="hint">A pilot alatt csatlakoztál? Amiben akkor megállapodtunk, továbbra is érvényes: 6 hónap ingyen az indulás után.</p>
+</div>
+
+<h2>Adatvédelem</h2>
+<p>A tanulók nem látják egymást, és más sem látja az adataikat. Mindenki letöltheti a saját adatait, és törölheti a fiókját. A 13 év alatti tanulók szülői hozzájárulással használják az appot. Minden benne van az <a href="privacy/#hu">adatvédelmi tájékoztatóban</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Benne vagyok</a>
+<a class="btn" href="./">Előbb kipróbálom (fiók nélkül)</a>
+</div>
+<p class="hint">Kérdésed van? Írj nekem: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gent, Belgium</p>
+</section>
+
+<!-- ================= Ελληνικά ================= -->
+<section data-l="el" lang="el">
+<h1>Practime για δασκάλους</h1>
+<p class="lead">Δουλειά για το σπίτι που οι μαθητές σου ανοίγουν πραγματικά, και βλέπεις πώς μελέτησαν πριν μπουν στο μάθημα.</p>
+
+<h2>Γιατί το χρησιμοποιούν οι δάσκαλοι</h2>
+<ul>
+<li><b>Τέλος στο «τι έπρεπε να μελετήσω;»</b> Η δουλειά είναι στην εφαρμογή του μαθητή, με το σωστό τέμπο και τον μετρονόμο δίπλα.</li>
+<li><b>Βλέπεις τη μελέτη πριν από το μάθημα</b>: ποιες μέρες, τι τσεκαρίστηκε, ποιες ερωτήσεις υπάρχουν. Αρχίζεις το μάθημα από εκεί που χρειάζεται.</li>
+<li><b>Τα λογιστικά σου σε ένα σημείο</b>: μαθήματα, τιμή και πληρωμές, και το ημερολόγιο μαθημάτων (και στο Ημερολόγιο Google, αν θέλεις).</li>
+<li><b>Κάθε μαθητής στη γλώσσα του</b> (24 γλώσσες), σε κινητό, τάμπλετ ή υπολογιστή. Τίποτα για εγκατάσταση.</li>
+</ul>
+
+<h2>Πώς λειτουργεί</h2>
+<ol class="steps">
+<li>Πάτησε <b>Συμμετέχω</b> και συνδέσου με Google ή με το email σου. Διάλεξε <b>Ναι, διδάσκω</b>: έχεις αμέσως λογαριασμό δασκάλου.</li>
+<li>Πρόσθεσε έναν μαθητή (αρκεί το μικρό όνομα) και στείλε τον δικό του <b>σύνδεσμο μαθητή</b>, π.χ. στο WhatsApp.</li>
+<li>Δώσε <b>δουλειά για το σπίτι</b>: ασκήσεις από την εφαρμογή (κλίμακες, συγχορδίες, groove, rudiments, ακουστική εξάσκηση, prima vista…), ταμπλατούρα ή δική σου άσκηση με PDF ή φωτογραφία. Με τέμπο και, αν θέλεις, με ρουτίνα: τι, με ποια σειρά και πόση ώρα.</li>
+<li>Ο μαθητής βλέπει τη δουλειά στην κορυφή της εφαρμογής, μελετά με τον μετρονόμο και την κλίμακα τέμπο και την τσεκάρει.</li>
+</ol>
+
+<h2>Τι βλέπεις</h2>
+<ul>
+<li>Ποιες μέρες μελέτησε και τι τσέκαρε από το προηγούμενο μάθημα. Μια μέρα μετράει όταν ο μαθητής παίξει μια άσκηση 3 λεπτά ή τσεκάρει κάτι.</li>
+<li>Ερωτήσεις και σύντομες ηχογραφήσεις (έως 60 δευτερόλεπτα) σε μια άσκηση· απαντάς στην εφαρμογή.</li>
+<li>Πάτησε μια άσκηση για να τη δεις <b>όπως ο μαθητής</b>. Στο μάθημα σημειώνεις κάθε άσκηση ✓ Το ξέρει ή ↻ Όχι ακόμη και δίνεις ξανά ό,τι δεν βγαίνει ακόμη.</li>
+<li><b>🎯 Στόχοι</b>: π.χ. από 80 σε 120 bpm ως μια ημερομηνία, με ενδιάμεσα βήματα· ο μαθητής βλέπει αν το πρόγραμμα βγαίνει.</li>
+<li>Αν θέλεις: τα λογιστικά των μαθημάτων (τιμή, μαθήματα, πληρωμές) και το ημερολόγιο μαθημάτων (και με το Ημερολόγιο Google). Μόνο εσύ τα βλέπεις.</li>
+</ul>
+
+<h2>Για ποιον είναι</h2>
+<p>Ντραμς, κιθάρα, <span data-ins="bass">μπάσο</span>, <span data-ins="ukulele">γιουκαλίλι</span>, <span data-ins="piano">πιάνο</span>, <span data-ins="organ">εκκλησιαστικό όργανο</span>, <span data-ins="cello">τσέλο</span> και <span data-ins="voice">φωνή</span>. Η εφαρμογή λειτουργεί σε 24 γλώσσες· διαλέγεις τη γλώσσα για κάθε μαθητή. Σε κινητό, τάμπλετ και υπολογιστή, τίποτα για εγκατάσταση.</p>
+
+<p>Διδάσκεις σε ωδείο ή μουσική σχολή; Δες το <a href="scholen/#el">Practime για μουσικές σχολές</a>.</p>
+
+<div class="pilot">
+<h2>Το Practime είναι σε beta</h2>
+<ul>
+<li><b>Δωρεάν</b> για σένα ως το επίσημο λανσάρισμα τον <b>Σεπτέμβριο του 2027</b>. Οι μαθητές δεν πληρώνουν ποτέ.</li>
+<li>Άρχισε με λίγους μαθητές (2 έως 5 αρκούν) και πρόσθεσε κι άλλους όποτε θέλεις.</li>
+<li>Τι ζητώ: πες μου ειλικρινά τι δουλεύει και τι όχι, με ένα μήνυμα ή μια σύντομη κουβέντα. Ό,τι σου λείπει μπαίνει στην κορυφή της λίστας μου.</li>
+<li>Από τον Σεπτέμβριο του 2027 το Practime για δασκάλους κοστίζει <b>3 € τον μήνα</b>. Τότε αποφασίζεις αν θα συνεχίσεις.</li>
+</ul>
+<p class="hint">Γράφτηκες στη διάρκεια του πιλοτικού; Ισχύει ό,τι συμφωνήσαμε: 6 μήνες δωρεάν μετά το λανσάρισμα.</p>
+</div>
+
+<h2>Απόρρητο</h2>
+<p>Οι μαθητές δεν βλέπουν ο ένας τον άλλον, και κανείς άλλος δεν βλέπει τα δεδομένα τους. Ο καθένας μπορεί να κατεβάσει τα δεδομένα του και να διαγράψει τον λογαριασμό του. Μαθητές κάτω των 13 ετών χρησιμοποιούν την εφαρμογή με τη συγκατάθεση γονέα. Όλα βρίσκονται στην <a href="privacy/#el">ενημέρωση απορρήτου</a>.</p>
+
+<div class="cta">
+<a class="btn primary" href="./?rol=leraar">Συμμετέχω</a>
+<a class="btn" href="./">Δοκίμασε πρώτα (χωρίς λογαριασμό)</a>
+</div>
+<p class="hint">Ερωτήσεις; Γράψε μου: <a href="mailto:hello@practime.app?subject=Practime">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Γάνδη, Βέλγιο</p>
+</section>
 </main>
 <script>
 (function () {
-  var L = /^(nl|en|fr|es|de|pt|it|pl|ru|ar)$/;
+  var L = /^(nl|en|fr|es|de|pt|it|pl|ru|ar|tr|id|uk|ja|ko|zh|sv|da|no|fi|cs|ro|hu|el)$/;
   var pick = function (l) {
     document.documentElement.setAttribute("data-lang", l);
     document.documentElement.lang = l;
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-    document.querySelectorAll("[data-set]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-set") === l); });
+    document.querySelectorAll("[data-set]").forEach(function (b) { var on = b.getAttribute("data-set") === l; b.classList.toggle("on", on); if (on) document.querySelector(".langs .now").textContent = b.textContent; });
   };
   var want = (location.hash || "").slice(1);
   if (!L.test(want)) { try { want = JSON.parse(localStorage.getItem("gitaar-prefs") || "{}").lang || ""; } catch (e) {} }
-  if (!L.test(want)) want = (navigator.language || "").slice(0, 2);
+  if (!L.test(want)) want = (navigator.language || "").split("-")[0].toLowerCase().replace(/^n[bn]$/, "no");
   pick(L.test(want) ? want : "en");
   document.querySelectorAll("[data-set]").forEach(function (b) {
-    b.addEventListener("click", function () { var l = b.getAttribute("data-set"); pick(l); history.replaceState(null, "", "#" + l); });
+    b.addEventListener("click", function () { var l = b.getAttribute("data-set"); pick(l); document.querySelector(".langs details").open = false; history.replaceState(null, "", "#" + l); });
   });
 })();
 </script>

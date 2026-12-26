@@ -2904,4 +2904,16 @@ const PT_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => "Você pode fazer " + m[1] + " pedidos por mês. O próximo, a partir de " + m[2] + "."],
 ];
 
-export { PT, PT_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const PT_DEMO = {
+  song: ["Exemplo","Rock com power chords (música de estudo)","Demo. Toque em ⋯ (no canto superior direito) → Colocar em ‘Praticando agora’; a parte vai então para o topo da sua lista."],
+  library: {
+    d1: ["Paradiddle com bumbo no tempo","Primeiro devagar e uniforme. Só aumente o andamento quando todos os toques soarem com o mesmo volume.",["rudimento","iniciante"]],
+    d2: ["Groove de rock em colcheias","O groove por onde tudo começa.",["groove","rock"]],
+    d3: ["A pentatônica menor · posição 1","",["solo","blues"]],
+    d4: ["Por que uma escala maior soa assim","Uma escala maior tem sete notas. Os intervalos são sempre: tom, tom, semitom, tom, tom, tom, semitom.\n\nNa guitarra, um tom são duas casas e um semitom, uma casa. Toque-a em uma só corda a partir do mi solto: assim você ouve e vê o padrão.",["teoria"]],
+    d5: ["Dez minutos de aquecimento no pad","Toques simples, com calma",["aquecimento"]]
+  }
+};
+
+export { PT, PT_RULES, PT_DEMO };

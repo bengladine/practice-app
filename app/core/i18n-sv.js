@@ -2903,4 +2903,16 @@ const SV_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Du kan be om ${m[1]} saker i månaden. Nästa från ${m[2]}.`],
 ];
 
-export { SV, SV_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const SV_DEMO = {
+  song: ["Exempel","Powerchord-rock (övningslåt)","Demo. Tryck på ⋯ (uppe till höger) → Lägg till i ”Övar nu”; delen hamnar då högst upp i din lista."],
+  library: {
+    d1: ["Paradiddle med bastrumma på slaget","Först långsamt och jämnt. Höj tempot först när alla slag låter lika starkt.",["rudiment","nybörjare"]],
+    d2: ["Rockgroove i åttondelar","Groovet där allt börjar.",["groove","rock"]],
+    d3: ["A mollpentatonisk · läge 1","",["solo","blues"]],
+    d4: ["Varför en durskala låter som den gör","En durskala har sju toner. Avstånden är alltid: hel, hel, halv, hel, hel, hel, halv.\n\nPå gitarren är ett helt tonsteg två band och ett halvt ett band. Spela den på en enda sträng från den lösa E-strängen: då hör och ser du mönstret.",["teori"]],
+    d5: ["Tio minuters uppvärmning på övningsplatta","Enkelslag, i lugn takt",["uppvärmning"]]
+  }
+};
+
+export { SV, SV_RULES, SV_DEMO };

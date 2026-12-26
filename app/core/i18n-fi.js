@@ -1488,7 +1488,7 @@ const FI = {
   "Speel deze noot en hou hem vast.": "Soita tämä sävel ja pidä sitä.",
   "Scordatura (C G D G, suite 5 van Bach)": "Scordatura (C G D G, Bachin sarja 5)",
   "Keer foutloos na elkaar": "Virheettömiä kertoja peräkkäin",
-  "Foutloos gespeeld": "Soitettu virheettä",
+  "Foutloos gespeeld": "Soitettu virheettömästi",
   "Fout: opnieuw tellen": "Virhe: aloita lasku alusta",
   "✓ {#} keer foutloos op {#}!": "✓ {#} virheetöntä kertaa tempossa {#}!",
   "Even checken": "Pikatarkistus",
@@ -2410,7 +2410,7 @@ const FI = {
   "Nog geen gedeelde grooves.": "Ei vielä jaettuja grooveja.",
   "Gehaald": "Valmis",
   "Nog niet": "Ei vielä",
-  "3× foutloos": "3× virheettä",
+  "3× foutloos": "3× virheettömästi",
   "Nog niet gehaald": "Ei vielä valmis",
   "Hieraan werken": "Harjoittele tätä",
   "Gelukt": "Sujuu",
@@ -2903,4 +2903,16 @@ const FI_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => `Voit pyytää ${m[1]} asiaa kuukaudessa. Seuraava alkaen ${m[2]}.`],
 ];
 
-export { FI, FI_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const FI_DEMO = {
+  song: ["Esimerkki","Voimasointurock (harjoituskappale)","Demo. Napauta ⋯ (oikeassa yläkulmassa) → Lisää kohtaan ”Harjoittelussa”; osa siirtyy silloin listasi kärkeen."],
+  library: {
+    d1: ["Paradiddle, bassorumpu jokaisella iskulla","Ensin hitaasti ja tasaisesti. Nosta tempoa vasta, kun kaikki lyönnit soivat yhtä voimakkaasti.",["rudimentti","aloittelija"]],
+    d2: ["Rockgroove kahdeksasosilla","Groove, josta kaikki alkaa.",["groove","rock"]],
+    d3: ["A-mollipentatoninen · asema 1","",["soolo","blues"]],
+    d4: ["Miksi duuriasteikko kuulostaa siltä kuin kuulostaa","Duuriasteikossa on seitsemän säveltä. Välit ovat aina: koko, koko, puoli, koko, koko, koko, puoli.\n\nKitaralla kokosävelaskel on kaksi nauhaväliä ja puolisävelaskel yksi. Soita se yhdellä kielellä vapaasta E-kielestä alkaen: niin kuulet ja näet kuvion.",["teoria"]],
+    d5: ["Kymmenen minuutin lämmittely harjoituspadilla","Yksittäislyöntejä, rauhassa",["lämmittely"]]
+  }
+};
+
+export { FI, FI_RULES, FI_DEMO };

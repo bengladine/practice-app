@@ -2904,4 +2904,16 @@ const IT_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, (m, tr) => "Puoi fare " + m[1] + " richieste al mese. La prossima dal " + m[2] + "."],
 ];
 
-export { IT, IT_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const IT_DEMO = {
+  song: ["Esempio","Rock con power chord (brano di studio)","Demo. Tocca ⋯ (in alto a destra) → Metti in ‘In studio’; la parte va allora in cima alla tua lista."],
+  library: {
+    d1: ["Paradiddle con la cassa sul movimento","Prima lento e uniforme. Alza il tempo solo quando ogni colpo ha lo stesso volume.",["rudimento","principiante"]],
+    d2: ["Groove rock in ottavi","Il groove da cui comincia tutto.",["groove","rock"]],
+    d3: ["A pentatonica minore · posizione 1","",["solo","blues"]],
+    d4: ["Perché una scala maggiore suona così","Una scala maggiore ha sette note. Gli intervalli sono sempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nSulla chitarra un tono sono due tasti, un semitono un tasto. Suonala su una sola corda a partire dal mi a vuoto: così senti e vedi lo schema.",["teoria"]],
+    d5: ["Dieci minuti di riscaldamento sul pad","Colpi singoli, con calma",["riscaldamento"]]
+  }
+};
+
+export { IT, IT_RULES, IT_DEMO };
