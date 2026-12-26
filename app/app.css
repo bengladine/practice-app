@@ -1568,3 +1568,24 @@ svg.fb .fb-dot.soft circle { fill: var(--muted); stroke: none; opacity: .32; }
 svg.fb .fb-dot.root.open text { fill: var(--card); }
 /* a strumming pattern of your own: tap a slot to change it */
 .strum-edit .strum-slot { cursor: pointer; border: 0; font: inherit; color: inherit; min-height: 48px; }
+/* the guitar chords form: your chords as diagrams, a search field and the groups in one row that scrolls sideways */
+.ch-picked { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin: 6px 0 14px; }
+.ch-none { grid-column: 1 / -1; margin: 0; }
+.ch-card { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding-top: 14px; }
+.ch-card .chord { width: 100%; max-width: none; padding: 0; }
+.ch-n { position: absolute; top: 5px; left: 9px; font-size: .72rem; color: var(--muted); }
+.ch-card .ch-x { position: absolute; top: 0; right: 0; width: 36px; height: 30px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font-size: 1.1rem; line-height: 1; display: grid; place-items: center; min-height: 0; }
+.ch-seg { display: flex; }
+.ch-seg button { flex: 1 1 auto; justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+.ch-groups { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; }
+.ch-groups[hidden] { display: none; }
+.ch-groups::-webkit-scrollbar { display: none; }
+.ch-groups button { flex: none; }
+.ch-list { margin: 0 0 10px; }
+.ch-own { border: 0; background: none; box-shadow: none; padding: 6px 0; margin: 0 0 8px; font-size: .9rem; color: var(--muted); }
+/* the buttons of a form with "Beluister", always in view */
+.form-bar { position: sticky; bottom: -16px; z-index: 2; display: flex; gap: 8px; margin: 14px -16px -16px; padding: 12px 16px; background: var(--bg); border-top: 1.5px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
+.form-bar .primary { flex: 1; justify-content: center; }
+.form-hear { display: inline-flex; align-items: center; gap: 8px; }
+/* listening from a form: its own Stop button is enough, the metronome would cover the Save button */
+body:has(.form-hear) .mt { display: none; }

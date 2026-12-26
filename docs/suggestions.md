@@ -89,8 +89,8 @@ level (easy / intermediate / hard).
 - **Guitar, still open** (review 2026-12-26): a short riff writer (1–8 bars of tab with playback, for teachers' homework;
   ask 2–3 guitar teachers first), with ready-made fingerpicking and technique patterns in it; A–B loop and speed for the
   video; more scales (phrygian, lydian, locrian, melodic minor) and chords (9, 13, 6, dim7); chords in other tunings.
-- **Forms**: the guitar chords form is too long (the save button is far below the screen): chosen chords as diagrams on
-  top, search + groups, and in every form a fixed bottom bar with "▶ Beluister".
+- **Forms**: "▶ Beluister" and the fixed button bar (guitar chords has them, `listen` in `modules/index.js`) in the other
+  forms too; Begeleiden cuts off long titles above the staff.
 - **Reading for guitar**: rhythm reading (strumming patterns) with the same generator.
 - **Timing feedback through the microphone** ("you're dragging on beat 3"): big project, would make the app unique.
 - **Polyrhythm**: three ratios against each other (4:3:2); rare, skipped for now.

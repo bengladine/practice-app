@@ -1576,6 +1576,13 @@ const FR = {
   "Tik op een vakje om te wisselen: ↓ omlaag, ↑ omhoog, × chuck, · niet aanslaan.": "Touche une case pour la changer : ↓ vers le bas, ↑ vers le haut, × chuck, · ne pas jouer.",
   "↓ = omlaag, ↑ = omhoog, · = niet aanslaan. In {#}/{#} voel je twee grote tellen: op {#} en op {#}. Het tempo telt die grote tellen. Eén akkoord per maat.": "↓ = vers le bas, ↑ = vers le haut, · = ne pas jouer. En {#}/{#}, tu sens deux grands temps : sur {#} et sur {#}. Le tempo compte ces grands temps. Un accord par mesure.",
   "Maat": "Mesure",
+  "Veel gebruikt": "Courants",
+  "Jouw akkoorden": "Tes accords",
+  "Zoek een akkoord, bv. Bm of C{#}": "Cherche un accord, p. ex. Bm ou C{#}",
+  "Zoek een akkoord": "Cherche un accord",
+  "Niet gevonden. Maak het hieronder zelf.": "Introuvable. Crée-le toi-même ci-dessous.",
+  "＋ Eigen akkoord maken": "＋ Créer ton propre accord",
+  "Beluister": "Écouter",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
