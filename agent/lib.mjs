@@ -9,6 +9,7 @@ import { CHORDS, FAMILY, PROGS, QUAL, familyOk, parseRoman, progTokens } from ".
 import { RUDIMENTS, ownRudiment } from "../app/modules/rudiment-data.js";
 import { FORMS as IND_FORMS, OSTINATOS, SETS as IND_SETS, VOICES as IND_VOICES, indepProblem } from "../app/modules/independence-data.js";
 import { CHORD_LEVELS as EAR_CHORDS, DIRS as EAR_DIRS, INT_LEVELS as EAR_INTS } from "../app/modules/ear-data.js";
+import { ORDERS } from "../app/guitar/scales.js";
 import { PATTERNS as VOICE_PATTERNS, VOICE_TYPES } from "../app/voice/data.js";
 import { KEYS as SHEET_KEYS, LEVELS as SIGHT_LEVELS, NOTE_SETS, TUNES } from "../app/piano/sheet-data.js";
 import { LEVELS as READ_LEVELS, VOICINGS as READ_VOICINGS } from "../app/modules/reading-data.js";
@@ -26,12 +27,14 @@ export function catalog() {
   const rud = RUDIMENTS.map(r => r.id + " (" + r.name + ", " + ({ 8: "eighths", 12: "triplets", 16: "sixteenths" }[r.div]) + ")").join(", ");
   return `THE APP'S MODULES (an item = one of these, with exactly these fields)
 
-1. kind "toonladder" (guitar scale): { "kind": "toonladder", "root": ROOT, "type": SCALE, "pos": POS, "tuning": TUNING }
+1. kind "toonladder" (guitar scale): { "kind": "toonladder", "root": ROOT, "type": SCALE, "pos": POS, "tuning": TUNING, "order": ORDER, "sub": 1|2|3|4 }
    ROOT: ${ROOTS.join(", ")}
    SCALE: ${scales}
    POS: "oct" (one octave, beginner), "hals" (whole neck, frets 0-15), or "1".."n" (box position, n = notes in the scale)
    TUNING: ${Object.keys(TUNINGS).join(", ")} (standaard = standard)
-   Practice screen: fretboard, tab up and down, tempo ladder plays the scale in eighths.
+   ORDER (optional): "recht" (up and down, default), "tertsen" (1-3, 2-4…), "groep3" (1-2-3, 2-3-4…), "groep4" (1-2-3-4, 2-3-4-5…); not with "hals"
+   sub (optional): notes per beat, 2 = eighths (default), 3 = triplets, 4 = sixteenths; not with "hals"
+   Practice screen: fretboard, tab up and down, tempo ladder plays the scale in that order.
 
 2. kind "akkoorden" (guitar chords), three modes, each with "beats": 1, 2, 4 or 8 (beats per chord):
    a) changes: { "kind": "akkoorden", "mode": "wisselen", "chords": [CHORD, ...1-8], "beats": B }
@@ -102,9 +105,10 @@ export function catalog() {
    c) { "kind": "pianoakkoorden", "mode": "lead", "root": ROOT, "prog": PROG, "bass": true|false, "beats": 2|4, "bpm": N }
       (play it yourself from the chord symbols; the app gives the beat and maybe the bass; a good voicing to compare)
 
-14. kind "improviseren" (piano or organ: a progression loops, the keyboard shows what fits the chord that sounds now):
-   { "kind": "improviseren", "instrument": "piano"|"organ", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
+14. kind "improviseren" (piano, organ or guitar: a progression loops, the keyboard or neck shows what fits the chord that sounds now):
+   { "kind": "improviseren", "instrument": "piano"|"organ"|"guitar", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
      "beats": 2|4, "click": true|false, "bpm": 30-240 }
+   Guitar only, also: "ladder": "pent" (pentatonic) | "heel" (the whole scale), "pos": "1".."5" (a position on the neck) or "hals" (whole neck).
 
 15. kind "pedaal" (organ pedal: bass lines for the feet on a pedal board, L/R toes):
    { "kind": "pedaal", "pattern": "steps"|"root5"|"octave"|"walk"|"root", "root": ROOT, "prog": PROG (not for steps), "pedalOn": true|false, "bpm": 30-200 }
@@ -231,7 +235,9 @@ export function validateItem(raw) {
     const n = SCALES[o.type].iv.length;
     if (!(o.pos === "oct" || o.pos === "hals" || (/^\d$/.test(o.pos) && +o.pos >= 1 && +o.pos <= n))) return fail("pos");
     if (!tuningOk(o.tuning)) return fail("tuning");
-    return { ok: true, item: { kind: k, root: o.root, type: o.type, pos: o.pos, tuning: o.tuning || "standaard" } };
+    if (o.order !== undefined && !ORDERS.some(x => x[0] === o.order)) return fail("order");
+    if (o.sub !== undefined && !isInt(o.sub, [1, 2, 3, 4])) return fail("sub");
+    return { ok: true, item: { kind: k, root: o.root, type: o.type, pos: o.pos, tuning: o.tuning || "standaard", order: o.order || "recht", sub: o.sub || 2 } };
   }
   if (k === "akkoorden") {
     const beats = o.beats === undefined ? 4 : o.beats;
@@ -323,9 +329,15 @@ export function validateItem(raw) {
   }
   if (k === "improviseren") {
     if (!ROOTS.includes(o.root) || !PROGS.some(p => p[1] === o.prog) || !["akkoord", "ladder", "beide"].includes(o.show) || ![2, 4].includes(o.beats)) return fail("improviseren fields");
-    if (o.instrument && !["piano", "organ"].includes(o.instrument)) return fail("instrument");
+    if (o.instrument && !["piano", "organ", "guitar"].includes(o.instrument)) return fail("instrument");
     if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 240) return fail("bpm");
-    return { ok: true, item: { kind: k, instrument: o.instrument || "piano", root: o.root, prog: o.prog, show: o.show, beats: o.beats, click: o.click !== false, bpm: o.bpm } };
+    const gtr = {};
+    if (o.instrument === "guitar") {
+      if (o.ladder !== undefined && !["pent", "heel"].includes(o.ladder)) return fail("ladder");
+      if (o.pos !== undefined && !["1", "2", "3", "4", "5", "hals"].includes(o.pos)) return fail("pos");
+      Object.assign(gtr, { ladder: o.ladder || "pent", pos: o.pos || "1" });
+    }
+    return { ok: true, item: { kind: k, instrument: o.instrument || "piano", root: o.root, prog: o.prog, show: o.show, beats: o.beats, click: o.click !== false, bpm: o.bpm, ...gtr } };
   }
   if (k === "inzingen") {
     if (!VOICE_PATTERNS.some(p => p[0] === o.pattern) || !VOICE_TYPES.some(v => v[0] === o.voice) || !["op", "op-neer"].includes(o.dir)) return fail("inzingen fields");

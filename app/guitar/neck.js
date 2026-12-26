@@ -10,12 +10,13 @@ function sv(tag, attrs, ...kids) {
   kids.forEach(k => k != null && n.append(typeof k === "string" ? document.createTextNode(k) : k));
   return n;
 }
-// Fretboard: high e on top (like tab). Returns { svg, hit(note) } to light up the note being played.
+// Fretboard: high e on top (like tab). A note can bring its own colour and text (cls, txt). Returns { svg, hit(note) } to light up the note being played.
 function fretboard(d, notes, label) {
   const hals = d.pos === "hals";
   const T0 = tuningOf(d), n = T0.open.length, top = n - 1;   // strings: 6 on a guitar, 4 or 5 on a bass
   const minF = Math.min(...notes.map(n => n.f)), maxF = Math.max(...notes.map(n => n.f));
-  const lo = hals || minF === 0 ? 0 : minF - 1, hi = hals ? (d.hi || 15) : Math.max(maxF, lo + 4);
+  // d.win: [lowest, highest fret] to show, whatever the notes are (a board that changes while it stays in place)
+  const lo = hals ? 0 : d.win ? d.win[0] : minF === 0 ? 0 : minF - 1, hi = hals ? (d.hi || 15) : d.win ? d.win[1] : Math.max(maxF, lo + 4);
   // L: room left of the nut; with open strings (lo 0) more, so the string names stay left of the strings
   const W = hals ? 46 : 58, G = 26, L = lo === 0 ? 48 : 34, T = 14;
   const width = L + (hi - lo) * W + 12, height = T + top * G + 34;
@@ -31,8 +32,8 @@ function fretboard(d, notes, label) {
   for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + top * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
   const dots = {};
   notes.forEach(n => {
-    const txt = label === "interval" ? IVNAME[n.d] : label === "noot" ? noteName(d.root, d.type, n.p) : "";
-    const g = sv("g", { class: "fb-dot" + (n.d === 0 ? " root" : n.d === (SCALES[d.type] || {}).blue ? " blue" : "") + (n.f === 0 ? " open" : "") },
+    const txt = n.txt != null ? n.txt : label === "interval" ? IVNAME[n.d] : label === "noot" ? noteName(d.root, d.type, n.p) : "";
+    const g = sv("g", { class: "fb-dot" + (n.cls != null ? " " + n.cls : n.d === 0 ? " root" : n.d === (SCALES[d.type] || {}).blue ? " blue" : "") + (n.f === 0 ? " open" : "") },
       sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
       txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
     dots[n.s + ":" + n.f] = g;

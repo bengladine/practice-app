@@ -86,6 +86,11 @@ level (easy / intermediate / hard).
   request agent, but instant and only data (no code).
 - **A Drumsheet groove per song part** (verse groove, chorus groove) in drum songs.
 - **Independence: your own ostinato** (paste a Drumsheet link), and a polyrhythm as ostinato.
+- **Guitar, still open** (review 2026-12-26): a short riff writer (1–8 bars of tab with playback, for teachers' homework;
+  ask 2–3 guitar teachers first), with ready-made fingerpicking and technique patterns in it; A–B loop and speed for the
+  video; more scales (phrygian, lydian, locrian, melodic minor) and chords (9, 13, 6, dim7); chords in other tunings.
+- **Forms**: the guitar chords form is too long (the save button is far below the screen): chosen chords as diagrams on
+  top, search + groups, and in every form a fixed bottom bar with "▶ Beluister".
 - **Reading for guitar**: rhythm reading (strumming patterns) with the same generator.
 - **Timing feedback through the microphone** ("you're dragging on beat 3"): big project, would make the app unique.
 - **Polyrhythm**: three ratios against each other (4:3:2); rare, skipped for now.
@@ -111,6 +116,8 @@ level (easy / intermediate / hard).
 
 ## Done
 
+- Guitar (2026-12-26): arpeggios in one position, improvising on the neck, scales in thirds / groups / triplets /
+  sixteenths, strumming in 3/4 and 6/8 and your own pattern.
 - Practice reminders (push, `push/`), practime.app (Pages from `app/`), guitar users moved from drumhof.com/gitaar
   (`migrate/`), teachers and students first version (students, invite link, homework from items, progress).
 - Own Firebase project (practice-app-503d7), rules in `firestore.rules`.

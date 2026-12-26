@@ -1563,3 +1563,8 @@ a.prow.due .due-bar { flex: 0 0 100%; }
 .due-card .due-bar { height: 6px; border-radius: 3px; margin: 10px 0; }
 .due-card button { margin-top: 10px; }
 .lad-due { margin: 0; white-space: nowrap; }
+/* improvising on the neck: the scale faint, the notes of the chord that sounds now strong */
+svg.fb .fb-dot.soft circle { fill: var(--muted); stroke: none; opacity: .32; }
+svg.fb .fb-dot.root.open text { fill: var(--card); }
+/* a strumming pattern of your own: tap a slot to change it */
+.strum-edit .strum-slot { cursor: pointer; border: 0; font: inherit; color: inherit; min-height: 48px; }
