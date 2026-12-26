@@ -75,6 +75,7 @@ const strumModule = {
   icon: "↕", kicker: s => "Strummen · " + (isUke(s || {}) ? "ukulele" : "gitaar"),
   title: s => { const d = defaults(s); return patOf(s).name.replace(/\s*\(.*\)$/, "") + " · " + d.chords.join(" – "); },
   defaultTempos: () => [60, 75, 90],
+  listen: true,
   practice(item) {
     const d = defaults(item), uke = isUke(item), pat = patOf(item), { name, slots, swing, beats, per } = pat;
     const chords = d.chords.map(n => shape(n, uke)).filter(c => c && c.frets);

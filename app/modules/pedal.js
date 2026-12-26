@@ -21,6 +21,7 @@ const pedalModule = {
   icon: "🦶", kicker: () => "Pedaal · orgel",
   title: s => { const d = defaults(s); return "Pedaal · " + PATTERNS.find(p => p[0] === d.pattern)[1].replace(/, het manuaal speelt mee$/, "") + " · " + d.root; },
   defaultTempos: s => { const b = +s.bpm || 60; return [...new Set([Math.round(b * .7 / 5) * 5, Math.round(b * .85 / 5) * 5, b])]; },
+  listen: true,
   practice(item) {
     const d = defaults(item), line = pedalLine(d), flats = /b/.test(d.root) || d.root === "F";
     const used = new Set(line.filter(x => x.midi != null).map(x => x.midi)), marks = {};

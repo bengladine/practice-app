@@ -32,6 +32,7 @@ const pianoChordsModule = {
   icon: "🎹", kicker: s => "Akkoorden · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "pianoakkoorden" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return d.mode === "omk" ? chordSym(d.root, d.qual) + " · omkeringen" : d.root + ": " + d.prog.replace(/ /g, " – ") + (d.mode === "lead" ? " · zelf spelen" : " · stemvoering"); },
   defaultTempos: s => { const b = +s.bpm || 70; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
+  listen: true,
   practice(item) {
     const { note: piano, chord: pianoChord } = keysSound(instrumentOf(item));
     const d = defaults(item);

@@ -43,6 +43,8 @@ const scaleModule = {
   icon: "🎼", kicker: () => "Toonladder",
   title: d => scaleTitle(d),
   // practice screen: fretboard (note names / intervals / none), tab up and down, ▶ plays it in eighths
+  // the whole neck has only the metronome on its practice screen: here you hear the scale in position 1
+  listen: it => it.pos === "hals" ? Object.assign({}, it, { pos: "1" }) : it,
   practice(item, sec) {
   const notes = scaleNotes(item.root, item.type, item.pos, tuningOf(item).open);
   const order = orderOf(item), sub = subOf(item);
