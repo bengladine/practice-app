@@ -27,7 +27,7 @@ delete a line once it's done. Newest at the bottom of each list.
 - [ ] **Have a musician who speaks it read the app once** in Portuguese, Italian, Polish, Russian and Arabic (⚙︎ → Taal, and
       practime.app/pt/, /it/, /pl/, /ru/, /ar/ with their /leraren/, /scholen/ and /privacy/#…): Claude wrote all of it. Terms to look at
       first: tempo-trap, sticking, rudiment, "Nu oefenen", and in Arabic كورد (or تآلف) and غروف.
-- [ ] **Publish `firestore.rules`** again: a library item can now be translated into `it`, `pt`, `ar`, `pl` and `ru` too.
+- [ ] **Publish `firestore.rules`** again: a library item can now be translated into any language, so a new language needs no new rules.
 - [x] **Note names in French**: do ré mi is the default in French and Spanish (and for Italian, Portuguese, Arabic…
       browsers), and a choice for everyone under ⚙︎ → Nootnamen. Chords (Am, G7) and tabs stay letters.
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students
