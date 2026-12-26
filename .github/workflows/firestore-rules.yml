@@ -1,0 +1,40 @@
+# Publishes firestore.rules to Firebase when it changes on main (or by hand: Run workflow), so nobody has to paste it in
+# the console. The rules that were live before are kept for 90 days as a file on the run ("rules-before").
+# Rules changed only in the Firebase console are overwritten. Needs FIREBASE_SERVICE_ACCOUNT.
+name: Firestore rules
+on:
+  push:
+    branches: [main]
+    paths: ["firestore.rules"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: firestore-rules
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+        working-directory: agent
+      - name: Save the rules that are live now
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node agent/publish-rules.mjs save rules-before.rules
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rules-before
+          path: rules-before.rules
+          retention-days: 90
+      - name: Publish firestore.rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node agent/publish-rules.mjs publish

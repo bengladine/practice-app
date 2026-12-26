@@ -429,7 +429,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   Tests: `rules-test/` (`npm install`, then `npm test`: starts the Firestore emulator, needs Java), which also check
   that the existing collections still work.
 
-Rules: the whole file is `firestore.rules` in the repository root (paste it in Firebase → Firestore → Rules). The part about this data:
+Rules: the whole file is `firestore.rules` in the repository root (published by `.github/workflows/firestore-rules.yml` when it changes on main). The part about this data:
 ```
 function gitaarAllowed() {
   return request.auth != null && request.auth.token.email_verified == true
