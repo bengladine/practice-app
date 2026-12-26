@@ -1597,6 +1597,11 @@ const FR = {
   "Niet gevonden. Maak het hieronder zelf.": "Introuvable. Crée-le toi-même ci-dessous.",
   "＋ Eigen akkoord maken": "＋ Créer ton propre accord",
   "Beluister": "Écouter",
+  "Weggooien": "Abandonner",
+  "Blijven bewerken": "Continuer à modifier",
+  "Vervangen": "Remplacer",
+  "Kopiëren": "Copier",
+  "Kopieer dit bericht:": "Copie ce message :",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
@@ -1733,6 +1738,14 @@ const FR_RULES = [
   [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 Record pour " + m[1] + " !"],
   [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "Les " + m[1] + " " + m[2] + " trouvés" + (m[3] ? ", " + m[3] + " à côté." : " sans faute.")],
   [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " sur " + m[2] + " trouvés. Les cercles rouges sont les " + m[3] + " manqués."],
+  [/^‘(.+)’ verwijderen\? Ook je vinkjes en bestanden hierbij zijn dan weg\.$/, (m, t) => `Supprimer ‘${t(m[1])}’ ? Tes coches et tes fichiers seront supprimés aussi.`],
+  [/^‘(.+)’ uit het huiswerk halen\?$/, (m, t) => `Retirer ‘${t(m[1])}’ des devoirs ?`],
+  [/^‘(.+)’ uit het huiswerk halen\? Het is de enige oefening: het hele huiswerk gaat dan weg\.$/, (m, t) => `Retirer ‘${t(m[1])}’ des devoirs ? C'est le seul exercice : tous les devoirs seront supprimés.`],
+  [/^(.+) en al het huiswerk en de vinkjes verwijderen\? Dit kan je niet ongedaan maken\.$/, (m, t) => `Supprimer ${m[1]}, tous les devoirs et les coches ? C'est définitif.`],
+  [/^Deze regel van (.+) verwijderen\?$/, (m, t) => `Supprimer cette ligne (${t(m[1])}) ?`],
+  [/^Er is al een lesset ‘(.+)’\. Vervangen\?$/, (m, t) => `Il y a déjà un set de cours ‘${m[1]}’. Le remplacer ?`],
+  [/^Lesset ‘(.+)’ verwijderen\? Het huiswerk dat je ermee gaf, blijft\.$/, (m, t) => `Supprimer le set de cours ‘${m[1]}’ ? Les devoirs donnés avec restent.`],
+  [/^‘(.+)’ verwijderen, met de vinkjes van (.+) erbij\?$/, (m, t) => `Supprimer ‘${m[1]}’, avec les coches de ${m[2]} ?`],
 ];
 
 export { FR, FR_RULES };

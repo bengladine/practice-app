@@ -1,3 +1,4 @@
+import { ask, askDiscard, askUnsavedFiles } from "../core/ask.js";
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { tr } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
@@ -20,14 +21,15 @@ function overlay(title, ...content) {
   const ov = el("div", { class: "overlay", "data-title": String(title) }, sheet);
   // Closing it from outside (a tap on the backdrop, swiping it down, Esc) first asks ov.canClose(): once you typed or
   // tapped something in it, "Wijzigingen weggooien?". A window that must ask more or save first sets its own.
+  // canClose() gives true / false, or a promise of it when it asks something (core/ask.js).
   // Its own buttons (Save, Cancel…) close it with ov.remove() as before, without asking.
   let dirty = false;
   ov.isDirty = () => dirty;
   sheet.addEventListener("input", () => { dirty = true; });
   sheet.addEventListener("change", () => { dirty = true; });
   sheet.addEventListener("click", e => { if (e.target.closest('button[type="button"]:not(.sheet-close)')) dirty = true; });
-  ov.canClose = () => !dirty || confirm("Wijzigingen weggooien?");
-  ov.dismiss = () => { if (ov.canClose()) ov.remove(); };
+  ov.canClose = () => !dirty || askDiscard();
+  ov.dismiss = async () => { const ok = ov.canClose(); if (ok === true || await ok) ov.remove(); };
   dismissable(ov, sheet);
   document.body.append(ov);
   return ov;
@@ -95,13 +97,13 @@ function dismissable(ov, sheet) {
     dragging = false;
     const fast = dy / Math.max(1, Date.now() - t0) > .6;
     sheet.style.transition = "transform .2s ease-out";
-    if ((dy > 110 || (fast && dy > 40)) && ov.canClose()) {
-      sheet.style.transform = "translateY(100vh)";
-      setTimeout(() => ov.remove(), 180);
-    } else {
-      sheet.style.transform = "";
-      setTimeout(() => { sheet.style.transition = ""; }, 220);
-    }
+    const leave = () => { sheet.style.transition = "transform .2s ease-out"; sheet.style.transform = "translateY(100vh)"; setTimeout(() => ov.remove(), 180); };
+    const ok = (dy > 110 || (fast && dy > 40)) && ov.canClose();
+    if (ok === true) return leave();
+    // too short, or it asks first: the sheet springs back meanwhile
+    sheet.style.transform = "";
+    setTimeout(() => { sheet.style.transition = ""; }, 220);
+    if (ok) ok.then(yes => { if (yes) leave(); });
   };
   sheet.addEventListener("touchend", end);
   sheet.addEventListener("touchcancel", end);
@@ -348,8 +350,8 @@ function songForm(song, prefill, opts) {
   };
   saveBtn.onclick = save;
   const del = async () => { if (await deleteItem(s)) ov.remove(); };
-  const unsaved = () => !added.length || confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?");
-  const close = () => { if (unsaved()) ov.remove(); };
+  const unsaved = () => !added.length || askUnsavedFiles();
+  const close = async () => { if (await unsaved()) ov.remove(); };
   const ov = overlay(song ? "Bewerken" : "Nieuw",
     el("div", { class: "seg" }, segL, segO),
     instr.options.length > 1 ? field("Instrument", instr) : null,
@@ -367,7 +369,7 @@ function songForm(song, prefill, opts) {
       let t = "";
       try { t = await navigator.clipboard.readText(); } catch (err) {}
       if (!t || !t.trim()) return toast("Niets om te plakken. Kopieer eerst de tab (bv. op UG), of plak met lang drukken in het vak.", 4000);
-      if (f.tab.value.trim() && !confirm("De tab die er nu staat vervangen door wat je gekopieerd hebt?")) return;
+      if (f.tab.value.trim() && !(await ask("De tab die er nu staat vervangen door wat je gekopieerd hebt?", { yes: "Vervangen", danger: true }))) return;
       f.tab.value = cleanTab(t); showParts();
       const got = applyFacts();
       toast("📋 Geplakt" + (got.length ? " · herkend: " + got.join(", ") : ""), 3500);
@@ -399,7 +401,7 @@ function songForm(song, prefill, opts) {
       el("button", { onclick: close }, "Annuleren"),
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
   // from outside: unsaved files ask that; otherwise what you typed asks "weggooien?"
-  ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || confirm("Wijzigingen weggooien?");
+  ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || askDiscard();
   setKind(kind);
   setInstr();
   if (!song && prefill && prefill.artist) { f.artist.value = prefill.artist; f.artist.focus(); f.artist.dispatchEvent(new Event("input")); }

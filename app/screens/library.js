@@ -1,3 +1,4 @@
+import { ask, showCopy } from "../core/ask.js";
 import { DEMO, app, el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, currentTab, instrumentButton, instrumentOf, instrumentsChosen, myInstruments, newItemInstrument, setTab } from "../core/instruments.js";
@@ -713,7 +714,7 @@ async function addToMine(x) {
 async function shareLink(x) {
   const url = linkTo(x);
   if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
+  try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { showCopy("Kopieer de link:", url); }
 }
 
 const WHY = [["copy", "Een liedje of materiaal van iemand anders"], ["wrong", "Klopt niet"], ["rude", "Ongepast"], ["other", "Iets anders"]];
@@ -786,7 +787,7 @@ function shelfTools(x, draw) {
   } }, to === "proven" ? "✓ Naar Bewezen" : "Terug naar Nieuw"));
 }
 async function removeItem(x) {
-  if (!confirm("‘" + x.title + "’ uit de bibliotheek halen? Wie het al toevoegde, houdt zijn kopie.")) return;
+  if (!(await ask("‘" + x.title + "’ uit de bibliotheek halen? Wie het al toevoegde, houdt zijn kopie.", { yes: "Verwijderen", danger: true }))) return;
   try {
     await lib().remove(x.id);
     const src = songs.find(s => s.libId === x.id);

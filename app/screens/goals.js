@@ -1,3 +1,4 @@
+import { ask } from "../core/ask.js";
 import { addDays, el, put, rid, slug, toast, today, todayKey, ymd } from "../core/dom.js";
 import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
@@ -422,8 +423,8 @@ function goalForm(g0) {
       toast(g ? "Opgeslagen" : "Doel gezet. Succes!");
     } catch (e) { btn.disabled = false; toast("Opslaan mislukt: " + (e.code || e.message)); }
   };
-  const del = () => {
-    if (!confirm("Doel ‘" + g.title + "’ verwijderen? Je oefeningen zelf blijven.")) return;
+  const del = async () => {
+    if (!(await ask("Doel ‘" + g.title + "’ verwijderen? Je oefeningen zelf blijven.", { yes: "Verwijderen", danger: true }))) return;
     ov.remove();
     saveGoals(goalsOf().filter(x => x.id !== g.id));
   };

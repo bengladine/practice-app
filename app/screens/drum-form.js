@@ -1,3 +1,4 @@
+import { askDiscard, askUnsavedFiles } from "../core/ask.js";
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
@@ -86,8 +87,8 @@ function drumSongForm(song, opts) {
   };
   drawFiles(); drawLink();
   // a groove is its own kind of item (modules/groove.js): this form makes way for the Drumsheet editor
-  const grooveBtn = song ? null : el("button", { type: "button", onclick: () => {
-    if (!unsaved()) return;
+  const grooveBtn = song ? null : el("button", { type: "button", onclick: async () => {
+    if (!(await unsaved())) return;
     ov.remove(); drillForm("groove", { _new: true, name: title.value.trim() }, "drums");
   } }, icon("edit", 18), "Schrijf een groove in Drumsheet");
 
@@ -170,7 +171,7 @@ function drumSongForm(song, opts) {
     }
   };
   saveBtn.onclick = save;
-  const unsaved = () => !added.length || confirm("Nieuwe bestanden zijn nog niet opgeslagen. Toch sluiten?");
+  const unsaved = () => !added.length || askUnsavedFiles();
   const ov = overlay(song ? "Bewerken" : "Eigen oefening",
     field("Titel", title),
     foundLine,
@@ -188,7 +189,7 @@ function drumSongForm(song, opts) {
     el("div", { class: "row df-foot" }, saveBtn,
       song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: async () => { if (await deleteItem(s)) ov.remove(); } }, "🗑 Verwijderen") : null));
   ov.classList.add("drum-form");
-  ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || confirm("Wijzigingen weggooien?");
+  ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || askDiscard();
   if (!song) title.focus();
   return { ov, titleSug };
 }

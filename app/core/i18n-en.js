@@ -1682,6 +1682,11 @@ const EN = {
   "Niet gevonden. Maak het hieronder zelf.": "Not found. Make it yourself below.",
   "＋ Eigen akkoord maken": "＋ Make your own chord",
   "Beluister": "Listen",
+  "Weggooien": "Discard",
+  "Blijven bewerken": "Keep editing",
+  "Vervangen": "Replace",
+  "Kopiëren": "Copy",
+  "Kopieer dit bericht:": "Copy this message:",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).
@@ -1817,6 +1822,14 @@ const EN_RULES = [
   [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 New best for " + m[1] + "!"],
   [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "All " + m[1] + " " + m[2] + "'s found" + (m[3] ? ", " + m[3] + " wrong." : " without a mistake.")],
   [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " of " + m[2] + " found. The red circles are the " + m[3] + "'s you missed."],
+  [/^‘(.+)’ verwijderen\? Ook je vinkjes en bestanden hierbij zijn dan weg\.$/, (m, t) => `Delete ‘${t(m[1])}’? Your ticks and files for it will be gone too.`],
+  [/^‘(.+)’ uit het huiswerk halen\?$/, (m, t) => `Remove ‘${t(m[1])}’ from the homework?`],
+  [/^‘(.+)’ uit het huiswerk halen\? Het is de enige oefening: het hele huiswerk gaat dan weg\.$/, (m, t) => `Remove ‘${t(m[1])}’ from the homework? It's the only exercise, so the whole homework will be deleted.`],
+  [/^(.+) en al het huiswerk en de vinkjes verwijderen\? Dit kan je niet ongedaan maken\.$/, (m, t) => `Delete ${m[1]} and all the homework and ticks? You can't undo this.`],
+  [/^Deze regel van (.+) verwijderen\?$/, (m, t) => `Delete this entry (${t(m[1])})?`],
+  [/^Er is al een lesset ‘(.+)’\. Vervangen\?$/, (m, t) => `There's already a lesson set ‘${m[1]}’. Replace it?`],
+  [/^Lesset ‘(.+)’ verwijderen\? Het huiswerk dat je ermee gaf, blijft\.$/, (m, t) => `Delete lesson set ‘${m[1]}’? The homework you gave with it stays.`],
+  [/^‘(.+)’ verwijderen, met de vinkjes van (.+) erbij\?$/, (m, t) => `Delete ‘${m[1]}’, including ${m[2]}'s ticks?`],
 ];
 
 export { EN, EN_RULES };

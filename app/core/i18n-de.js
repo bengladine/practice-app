@@ -2672,6 +2672,11 @@ const DE = {
   "Niet gevonden. Maak het hieronder zelf.": "Nicht gefunden. Erstelle ihn unten selbst.",
   "＋ Eigen akkoord maken": "＋ Eigenen Akkord erstellen",
   "Beluister": "Anhören",
+  "Weggooien": "Verwerfen",
+  "Blijven bewerken": "Weiter bearbeiten",
+  "Vervangen": "Ersetzen",
+  "Kopiëren": "Kopieren",
+  "Kopieer dit bericht:": "Kopiere diese Nachricht:",
 };
 
 const DE_RULES = [
@@ -2806,6 +2811,14 @@ const DE_RULES = [
   [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 Rekord für " + m[1] + "!"],
   [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "Alle " + m[1] + " " + m[2] + " gefunden" + (m[3] ? ", " + m[3] + "-mal daneben." : " ohne Fehler.")],
   [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " von " + m[2] + " gefunden. Die roten Kreise sind die verpassten " + m[3] + "."],
+  [/^‘(.+)’ verwijderen\? Ook je vinkjes en bestanden hierbij zijn dan weg\.$/, (m, t) => `‘${t(m[1])}’ löschen? Deine Häkchen und Dateien dazu sind dann auch weg.`],
+  [/^‘(.+)’ uit het huiswerk halen\?$/, (m, t) => `‘${t(m[1])}’ aus den Hausaufgaben entfernen?`],
+  [/^‘(.+)’ uit het huiswerk halen\? Het is de enige oefening: het hele huiswerk gaat dan weg\.$/, (m, t) => `‘${t(m[1])}’ aus den Hausaufgaben entfernen? Es ist die einzige Übung: Die ganzen Hausaufgaben werden dann gelöscht.`],
+  [/^(.+) en al het huiswerk en de vinkjes verwijderen\? Dit kan je niet ongedaan maken\.$/, (m, t) => `${m[1]} mit allen Hausaufgaben und Häkchen löschen? Das lässt sich nicht rückgängig machen.`],
+  [/^Deze regel van (.+) verwijderen\?$/, (m, t) => `Diesen Eintrag (${t(m[1])}) löschen?`],
+  [/^Er is al een lesset ‘(.+)’\. Vervangen\?$/, (m, t) => `Es gibt schon ein Unterrichtsset ‘${m[1]}’. Ersetzen?`],
+  [/^Lesset ‘(.+)’ verwijderen\? Het huiswerk dat je ermee gaf, blijft\.$/, (m, t) => `Unterrichtsset ‘${m[1]}’ löschen? Die damit gegebenen Hausaufgaben bleiben.`],
+  [/^‘(.+)’ verwijderen, met de vinkjes van (.+) erbij\?$/, (m, t) => `‘${m[1]}’ löschen, samt den Häkchen von ${m[2]}?`],
 ];
 
 

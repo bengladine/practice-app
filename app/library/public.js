@@ -5,6 +5,7 @@
 // window.__publicPage and skips signing in. "Toevoegen aan mijn oefenlijst" opens the item in the app
 // (#/bibliotheek/<id>), where you sign in and get your copy (and can vote). The rules allow exactly this query:
 // hidden == false.
+import { showCopy } from "../core/ask.js";
 import "../main.js";
 import { APP_NAME } from "../core/brand.js";
 import { app, el, put, toast } from "../core/dom.js";
@@ -150,7 +151,7 @@ function showItem(box, x) {
       el("button", { class: "small", onclick: async () => {
         const url = publicLink(x.id);
         if (navigator.share) { try { await navigator.share({ title: x.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-        try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { prompt("Kopieer de link:", url); }
+        try { await navigator.clipboard.writeText(url); toast("Link gekopieerd"); } catch (e) { showCopy("Kopieer de link:", url); }
       } }, "🔗 Link")),
     el("p", { class: "hint" }, "Je opent " + APP_NAME + " en logt in; de oefening komt dan in je eigen lijst. Inloggen is gratis; zonder account kan je de app ook eerst proberen."));
 }

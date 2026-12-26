@@ -1,3 +1,4 @@
+import { ask } from "../core/ask.js";
 import { DEMO, app, el, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
 import { store } from "../core/store.js";
@@ -80,7 +81,7 @@ function ideasScreen() {
           x.approved ? "Bewaren" : "✓ Goedkeuren en bewaren"),
         x.approved ? el("button", { class: "small", onclick: () => save({ approved: false }) }, "Verbergen") : null,
         el("button", { class: "small", onclick: async () => {
-          if (!confirm("Dit idee verwijderen?")) return;
+          if (!(await ask("Dit idee verwijderen?", { yes: "Verwijderen", danger: true }))) return;
           try { await store.deleteSuggestion(x.id); ideasCache = ideasCache.filter(y => y.id !== x.id); draw(); } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
         } }, "🗑 Verwijderen")));
   };
@@ -102,7 +103,7 @@ function ideasScreen() {
           const have = new Set((ideasCache || []).map(x => x.title));
           const todo = SEED.filter(([t]) => !have.has(t));
           if (!todo.length) return toast("Die staan er al op");
-          if (!confirm(todo.length + " ideeën uit de lijst van Claude op het bord zetten?")) return;
+          if (!(await ask(todo.length + " ideeën uit de lijst van Claude op het bord zetten?", { yes: "Toevoegen" }))) return;
           try { for (const [t, b, i] of todo) await add({ title: t, body: b, instrument: i, status: "open", approved: true }); draw(); toast(todo.length + " ideeën toegevoegd"); }
           catch (e) { toast("Toevoegen mislukt: " + (e.code || e.message)); }
         } }, "📥 Ideeën van Claude")));

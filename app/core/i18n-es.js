@@ -2672,6 +2672,11 @@ const ES = {
   "Niet gevonden. Maak het hieronder zelf.": "No encontrado. Créalo tú abajo.",
   "＋ Eigen akkoord maken": "＋ Crear tu propio acorde",
   "Beluister": "Escuchar",
+  "Weggooien": "Descartar",
+  "Blijven bewerken": "Seguir editando",
+  "Vervangen": "Sustituir",
+  "Kopiëren": "Copiar",
+  "Kopieer dit bericht:": "Copia este mensaje:",
 };
 
 const ES_RULES = [
@@ -2806,6 +2811,14 @@ const ES_RULES = [
   [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 ¡Récord de " + m[1] + "!"],
   [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "Los " + m[1] + " " + m[2] + " encontrados" + (m[3] ? ", " + m[3] + " fallos." : " sin fallos.")],
   [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " de " + m[2] + " encontrados. Los círculos rojos son los " + m[3] + " que faltaban."],
+  [/^‘(.+)’ verwijderen\? Ook je vinkjes en bestanden hierbij zijn dan weg\.$/, (m, t) => `¿Eliminar ‘${t(m[1])}’? También se borrarán tus marcas y archivos.`],
+  [/^‘(.+)’ uit het huiswerk halen\?$/, (m, t) => `¿Quitar ‘${t(m[1])}’ de los deberes?`],
+  [/^‘(.+)’ uit het huiswerk halen\? Het is de enige oefening: het hele huiswerk gaat dan weg\.$/, (m, t) => `¿Quitar ‘${t(m[1])}’ de los deberes? Es el único ejercicio: se eliminarán los deberes enteros.`],
+  [/^(.+) en al het huiswerk en de vinkjes verwijderen\? Dit kan je niet ongedaan maken\.$/, (m, t) => `¿Eliminar a ${m[1]} con todos los deberes y las marcas? No se puede deshacer.`],
+  [/^Deze regel van (.+) verwijderen\?$/, (m, t) => `¿Eliminar esta línea (${t(m[1])})?`],
+  [/^Er is al een lesset ‘(.+)’\. Vervangen\?$/, (m, t) => `Ya hay un set de clase ‘${m[1]}’. ¿Sustituirlo?`],
+  [/^Lesset ‘(.+)’ verwijderen\? Het huiswerk dat je ermee gaf, blijft\.$/, (m, t) => `¿Eliminar el set de clase ‘${m[1]}’? Los deberes que diste con él se quedan.`],
+  [/^‘(.+)’ verwijderen, met de vinkjes van (.+) erbij\?$/, (m, t) => `¿Eliminar ‘${m[1]}’, con las marcas de ${m[2]}?`],
 ];
 
 

@@ -5,6 +5,7 @@
 // with everything in this browser (localStorage "gitaar-demo", files in IndexedDB "gitaar-demo").
 // Signing in later moves that into the account (offerMove, after store.open in main.js).
 // Safari wipes a site's storage after about 7 days without a visit, so the list keeps a gentle "log in" note.
+import { ask } from "./ask.js";
 import { overlay } from "../screens/forms.js";
 import { LOCAL, el, rid, toast } from "./dom.js";
 import { songs } from "./state.js";
@@ -62,7 +63,7 @@ function offerMove(done) {
       } }, "Verplaatsen"),
       el("button", { onclick: () => ov.remove() }, "Niet nu"),
       el("button", { class: "ghost", style: "color:#b3261e", onclick: async () => {
-        if (!confirm("Het werk van zonder account op dit toestel wissen?")) return;
+        if (!(await ask("Het werk van zonder account op dit toestel wissen?", { yes: "Wissen", danger: true }))) return;
         await clearLocal(); ov.remove(); toast("Gewist");
       } }, "Wissen")));
 }

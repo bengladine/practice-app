@@ -1,3 +1,4 @@
+import { ask } from "../core/ask.js";
 import { app, el, mmss, put, rid, toast, todayKey } from "../core/dom.js";
 import { INSTRUMENTS, currentTab, instrumentOf, myInstruments, newItemInstrument, shortKicker, shows } from "../core/instruments.js";
 import { icon } from "../core/icons.js";
@@ -317,8 +318,8 @@ function routineForm(r) {
     saveRoutines(all);
     toast(s.id ? "Opgeslagen" : "Routine gemaakt · tik op ▶ Start");
   };
-  const del = () => {
-    if (!confirm("Routine ‘" + s.title + "’ verwijderen?")) return;
+  const del = async () => {
+    if (!(await ask("Routine ‘" + s.title + "’ verwijderen?", { yes: "Verwijderen", danger: true }))) return;
     if (session && session.id === s.id) stopSession();
     ov.remove();
     saveRoutines(routinesOf().filter(x => x.id !== s.id));
