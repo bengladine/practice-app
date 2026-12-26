@@ -108,7 +108,7 @@ const doName = n => {
 const note = s => noteStyle() !== "abc" ? String(s).replace(/^([A-G][#b]?|[ac-g]b?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
 const N = "[A-G][#b]?", END = "(?![\\w#])";
 const NOTE_SPOTS = [
-  "(?<![\\w#])" + N + "(?= (?:(?:pentatonisch |harmonisch |arpeggio )?(?:majeur|mineur)(?: 7)?|blues|dorisch|mixolydisch|arpeggio dominant 7)(?:$|[),;.]| ·| en ))",   // A pentatonisch mineur
+  "(?<![\\w#])" + N + "(?= (?:(?:pentatonisch |harmonisch |arpeggio )?(?:majeur|mineur)(?: 7)?|blues|dorisch|mixolydisch|frygisch \\(Kurd\\)|Hijaz|arpeggio dominant 7)(?:$|[),;.]| ·| en ))",   // A pentatonisch mineur
   "(?<![\\w#])[A-Ga-g][#b]?(?=-snaar)", N + "(?=- en " + N + "-snaar)",
   N + "(?= \\([b#]?\\d\\))", "^Noten: [^.]+\\.",                                                // A (1) · C (b3)
   "\\(" + N + "(?: " + N + "){3,}\\)", "alleen C D E F G A B",                                      // (G C E A)

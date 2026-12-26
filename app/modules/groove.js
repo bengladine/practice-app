@@ -3,6 +3,7 @@ import { icon } from "../core/icons.js";
 import { isIOS } from "../core/install.js";
 import { secState, setSec, temposOf } from "../core/state.js";
 import { field } from "../screens/forms.js";
+import { GROOVES } from "./groove-presets.js";
 
 // ================= module: groove (drums, played and written in Drumsheet) =================
 // A groove is the query of a Drumsheet / Groove Scribe link ("TimeSig=4/4&Div=16&Tempo=90&Measures=1&H=|x-x-…|&S=…&K=…"),
@@ -307,9 +308,20 @@ const grooveModule = {
       try { link.value = (await navigator.clipboard.readText()).trim(); take(link.value, "link"); }
       catch (e) { toast("Plakken lukt niet: plak de link zelf in het veld"); }
     } }, "📋 Plak link");
+    // a ready-made groove: fills in the notes, and the name unless you typed your own
+    const ready = el("select", null, el("option", { value: "" }, "–"), GROOVES.map((g, i) => el("option", { value: String(i) }, g.label)));
+    const readyHint = el("p", { class: "hint", hidden: true }, "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).");
+    ready.onchange = () => {
+      const g = GROOVES[ready.value];
+      readyHint.hidden = !g;
+      if (!g) return;
+      if (!name.value.trim() || GROOVES.some(x => x.name === name.value.trim())) name.value = g.name;
+      take(DRUMSHEET + "/?" + g.groove, "link");
+    };
     if (q) take(link.value, "link"); else drawPreview();
     const content = [
       field("Naam", name),
+      ...(q ? [] : [field("Kant-en-klare groove", ready), readyHint]),
       el("div", { class: "row", style: "margin:4px 0 8px" }, editBtn, bigBtn, paste),
       editorBox,
       field("Drumsheet-link", link), status, preview,

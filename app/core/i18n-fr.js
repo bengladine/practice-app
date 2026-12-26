@@ -1697,6 +1697,16 @@ const FR = {
   "X:{#}\nK:C\nC D E F | G A B c |]": "X:{#}\nK:C\nC D E F | G A B c |]",
   "Deze taal laden lukt niet. Heb je internet?": "Impossible de charger cette langue. As-tu une connexion internet ?",
   "Startdatum": "Date de début",
+  "frygisch (Kurd)": "phrygien (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (rythme arabe)",
+  "Baladi (Arabisch ritme)": "Baladi (rythme arabe)",
+  "Saidi (Arabisch ritme)": "Saidi (rythme arabe)",
+  "Kant-en-klare groove": "Groove tout prêt",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adapté à la batterie : la grosse caisse joue le coup grave (dum), la caisse claire le coup aigu (tek).",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

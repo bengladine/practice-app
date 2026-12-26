@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PROGS } from "../../app/guitar/chords.js";
 import { isArp, keyScale, scaleNotes, upDown } from "../../app/guitar/scales.js";
-import { ROOTS, SCALES, TUNINGS, mod12, pcOf } from "../../app/guitar/theory.js";
+import { ROOTS, SCALES, TUNINGS, mod12, noteName, pcOf } from "../../app/guitar/theory.js";
+import { GROOVES } from "../../app/modules/groove-presets.js";
+import { grooveOk } from "../lib.mjs";
 import { progressionVoicings } from "../../app/piano/voicing.js";
 import { validateItem } from "../lib.mjs";
 
@@ -53,4 +55,21 @@ test("the request agent can make the new guitar items", () => {
   const sc = { kind: "toonladder", root: "A", type: "majeur", pos: "1", order: "tertsen", sub: 3 };
   assert.equal(validateItem(sc).item.order, "tertsen");
   assert.equal(validateItem({ ...sc, order: "x" }).ok, false);
+});
+
+test("Hijaz, Kurd and harmonic minor: one letter per note", () => {
+  const names = (root, type) => SCALES[type].iv.map(x => noteName(root, type, pcOf(root) + x)).join(" ");
+  assert.equal(names("D", "hijaz"), "D Eb F# G A Bb C");
+  assert.equal(names("E", "hijaz"), "E F G# A B C D");
+  assert.equal(names("D", "frygisch"), "D Eb F G A Bb C");
+  assert.equal(names("D", "harmmin"), "D E F G A Bb C#");
+  assert.equal(names("Ab", "hijaz"), "Ab A C Db Eb E Gb");   // no double flats
+  for (const type of ["hijaz", "frygisch"]) for (const root of ROOTS) for (let pos = 1; pos <= 7; pos++) assert.ok(scaleNotes(root, type, String(pos)).length, root + type + pos);
+});
+
+test("the ready-made grooves are valid and play dum and tek where they belong", () => {
+  const strokes = g => { const bar = k => g.groove.match(new RegExp("&" + k + "=\\|([^|]+)\\|"))[1];
+    return [0, 2, 4, 6, 8, 10, 12, 14].map(i => bar("K")[i] === "o" ? "D" : bar("S")[i] === "o" ? "T" : "-").join(""); };
+  for (const g of GROOVES) assert.ok(grooveOk(g.groove), g.name);
+  assert.deepEqual(Object.fromEntries(GROOVES.map(g => [g.name, strokes(g)])), { Maqsum: "DT-TD-T-", Baladi: "DD-TD-T-", Saidi: "DT-DD-T-" });
 });

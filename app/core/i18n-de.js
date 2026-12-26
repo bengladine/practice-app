@@ -2721,6 +2721,16 @@ const DE = {
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Willkommen! Du bist mit deinem Lehrer verbunden. Deine Hausaufgaben stehen ganz oben.",
   "Deze taal laden lukt niet. Heb je internet?": "Diese Sprache lässt sich nicht laden. Hast du Internet?",
   "Startdatum": "Startdatum",
+  "frygisch (Kurd)": "phrygisch (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (arabischer Rhythmus)",
+  "Baladi (Arabisch ritme)": "Baladi (arabischer Rhythmus)",
+  "Saidi (Arabisch ritme)": "Saidi (arabischer Rhythmus)",
+  "Kant-en-klare groove": "Fertiger Groove",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Fürs Schlagzeug bearbeitet: Die Bassdrum spielt den tiefen Schlag (dum), die Snare den hohen (tek).",
 };
 
 const DE_RULES = [

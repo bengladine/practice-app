@@ -2722,6 +2722,16 @@ const IT = {
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Ti diamo il benvenuto! C'è il collegamento con il tuo insegnante. I compiti sono in alto.",
   "Deze taal laden lukt niet. Heb je internet?": "Impossibile caricare questa lingua. Hai internet?",
   "Startdatum": "Data di inizio",
+  "frygisch (Kurd)": "frigia (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (ritmo arabo)",
+  "Baladi (Arabisch ritme)": "Baladi (ritmo arabo)",
+  "Saidi (Arabisch ritme)": "Saidi (ritmo arabo)",
+  "Kant-en-klare groove": "Groove già pronto",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adattato alla batteria: la cassa suona il colpo grave (dum), il rullante quello acuto (tek).",
 };
 
 const IT_RULES = [

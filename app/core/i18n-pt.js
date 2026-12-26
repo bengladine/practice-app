@@ -2722,6 +2722,16 @@ const PT = {
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Boas-vindas! Você está conectado com seu professor. Sua lição está no topo.",
   "Deze taal laden lukt niet. Heb je internet?": "Não foi possível carregar este idioma. Você tem internet?",
   "Startdatum": "Data de início",
+  "frygisch (Kurd)": "frígio (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (ritmo árabe)",
+  "Baladi (Arabisch ritme)": "Baladi (ritmo árabe)",
+  "Saidi (Arabisch ritme)": "Saidi (ritmo árabe)",
+  "Kant-en-klare groove": "Groove pronto",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adaptado para bateria: o bumbo toca o som grave (dum) e a caixa, o agudo (tek).",
 };
 
 const PT_RULES = [

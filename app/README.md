@@ -68,7 +68,7 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   with the chord above each bar and shown on the neck; ▶ plays it with a click and (switch) the chords softly under it.
   Scales also have arpeggio types (major, minor, 7, m7, maj7), for every instrument.
 - **Toonladders & akkoorden** (generated, nothing to paste; stored as items with `kind` "toonladder" / "akkoorden", one part `main`):
-  - 🎼 Toonladder: root + scale (majeur, mineur, pentatonisch mineur/majeur, blues, harmonisch mineur, dorisch, mixolydisch)
+  - 🎼 Toonladder: root + scale (majeur, mineur, pentatonisch mineur/majeur, blues, harmonisch mineur, dorisch, mixolydisch, frygisch (Kurd), Hijaz)
     + position. Position n = start on scale degree n on the low E string, 2 notes per string for 5-note scales (the 5 boxes;
     blues adds the b5 inside the box), 3 per string for 7-note scales; also "1 octaaf" and "Hele hals" (frets 0–15).
     Fretboard diagram (notes / intervals / no names), tab up and down, ▶ tempo plays it in eighths and lights up each note.
