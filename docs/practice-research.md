@@ -21,8 +21,8 @@ principles have more research behind them (sources at the bottom). ✓ = the app
 ## Per instrument
 
 - **Guitar**: warm-up, technique, chord changes (1-minute changes), scales over backing tracks, songs.
-  ✓ chords + 1-minute changes, scales, notes on the neck, songs, ear, tuner. ✗ strumming patterns / rhythm reading,
-  ✗ backing tracks to play scales and improvise over.
+  ✓ chords + 1-minute changes, scales, notes on the neck, songs, ear, tuner. ✓ strumming patterns, ✗ rhythm reading,
+  ✓ backing to improvise over (2026-12-26).
 - **Bass**: lock with the kick drum, root–fifth, walking lines (beat 1 root, 4 approach note), note length, record
   yourself against the drums. ✓ basslines over progressions incl. approach notes, scales. ✗ playing with a drum
   groove (the line only has a click), ✗ note length / muting.

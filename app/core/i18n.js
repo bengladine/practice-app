@@ -108,7 +108,7 @@ const doName = n => {
   const up = n[0].toUpperCase(), name = up === "D" && lang() === "fr" ? "Ré" : DO[up];
   return WJ + (n[0] === up ? name : name.toLowerCase()) + (n[1] === "#" ? "♯" : n[1] === "b" ? "♭" : "");
 };
-const note = s => doremi() ? String(s).replace(/^([A-Ga-g][#b]?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
+const note = s => doremi() ? String(s).replace(/^([A-G][#b]?|[ac-g]b?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
 const N = "[A-G][#b]?", END = "(?![\\w#])";
 const NOTE_SPOTS = [
   "(?<![\\w#])" + N + "(?= (?:(?:pentatonisch |harmonisch |arpeggio )?(?:majeur|mineur)(?: 7)?|blues|dorisch|mixolydisch|arpeggio dominant 7)(?:$|[),;.]| ·| en ))",   // A pentatonisch mineur

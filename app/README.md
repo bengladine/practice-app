@@ -51,7 +51,8 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   (1 week, then 2 weeks, 1, 2, 4 months while it's still good; `core/state.js`), at most 2 due ones under "Nu oefenen",
   "Nee" = back to practising; *Opnames* (`screens/record.js`, `core/recordings.js`): record yourself on the practice
   screen, takes in IndexedDB on this device (the last 5 per part, with the metronome tempo); ↕ *Strumpatroon*
-  (`modules/strum.js`, guitar + ukulele): D/U/×/· per eighth or sixteenth, one chord per bar, ▶ strums it.
+  (`modules/strum.js`, guitar + ukulele): D/U/×/· per eighth or sixteenth, one chord per bar, ▶ strums it. Also 3/4
+  and 6/8 (the tempo counts its two big beats), and "Eigen patroon" (`own` + `meter`: tap the slots).
 - **Tuner** (`screens/tuner.js`, `#/stemmen`, the tuning fork in the header for guitar and bass players): guitar or
   bass, popular tunings (standard, drop D/C/B/A, double drop D, DADGAD, open G/D/Dm/E/A/C, 7-string; bass 4/5/6-string,
   drop D/C) or your own (each string ± a half step), and "Toonhoogte" (the whole tuning ½–2 steps down or ½ up).
@@ -237,7 +238,16 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   piano, organ, voice). The item stores its `instrument` (from the tab you add it on; the form asks on "Alles" when
   you play more than one of them), `instrumentOf` reads it, and the module picks its sound. Old kinds live on as
   `aliases` (gehoor-piano / gehoor-zang → ear training for piano / voice).
-- **Improvise** (`modules/improvise.js`, kind "improviseren", piano + organ): a progression from PROGS loops (bass +
+- **Chords form** (`modules/chords.js`): your chords as diagrams on top, a search field (also finds chords outside the
+  list, with a shape worked out by `shapeFor`), the groups in one row. `listen: true` on a module gives its form
+  "▶ Beluister" and a button bar that stays in view (`modules/index.js`); only chords has it so far.
+- **Scale positions** (`guitar/scales.js`, no browser needed, tests in `agent/test/guitar.test.mjs`): scales 2 or 3 notes
+  per string, arpeggios within one hand position (`arpBox`). Scale items also have `order` (up and down, thirds, groups
+  of 3 / 4) and `sub` (notes per beat, 2 when missing); the whole neck ignores both.
+- **Improvise on guitar**: the module below, with the neck instead of the keyboard, over a bass and a strummed guitar;
+  extra fields `ladder` ("pent" / "heel") and `pos`. The scale (`keyScale`, all instruments) follows the I chord, not
+  the first chord, and may be mixolydian, dorian or harmonic minor when that fits the chords better.
+- **Improvise** (`modules/improvise.js`, kind "improviseren", piano + organ + guitar): a progression from PROGS loops (bass +
   voice-led chords on 1 and 3, optional click); the keyboard shows what fits the chord that sounds now: its chord
   tones (root red), the key's scale (major / natural minor / blues for blues progressions), or both (scale light,
   chord tones strong), plus the next chord. **Lead sheet**: the chords module's third mode "lead": only the chord
