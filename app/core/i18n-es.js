@@ -1020,9 +1020,9 @@ const ES = {
   "Binnen {#} seconden…": "En {#} segundos…",
   "{#}…": "{#}…",
   "Tik op ▶ Start. Zoek de noot op het klavier.": "Toca ▶ Empezar. Busca la nota en el teclado.",
-  "De C onder het klavier is de middelste C (C{#}).": "La C bajo el teclado es el do central (C{#}).",
-  "Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "Consejo: aprende primero las ‘notas de referencia’: el do central, la G de la clave de sol y la F de la clave de fa.",
-  "De C onder het klavier is de middelste C (C{#}). Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "La C bajo el teclado es el do central (C{#}). Consejo: aprende primero las ‘notas de referencia’: el do central, la G de la clave de sol y la F de la clave de fa.",
+  "De C onder het klavier is de middelste C (C{#}).": "El C bajo el teclado es el do central (C{#}).",
+  "Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "Consejo: aprende primero las ‘notas de referencia’: el do central, el G de la clave de sol y el F de la clave de fa.",
+  "De C onder het klavier is de middelste C (C{#}). Tip: leer eerst de ‘ankernoten’: de middelste C, de G van de vioolsleutel en de F van de bassleutel.": "El C bajo el teclado es el do central (C{#}). Consejo: aprende primero las ‘notas de referencia’: el do central, el G de la clave de sol y el F de la clave de fa.",
   "📄 Van blad lezen": "📄 Lectura a primera vista",
   "Van blad lezen": "Lectura a primera vista",
   "Nieuw: van blad lezen": "Nuevo: lectura a primera vista",
@@ -2611,6 +2611,20 @@ const ES = {
   "Tonen": "Mostrar",
   "Kerstthema": "Tema de Navidad",
   "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Hasta el 6 de enero; después desaparece solo.",
+  "Nootnamen": "Nombres de las notas",
+  "Voor noten, snaren en toonladders. Akkoorden (Am, G7) en tabs blijven letters.": "Para notas, cuerdas y escalas. Los acordes (Am, G7) y las tablaturas siguen con letras.",
+  "Welke noot is dit? Speel hem na.": "¿Qué nota es? Repítela.",
+  "Speel deze noot.": "Toca esta nota.",
+  "Tik ze aan op de hals (fret {#}–{#})": "Tócalos en el mástil (traste {#}–{#})",
+  "Goed! {#} s": "¡Bien! {#} s",
+  "{#} s over": "quedan {#} s",
+  "{#} / {#} gevonden": "{#} / {#} encontrados",
+  "{#} mis": "{#} fallos",
+  "Noot {#}": "Nota {#}",
+  "{#} goed": "{#} bien",
+  "{#} te laat": "{#} tarde",
+  "gem. {#} s": "media {#} s",
+  "{#} van {#} goed, gemiddeld {#} s": "{#} de {#} bien, {#} s de media",
 };
 
 const ES_RULES = [
@@ -2645,7 +2659,7 @@ const ES_RULES = [
   [/^Toegevoegd\. Stuur (.+) de link \(🔗\) en laat hem\/haar één keer inloggen\.$/, m => "Añadido. Envía el enlace (🔗) a " + m[1] + " y pídele que inicie sesión una vez."],
   [/^Link gekopieerd: plak hem in een bericht aan (.+)$/, m => "Enlace copiado: pégalo en un mensaje a " + m[1]],
   // polyrhythm: voice names inside a sentence
-  [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " contra " + tr(m[2])],
+  [/^([^.;]+) tegen ([^.;]+)$/, (m, tr) => tr(m[1]) + " contra " + tr(m[2])],
   [/^[b#]?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(ø|°|maj7|m7|7|\+|sus2|sus4)?$/, m => m[0]],    // Roman numerals: the same in Spanish
   [/^Zing op (.+)\. (\S+): van (\S+) omhoog tot (\S+)( en terug)? \((\d+) keer\)\.( Voor elke herhaling speelt de piano het akkoord\.)?$/, (m, tr) => "Canta con " + ({ "‘ma-me-mi-mo-mu’ of op een lip trill": "‘ma-me-mi-mo-mu’ o con un trino de labios", "‘nee-nee-nee’ of ‘zing’": "‘ne-ne-ne’ o ‘zing’", "‘wow’ of op een sirene": "‘wow’ o en sirena", "‘a’ op één adem": "‘a’ en una sola respiración", "neuriënd (‘mmm’), lippen los": "con la boca cerrada (‘mmm’), labios sueltos" }[m[1]] || m[1]) +
     ". " + tr(m[2]) + ": de " + m[3] + " subiendo hasta " + m[4] + (m[5] ? " y vuelta" : "") + " (" + m[6] + " veces)." + (m[7] ? " Antes de cada repetición, el piano toca el acorde." : "")],
@@ -2678,7 +2692,7 @@ const ES_RULES = [
   [/^([AB]): (.+), (\d+)×( in dezelfde tijd\.)?$/, (m, tr) => m[1] + ": " + tr(m[2]) + ", " + m[3] + "×" + (m[4] ? " en el mismo tiempo." : "")],
   [/^([AB]) \((.+)\) speelt op de tel, (\d+\/\d+)(, (\d+)× per maat)?\.$/, (m, tr) => m[1] + " (" + tr(m[2]) + ") toca en el tiempo, " + m[3] + (m[4] ? ", " + m[5] + "× por compás" : "") + "."],
   [/^Hierna: (.+)$/, (m, tr) => "Después: " + tr(m[1])],
-  [/^Alle (.+)'s vinden$/, m => "Encontrar todas las " + m[1]],
+  [/^Alle (.+)'s vinden$/, m => "Encontrar todos los " + m[1]],
   [/^(.+) gedaan!$/, m => "¡" + m[1] + " hecho!"],
   [/^snaren (.+)$/, m => "cuerdas " + m[1]],
   [/^([A-Ga-g][#b]?)-snaar$/, m => "cuerda " + m[1]],
@@ -2735,6 +2749,16 @@ const ES_RULES = [
   [/^Lukte niet: (.+)$/, m => "No funcionó: " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Tu agenda ahora se sincroniza con " + (m[1] === "Google Agenda" ? "Google Calendar" : m[1])],
   [/^Saldo nu (.+) → daarna (.+)$/, m => "Saldo actual " + m[1] + " → después " + m[2]],
+  [/^Zoek alle ([A-G][#b]?)$/, m => "Busca todos los " + m[1]],
+  [/^Speel deze noot op de ([A-Ga-g][#b]?)-snaar\.$/, m => "Toca esta nota en la cuerda " + m[1] + "."],
+  [/^Welke noot is dit\? Speel hem na op de ([A-Ga-g][#b]?)-snaar\.$/, m => "¿Qué nota es? Repítela en la cuerda " + m[1] + "."],
+  [/^Speel deze noot op ([A-G][#b]?(?:, [A-Ga-g][#b]?)*)\.$/, m => "Toca esta nota en " + m[1] + "."],
+  [/^Welke noot is dit\? Speel hem na op ([A-G][#b]?(?:, [A-Ga-g][#b]?)*)\.$/, m => "¿Qué nota es? Repítela en " + m[1] + "."],
+  [/^(Te laat – h|H)ier ligt ([A-G][#b]?):$/, m => (m[1] === "H" ? "Aquí está " : "Demasiado tarde – aquí está ") + m[2] + ":"],
+  [/^Record ([A-G][#b]?): ([\d.]+) s$/, m => "Récord " + m[1] + ": " + m[2] + " s"],
+  [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 ¡Récord de " + m[1] + "!"],
+  [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "Los " + m[1] + " " + m[2] + " encontrados" + (m[3] ? ", " + m[3] + " fallos." : " sin fallos.")],
+  [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " de " + m[2] + " encontrados. Los círculos rojos son los " + m[3] + " que faltaban."],
 ];
 
 

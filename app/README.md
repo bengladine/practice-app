@@ -333,7 +333,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   that language). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` / … handle texts
   with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
   are translated piece by piece; a leading note name or emoji stays. French, Spanish and German fall back to English for
-  a text that isn't in their dictionary (never to Dutch). Players are addressed informally (tu / tú / du). Note names stay letters (C D E…) in every language.
+  a text that isn't in their dictionary (never to Dutch). Players are addressed informally (tu / tú / du). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
+  `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in French and Spanish and for a browser in Italian, Portuguese, Arabic…; only on screen,
+  items keep letters, and chord symbols, keys of a progression and tabs are always letters. Show a note name in new code with `note("F#")`.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
   artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`); not set = the browser's (Dutch → nl,
   French → fr, Spanish → es, German → de, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE, es-ES, de-BE). confirm()/alert() and the

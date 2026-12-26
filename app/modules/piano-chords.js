@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { PROGS, QUAL, chordSym } from "../guitar/chords.js";
 import { click, startSeq } from "../guitar/sound.js";
@@ -101,7 +102,7 @@ const pianoChordsModule = {
   },
   preview: item => {
     const d = defaults(item);
-    if (d.mode === "omk") return el("p", { class: "hint", "data-notr": "" }, QUAL[d.qual].iv.map((_, i) => chordMidis(pcOf(d.root), d.qual, i, 57).map(m => noteName(d.root, d.qual, m)).join(" ")).join("  |  "));
+    if (d.mode === "omk") return el("p", { class: "hint", "data-notr": "" }, QUAL[d.qual].iv.map((_, i) => chordMidis(pcOf(d.root), d.qual, i, 57).map(m => noteText(noteName(d.root, d.qual, m))).join(" ")).join("  |  "));
     return el("p", { class: "hint", "data-notr": "" }, progressionVoicings(d).map(c => c.name).join(" – "));
   },
   form(s, preview) {

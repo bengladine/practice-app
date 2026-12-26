@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el, prefs, put, savePrefs, toast } from "../core/dom.js";
 import { audio, metro, setMetro, stopMetronome } from "../core/metronome.js";
 import { secState, setSec, temposOf } from "../core/state.js";
@@ -79,9 +80,9 @@ function notenCards(item, sec) {
       const spot = pick(spots);
       game.cur = { name, pc, s, spots, spot };
       game.revealed = false; game.n++; game.t0 = performance.now(); hold = { pc: -1, n: 0 };
-      big.textContent = prompt === "geluid" ? "🔊 ?" : name;
+      big.textContent = prompt === "geluid" ? "🔊 ?" : noteText(name);
       sub.textContent = (prompt === "geluid" ? "Welke noot is dit? Speel hem na" : "Speel deze noot") +
-        (s != null ? " op de " + T.names[s] + "-snaar" : strings.length < every.length ? " op " + strings.map(x => T.names[x]).join(", ") : "") + ".";
+        (s != null ? " op de " + noteText(T.names[s]) + "-snaar" : strings.length < every.length ? " op " + strings.map(x => noteText(T.names[x])).join(", ") : "") + ".";
       again.style.display = prompt === "naam" ? "none" : "";
       game.ignoreUntil = performance.now() + 250;
       if (prompt !== "naam") { ensureAudio(); pluck(audio.currentTime + .05, spot.p, .45, 1.2, ins); game.ignoreUntil = performance.now() + 1400; }
@@ -95,7 +96,7 @@ function notenCards(item, sec) {
       const c = game.cur, took = (performance.now() - game.t0) / 1000;
       game.revealed = true;
       if (ok) { game.ok++; game.times.push(took); }
-      big.textContent = (ok ? "✓ " : "") + c.name;
+      big.textContent = (ok ? "✓ " : "") + noteText(c.name);
       sub.textContent = ok ? "Goed! " + took.toFixed(1) + " s" : prefs.mic ? "Te laat – hier ligt " + c.name + ":" : "Hier ligt " + c.name + ":";
       (c.s != null ? c.spots : c.spots).forEach(sp => fb.addDot(sp, ok ? "good" : "ans", c.name));
       if (!ok || prompt === "geluid") { ensureAudio(); pluck(audio.currentTime + .02, c.spot.p, .45, 1.2, ins); }
@@ -224,7 +225,7 @@ const noteFinderModule = {
     let read;
     const content = [];
     let mode = s.mode || "zoeken";
-    const note = sel([["random", "Elke ronde een andere"]].concat(ALL_NAMES.map(n => [n, n])), s.note || "F#");
+    const note = sel([["random", "Elke ronde een andere"]].concat(ALL_NAMES.map(n => [n, noteText(n)])), s.note || "F#");
     const frets = sel([["5", "tot fret 5"], ["12", "tot fret 12"], ["15", "tot fret 15"]], String(s.frets || 12));
     const all = el("input", { type: "checkbox", checked: !!s.all });
     const withStr = el("input", { type: "checkbox", checked: s.withString !== false });
@@ -233,7 +234,7 @@ const noteFinderModule = {
     const strBox = el("div", { class: "chips", style: "margin:4px 0 0" });
     const tun = sel(tuningsFor(ins).map(([k, v]) => [k, v.name]), tuningKeyOf(Object.assign({}, s, { instrument: ins })));
     const drawStr = () => { strBox.textContent = ""; const n = TUNINGS[tun.value].names.length; strs = strs.filter(i => i < n); if (!strs.length) strs = TUNINGS[tun.value].names.map((_, i) => i); TUNINGS[tun.value].names.forEach((_, i) => strBox.append(el("button", { type: "button", class: "small" + (strs.includes(i) ? " on" : ""),
-      onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, TUNINGS[tun.value].names[i]))); };
+      onclick: () => { strs = strs.includes(i) ? strs.filter(x => x !== i) : strs.concat(i); if (!strs.length) strs = [i]; drawStr(); } }, noteText(TUNINGS[tun.value].names[i])))); };
     tun.onchange = drawStr;
     drawStr();
     const zoekPanel = el("div", null, el("div", { class: "grid2" }, field("Noot", note), field("Hals", frets)),

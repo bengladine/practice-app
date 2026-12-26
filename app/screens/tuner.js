@@ -1,3 +1,4 @@
+import { note } from "../core/i18n.js";
 import { app, el, prefs, savePrefs, toast } from "../core/dom.js";
 import { overlay } from "./forms.js";
 import { pop } from "../core/fx.js";
@@ -74,8 +75,8 @@ function stringsOf(t) {
   return base.map(m => m + (key === "eigen" ? 0 : +t.shift || 0));
 }
 // "Eb2": flats once the tuning is lowered (Eb standard), else sharps
-const nameOf = (m, flat) => (flat ? NOTES_F : NOTES_S)[mod12(m)] + (Math.floor(m / 12) - 1);
-const short = (m, flat) => (flat ? NOTES_F : NOTES_S)[mod12(m)];
+const nameOf = (m, flat) => note((flat ? NOTES_F : NOTES_S)[mod12(m)] + (Math.floor(m / 12) - 1));
+const short = (m, flat) => note((flat ? NOTES_F : NOTES_S)[mod12(m)]);
 
 function tunerScreen() {
   app.className = "";

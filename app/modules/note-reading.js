@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { audio } from "../core/metronome.js";
@@ -50,7 +51,7 @@ const noteReadingModule = {
       const ok = m === q.midi;
       if (ok) right++;
       kb.mark(m != null && !ok ? [m] : null, "bad"); setTimeout(() => kb.light(q.midi), 0);
-      sub.textContent = (ok ? "✓ " : m == null ? "Te laat · " : "✗ ") + keyName(q.midi, q.acc < 0) + (Math.floor(q.midi / 12) - 1);
+      sub.textContent = (ok ? "✓ " : m == null ? "Te laat · " : "✗ ") + noteText(keyName(q.midi, q.acc < 0) + (Math.floor(q.midi / 12) - 1));
       drawScore();
       nextT = setTimeout(() => { kb.light(null); ask(); }, ok ? 900 : 2000);
     };

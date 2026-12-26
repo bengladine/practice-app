@@ -1,3 +1,4 @@
+import { note } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { stopMetronome } from "../core/metronome.js";
 import { startMic, stopMic } from "../guitar/mic.js";
@@ -36,7 +37,7 @@ const warmupModule = {
   practice(item) {
     const d = defaults(item), [, vname, lo, hi] = voiceType(d.voice), p = pattern(d.pattern), starts = warmupStarts(d);
     const [klo, khi] = rangeFor([lo, hi]), marks = {};
-    for (let m = lo; m <= hi; m++) marks[m] = { cls: "in", label: m % 12 === 0 ? noteLabel(m) : "" };
+    for (let m = lo; m <= hi; m++) marks[m] = { cls: "in", label: m % 12 === 0 ? note(noteLabel(m)) : "" };
     const kb = keyboard(klo, khi, marks);
     const now = el("p", { style: "margin:0 0 6px;font-size:1.3rem;font-weight:700", "data-notr": "" }, "–");
     const sung = el("p", { class: "hint", style: "margin:0 0 8px;min-height:1.4em" });
@@ -47,13 +48,13 @@ const warmupModule = {
         if (!now.isConnected) { stopMic(); micOn = false; return; }        // left the practice screen
         if (!target) return;
         const o = offTarget(f, target, true);
-        sung.textContent = "Je zingt " + noteLabel(o.sung) + " · " + (Math.abs(o.cents) <= 25 ? "zuiver ✓" : o.cents > 0 ? o.cents + " cent te hoog" : -o.cents + " cent te laag");
+        sung.textContent = "Je zingt " + note(noteLabel(o.sung)) + " · " + (Math.abs(o.cents) <= 25 ? "zuiver ✓" : o.cents > 0 ? o.cents + " cent te hoog" : -o.cents + " cent te laag");
       });
       micBtn.textContent = micOn ? "🎤 Luistert mee" : "🎤 Microfoon niet beschikbaar";
     } }, "🎤 Meeluisteren");
     const cards = [el("section", { class: "card" },
       el("p", { class: "label", style: "margin-top:0" }, p[1]),
-      el("p", { class: "hint", style: "margin:0 0 8px" }, "Zing op " + p[3] + ". " + vname + ": van " + noteLabel(starts[0]) + " omhoog tot " + noteLabel(Math.max(...starts)) +
+      el("p", { class: "hint", style: "margin:0 0 8px" }, "Zing op " + p[3] + ". " + vname + ": van " + note(noteLabel(starts[0])) + " omhoog tot " + note(noteLabel(Math.max(...starts))) +
         (d.dir === "op" ? "" : " en terug") + " (" + starts.length + " keer)." + (d.cue ? " Voor elke herhaling speelt de piano het akkoord." : "")),
       now, sung, el("div", { class: "kb-wrap" }, kb.svg),
       el("div", { class: "row", style: "margin-top:8px" }, micBtn),
@@ -69,7 +70,7 @@ const warmupModule = {
         later(time, () => {
           kb.light(ev.notes.length ? ev.notes : null);
           if (ev.kind === "note") target = ev.notes[0];
-          now.textContent = noteLabel(ev.start) + " · " + (ev.i + 1) + " / " + starts.length;
+          now.textContent = note(noteLabel(ev.start)) + " · " + (ev.i + 1) + " / " + starts.length;
         });
       }, () => { btn.classList.remove("on"); kb.light(null); target = null; now.textContent = "–"; });
       btn.classList.add("on");
@@ -77,10 +78,10 @@ const warmupModule = {
     return { cards, play, playLabel: "🌬", hint: "🌬 = de hele reeks op dat tempo (tel = één noot)" };
   },
   preview: item => { const d = defaults(item), st = warmupStarts(d);
-    return el("p", { class: "hint", "data-notr": "" }, pattern(d.pattern)[2].map(x => noteLabel(st[0] + x)).join(" ") + "  →  … " + noteLabel(Math.max(...st))); },
+    return el("p", { class: "hint", "data-notr": "" }, pattern(d.pattern)[2].map(x => note(noteLabel(st[0] + x))).join(" ") + "  →  … " + note(noteLabel(Math.max(...st)))); },
   form(s, preview) {
     const d0 = defaults(s);
-    const pat = sel(PATTERNS.map(p => [p[0], p[1]]), d0.pattern), voice = sel(VOICE_TYPES.map(v => [v[0], v[1] + " (" + noteLabel(v[2]) + "–" + noteLabel(v[3]) + ")"]), d0.voice);
+    const pat = sel(PATTERNS.map(p => [p[0], p[1]]), d0.pattern), voice = sel(VOICE_TYPES.map(v => [v[0], v[1] + " (" + note(noteLabel(v[2])) + "–" + note(noteLabel(v[3])) + ")"]), d0.voice);
     const dir = sel(DIRS, d0.dir), cue = el("input", { type: "checkbox", checked: d0.cue });
     const bpm = el("input", { type: "number", min: 40, max: 200, value: d0.bpm });
     const cur = () => ({ pattern: pat.value, voice: voice.value, dir: dir.value, cue: cue.checked, bpm: Math.max(40, Math.min(200, Math.round(+bpm.value) || 90)) });

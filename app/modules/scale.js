@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el, prefs, savePrefs } from "../core/dom.js";
 import { startMetronome } from "../core/metronome.js";
 import { fretboard } from "../guitar/neck.js";
@@ -124,7 +125,7 @@ const scaleModule = {
   form(s, preview, ins) {
     let read;
     const content = [];
-    const root = sel(ROOTS.map(r => [r, r]), s.root || "A");
+    const root = sel(ROOTS.map(r => [r, noteText(r)]), s.root || "A");
     const type = sel(Object.entries(SCALES).map(([k, v]) => [k, v.name]), s.type || "pentmin");
     const pos = el("select");
     const tun = sel(tuningsFor(ins).map(([k, v]) => [k, v.name]), tuningKeyOf(Object.assign({}, s, { instrument: ins })));

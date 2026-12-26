@@ -1,3 +1,4 @@
+import { note } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { audio } from "../core/metronome.js";
 import { startMic, stopMic } from "../guitar/mic.js";
@@ -54,7 +55,7 @@ const pitchMatchModule = {
       if (!target || done || !big.isConnected) return;
       const o = offTarget(f, target, d.anyOctave), c = Math.max(-50, Math.min(50, o.cents));
       needle.style.left = (50 + c) + "%";
-      sung.textContent = noteLabel(o.sung) + " · " + (o.cents > 0 ? "+" : "") + o.cents + " cent" + (d.anyOctave && o.octave ? " (een octaaf " + (o.octave < 0 ? "lager" : "hoger") + ": telt mee)" : "");
+      sung.textContent = note(noteLabel(o.sung)) + " · " + (o.cents > 0 ? "+" : "") + o.cents + " cent" + (d.anyOctave && o.octave ? " (een octaaf " + (o.octave < 0 ? "lager" : "hoger") + ": telt mee)" : "");
       if (Math.abs(o.cents) <= tol) { if (!inSince) inSince = performance.now(); else if (performance.now() - inSince >= HOLD) hit(true); }
       else inSince = 0;
     };
@@ -71,7 +72,7 @@ const pitchMatchModule = {
       const prev = target;
       do target = pool[Math.floor(Math.random() * pool.length)]; while (pool.length > 1 && target === prev);
       done = false; inSince = 0;
-      big.textContent = noteLabel(target); sub.textContent = cello ? "Speel deze noot en hou hem vast." : "Zing deze noot en hou hem vast.";
+      big.textContent = note(noteLabel(target)); sub.textContent = cello ? "Speel deze noot en hou hem vast." : "Zing deze noot en hou hem vast.";
       needle.style.left = "50%"; sung.textContent = "";
       startBtn.style.display = "none"; again.style.display = "";
       drawScore(); hear();
@@ -81,7 +82,7 @@ const pitchMatchModule = {
       if (done) return;
       done = true; clear(); asked++;
       if (ok) right++;
-      big.textContent = (ok ? "✓ " : "✗ ") + noteLabel(target);
+      big.textContent = (ok ? "✓ " : "✗ ") + note(noteLabel(target));
       sub.textContent = (ok ? "Geraakt!" : "Te laat. Luister nog eens en probeer de volgende.") + (cello ? " · " + placeText(target) : "");
       drawScore();
       nextT = setTimeout(ask, ok ? 900 : 2000);
@@ -110,11 +111,11 @@ const pitchMatchModule = {
     return { cards, after: [], play, playLabel: "⏱", unit: "s", hint: "⏱ = een ronde van " + ROUND + ", zoveel seconden per noot" };
   },
   preview: item => { const d = defaults(item), [, name, lo, hi] = rangeOf(d);
-    return el("p", { class: "hint", "data-notr": "" }, name.replace(/ \(.*\)$/, "") + ": " + noteLabel(lo) + " – " + noteLabel(hi)); },
+    return el("p", { class: "hint", "data-notr": "" }, name.replace(/ \(.*\)$/, "") + ": " + note(noteLabel(lo)) + " – " + note(noteLabel(hi))); },
   form(s, preview, ins) {
     const d0 = defaults(Object.assign({}, s, { instrument: ins }));
     const cello = ins === "cello";
-    const voice = cello ? sel(CELLO_RANGES.map(r => [r[0], r[1]]), d0.range) : sel(VOICE_TYPES.map(v => [v[0], v[1] + " (" + noteLabel(v[2]) + "–" + noteLabel(v[3]) + ")"]), d0.voice);
+    const voice = cello ? sel(CELLO_RANGES.map(r => [r[0], r[1]]), d0.range) : sel(VOICE_TYPES.map(v => [v[0], v[1] + " (" + note(noteLabel(v[2])) + "–" + note(noteLabel(v[3])) + ")"]), d0.voice);
     const pool = sel([["stam", cello ? "Alleen stamtonen (C D E F G A B)" : "Alleen de witte toetsen (C D E F G A B)"], ["alle", "Alle noten"]], d0.pool);
     const strict = el("input", { type: "checkbox", checked: d0.strict }), anyOctave = el("input", { type: "checkbox", checked: d0.anyOctave });
     const cur = () => cello ? { instrument: "cello", range: voice.value, pool: pool.value, strict: strict.checked, anyOctave: false }

@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { click, startSeq } from "../guitar/sound.js";
 import { ROOTS, SCALES, noteName, pcOf } from "../guitar/theory.js";
@@ -52,7 +53,7 @@ const pianoScaleModule = {
     const iv = SCALES[d.type].iv.concat(SCALES[d.type].blue != null ? [SCALES[d.type].blue] : []).sort((a, b) => a - b);
     const cards = [el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, "Klavier"),
       el("div", { class: "kb-wrap" }, kb.svg),
-      el("p", { class: "hint", style: "margin-top:8px" }, "Noten: " + iv.map(x => noteName(d.root, d.type, pcOf(d.root) + x)).join(" · ") +
+      el("p", { class: "hint", style: "margin-top:8px" }, "Noten: " + iv.map(x => noteText(noteName(d.root, d.type, pcOf(d.root) + x))).join(" · ") +
         ". Rood = grondtoon."),
       ...(fingering(d) ? hands.slice().reverse().map(h => el("p", { class: "hint", style: "margin-top:0" },
         (h === "r" ? "Vingerzetting rechterhand: " : "Vingerzetting linkerhand: ") + fingering(d)[h === "r" ? 0 : 1])) : []),
@@ -75,7 +76,7 @@ const pianoScaleModule = {
     return el("div", { class: "kb-wrap" }, keyboard(lo, hi, marks).svg); },
   form(s, preview) {
     const d0 = defaults(s);
-    const root = sel(ROOTS.map(r => [r, r]), d0.root), type = sel(Object.entries(SCALES).map(([k, v]) => [k, v.name]), d0.type);
+    const root = sel(ROOTS.map(r => [r, noteText(r)]), d0.root), type = sel(Object.entries(SCALES).map(([k, v]) => [k, v.name]), d0.type);
     const octaves = sel([["1", "1 octaaf"], ["2", "2 octaven"]], String(d0.octaves)), hands = sel(HANDS, d0.hands);
     const bpm = el("input", { type: "number", min: 30, max: 300, value: d0.bpm });
     const cur = () => ({ root: root.value, type: type.value, octaves: +octaves.value, hands: hands.value, bpm: Math.max(30, Math.min(300, Math.round(+bpm.value) || 80)) });

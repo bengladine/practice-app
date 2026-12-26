@@ -1,3 +1,4 @@
+import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { abcKey, abcNote, keySig, placeOf, scaleRange, spell, STRINGS } from "../cello/data.js";
 import { bowed, loadCello } from "../cello/sound.js";
@@ -23,7 +24,7 @@ function build(d) {
   const marks = seq.map((n, i) => {
     const p = placeOf(n.midi);
     if (!p) return abcNote(n, sig);
-    const fing = "!" + p.finger + "!", str = p.s !== lastString ? '"_' + STRINGS[p.s] + (p.pos === "4" ? " · 4e pos." : "") + '"' : "";
+    const fing = "!" + p.finger + "!", str = p.s !== lastString ? '"_' + noteText(STRINGS[p.s]) + (p.pos === "4" ? " · 4e pos." : "") + '"' : "";
     lastString = p.s;
     return str + fing + abcNote(n, sig);
   });
@@ -61,7 +62,7 @@ const celloScaleModule = {
   preview: item => sheet(build(defaults(item)).abc),
   form(s, preview) {
     const d0 = defaults(s);
-    const root = sel(ROOTS.map(r => [r, r]), d0.root), type = sel(TYPES.map(t => [t, SCALES[t].name]), d0.type);
+    const root = sel(ROOTS.map(r => [r, noteText(r)]), d0.root), type = sel(TYPES.map(t => [t, SCALES[t].name]), d0.type);
     const oct = sel([["1", "1 octaaf"], ["2", "2 octaven"]], String(d0.octaves));
     const cur = () => ({ root: root.value, type: type.value, octaves: +oct.value });
     const draw = () => { preview.textContent = ""; preview.append(sheet(build(cur()).abc)); };

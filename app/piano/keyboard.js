@@ -1,3 +1,4 @@
+import { note } from "../core/i18n.js";
 import { NOTES_F, NOTES_S } from "../guitar/theory.js";
 
 // ---- an on-screen piano keyboard (SVG) ----
@@ -16,13 +17,13 @@ function keyboard(lo, hi, marks = {}, flats = false, onKey = null) {
   const keys = {};
   const label = (m, x, y, mk, black) => {
     if (!mk || !mk.label) return;
-    svg.append(s("text", { x, y, "text-anchor": "middle", class: "kb-lbl" + (black ? " on-black" : "") }, mk.label));
+    svg.append(s("text", { x, y, "text-anchor": "middle", class: "kb-lbl" + (black ? " on-black" : ""), style: String(note(mk.label)).length > 4 ? "font-size:6.5px" : "" }, note(mk.label)));
   };
   whites.forEach((m, i) => {
     const mk = marks[m];
     const r = s("rect", { x: 1 + i * W, y: 1, width: W, height: H, rx: 3, class: "kb-w" + (mk ? " " + mk.cls : "") });
     svg.append(r); keys[m] = r;
-    if (((m % 12) + 12) % 12 === 0 && !mk) svg.append(s("text", { x: 1 + i * W + W / 2, y: H - 6, "text-anchor": "middle", class: "kb-c" }, "C" + (Math.floor(m / 12) - 1)));
+    if (((m % 12) + 12) % 12 === 0 && !mk) svg.append(s("text", { x: 1 + i * W + W / 2, y: H - 6, "text-anchor": "middle", class: "kb-c" }, note("C" + (Math.floor(m / 12) - 1))));
     label(m, 1 + i * W + W / 2, H - 8, mk, false);
   });
   whites.forEach((m, i) => {

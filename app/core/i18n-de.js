@@ -2611,6 +2611,20 @@ const DE = {
   "Tonen": "Anzeigen",
   "Kerstthema": "Weihnachtsdesign",
   "Tot en met 6 januari, daarna verdwijnt het vanzelf.": "Bis zum 6. Januar, danach verschwindet es von selbst.",
+  "Nootnamen": "Notennamen",
+  "Voor noten, snaren en toonladders. Akkoorden (Am, G7) en tabs blijven letters.": "Für Noten, Saiten und Tonleitern. Akkorde (Am, G7) und Tabs bleiben Buchstaben.",
+  "Welke noot is dit? Speel hem na.": "Welche Note ist das? Spiel sie nach.",
+  "Speel deze noot.": "Spiel diese Note.",
+  "Tik ze aan op de hals (fret {#}–{#})": "Tippe sie auf dem Griffbrett an (Bund {#}–{#})",
+  "Goed! {#} s": "Richtig! {#} s",
+  "{#} s over": "noch {#} s",
+  "{#} / {#} gevonden": "{#} / {#} gefunden",
+  "{#} mis": "{#} daneben",
+  "Noot {#}": "Note {#}",
+  "{#} goed": "{#} richtig",
+  "{#} te laat": "{#} zu spät",
+  "gem. {#} s": "Ø {#} s",
+  "{#} van {#} goed, gemiddeld {#} s": "{#} von {#} richtig, im Schnitt {#} s",
 };
 
 const DE_RULES = [
@@ -2645,7 +2659,7 @@ const DE_RULES = [
   [/^Toegevoegd\. Stuur (.+) de link \(🔗\) en laat hem\/haar één keer inloggen\.$/, m => "Hinzugefügt. Schick " + m[1] + " den Link (🔗) und lass ihn/sie sich einmal anmelden."],
   [/^Link gekopieerd: plak hem in een bericht aan (.+)$/, m => "Link kopiert: füg ihn in eine Nachricht an " + m[1] + " ein"],
   // polyrhythm: voice names inside a sentence
-  [/^(.+) tegen (.+)$/, (m, tr) => tr(m[1]) + " gegen " + tr(m[2])],
+  [/^([^.;]+) tegen ([^.;]+)$/, (m, tr) => tr(m[1]) + " gegen " + tr(m[2])],
   [/^[b#]?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(ø|°|maj7|m7|7|\+|sus2|sus4)?$/, m => m[0]],    // Roman numerals: the same in German
   [/^Zing op (.+)\. (\S+): van (\S+) omhoog tot (\S+)( en terug)? \((\d+) keer\)\.( Voor elke herhaling speelt de piano het akkoord\.)?$/, (m, tr) => "Sing auf " + ({ "‘ma-me-mi-mo-mu’ of op een lip trill": "‚ma-me-mi-mo-mu‘ oder mit Lippenflattern", "‘nee-nee-nee’ of ‘zing’": "‚ni-ni-ni‘ oder ‚sing‘", "‘wow’ of op een sirene": "‚wow‘ oder als Sirene", "‘a’ op één adem": "‚a‘ auf einem Atem", "neuriënd (‘mmm’), lippen los": "summend (‚mmm‘), Lippen locker" }[m[1]] || m[1]) +
     ". " + tr(m[2]) + ": von " + m[3] + " hinauf bis " + m[4] + (m[5] ? " und zurück" : "") + " (" + m[6] + "-mal)." + (m[7] ? " Vor jeder Wiederholung spielt das Klavier den Akkord." : "")],
@@ -2735,6 +2749,16 @@ const DE_RULES = [
   [/^Lukte niet: (.+)$/, m => "Hat nicht geklappt: " + m[1]],
   [/^(?:✓ )?Je agenda synchroniseert nu met (.+)$/, m => (m[0][0] === "✓" ? "✓ " : "") + "Dein Kalender synchronisiert jetzt mit " + (m[1] === "Google Agenda" ? "Google Kalender" : m[1])],
   [/^Saldo nu (.+) → daarna (.+)$/, m => "Saldo jetzt " + m[1] + " → danach " + m[2]],
+  [/^Zoek alle ([A-G][#b]?)$/, m => "Finde alle " + m[1]],
+  [/^Speel deze noot op de ([A-Ga-g][#b]?)-snaar\.$/, m => "Spiel diese Note auf der " + m[1] + "-Saite."],
+  [/^Welke noot is dit\? Speel hem na op de ([A-Ga-g][#b]?)-snaar\.$/, m => "Welche Note ist das? Spiel sie auf der " + m[1] + "-Saite nach."],
+  [/^Speel deze noot op ([A-G][#b]?(?:, [A-Ga-g][#b]?)*)\.$/, m => "Spiel diese Note auf " + m[1] + "."],
+  [/^Welke noot is dit\? Speel hem na op ([A-G][#b]?(?:, [A-Ga-g][#b]?)*)\.$/, m => "Welche Note ist das? Spiel sie auf " + m[1] + " nach."],
+  [/^(Te laat – h|H)ier ligt ([A-G][#b]?):$/, m => (m[1] === "H" ? "Hier liegt " : "Zu spät – hier liegt ") + m[2] + ":"],
+  [/^Record ([A-G][#b]?): ([\d.]+) s$/, m => "Rekord " + m[1] + ": " + m[2] + " s"],
+  [/^🏆 Record voor ([A-G][#b]?)!$/u, m => "🏆 Rekord für " + m[1] + "!"],
+  [/^Alle (\d+) ([A-G][#b]?)'s gevonden(?: zonder fout|, (\d+) keer mis)\.$/, m => "Alle " + m[1] + " " + m[2] + " gefunden" + (m[3] ? ", " + m[3] + "-mal daneben." : " ohne Fehler.")],
+  [/^(\d+) van (\d+) gevonden\. De rode cirkels zijn de gemiste ([A-G][#b]?)'s\.$/, m => m[1] + " von " + m[2] + " gefunden. Die roten Kreise sind die verpassten " + m[3] + "."],
 ];
 
 

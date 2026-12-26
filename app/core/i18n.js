@@ -89,7 +89,56 @@ function translate(core) {
   parts.forEach((p, i) => { if (!(i % 2) && /[a-zà-ü]{2}/i.test(p) && lookup(p) == null && !englishText().has(p) && !englishText().has(p.replace(NUM, "{#}"))) miss(p); });
   return done.join("");
 }
+
+// ================= note names: C D E or do ré mi =================
+// prefs.notes: "abc" / "do"; not set = by language: do ré mi for French and Spanish, and for a browser in Italian,
+// Portuguese or another do-ré-mi language (the app itself is in English then). Only what is on screen changes: items,
+// titles and options keep their letters. Notes, strings and scales change; chord symbols (Am, G7), keys of a chord
+// progression and tabs stay letters. Two ways in:
+//   note("F#")   for a note name shown on its own ("Fa♯"); anything that isn't a note name comes back as it is
+//   NOTE_SPOTS   where a (Dutch) sentence names a note: "op de A-snaar", "A pentatonisch mineur", "Noten: A (1) · …"
+// (a "b" on its own is a flat, never a note: "b3".) A name written as do ré mi starts with an invisible sign (WJ), so tr() can turn it back into its letter, look the
+// sentence up in the dictionaries (which know letters), and write do ré mi again.
+const DO_LANGS = ["fr", "es", "it", "pt", "ro", "ca", "gl", "ar", "el", "tr"];
+const doremiDefault = () => DO_LANGS.includes(prefs.lang || (navigator.language || "").slice(0, 2).toLowerCase());
+const doremi = () => prefs.notes ? prefs.notes === "do" : doremiDefault();
+const WJ = "\u2060", DO = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+const LETTER = { do: "C", re: "D", "ré": "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B" };
+const doName = n => {
+  const up = n[0].toUpperCase(), name = up === "D" && lang() === "fr" ? "Ré" : DO[up];
+  return WJ + (n[0] === up ? name : name.toLowerCase()) + (n[1] === "#" ? "♯" : n[1] === "b" ? "♭" : "");
+};
+const note = s => doremi() ? String(s).replace(/^([A-Ga-g][#b]?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
+const N = "[A-G][#b]?", END = "(?![\\w#])";
+const NOTE_SPOTS = [
+  "(?<![\\w#])" + N + "(?= (?:(?:pentatonisch |harmonisch |arpeggio )?(?:majeur|mineur)(?: 7)?|blues|dorisch|mixolydisch|arpeggio dominant 7)(?:$|[),;.]| ·| en ))",   // A pentatonisch mineur
+  "(?<![\\w#])[A-Ga-g][#b]?(?=-snaar)", N + "(?=- en " + N + "-snaar)",
+  N + "(?= \\([b#]?\\d\\))", "^Noten: [^.]+\\.",                                                // A (1) · C (b3)
+  "\\(" + N + "(?: " + N + "){3,}\\)", "alleen C D E F G A B",                                      // (G C E A)
+  "(?:snaren|naar rechts:|^Speel deze noot op|na op) " + N + "(?:,? [A-Ga-g][#b]?)*(?=$|\\.| ·)",
+  "(?<![\\w#])" + N + "(?='s(?:[ .]|$))", "(?:[Aa]lle|Record|Record voor|ligt)(?: \\d+)? " + N + END, "bv\\. ‘?" + N + "(?=\\)| op)",
+  N + "\\d – " + N + "\\d", "(?:middelste|[Dd]e) [A-G](?= |,|\\.)", "\\(C4\\)", "onder G4", "C, D, G en F(?= majeur)"
+].map(r => new RegExp(r, "g"));
+const NAMES_IN = /(?<![\w#])(?:[A-G][#b]?|[ac-g]b?)(?=-|'|\d|[^\w#]|$)/g;
+// text → its letters, and which of them are notes
+function toLetters(text) {
+  const set = new Set();
+  const core = text.replace(/\u2060(Do|R[eé]|Mi|Fa|Sol|La|Si)([♯♭]?)/gi, (m, n, a) => {
+    const l = LETTER[n.toLowerCase()], x = (n[0] === n[0].toLowerCase() ? l.toLowerCase() : l) + (a === "♯" ? "#" : a ? "b" : "");
+    set.add(x); return x; });
+  for (const r of NOTE_SPOTS) for (const m of core.match(r) || []) (m.match(NAMES_IN) || []).forEach(x => set.add(x));
+  return { core, set };
+}
+const toDo = (text, set) => !set.size ? text : text.replace(/(?<![\p{L}\d#♯♭])([A-Ga-g][#b]?)(?![\p{L}#])/gu,
+  (m, n, i) => set.has(n) && !(n[0] > "Z" && /['’]/.test(text[i + n.length] || "")) ? doName(n) : m);
+
 function tr(text) {
+  if (!text) return text;
+  if (!doremi()) return trText(text);
+  const { core, set } = toLetters(String(text));
+  return set.size ? toDo(trText(core), set) : trText(text);
+}
+function trText(text) {
   if (lang() === "nl" || !text) return text;
   const s = String(text), lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   if (!core || !/[a-zà-ü]/i.test(core)) return text;
@@ -121,7 +170,7 @@ let observer = null, titleProp = null;
 const setRawTitle = v => titleProp ? titleProp.set.call(document, v) : (document.title = v);
 function startI18n() {
   document.documentElement.lang = lang();
-  if (lang() === "nl" || observer) return;
+  if ((lang() === "nl" && !doremi()) || observer) return;
   const nativeConfirm = window.confirm.bind(window), nativeAlert = window.alert.bind(window);
   window.confirm = m => nativeConfirm(tr(m));
   window.alert = m => nativeAlert(tr(m));
@@ -147,5 +196,6 @@ function startI18n() {
   });
 }
 function setLang(l) { prefs.lang = l; savePrefs(); location.reload(); }
+function setNotes(k) { prefs.notes = k; savePrefs(); location.reload(); }
 
-export { ATTRS, LANGS, LOCALES, NUM, locale, SKIP, englishSet, englishText, lang, lookup, miss, observer, setLang, setRawTitle, skip, startI18n, titleProp, tr, translate, translateNode };
+export { ATTRS, LANGS, LOCALES, NUM, locale, SKIP, englishSet, englishText, lang, lookup, miss, note, doremi, observer, setLang, setNotes, setRawTitle, skip, startI18n, titleProp, tr, translate, translateNode };

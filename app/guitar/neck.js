@@ -1,3 +1,4 @@
+import { note } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { audio } from "../core/metronome.js";
 import { ensureAudio, pluck, strum } from "./sound.js";
@@ -10,6 +11,8 @@ function sv(tag, attrs, ...kids) {
   kids.forEach(k => k != null && n.append(typeof k === "string" ? document.createTextNode(k) : k));
   return n;
 }
+// a longer note name (Sol, Fa♯, Sol♯: do ré mi) in smaller letters, so it fits its dot
+const fit = (txt, px) => { const n = String(txt || "").replace(/\u2060/, "").length; return n > 2 ? "font-size:" + (n > 3 ? px - 3 : px - 1.5) + "px" : ""; };
 // Fretboard: high e on top (like tab). Returns { svg, hit(note) } to light up the note being played.
 function fretboard(d, notes, label) {
   const hals = d.pos === "hals";
@@ -26,15 +29,15 @@ function fretboard(d, notes, label) {
   for (let f = lo; f <= hi; f++) s.append(sv("line", { x1: x(f), x2: x(f), y1: T, y2: T + top * G, class: f === 0 ? "fb-nut" : "fb-fret" }));
   for (let st = 0; st < n; st++) {
     s.append(sv("line", { x1: L - (lo === 0 ? 26 : 0), x2: x(hi), y1: y(st), y2: y(st), class: "fb-string", "stroke-width": 1 + (top - st) * .35 + (T0.bass ? .6 : 0) }));
-    s.append(sv("text", { x: 8, y: y(st) + 5, class: "fb-sname" }, T0.names[st]));
+    s.append(sv("text", { x: note("E") === "E" ? 8 : 1, y: y(st) + 5, class: "fb-sname", style: fit(note(T0.names[st]), 13) }, note(T0.names[st])));
   }
   for (let f = Math.max(lo, 0) + (lo === 0 ? 1 : 1); f <= hi; f++) s.append(sv("text", { x: xc(f), y: T + top * G + 26, class: "fb-num", "text-anchor": "middle" }, String(f)));
   const dots = {};
   notes.forEach(n => {
-    const txt = label === "interval" ? IVNAME[n.d] : label === "noot" ? noteName(d.root, d.type, n.p) : "";
+    const txt = label === "interval" ? IVNAME[n.d] : label === "noot" ? note(noteName(d.root, d.type, n.p)) : "";
     const g = sv("g", { class: "fb-dot" + (n.d === 0 ? " root" : n.d === (SCALES[d.type] || {}).blue ? " blue" : "") + (n.f === 0 ? " open" : "") },
       sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
-      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
+      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle", style: fit(txt, 11) }, txt) : null);
     dots[n.s + ":" + n.f] = g;
     g.addEventListener("click", () => { ensureAudio(); pluck(audio.currentTime + .02, n.p, .45, 1.6, d.instrument || "guitar"); g.classList.add("hit"); setTimeout(() => g.classList.remove("hit"), 400); });
     s.append(g);
@@ -43,9 +46,10 @@ function fretboard(d, notes, label) {
   const hitAll = list => { lit.forEach(g => g.classList.remove("hit")); lit = (list || []).map(n => dots[n.s + ":" + n.f]).filter(Boolean); lit.forEach(g => g.classList.add("hit")); };
   // extra dots (games) and tap zones per string/fret
   const extra = [];
-  const addDot = (n, cls, txt, ttl) => {
+  const addDot = (n, cls, name, ttl) => {
+    const txt = name && note(name);
     const g = sv("g", { class: "fb-dot extra " + (cls || "") }, sv("circle", { cx: xc(n.f), cy: y(n.s), r: 11 }),
-      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle" }, txt) : null);
+      txt ? sv("text", { x: xc(n.f), y: y(n.s) + 4.5, "text-anchor": "middle", style: fit(txt, 11) }, txt) : null);
     s.append(g); extra.push(g);
     if (ttl) setTimeout(() => g.remove(), ttl);
     return g;
