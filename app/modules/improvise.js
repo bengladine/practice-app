@@ -97,6 +97,7 @@ const improviseModule = {
   icon: "🎷", kicker: s => "Improviseren · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "improviseren" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return "Improviseren · " + progName(d.prog).replace(/\s*\(.*\)$/, "") + " · " + d.root; },
   defaultTempos: s => { const b = +s.bpm || 80; return [...new Set([Math.round(b * .7 / 5) * 5, Math.round(b * .85 / 5) * 5, b])]; },
+  listen: true,
   practice(item) {
     if (isGtr(item)) return guitarPractice(item);
     const d = defaults(item), { note, chord } = keysSound(instrumentOf(item));
