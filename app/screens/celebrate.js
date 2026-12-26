@@ -1,5 +1,6 @@
 import { addDays, el, today, todayKey, ymd } from "../core/dom.js";
 import { MILESTONES, confetti, reduced } from "../core/fx.js";
+import { daysInRow } from "../core/i18n.js";
 import { icon } from "../core/icons.js";
 import { jingle, loadJingle } from "../core/jingle.js";
 import { xmasOn } from "../core/xmas.js";
@@ -67,7 +68,7 @@ function celebrate(p) {
   const arc = sv("circle", { cx: 110, cy: 110, r: R, class: "cele-arc", "stroke-dasharray": C, "stroke-dashoffset": calm ? 0 : C, transform: "rotate(-90 110 110)" });
   ring.append(arc);
   const odo = odometer(p.from, p.to);
-  const unit = el("div", { class: "cele-unit" }, p.to === 1 ? "dag geoefend" : "dagen op rij");
+  const unit = el("div", { class: "cele-unit" }, p.to === 1 ? "dag geoefend" : daysInRow(p.to));
   const [title, sub] = message(p);
   const text = el("div", { class: "cele-text" }, el("h2", null, title), el("p", null, sub));
   // this week: practised, rest days (blue), today filling in

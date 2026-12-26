@@ -2,7 +2,7 @@ import { APP_NAME } from "../core/brand.js";
 import { localAbout, localNote } from "../core/local.js";
 import { MILESTONES, after, confetti, countUp, mark, pop, take, went } from "../core/fx.js";
 import { icon, iconNameOf } from "../core/icons.js";
-import { lang, locale } from "../core/i18n.js";
+import { daysInRow, lang, locale } from "../core/i18n.js";
 import { DEMO, LOCAL, addDays, app, el, put, toast, today, todayKey, ymd } from "../core/dom.js";
 import { install, standalone } from "../core/install.js";
 import { INSTRUMENTS, instrumentButton, instrumentLabel, currentTab, instrumentOf, instrumentsCard, myInstruments, setTab, settingsForm, shortKicker, shows, showsInstrument } from "../core/instruments.js";
@@ -109,7 +109,7 @@ function streakCard() {
   lastStreak = n;
   return el("section", { class: "streak-card", "aria-label": "Deze week" },
     el("div", { class: "streak" }, num,
-      el("span", { class: "streak-txt" }, n === 1 ? "dag op rij" : "dagen op rij")),
+      el("span", { class: "streak-txt" }, daysInRow(n))),
     // older weeks: ‹ ›, and which week you're looking at (a past day can still be ticked)
     el("div", { class: "weeknav" },
       el("button", { class: "small ghost", "aria-label": "Vorige week", onclick: () => { weekOffset--; route(); } }, icon("left", 18)),

@@ -48,9 +48,16 @@ function popMenu(anchor, items) {
   layer.addEventListener("click", e => { if (e.target === layer) { e.preventDefault(); e.stopPropagation(); close(); } });
   const r = anchor.getBoundingClientRect();
   menu.style.top = Math.round(r.bottom + 6) + "px";
-  menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
   layer.append(menu);
   document.body.append(layer);
+  // under the button, lined up with its end (in Arabic that is its left side), and never off the screen
+  // (again in the next frame: by then the text is translated, and can be wider)
+  const place = () => {
+    menu.style.left = "0";   // (its full width: next to an edge it would be squeezed)
+    const w = menu.offsetWidth, x = document.documentElement.dir === "rtl" ? r.left : r.right - w;
+    menu.style.left = Math.round(Math.max(8, Math.min(x, innerWidth - w - 8))) + "px";
+  };
+  place(); requestAnimationFrame(place);
   anchor.setAttribute("aria-expanded", "true");
   document.addEventListener("keydown", esc);
   addEventListener("hashchange", close);

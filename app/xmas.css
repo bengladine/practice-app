@@ -27,6 +27,7 @@
 [data-xmas] .boot-logo img:not(.boot-arm) { content: url("img/logo-round-xmas.webp"); }
 [data-xmas] .app-logo { content: url("img/logo-round-xmas.webp"); border-radius: 50%; }
 /* opening the app: the hat on the metronome of the big logo */
+[dir="rtl"][data-xmas] .app-name:has(.app-logo)::before { left: auto; right: 11px; }   /* Arabic: the logo is on the right */
 [data-xmas] .boot-logo::before { content: ""; position: absolute; left: 35.5%; top: 2%; width: 26%; aspect-ratio: 30 / 24; transform: rotate(-6deg); background: var(--hat) center / contain no-repeat; }
 
 /* snow on the streak card */
