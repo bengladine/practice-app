@@ -1,5 +1,5 @@
 // Spanish (es): the Dutch text is the key. Informal ‘tú’; note names stay letters (C D E…).
-// Missing keys fall back to English (i18n-en.js).
+// The same keys as i18n-en.js: only one dictionary is loaded, so nothing falls back.
 
 const ES = {
   "Annuleren": "Cancelar",
@@ -2719,6 +2719,7 @@ const ES = {
   "snare": "caja",
   "bass drum": "bombo",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "¡Bienvenido! Ya estás conectado con tu profe. Tus deberes están arriba del todo.",
+  "Deze taal laden lukt niet. Heb je internet?": "No se puede cargar este idioma. ¿Tienes internet?",
 };
 
 const ES_RULES = [

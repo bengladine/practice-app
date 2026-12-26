@@ -10,6 +10,7 @@ import "../main.js";
 import { APP_NAME } from "../core/brand.js";
 import { app, el, put, toast } from "../core/dom.js";
 import { INSTRUMENTS, instrumentLabel } from "../core/instruments.js";
+import { langReady } from "../core/i18n.js";
 import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../core/library.js";
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
@@ -41,6 +42,7 @@ function header() {
 const footer = () => el("p", { class: "hint pub-foot" }, "Gedeeld door muzikanten in " + APP_NAME + ". Alleen wat de app zelf kan maken: geen liedjes of materiaal van anderen. Iets mis? Meld het in de app.");
 
 async function start() {
+  await langReady();
   app.textContent = "";
   app.append(header());
   const box = el("div", null, el("p", { class: "hint" }, "Laden…"));

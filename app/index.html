@@ -31,6 +31,11 @@ if(n>=20261201&&n<=20270106&&localStorage.getItem("pa-xmas")!=="off")document.do
 <meta name="apple-mobile-web-app-title" content="Practime">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="xmas.css">
+<script>
+// start loading the dictionary of your language right away, next to the app (the same choice as lang() in core/i18n.js; none for Dutch)
+try{var q=(JSON.parse(localStorage.getItem("gitaar-prefs")||"{}")||{}).lang,L=/^(nl|en|fr|es|de)$/;
+if(!L.test(q))q=(navigator.language||"").slice(0,2).toLowerCase();if(!L.test(q))q="en";
+if(q!=="nl")import("./core/i18n-"+q+".js").catch(function(){})}catch(e){}</script>
 </head>
 <body>
 <main id="app"><div class="boot"><span class="boot-logo"><img src="img/logo-round.webp" alt="" width="240" height="240"><img class="boot-arm" src="img/logo-arm.svg" alt=""></span><p class="sub loading"><span class="spinner" aria-hidden="true"></span>Laden…</p></div>

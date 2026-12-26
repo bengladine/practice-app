@@ -29,7 +29,7 @@ const NEUTRAL = [/^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$
 const isOk = t => OK.has(t) || NEUTRAL.some(r => r.test(t));
 
 const browser = await chromium.launch();
-const missing = {}, fallback = {};
+const missing = {};
 const wait = (p, ms = 250) => p.waitForTimeout(ms);
 for (const lang of LANGS) {
   const ctx = await browser.newContext({ locale: lang, viewport: { width: 1100, height: 900 }, serviceWorkers: "block" });
@@ -88,8 +88,8 @@ for (const lang of LANGS) {
   for (const h of ["#/stemmen", "#/bibliotheek", "#/ideeen", "#/"]) { await p.evaluate(h => { location.hash = h; }, h); await wait(p, 700); }
   const libItem = await p.evaluate(() => { const a = document.querySelector('a[href^="#/bibliotheek/"]'); return a && a.getAttribute("href"); });
   if (libItem) { await p.evaluate(h => { location.hash = h; }, libItem); await wait(p, 700); }
-  const res = await p.evaluate(() => ({ miss: [...(window.__i18nMissing || [])], fb: [...(window.__i18nFallback || [])] }));
-  missing[lang] = res.miss.filter(t => !isOk(t)); fallback[lang] = res.fb;
+  const res = await p.evaluate(() => ({ miss: [...(window.__i18nMissing || [])] }));
+  missing[lang] = res.miss.filter(t => !isOk(t));
   if (errors.length) console.log(`[${lang}] page errors:\n  ` + errors.join("\n  "));
   await ctx.close();
 }
@@ -97,7 +97,6 @@ await browser.close(); server.close();
 let bad = 0;
 for (const l of LANGS) {
   if (missing[l].length) { bad += missing[l].length; console.log(`\n[${l}] ${missing[l].length} untranslated:\n  ` + missing[l].join("\n  ")); }
-  if (l !== "en" && fallback[l].length) console.log(`\n[${l}] ${fallback[l].length} shown in English (no ${l} text yet):\n  ` + fallback[l].join("\n  "));
 }
 console.log(bad ? `\n${bad} untranslated texts` : "\nNo untranslated texts.");
 process.exit(bad ? 1 : 0);

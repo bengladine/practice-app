@@ -2,7 +2,7 @@ import { instrumentsOf, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { overlay } from "../screens/forms.js";
 import { LOCAL, el, prefs, put, savePrefs, toast } from "./dom.js";
-import { LANGS, doremi, lang, setLang, setNotes } from "./i18n.js";
+import { LANGS, lang, noteStyle, setLang, setNotes } from "./i18n.js";
 import { kicker, meta, reload, songs } from "./state.js";
 import { store } from "./store.js";
 import { reminderSettings, reminderSummary } from "./remind.js";
@@ -155,7 +155,8 @@ function xmasRow() {
 }
 // ⚙︎ Instellingen: a short list (what it is · its value ›); a tap opens that setting in the same window, ‹ goes back.
 // Everything is saved the moment you change it, so there is no Opslaan / Annuleren.
-const NOTE_NAMES = () => ({ abc: "C D E F G A B", do: "Do " + (lang() === "fr" ? "Ré" : "Re") + " Mi Fa Sol La Si" });
+// German books call B "H" (and Bb "B"): a choice when the app is in German
+const NOTE_NAMES = () => ({ abc: "C D E F G A B", ...(lang() === "de" ? { h: "C D E F G A H" } : {}), do: "Do " + (lang() === "fr" ? "Ré" : "Re") + " Mi Fa Sol La Si" });
 function settingsForm(start) {
   const ov = overlay("Instellingen");
   ov.canClose = () => true;                        // nothing to lose: every change is already saved
@@ -174,7 +175,7 @@ function settingsForm(start) {
       el("div", { class: "set-list" },
         row("drum", "Instrumenten", myInstruments().map(k => INSTRUMENTS[k].name).join(", "), () => show("instruments")),
         row("globe", "Taal", el("span", { "data-notr": "" }, LANGS[lang()]), () => show("lang")),
-        row("note", "Nootnamen", el("span", { "data-notr": "" }, doremi() ? NOTE_NAMES().do.slice(0, 8) : "C D E"), () => show("notes")),
+        row("note", "Nootnamen", el("span", { "data-notr": "" }, { do: NOTE_NAMES().do.slice(0, 8), h: "C D … A H" }[noteStyle()] || "C D E"), () => show("notes")),
         row("sun", "Weergave", themeName(), () => show("theme")),
         row("bell", "Meldingen", reminderSummary(), () => show("remind"))),
       el("p", { class: "hint set-foot" }, "Wijzigingen worden meteen bewaard."));
@@ -188,14 +189,15 @@ function settingsForm(start) {
     if (what === "lang") {
       const pick = el("div", { class: "set-list" });
       Object.entries(LANGS).forEach(([k, v]) => pick.append(el("button", { type: "button", class: "set-row", "aria-pressed": String(k === lang()), "data-notr": "",
-        onclick: () => { if (k !== lang()) setLang(k); } }, el("span", { class: "grow" }, v), k === lang() ? icon("check", 18) : null)));
+        onclick: () => { if (k !== lang()) setLang(k).catch(() => toast("Deze taal laden lukt niet. Heb je internet?", 4000)); } }, el("span", { class: "grow" }, v), k === lang() ? icon("check", 18) : null)));
       return page("Taal", null, pick);
     }
     if (what === "notes") {
-      const now = doremi() ? "do" : "abc", pick = el("div", { class: "set-list" });
+      const now = noteStyle(), pick = el("div", { class: "set-list" });
       Object.entries(NOTE_NAMES()).forEach(([k, v]) => pick.append(el("button", { type: "button", class: "set-row", "aria-pressed": String(k === now), "data-notr": "",
         onclick: () => { if (k !== now) setNotes(k); } }, el("span", { class: "grow" }, v), k === now ? icon("check", 18) : null)));
-      return page("Nootnamen", null, pick, el("p", { class: "hint set-foot" }, "Voor noten, snaren en toonladders. Akkoorden (Am, G7) en tabs blijven letters."));
+      return page("Nootnamen", null, pick, el("p", { class: "hint set-foot" }, "Voor noten, snaren en toonladders. Akkoorden (Am, G7) en tabs blijven letters."),
+        lang() === "de" ? el("p", { class: "hint set-foot", "data-notr": "" }, "Mit H heißt der Ton B hier H, und Bb heißt B. In Akkorden und Tabs bleibt es beim internationalen B (= H).") : null);
     }
     if (what === "theme") return page("Weergave", null, themePicker(), xmasRow());
     if (what === "remind") return page("Meldingen", null, reminderSettings());

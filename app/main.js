@@ -1,6 +1,6 @@
 import { APP_ICON, APP_NAME } from "./core/brand.js";
 import { DEMO, LOCAL, app, el, put, toast } from "./core/dom.js";
-import { lang, startI18n } from "./core/i18n.js";
+import { lang, langReady, startI18n } from "./core/i18n.js";
 import { reload, setSongs } from "./core/state.js";
 import { OWNER, demoStore, firebaseStore, setStore, setUser, store, user } from "./core/store.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -15,11 +15,12 @@ let needsRules = false;
 const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
 function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
 setSongs(null);
-startI18n();
+const i18n = langReady().then(startI18n);   // the dictionary of your language, before anything is on screen
 
 (async function boot() {
   if (/[?&]reset\b/.test(location.search)) return;   // the safety-net script is repairing
   if (window.__publicPage) return;                     // library/index.html: the public library, no sign-in
+  await i18n;
   try {
     if (DEMO || !firebaseConfig) {
       setStore(demoStore()); await reload();

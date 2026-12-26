@@ -1,13 +1,9 @@
 import { prefs, savePrefs } from "./dom.js";
-import { EN, EN_RULES } from "./i18n-en.js";
-import { FR, FR_RULES } from "./i18n-fr.js";
-import { ES, ES_RULES } from "./i18n-es.js";
-import { DE, DE_RULES } from "./i18n-de.js";
 
 // ================= language =================
 // The app is written in Dutch. For English, French, Spanish and German, a layer on top of the page translates what is shown, using a
-// dictionary per language (core/i18n-en.js, -fr, -es, -de: Dutch text → that language). French, Spanish and German fall back to
-// English for a text that isn't in their dictionary yet (better than Dutch for them). Numbers in a text don't need their own entries:
+// dictionary per language (core/i18n-en.js, -fr, -es, -de: Dutch text → that language). Only the dictionary of
+// the language in use is loaded (loadLang; none for Dutch), so each one has to be complete: agent/test/i18n.test.mjs. Numbers in a text don't need their own entries:
 // "Lukt op 80" is looked up as "Lukt op {#}" and the numbers go back in, in order.
 // What you write yourself is never translated: inputs, textareas, tabs/lyrics (<pre>), and anything inside
 // [data-notr]. Text that isn't in the dictionary stays Dutch (window.__i18nMissing collects it, for tests).
@@ -22,11 +18,11 @@ const NUM = /\d+(?:[.,]\d+)*/g;   // also 1.250,50
 const SKIP = "pre, textarea, input, script, style, noscript, [data-notr], .lyrics-text";
 const ATTRS = ["placeholder", "title", "aria-label"];
 
-let englishSet = null;
 // what tr() itself produced (e.g. by a rule): seen again when it's on screen, it isn't "missing"
 const made = new Set();
 // texts already in the language on screen (e.g. a French text the app wrote itself): not "missing"
-const englishText = () => englishSet || (englishSet = new Set([...Object.values(EN), ...(OWN[lang()] ? Object.values(OWN[lang()][0]) : [])]));
+const own = new Map();
+const ownText = () => { const D = DICTS[lang()] && DICTS[lang()][0]; if (!own.has(D)) own.set(D, new Set(D ? Object.values(D) : [])); return own.get(D); };
 // collects what isn't translated yet (for tests: window.__i18nMissing)
 const miss = t => (window.__i18nMissing = window.__i18nMissing || new Set()).add(t.replace(NUM, "{#}"));
 // one piece of text: the dictionary (numbers as {#}), then the rules for texts with your own content in them,
@@ -34,13 +30,15 @@ const miss = t => (window.__i18nMissing = window.__i18nMissing || new Set()).add
 // and the rest translated; null if unknown
 // Leading emoji on buttons become line icons (core/dom.js), so "✏️ Bewerken" shows as [icon] "Bewerken": the
 // dictionary's "✏️ Bewerken" → "✏️ Edit" also answers for "Bewerken" → "Edit"
-// per language: its dictionaries and rules, in order (French, Spanish, German: their own first, then English)
-// (functions, not constants: i18n-en.js imports this file too, so EN may not exist yet when this file runs)
-const OWN = { get fr() { return [FR, FR_RULES]; }, get es() { return [ES, ES_RULES]; }, get de() { return [DE, DE_RULES]; } };
-const dicts = () => OWN[lang()] ? [OWN[lang()][0], EN] : [EN];
-const rulesets = () => OWN[lang()] ? [OWN[lang()][1], EN_RULES] : [EN_RULES];
-// French/Spanish/German texts that fell back to English (for tests: window.__i18nFallback)
-const fellBack = t => (window.__i18nFallback = window.__i18nFallback || new Set()).add(t.replace(NUM, "{#}"));
+// language → [dictionary, rules], once loaded. index.html already starts loading the right one, next to the app itself.
+const DICTS = {};
+async function loadLang(l = lang()) {
+  if (l === "nl" || DICTS[l]) return;
+  const m = await import("./i18n-" + l + ".js"), U = l.toUpperCase();
+  DICTS[l] = [m[U], m[U + "_RULES"]];
+}
+// at the start: the language in use, else English (offline, and this language was never on this device), else Dutch
+const langReady = async () => { try { await loadLang(); } catch (e) { try { await loadLang("en"); DICTS[lang()] = DICTS.en; } catch (x) {} } };
 const bares = new Map();
 function bareDict(D) {
   if (bares.has(D)) return bares.get(D);
@@ -51,19 +49,15 @@ function bareDict(D) {
   return bare;
 }
 function dict(k) {
-  const ds = dicts();
-  for (let i = 0; i < ds.length; i++) {
-    const v = ds[i][k] != null ? ds[i][k] : bareDict(ds[i]).get(k);
-    if (v != null) { if (i) fellBack(k); return v; }
-  }
-  return null;
+  const D = DICTS[lang()] && DICTS[lang()][0];
+  return !D ? null : D[k] != null ? D[k] : bareDict(D).get(k) ?? null;
 }
 function lookup(core) {
   if (dict(core) != null) return dict(core);
   const nums = core.match(NUM);
   const t = nums && dict(core.replace(NUM, "{#}"));
   if (t != null) { let i = 0; return t.replace(/\{#\}/g, () => nums[i++]); }
-  for (const rules of rulesets()) for (const [re, fn] of rules) { const m = core.match(re); if (m) return fn(m, x => translate(x) ?? x); }
+  for (const [re, fn] of DICTS[lang()] ? DICTS[lang()][1] : []) { const m = core.match(re); if (m) return fn(m, x => translate(x) ?? x); }
   const n = core.match(/^([A-G][#b]?)( |-)(.+)$/);
   if (n) { const rest = lookup(n[3]); if (rest != null) return n[1] + n[2] + rest; }
   const e = core.match(/^([^\p{L}\d]+\s)(.+)$/u);
@@ -86,12 +80,12 @@ function translate(core) {
   const done = parts.map((p, i) => { if (i % 2 || !/[a-zà-ü]{2}/i.test(p)) return p; const t = lookup(p); if (t != null) known++; return t == null ? p : t; });
   if (!known) return null;
   // (a part that is already English, from a text translated before, isn't missing)
-  parts.forEach((p, i) => { if (!(i % 2) && /[a-zà-ü]{2}/i.test(p) && lookup(p) == null && !englishText().has(p) && !englishText().has(p.replace(NUM, "{#}"))) miss(p); });
+  parts.forEach((p, i) => { if (!(i % 2) && /[a-zà-ü]{2}/i.test(p) && lookup(p) == null && !ownText().has(p) && !ownText().has(p.replace(NUM, "{#}"))) miss(p); });
   return done.join("");
 }
 
-// ================= note names: C D E or do ré mi =================
-// prefs.notes: "abc" / "do"; not set = by language: do ré mi for French and Spanish, and for a browser in Italian,
+// ================= note names: C D E, do ré mi or the German H =================
+// prefs.notes: "abc" / "do" / "h" (German only: B is written H, and Bb is written B); not set = by language: do ré mi for French and Spanish, and for a browser in Italian,
 // Portuguese or another do-ré-mi language (the app itself is in English then). Only what is on screen changes: items,
 // titles and options keep their letters. Notes, strings and scales change; chord symbols (Am, G7), keys of a chord
 // progression and tabs stay letters. Two ways in:
@@ -101,14 +95,15 @@ function translate(core) {
 // sentence up in the dictionaries (which know letters), and write do ré mi again.
 const DO_LANGS = ["fr", "es", "it", "pt", "ro", "ca", "gl", "ar", "el", "tr"];
 const doremiDefault = () => DO_LANGS.includes(prefs.lang || (navigator.language || "").slice(0, 2).toLowerCase());
-const doremi = () => prefs.notes ? prefs.notes === "do" : doremiDefault();
+const noteStyle = () => prefs.notes === "abc" || prefs.notes === "do" || (prefs.notes === "h" && lang() === "de") ? prefs.notes : doremiDefault() ? "do" : "abc";
 const WJ = "\u2060", DO = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
 const LETTER = { do: "C", re: "D", "ré": "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B" };
 const doName = n => {
+  if (noteStyle() === "h") return n === "B" ? WJ + "H" : n === "b" ? WJ + "h" : n === "Bb" ? WJ + "B" : n === "B#" ? WJ + "H#" : n;
   const up = n[0].toUpperCase(), name = up === "D" && lang() === "fr" ? "Ré" : DO[up];
   return WJ + (n[0] === up ? name : name.toLowerCase()) + (n[1] === "#" ? "♯" : n[1] === "b" ? "♭" : "");
 };
-const note = s => doremi() ? String(s).replace(/^([A-G][#b]?|[ac-g]b?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
+const note = s => noteStyle() !== "abc" ? String(s).replace(/^([A-G][#b]?|[ac-g]b?)(-?\d+)?$/, (m, n, oct) => doName(n) + (oct || "")) : s;
 const N = "[A-G][#b]?", END = "(?![\\w#])";
 const NOTE_SPOTS = [
   "(?<![\\w#])" + N + "(?= (?:(?:pentatonisch |harmonisch |arpeggio )?(?:majeur|mineur)(?: 7)?|blues|dorisch|mixolydisch|arpeggio dominant 7)(?:$|[),;.]| ·| en ))",   // A pentatonisch mineur
@@ -125,7 +120,8 @@ function toLetters(text) {
   const set = new Set();
   const core = text.replace(/\u2060(Do|R[eé]|Mi|Fa|Sol|La|Si)([♯♭]?)/gi, (m, n, a) => {
     const l = LETTER[n.toLowerCase()], x = (n[0] === n[0].toLowerCase() ? l.toLowerCase() : l) + (a === "♯" ? "#" : a ? "b" : "");
-    set.add(x); return x; });
+    set.add(x); return x; })
+    .replace(/\u2060([HhB])(#?)/g, (m, n, a) => { const x = n === "B" ? "Bb" : (n === "h" ? "b" : "B") + a; set.add(x); return x; });
   for (const r of NOTE_SPOTS) for (const m of core.match(r) || []) (m.match(NAMES_IN) || []).forEach(x => set.add(x));
   return { core, set };
 }
@@ -134,7 +130,7 @@ const toDo = (text, set) => !set.size ? text : text.replace(/(?<![\p{L}\d#♯♭
 
 function tr(text) {
   if (!text) return text;
-  if (!doremi()) return trText(text);
+  if (noteStyle() === "abc") return trText(text);
   const { core, set } = toLetters(String(text));
   return set.size ? toDo(trText(core), set) : trText(text);
 }
@@ -143,7 +139,7 @@ function trText(text) {
   const s = String(text), lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
   if (!core || !/[a-zà-ü]/i.test(core)) return text;
   const out = translate(core);
-  if (out == null) { if (!englishText().has(core) && !englishText().has(core.replace(NUM, "{#}")) && !made.has(core)) miss(core); return text; }
+  if (out == null) { if (!ownText().has(core) && !ownText().has(core.replace(NUM, "{#}")) && !made.has(core)) miss(core); return text; }
   made.add(out);
   return lead + out + trail;
 }
@@ -170,7 +166,7 @@ let observer = null, titleProp = null;
 const setRawTitle = v => titleProp ? titleProp.set.call(document, v) : (document.title = v);
 function startI18n() {
   document.documentElement.lang = lang();
-  if ((lang() === "nl" && !doremi()) || observer) return;
+  if ((lang() === "nl" && noteStyle() === "abc") || observer) return;
   translateNode(document.body);
   observer = new MutationObserver(list => {
     observer.disconnect();
@@ -192,7 +188,8 @@ function startI18n() {
     if (t && t !== v) m.setAttribute("content", t);
   });
 }
-function setLang(l) { prefs.lang = l; savePrefs(); location.reload(); }
+// (loaded first: offline it fails here, and the app stays in the language it has)
+async function setLang(l) { await loadLang(l); prefs.lang = l; savePrefs(); location.reload(); }
 function setNotes(k) { prefs.notes = k; savePrefs(); location.reload(); }
 
-export { ATTRS, LANGS, LOCALES, NUM, locale, SKIP, englishSet, englishText, lang, lookup, miss, note, doremi, observer, setLang, setNotes, setRawTitle, skip, startI18n, titleProp, tr, translate, translateNode };
+export { LANGS, langReady, lang, loadLang, locale, note, noteStyle, setLang, setNotes, setRawTitle, startI18n, tr, translate };

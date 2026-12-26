@@ -50,7 +50,8 @@ const stub = () => ({ setAttribute() {}, removeAttribute() {}, getAttribute() { 
 globalThis.document = { getElementById: () => null, createElement: stub, querySelector: () => null, querySelectorAll: () => [], documentElement: stub(), addEventListener() {} };
 globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 const APP = new URL("../app/", import.meta.url).href;
-const { tr } = await import(APP + "core/i18n.js");
+const { tr, loadLang } = await import(APP + "core/i18n.js");
+for (const l of ["en", "fr", "es", "de"]) await loadLang(l);
 const { prefs } = await import(APP + "core/dom.js");
 const inLang = (l, f) => { prefs.lang = l; try { return f(); } finally { prefs.lang = "nl"; } };
 const T = (l, nl) => inLang(l, () => tr(nl));

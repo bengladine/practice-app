@@ -1,7 +1,6 @@
 // French for the app's Dutch texts (see core/i18n.js). Numbers in a text are written as {#}.
-// Titles, artists, chord and note names are not here: they stay as they are. A text that is missing here shows
-// in English (core/i18n-en.js), not in Dutch. Players are addressed with "tu", like the Dutch "je".
-// Note names stay as letters (C D E…), like the rest of the app, the tabs and chord charts.
+// Titles, artists, chord and note names are not here: they stay as they are. The same keys as
+// core/i18n-en.js: only one dictionary is loaded, so nothing falls back. Players are addressed with "tu", like the Dutch "je".
 const FR = {
   // ---- general ----
   "Annuleren": "Annuler", "Opslaan": "Enregistrer", "Opslaan…": "Enregistrement…", "Opgeslagen": "Enregistré", "Opslaan mislukt": "Échec de l'enregistrement",
@@ -1648,6 +1647,55 @@ const FR = {
   "snare": "caisse claire",
   "bass drum": "grosse caisse",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Bienvenue ! Tu es en lien avec ton prof. Tes devoirs sont tout en haut.",
+  "vi – IV – I – V (Zombie)": "vi – IV – I – V (Zombie)",
+  "I – IV – vi – V": "I – IV – vi – V",
+  "IV – V – iii – vi": "IV – V – iii – vi",
+  "I – III – IV – iv (Creep)": "I – III – IV – iv (Creep)",
+  "I – bVII – IV (Sweet Home Alabama)": "I – bVII – IV (Sweet Home Alabama)",
+  "I – IV – V – IV (La Bamba, Twist and Shout)": "I – IV – V – IV (La Bamba, Twist and Shout)",
+  "ii – V – I": "ii – V – I",
+  "i – bVI – bIII – bVII": "i – bVI – bIII – bVII",
+  "i – bVII – bVI – bVII (All Along the Watchtower)": "i – bVII – bVI – bVII (All Along the Watchtower)",
+  "i – iv – v – i": "i – iv – v – i",
+  "I – IV – I – V": "I – IV – I – V",
+  "ii{#} – V{#} vamp": "ii{#} – V{#} vamp",
+  "https://tabs.ultimate-guitar.com/…": "https://tabs.ultimate-guitar.com/…",
+  "C": "C",
+  "C#": "C#",
+  "D": "D",
+  "Eb": "Eb",
+  "E": "E",
+  "F": "F",
+  "F#": "F#",
+  "G": "G",
+  "Ab": "Ab",
+  "A": "A",
+  "Bb": "Bb",
+  "B": "B",
+  "G#": "G#",
+  "Db": "Db",
+  "D#": "D#",
+  "Gb": "Gb",
+  "A#": "A#",
+  "C{#}": "C{#}",
+  "maj{#}": "maj{#}",
+  "m{#}": "m{#}",
+  "sus{#}": "sus{#}",
+  "[Intro]\nC   G   Am   F\n\n[Couplet]\n…": "[Intro]\nC   G   Am   F\n\n[Couplet]\n…",
+  "Turnaround I – vi – ii – V": "Turnaround I – vi – ii – V",
+  "iii – vi – ii – V – I": "iii – vi – ii – V – I",
+  "vi – IV – I – V": "vi – IV – I – V",
+  "I – III – IV – iv": "I – III – IV – iv",
+  "I – bVII – IV": "I – bVII – IV",
+  "I – IV – V – IV": "I – IV – V – IV",
+  "I – bVI – bVII – I": "I – bVI – bVII – I",
+  "i – bVII – bVI – bVII": "i – bVII – bVI – bVII",
+  "i – iv – V – i": "i – iv – V – i",
+  "{#}/{#}": "{#}/{#}",
+  "{#}:{#}": "{#}:{#}",
+  "{#}×": "{#}×",
+  "X:{#}\nK:C\nC D E F | G A B c |]": "X:{#}\nK:C\nC D E F | G A B c |]",
+  "Deze taal laden lukt niet. Heb je internet?": "Impossible de charger cette langue. As-tu une connexion internet ?",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

@@ -16,6 +16,11 @@
 <script>try{var t=localStorage.getItem("pa-theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="app.css">
 <script>window.__publicPage = true;</script>
+<script>
+// start loading the dictionary of your language right away, next to the app (the same choice as lang() in core/i18n.js; none for Dutch)
+try{var q=(JSON.parse(localStorage.getItem("gitaar-prefs")||"{}")||{}).lang,L=/^(nl|en|fr|es|de)$/;
+if(!L.test(q))q=(navigator.language||"").slice(0,2).toLowerCase();if(!L.test(q))q="en";
+if(q!=="nl")import("./core/i18n-"+q+".js").catch(function(){})}catch(e){}</script>
 </head>
 <body>
 <main id="app"><p class="sub">Laden…</p></main>

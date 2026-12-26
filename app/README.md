@@ -343,16 +343,17 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   Spanish and German are a layer on top that translates what's on screen with a dictionary per language (Dutch →
   that language). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` / … handle texts
   with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
-  are translated piece by piece; a leading note name or emoji stays. French, Spanish and German fall back to English for
-  a text that isn't in their dictionary (never to Dutch). Players are addressed informally (tu / tú / du). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
+  are translated piece by piece; a leading note name or emoji stays. Only the dictionary of the language in use is
+  loaded (`loadLang`; none for Dutch; `index.html` starts it next to the app), so every dictionary has to be complete: there is no
+  fallback to another language. Players are addressed informally (tu / tú / du). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
   `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in French and Spanish and for a browser in Italian, Portuguese, Arabic…; only on screen,
-  items keep letters, and chord symbols, keys of a progression and tabs are always letters. Show a note name in new code with `note("F#")`.
+  items keep letters, and chord symbols, keys of a progression and tabs are always letters. In German there is a third choice: H for B, and B for Bb. Show a note name in new code with `note("F#")`.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
-  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`); not set = the browser's (Dutch → nl,
+  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`; the page reloads once the dictionary is in); not set = the browser's (Dutch → nl,
   French → fr, Spanish → es, German → de, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE, es-ES, de-BE). confirm()/alert() and the
   browser-tab title are translated too. A teacher picks the student's language (nl/en/fr/es/de) for homework titles.
   **New text in the code?** Add its English to `core/i18n-en.js` and the same key to `-fr`, `-es` and `-de`. In a test,
-  `window.__i18nMissing` lists what is shown but in no dictionary; `window.__i18nFallback` what showed in English instead.
+  `window.__i18nMissing` lists what is shown but in no dictionary.
   `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the four languages; it is
   also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all four.
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later

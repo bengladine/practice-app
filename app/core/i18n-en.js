@@ -1,4 +1,3 @@
-import { tr } from "./i18n.js";
 
 // English for the app's Dutch texts (see core/i18n.js). Numbers in a text are written as {#}.
 // Titles, artists, chord and note names are not here: they stay as they are.
@@ -1733,6 +1732,7 @@ const EN = {
   "snare": "snare",
   "bass drum": "bass drum",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Welcome! You're connected with your teacher. Your homework is at the top.",
+  "Deze taal laden lukt niet. Heb je internet?": "This language can't be loaded. Are you online?",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

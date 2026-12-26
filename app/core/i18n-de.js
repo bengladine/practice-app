@@ -1,5 +1,5 @@
 // German (de): the Dutch text is the key. Informal ‘du’; note names stay letters (C D E…).
-// Missing keys fall back to English (i18n-en.js).
+// The same keys as i18n-en.js: only one dictionary is loaded, so nothing falls back.
 
 const DE = {
   "Annuleren": "Abbrechen",
@@ -2719,6 +2719,7 @@ const DE = {
   "snare": "Snare",
   "bass drum": "Bassdrum",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Willkommen! Du bist mit deinem Lehrer verbunden. Deine Hausaufgaben stehen ganz oben.",
+  "Deze taal laden lukt niet. Heb je internet?": "Diese Sprache lässt sich nicht laden. Hast du Internet?",
 };
 
 const DE_RULES = [

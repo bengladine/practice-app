@@ -13,7 +13,7 @@ const LANGS = ["en", "fr", "es", "de"];
 const DIRS = ["", "core/", "screens/", "modules/", "guitar/", "piano/", "cello/", "voice/", "library/"];
 
 // code, not text: names inside the data, addresses, CSS classes
-const CODE = new Set(["pa-leerling", "leerling", "leraar", "noten", "oefening", "tik", "huiswerk", "over", "les", "noot", "alle", "op", "op-neer", "geen", "eerste", "en", "op het gehoor"]);
+const CODE = new Set(["pa-leerling", "leerling", "leraar", "noten", "oefening", "tik", "huiswerk", "over", "les", "noot", "alle", "op", "op-neer", "geen", "eerste", "en", "de", "op het gehoor"]);
 // the same in every language
 const SAME = new Set(["Practime", "Practime · practime.app", "Nederlands", "English", "Français", "Español", "Deutsch", "⬇︎ CSV"]);
 // what a helper or a name from another file puts in a text
@@ -150,18 +150,19 @@ function* filled(s) {
   for (let k = 0; k < total; k++) { const v = []; for (let i = 0, x = k; i < n; i++) { v.push(FILLS[x % FILLS.length]); if (i < 2) x = Math.floor(x / FILLS.length); } yield put(v); }
 }
 
-// [{ text, at, langs }]: the texts without a translation (a French, Spanish or German one that falls back to English counts too)
+// [{ text, at, langs }]: the texts without a translation
 export async function missing() {
   if (!globalThis.document) fakeBrowser();
-  const { translate } = await import(new URL("core/i18n.js", APP)), { prefs } = await import(new URL("core/dom.js", APP));
+  const { translate, loadLang } = await import(new URL("core/i18n.js", APP)), { prefs } = await import(new URL("core/dom.js", APP));
+  for (const l of LANGS) await loadLang(l);
   const found = collect(), out = [], was = prefs.lang;
   const own = x => !FILLS.includes(x) && !FILLS.some(f => f.replace(/\d+/g, "{#}") === x);
   for (const [s, at] of found) {
     const langs = LANGS.filter(l => {
       prefs.lang = l;
       for (const t of filled(s)) {
-        window.__i18nFallback = new Set(); window.__i18nMissing = new Set();
-        if (translate(t.trim()) != null && ![...window.__i18nFallback, ...window.__i18nMissing].some(own)) return false;
+        window.__i18nMissing = new Set();
+        if (translate(t.trim()) != null && ![...window.__i18nMissing].some(own)) return false;
       }
       return true;
     });
