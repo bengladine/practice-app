@@ -34,6 +34,7 @@ const warmupModule = {
   icon: "🌬", kicker: () => "Inzingen · zang",
   title: s => { const d = defaults(s); return pattern(d.pattern)[1].replace(/ [\d-]+( en terug)?$/, "") + " · " + voiceType(d.voice)[1].toLowerCase(); },
   defaultTempos: s => { const b = +s.bpm || 90; return [...new Set([Math.round(b * .7 / 5) * 5, Math.round(b * .85 / 5) * 5, b])]; },
+  listen: true,
   practice(item) {
     const d = defaults(item), [, vname, lo, hi] = voiceType(d.voice), p = pattern(d.pattern), starts = warmupStarts(d);
     const [klo, khi] = rangeFor([lo, hi]), marks = {};

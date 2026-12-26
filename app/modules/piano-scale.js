@@ -41,6 +41,7 @@ const pianoScaleModule = {
   icon: "🎼", kicker: s => "Toonladder · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "pianoladder" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return d.root + " " + SCALES[d.type].name + " · " + (d.octaves === 2 ? "2 octaven" : "1 octaaf") + " · " + HANDS.find(h => h[0] === d.hands)[1].toLowerCase(); },
   defaultTempos: s => { const b = +s.bpm || 80; return [...new Set([Math.round(b * .6 / 5) * 5, Math.round(b * .8 / 5) * 5, b])]; },
+  listen: true,
   practice(item) {
     const { note: piano, chord: pianoChord } = keysSound(instrumentOf(item));
     const d = defaults(item);

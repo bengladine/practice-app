@@ -77,6 +77,7 @@ const ukeChordsModule = {
   icon: "♯", kicker: s => s.mode === "schema" ? "Akkoordenschema · ukulele" : "Akkoorden · ukulele",
   title: d => (d.mode === "schema" ? (progTokens(d).length > 5 && progShort(d) ? progShort(d) : progTokens(d).join("–")) + " in " + d.root
     : (d.chords || []).join(" – ") + " wisselen") + tuningSuffix(Object.assign({ instrument: "ukulele" }, d)),
+  listen: true,
   practice(item, sec) {
     const st = secState(item, sec.key), chords = chordsOf(item), beats = +item.beats || 4, schema = item.mode === "schema";
     const grid = el("div", { class: "chords" });

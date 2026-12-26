@@ -50,6 +50,7 @@ const bowingModule = {
   addLabel: "🎻 Strijken (open snaren)", formName: "strijken", emptyMessage: "Kies een oefening",
   icon: "🎻", kicker: () => "Strijken · cello", title,
   defaultTempos: () => [60, 72, 88],
+  listen: true,
   practice(item) {
     loadCello();
     const d = defaults(item), box = sheet(abcOf(d)), sw = sheetSwitches("bowLoop", true);

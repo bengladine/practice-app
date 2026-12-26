@@ -34,6 +34,7 @@ const accompanyModule = {
   icon: "🎶", kicker: s => "Begeleiden · " + INSTRUMENTS[instrumentOf(Object.assign({ kind: "begeleiding" }, s))].name.toLowerCase(),
   title: s => { const d = defaults(s); return "Begeleiden · " + tuneOf(d.tune)[1].replace(/\s*\(.*\)$/, "") + (d.chords ? "" : " · zonder akkoorden"); },
   defaultTempos: s => [60, 80, 100],
+  listen: true,
   practice(item) {
     const d = defaults(item), tune = tuneOf(d.tune), { note, chord } = keysSound(instrumentOf(item));
     const parsed = readAbc(tune[2], tune[4]), beats = +tune[3][0];

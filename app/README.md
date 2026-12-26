@@ -239,8 +239,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   you play more than one of them), `instrumentOf` reads it, and the module picks its sound. Old kinds live on as
   `aliases` (gehoor-piano / gehoor-zang → ear training for piano / voice).
 - **Chords form** (`modules/chords.js`): your chords as diagrams on top, a search field (also finds chords outside the
-  list, with a shape worked out by `shapeFor`), the groups in one row. `listen: true` on a module gives its form
-  "▶ Beluister" and a button bar that stays in view (`modules/index.js`); only chords has it so far.
+  list, with a shape worked out by `shapeFor`), the groups in one row. `listen` on a module gives its form
+  "▶ Beluister" and a button bar that stays in view (`modules/index.js`). All modules that play notes have it; quizzes,
+  the microphone and the drum forms (their Drumsheet preview has its own ▶) don't.
 - **Scale positions** (`guitar/scales.js`, no browser needed, tests in `agent/test/guitar.test.mjs`): scales 2 or 3 notes
   per string, arpeggios within one hand position (`arpBox`). Scale items also have `order` (up and down, thirds, groups
   of 3 / 4) and `sub` (notes per beat, 2 when missing); the whole neck ignores both.
