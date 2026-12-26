@@ -736,7 +736,7 @@ function reportForm(x, done) {
 
 // the owner: the title and description in other languages (stored as i18n.<lang>; shown to people who use the app in
 // that language, also on the public pages). Empty = as written.
-const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano" };
+const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano", pl: "Polski", ru: "Русский", ar: "العربية" };
 function translateForm(x, redraw, why) {
   const own = x.orig || x, now = x.i18n || {};
   const rows = Object.keys(LANG_NAMES).map(l => {

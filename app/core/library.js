@@ -211,7 +211,22 @@ const DEMO_TEXT = {
         d2: ["Groove rock in ottavi", "Il groove da cui comincia tutto.", ["groove", "rock"]],
         d3: ["A pentatonica minore · posizione 1", "", ["solo", "blues"]],
         d4: ["Perché una scala maggiore suona così", "Una scala maggiore ha sette note. Gli intervalli sono sempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nSulla chitarra un tono sono due tasti, un semitono un tasto. Suonala su una sola corda a partire dal mi a vuoto: così senti e vedi lo schema.", ["teoria"]],
-        d5: ["Dieci minuti di riscaldamento sul pad", "Colpi singoli, con calma", ["riscaldamento"]] }
+        d5: ["Dieci minuti di riscaldamento sul pad", "Colpi singoli, con calma", ["riscaldamento"]] },
+  pl: { d1: ["Paradiddle ze stopą na każdą miarę", "Najpierw wolno i równo. Przyspiesz dopiero wtedy, gdy każde uderzenie brzmi tak samo głośno.", ["rudyment", "początkujący"]],
+        d2: ["Rockowy groove ósemkami", "Groove, od którego wszystko się zaczyna.", ["groove", "rock"]],
+        d3: ["Pentatonika a-moll · pozycja 1", "", ["solo", "blues"]],
+        d4: ["Dlaczego gama durowa tak brzmi", "Gama durowa ma siedem dźwięków. Odległości są zawsze takie: cały ton, cały ton, półton, cały ton, cały ton, cały ton, półton.\n\nNa gitarze cały ton to dwa progi, a półton to jeden próg. Zagraj ją na jednej strunie, zaczynając od pustej struny E: wtedy słyszysz i widzisz wzór.", ["teoria"]],
+        d5: ["Dziesięć minut rozgrzewki na padzie", "Pojedyncze uderzenia, na luzie", ["rozgrzewka"]] },
+  ru: { d1: ["Парадиддл с бочкой на каждую долю", "Сначала медленно и ровно. Прибавляй темп, только когда все удары звучат одинаково громко.", ["рудимент", "начинающим"]],
+        d2: ["Рок-грув восьмыми", "Грув, с которого всё начинается.", ["грув", "рок"]],
+        d3: ["Минорная пентатоника ля · позиция 1", "", ["соло", "блюз"]],
+        d4: ["Почему мажорная гамма так звучит", "В мажорной гамме семь нот. Расстояния всегда такие: тон, тон, полутон, тон, тон, тон, полутон.\n\nНа гитаре тон — это два лада, полутон — один лад. Сыграй её на одной струне от открытой ми: так ты слышишь и видишь рисунок.", ["теория"]],
+        d5: ["Десять минут разминки на пэде", "Одиночные удары, спокойно", ["разминка"]] },
+  ar: { d1: ["بارادِدل مع الباص درام على النبضة", "ابدأ ببطء وانتظام. ارفع السرعة فقط حين يصبح لكل الضربات الصوت نفسه.", ["رودمنت", "مبتدئ"]],
+        d2: ["غروف روك بذات السن", "الغروف الذي يبدأ منه كل شيء.", ["غروف", "روك"]],
+        d3: ["خماسي لا الصغير · الوضعية 1", "", ["سولو", "بلوز"]],
+        d4: ["لماذا يبدو السلّم الكبير هكذا", "في السلّم الكبير سبع نغمات. والمسافات بينها دائمًا: بُعد، بُعد، نصف بُعد، بُعد، بُعد، بُعد، نصف بُعد.\n\nعلى الغيتار، البُعد الكامل خانتان ونصف البُعد خانة واحدة. اعزفه على وتر واحد بدءًا من وتر مي المفتوح: فتسمع النمط وتراه.", ["نظرية"]],
+        d5: ["عشر دقائق إحماء على الباد", "ضربات مفردة، بهدوء", ["إحماء"]] }
 };
 const demoText = () => DEMO_TEXT[lang()] || DEMO_TEXT.en;
 // the demo items' own words in the language on screen (also for a demo library made earlier in another language)

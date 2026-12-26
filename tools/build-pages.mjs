@@ -1,10 +1,8 @@
 // Static pages for search engines and link previews, written at build time (.github/workflows/pages.yml) into the
 // site folder after app/ is copied there. Without JavaScript every page of the app shows only "Laden…"; these pages
 // carry the real text, per language, with their own <title>, description, og: tags and hreflang links:
-//   /            /en/            /fr/  /es/  /de/  /pt/  /it/                     the app's start page + what Practime is
+//   /            /en/            /fr/  /es/  /de/  /pt/  /it/  /pl/  /ru/  /ar/   the app's start page + what Practime is
 //   /leraren/    /en/leraren/    …                                                for teachers (from app/leraren/index.html)
-//   /ar/         /ar/leraren/                                                     languages the app doesn't speak yet (PAGE_LANGS):
-//                                                                                 a plain start page and the teacher page
 //   /scholen/    /en/scholen/    …                                                for music schools (from app/scholen/index.html)
 //   /library/    /en/library/    …                                                the public exercise library
 //   /library/<id>/  /en/library/<id>/  …                                          each public library item
@@ -26,15 +24,10 @@ import vm from "node:vm";
 
 const SITE = process.argv[2] || "_site";
 const ORIGIN = "https://practime.app";
-const LANGS = ["nl", "en", "fr", "es", "de", "pt", "it"];
-// Languages with public pages only, to see whether people look for them: the app itself has no such dictionary (it starts
-// in English for them, or in the browser's language). So /ar/ is a page to read, not the app, and its buttons go to "/".
-// When the app learns one of them: move it to LANGS and give it texts in TXT, GROOVE_TXT and SCHOLEN_META.
-const PAGE_LANGS = ["ar"];
-const PUBLIC = LANGS.concat(PAGE_LANGS);
+const LANGS = ["nl", "en", "fr", "es", "de", "pt", "it", "pl", "ru", "ar"];
 const RTL = ["ar"];
 const pre = l => l === "nl" ? "/" : "/" + l + "/";           // a language's root path
-const OG_LOCALE = { nl: "nl_BE", en: "en_GB", fr: "fr_BE", es: "es_ES", de: "de_DE", pt: "pt_BR", it: "it_IT", ar: "ar_AR" };
+const OG_LOCALE = { nl: "nl_BE", en: "en_GB", fr: "fr_BE", es: "es_ES", de: "de_DE", pt: "pt_BR", it: "it_IT", pl: "pl_PL", ru: "ru_RU", ar: "ar_AR" };
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const read = p => readFileSync(join(SITE, p), "utf8");
 const write = (p, s) => { mkdirSync(join(SITE, p, ".."), { recursive: true }); writeFileSync(join(SITE, p), s); };
@@ -161,22 +154,88 @@ const TXT = {
     libTitle: "Libreria di esercizi – Practime", libH1: "Libreria di esercizi", libDesc: "Esercizi, routine e teoria condivisi da musicisti e insegnanti in Practime: groove, rudimenti, scale e altro.",
     libLead: "Esercizi, routine e teoria condivisi da musicisti e insegnanti. Prendi quello che ti aiuta: nell'app diventa un esercizio tutto tuo.",
     empty: "Ancora vuota. A presto!", add: "Aggiungi alla mia lista di studio", back: "← Libreria", by: "Condiviso da", proven: "Collaudato", steps: "Passi", min: "min",
-    itemDesc: (t, k) => t + ": " + k + " nella libreria di esercizi di Practime. Esercitati gratis con il metronomo e il tempo graduale." }
-};
-// the start pages of PAGE_LANGS (ins: in the order of INSTR below)
-const LANG_NAMES = { nl: "Nederlands", en: "English", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", it: "Italiano", ar: "العربية" };
-const PAGE_TXT = {
+    itemDesc: (t, k) => t + ": " + k + " nella libreria di esercizi di Practime. Esercitati gratis con il metronomo e il tempo graduale." },
+  pl: { title: "Practime – aplikacja do ćwiczenia na każdym instrumencie, dla uczniów i nauczycieli",
+    desc: "Darmowa aplikacja do ćwiczenia na perkusji, gitarze, basie, ukulele, pianinie, organach, wiolonczeli i do śpiewu: metronom i drabinka tempa, groove’y, rudymenty, gamy, kształcenie słuchu i zadania od nauczyciela.",
+    h1: "Practime: ćwicz z planem",
+    lead: "Aplikacja do ćwiczenia na każdym instrumencie, dla uczniów i ich nauczycieli. Za darmo dla uczniów, bez instalowania.",
+    stuH: "Dla uczniów",
+    stu: "Wybierz instrument i ćwicz z metronomem i drabinką tempa: groove’y i rudymenty, gamy i akordy, kształcenie słuchu i czytanie nut. Widzisz swoje dni ćwiczeń, a to, co już umiesz, wraca od czasu do czasu do sprawdzenia.",
+    teaH: "Dla nauczycieli",
+    tea: "Zadawaj ćwiczenia w aplikacji i jeszcze przed lekcją zobacz, co ćwiczyli uczniowie: dni, odhaczone kroki, nagrania i pytania. Z rozliczaniem lekcji i Kalendarzem Google. Stworzona przez czynnego nauczyciela, który używa jej na własnych lekcjach.",
+    teaLink: "Practime dla nauczycieli",
+    schLink: "Practime dla szkół muzycznych",
+    insH: "Instrumenty",
+    open: "Otwórz aplikację",
+    lib: "Biblioteka",
+    privacy: "Prywatność",
+    libTitle: "Biblioteka ćwiczeń – Practime",
+    libH1: "Biblioteka ćwiczeń",
+    libDesc: "Ćwiczenia, rutyny i teoria, którymi dzielą się muzycy i nauczyciele w Practime: groove’y, rudymenty, gamy i nie tylko.",
+    libLead: "Ćwiczenia, rutyny i teoria, którymi dzielą się muzycy i nauczyciele. Weź to, co Ci pomaga: w aplikacji staje się Twoim własnym ćwiczeniem.",
+    empty: "Na razie pusto. Już wkrótce!",
+    add: "Dodaj do mojej listy ćwiczeń",
+    back: "← Biblioteka",
+    by: "Udostępnia:",
+    proven: "Sprawdzone",
+    steps: "Kroki",
+    min: "min",
+    itemDesc: (t, k) => t + ": " + k + " w bibliotece ćwiczeń Practime. Ćwicz za darmo z metronomem i drabinką tempa." },
+  ru: { title: "Practime – приложение для занятий на любом инструменте, для учеников и преподавателей",
+    desc: "Бесплатное приложение для занятий на ударных, гитаре, басу, укулеле, фортепиано, органе, виолончели и вокалом: метроном и лесенка темпа, грувы, рудименты, гаммы, тренировка слуха и задания от преподавателя.",
+    h1: "Practime: занимайся по плану",
+    lead: "Приложение для занятий на любом инструменте, для учеников и их преподавателей. Для учеников бесплатно, устанавливать ничего не нужно.",
+    stuH: "Для учеников",
+    stu: "Выбери инструмент и занимайся с метрономом и лесенкой темпа: грувы и рудименты, гаммы и аккорды, тренировка слуха и чтение с листа. Ты видишь дни занятий, а то, что уже получается, время от времени возвращается для проверки.",
+    teaH: "Для преподавателей",
+    tea: "Давай задания в приложении и ещё до урока смотри, чем занимались ученики: дни, отметки, записи и вопросы. С учётом уроков и Google Календарём. Создано действующим преподавателем, который пользуется им на своих уроках.",
+    teaLink: "Practime для преподавателей",
+    schLink: "Practime для музыкальных школ",
+    insH: "Инструменты",
+    open: "Открыть приложение",
+    lib: "Библиотека",
+    privacy: "Конфиденциальность",
+    libTitle: "Библиотека упражнений – Practime",
+    libH1: "Библиотека упражнений",
+    libDesc: "Упражнения, программы и теория, которыми делятся музыканты и преподаватели в Practime: грувы, рудименты, гаммы и другое.",
+    libLead: "Упражнения, программы и теория, которыми делятся музыканты и преподаватели. Бери то, что помогает: в приложении это станет твоим собственным упражнением.",
+    empty: "Пока пусто. Скоро!",
+    add: "Добавить в мой список",
+    back: "← Библиотека",
+    by: "Автор:",
+    proven: "Проверенное",
+    steps: "Шаги",
+    min: "мин",
+    itemDesc: (t, k) => t + ": " + k + " в библиотеке упражнений Practime. Занимайся бесплатно с метрономом и лесенкой темпа." },
   ar: { title: "Practime – تطبيق للتمرّن على أي آلة موسيقية، للطلاب والمعلّمين",
-    desc: "تطبيق مجاني للتمرّن على الدرامز والغيتار والباص واليوكوليلي والبيانو والأورغن والتشيلو والغناء: مترونوم وزيادة تدريجية للسرعة، وإيقاعات وسلالم موسيقية وتدريب الأذن وواجبات من معلّمك.",
-    h1: "Practime: تمرّن وفق خطة", lead: "تطبيق للتمرّن على أي آلة موسيقية، للطلاب ومعلّميهم. مجاني للطلاب ودون تثبيت أي شيء.",
-    note: "هذه الصفحة بالعربية، أما التطبيق نفسه فليس بالعربية بعد: يعمل حاليًا بالإنجليزية والفرنسية والإسبانية والألمانية والهولندية.",
-    stuH: "للطلاب", stu: "اختر آلتك وتمرّن مع المترونوم وزيادة السرعة تدريجيًا: إيقاعات وأساسيات الطبول، وسلالم وتآلفات، وتدريب الأذن والقراءة الفورية للنوتة. ترى الأيام التي تمرّنت فيها، وما أتقنته يعود إليك من حين إلى آخر للمراجعة.",
-    notes: "يمكن عرض أسماء النغمات بطريقة دو ري مي (Do Re Mi) أو بالحروف (C D E)، والاختيار لك في الإعدادات.",
-    teaH: "للمعلّمين", tea: "أعطِ الواجبات في التطبيق واعرف قبل الدرس ما الذي تمرّن عليه طلابك: الأيام وما أُنجز والتسجيلات والأسئلة. ومعه إدارة الدروس وتقويم Google. صمّمه معلّم يمارس التدريس ويستخدمه في دروسه.",
-    teaLink: "Practime للمعلّمين", insH: "الآلات", ins: ["الدرامز", "الغيتار", "الباص", "اليوكوليلي", "البيانو", "الأورغن", "التشيلو", "الغناء"],
-    open: "افتح التطبيق (بالإنجليزية)", lib: "مكتبة التمارين (بالإنجليزية)", privacy: "الخصوصية (بالإنجليزية)" }
+    desc: "تطبيق مجاني للتمرّن على الدرامز والغيتار والباص واليوكوليلي والبيانو والأورغن والتشيلو والغناء: مترونوم وتدرّج السرعة، وغروفات وسلالم موسيقية وتدريب الأذن وواجبات من معلّمك.",
+    h1: "Practime: تمرّن وفق خطة",
+    lead: "تطبيق للتمرّن على أي آلة موسيقية، للطلاب ومعلّميهم. مجاني للطلاب ودون تثبيت أي شيء.",
+    stuH: "للطلاب",
+    stu: "اختر آلتك وتمرّن مع المترونوم وتدرّج السرعة: غروفات ورودمنتس، وسلالم وكوردات، وتدريب الأذن والقراءة الفورية للنوتة. ترى الأيام التي تمرّنت فيها، وما أتقنته يعود إليك من حين إلى آخر للمراجعة.",
+    teaH: "للمعلّمين",
+    tea: "أعطِ الواجبات في التطبيق واعرف قبل الدرس ما الذي تمرّن عليه طلابك: الأيام وما أُنجز والتسجيلات والأسئلة. ومعه إدارة الدروس وتقويم Google. صمّمه معلّم يمارس التدريس ويستخدمه في دروسه.",
+    teaLink: "Practime للمعلّمين",
+    schLink: "Practime لمدارس الموسيقى",
+    insH: "الآلات",
+    open: "افتح التطبيق",
+    lib: "المكتبة",
+    privacy: "الخصوصية",
+    libTitle: "مكتبة التمارين – Practime",
+    libH1: "مكتبة التمارين",
+    libDesc: "تمارين وروتينات ونظرية يشاركها موسيقيون ومعلّمون في Practime: غروفات ورودمنتس وسلالم والمزيد.",
+    libLead: "تمارين وروتينات ونظرية يشاركها موسيقيون ومعلّمون. خذ ما يفيدك: في التطبيق يصبح تمرينك الخاص.",
+    empty: "فارغة حاليًا. قريبًا!",
+    add: "أضف إلى قائمة تمارينك",
+    back: "→ المكتبة",
+    by: "شاركه",
+    proven: "مجرَّب",
+    steps: "الخطوات",
+    min: "د",
+    itemDesc: (t, k) => t + ": " + k + " في مكتبة تمارين Practime. تمرّن مجانًا مع المترونوم وتدرّج السرعة." }
 };
 // a drum groove's page: what people search for
+const form = (l, n, one, few, many) => ({ one, few }[new Intl.PluralRules(l).select(n)] || many);
 const GROOVE_TXT = {
   nl: { beat: "drumbeat met bladmuziek", fill: "drumfill met bladmuziek", Beat: "Drumbeat", Fill: "Drumfill", bar: n => n + (n === 1 ? " maat" : " maten"),
     more: "Bekijk de bladmuziek, luister en oefen hem gratis met metronoom en tempo-ladder.", sheet: "Bladmuziek", ds: "Open in Drumsheet (bewerken en printen)" },
@@ -191,7 +250,13 @@ const GROOVE_TXT = {
   pt: { beat: "levada de bateria com partitura", fill: "virada de bateria com partitura", Beat: "Levada de bateria", Fill: "Virada de bateria", bar: n => n + (n === 1 ? " compasso" : " compassos"),
     more: "Veja a partitura, ouça e pratique grátis com metrônomo e andamento gradual.", sheet: "Partitura", ds: "Abrir no Drumsheet (editar e imprimir)" },
   it: { beat: "ritmo di batteria con spartito", fill: "fill di batteria con spartito", Beat: "Ritmo di batteria", Fill: "Fill di batteria", bar: n => n + (n === 1 ? " battuta" : " battute"),
-    more: "Guarda lo spartito, ascolta ed esercitati gratis con il metronomo e il tempo graduale.", sheet: "Spartito", ds: "Apri in Drumsheet (modifica e stampa)" }
+    more: "Guarda lo spartito, ascolta ed esercitati gratis con il metronomo e il tempo graduale.", sheet: "Spartito", ds: "Apri in Drumsheet (modifica e stampa)" },
+  pl: { beat: "rytm perkusyjny z nutami", fill: "przejście perkusyjne z nutami", Beat: "Rytm perkusyjny", Fill: "Przejście perkusyjne", bar: n => n + " " + form("pl", n, "takt", "takty", "taktów"),
+    more: "Zobacz nuty, posłuchaj i ćwicz za darmo z metronomem i drabinką tempa.", sheet: "Nuty", ds: "Otwórz w Drumsheet (edycja i druk)" },
+  ru: { beat: "барабанный ритм с нотами", fill: "барабанная сбивка с нотами", Beat: "Барабанный ритм", Fill: "Барабанная сбивка", bar: n => n + " " + form("ru", n, "такт", "такта", "тактов"),
+    more: "Смотри ноты, слушай и занимайся бесплатно с метрономом и лесенкой темпа.", sheet: "Ноты", ds: "Открыть в Drumsheet (правка и печать)" },
+  ar: { beat: "إيقاع درامز مع النوتة", fill: "فِل درامز مع النوتة", Beat: "إيقاع درامز", Fill: "فِل درامز", bar: n => n === 1 ? "مازورة واحدة" : n === 2 ? "مازورتان" : n + (n % 100 >= 3 && n % 100 <= 10 ? " مازورات" : " مازورة"),
+    more: "شاهد النوتة واستمع وتمرّن مجانًا مع المترونوم وتدرّج السرعة.", sheet: "النوتة", ds: "افتح في Drumsheet (تعديل وطباعة)" }
 };
 // "4/4 · 2 bars · 90 bpm"
 const grooveFacts = (l, q, bpm) => [grooveParam(q, "TimeSig") || "4/4", GROOVE_TXT[l].bar(+grooveParam(q, "Measures") || 1), (bpm || +grooveParam(q, "Tempo") || 80) + " bpm"].join(" · ");
@@ -227,7 +292,7 @@ function head(html, { lang, title, desc, path, alts, base }) {
     // the static text is for search engines and browsers without scripts: hidden as soon as scripts run
     '<style>html.js .prerender{display:none}</style><script>document.documentElement.classList.add("js")</script>',
     // a language page: the app in that language, unless the visitor chose one before
-    lang !== "nl" && LANGS.includes(lang) ? '<script>try{var p=JSON.parse(localStorage.getItem("gitaar-prefs")||"{}");if(!p.lang){p.lang="' + lang + '";localStorage.setItem("gitaar-prefs",JSON.stringify(p))}}catch(e){}</script>' : ""
+    lang !== "nl" ? '<script>try{var p=JSON.parse(localStorage.getItem("gitaar-prefs")||"{}");if(!p.lang){p.lang="' + lang + '";localStorage.setItem("gitaar-prefs",JSON.stringify(p))}}catch(e){}</script>' : ""
   ].filter(Boolean).join("\n");
   return html.replace(/<\/title>/, "</title>\n" + tags);
 }
@@ -235,12 +300,12 @@ function head(html, { lang, title, desc, path, alts, base }) {
 const SPIN = '<p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>';
 const fillMain = (html, inner, start = SPIN) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
   '<main id="app">' + start + '\n<div class="prerender">\n' + inner + "\n</div></main>");
-const langNav = (l, pathOf, langs = LANGS) => '<p class="links prerender-langs">' + langs.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
+const langNav = (l, pathOf) => '<p class="links prerender-langs">' + LANGS.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
 
 // ---- the start page per language ----
 function homePages() {
-  const src = read("index.html"), shell = read("leraren/index.html");
-  const alts = PUBLIC.map(l => [l, pre(l)]);
+  const src = read("index.html");
+  const alts = LANGS.map(l => [l, pre(l)]);
   for (const l of LANGS) {
     const t = TXT[l];
     const instruments = INSTR.map(([k, nl]) => "<li>" + esc(T(l, nl)) + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : "") + "</li>").join("");
@@ -251,27 +316,12 @@ function homePages() {
       "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
       "<h2>" + esc(t.insH) + "</h2>", "<ul>" + instruments + "</ul>",
       '<p class="links"><a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + '</a> · <a href="' + pre(l) + 'scholen/">' + esc(t.schLink) + '</a> · <a href="' + pre(l) + 'library/">' + esc(t.lib) + '</a> · <a href="/privacy/#' + l + '">' + esc(t.privacy) + "</a></p>",
-      langNav(l, pre, PUBLIC)].join("\n");
+      langNav(l, pre)].join("\n");
     let html = head(src, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: l === "nl" ? null : "../" });
     // the opening screen of index.html (the logo) stays
     const boot = (src.match(/<div class="boot">[\s\S]*?<\/div>/) || [SPIN])[0].replace("Laden…", "…");
     html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner, boot);
     write(l === "nl" ? "index.html" : l + "/index.html", html);
-  }
-  // Arabic: a page to read, in the teacher page's frame (its head and styles, no app script)
-  for (const l of PAGE_LANGS) {
-    const t = PAGE_TXT[l];
-    const nav = PUBLIC.map(x => '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + '" hreflang="' + x + '" lang="' + x + '">' + LANG_NAMES[x] + "</a>").join("\n");
-    const main = ['<nav class="langs">', nav, "</nav>", "<h1>" + esc(t.h1) + "</h1>", '<p class="lead">' + esc(t.lead) + "</p>",
-      '<p class="hint">' + esc(t.note) + "</p>",
-      '<div class="cta"><a class="btn primary" href="/">' + esc(t.open) + '</a> <a class="btn" href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></div>",
-      "<h2>" + esc(t.stuH) + "</h2>", "<p>" + esc(t.stu) + "</p>", "<p>" + esc(t.notes) + "</p>",
-      "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
-      "<h2>" + esc(t.insH) + "</h2>",
-      "<ul>" + INSTR.map(([k], i) => "<li>" + esc(t.ins[i]) + (BETA[k] ? ' <span class="beta-tag">beta</span>' : "") + "</li>").join("") + "</ul>",
-      '<p class="links"><a href="/en/library/">' + esc(t.lib) + '</a> · <a href="/privacy/#en">' + esc(t.privacy) + "</a></p>"].join("\n");
-    write(l + "/index.html", head(shell, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: "../" })
-      .replace(/<main class="teach">[\s\S]*<\/script>/, () => '<main class="teach">\n' + main + "\n</main>").replace(/\.langs button\.on/g, ".langs .btn.on"));
   }
   pages.push({ alts });
 }
@@ -285,6 +335,8 @@ const LERAREN_META = {
   de: ["Practime für Lehrkräfte – Hausaufgaben, die deine Schüler wirklich öffnen", "Sieh vor der Stunde, was deine Schüler geübt haben: Tage, abgehakte Hausaufgaben, Aufnahmen und Fragen. Unterrichtsverwaltung und Google Kalender inklusive. Kostenlos während der Beta."],
   pt: ["Practime para professores – lição de casa que seus alunos abrem de verdade", "Veja antes da aula o que seus alunos praticaram: dias, lição marcada, gravações e perguntas. Com administração de aulas e Google Agenda. Grátis durante o beta."],
   it: ["Practime per insegnanti – compiti che i tuoi allievi aprono davvero", "Vedi prima della lezione che cosa hanno studiato i tuoi allievi: giorni, compiti spuntati, registrazioni e domande. Con gestione delle lezioni e Google Calendar. Gratis durante la beta."],
+  pl: ["Practime dla nauczycieli – zadania, które uczniowie naprawdę otwierają", "Jeszcze przed lekcją zobacz, co ćwiczyli uczniowie: dni, odhaczone zadania, nagrania i pytania. Z rozliczaniem lekcji i Kalendarzem Google. Za darmo w okresie beta."],
+  ru: ["Practime для преподавателей – задания, которые ученики действительно открывают", "Ещё до урока видно, чем занимались ученики: дни, отметки, записи и вопросы. С учётом уроков и Google Календарём. Бесплатно на время беты."],
   ar: ["Practime للمعلّمين – واجبات يفتحها طلابك فعلًا", "اعرف قبل الدرس ما الذي تمرّن عليه طلابك: الأيام والواجبات المنجزة والتسجيلات والأسئلة. مع إدارة الدروس وتقويم Google. مجاني خلال المرحلة التجريبية."]
 };
 const SCHOLEN_META = {
@@ -294,14 +346,16 @@ const SCHOLEN_META = {
   es: ["Practime para escuelas de música – una app de práctica para todos vuestros profes y alumnos", "Deberes en la app, práctica con metrónomo y escalera de tempo, y los profes ven antes de la clase qué se practicó. Gratis para alumnos, gratis durante la beta."],
   de: ["Practime für Musikschulen – eine Übe-App für alle Ihre Lehrkräfte und Schüler", "Hausaufgaben in der App, Üben mit Metronom und Tempoleiter, und Lehrkräfte sehen vor der Stunde, was geübt wurde. Kostenlos für Schüler, kostenlos während der Beta."],
   pt: ["Practime para escolas de música – um só app de prática para todos os seus professores e alunos", "Lição de casa no app, prática com metrônomo e andamento gradual, e os professores veem antes da aula o que foi praticado. Grátis para alunos, grátis durante o beta."],
-  it: ["Practime per le scuole di musica – un'unica app per tutti i vostri insegnanti e allievi", "Compiti nell'app, studio con metronomo e tempo graduale, e gli insegnanti vedono prima della lezione che cosa è stato studiato. Gratis per gli allievi, gratis durante la beta."]
+  it: ["Practime per le scuole di musica – un'unica app per tutti i vostri insegnanti e allievi", "Compiti nell'app, studio con metronomo e tempo graduale, e gli insegnanti vedono prima della lezione che cosa è stato studiato. Gratis per gli allievi, gratis durante la beta."],
+  pl: ["Practime dla szkół muzycznych – jedna aplikacja dla wszystkich nauczycieli i uczniów", "Zadania w aplikacji, ćwiczenie z metronomem i drabinką tempa, a nauczyciel przed lekcją widzi, co było ćwiczone. Za darmo dla uczniów i w okresie beta."],
+  ru: ["Practime для музыкальных школ – одно приложение для всех преподавателей и учеников", "Задания в приложении, занятия с метрономом и лесенкой темпа, а преподаватель до урока видит, что сделано. Для учеников бесплатно, на время беты бесплатно для всех."],
+  ar: ["Practime لمدارس الموسيقى – تطبيق واحد لجميع معلّميكم وطلابكم", "الواجبات في التطبيق، والتمرّن مع المترونوم وتدرّج السرعة، والمعلّم يرى قبل الدرس ما الذي جرى التمرّن عليه. مجاني للطلاب ومجاني خلال المرحلة التجريبية."]
 };
 // one page per language from a page with all languages (app/leraren/, app/scholen/): dir is its folder, META its titles
-function langPages(dir, META, langs = LANGS) {
+function langPages(dir, META) {
   const src = read(dir + "/index.html");
-  const alts = langs.map(l => [l, pre(l) + dir + "/"]);
-  for (const l of langs) {
-    const app = LANGS.includes(l) ? pre(l) : "/";   // where the app is for this language (PAGE_LANGS: not at /ar/)
+  const alts = LANGS.map(l => [l, pre(l) + dir + "/"]);
+  for (const l of LANGS) {
     let html = head(src, { lang: l, title: META[l][0], desc: META[l][1], path: pre(l) + dir + "/", alts, base: l === "nl" ? "../" : "../../" });
     // only this language's section
     html = html.replace(/<!-- =+ [^=]+ =+ -->\n?/g, "").replace(/<section data-l="(\w+)"[\s\S]*?<\/section>\n?/g, (m, x) => x === l ? m : "");
@@ -309,14 +363,14 @@ function langPages(dir, META, langs = LANGS) {
     // the language buttons become links to the other pages; the app's start page and sign-up in this language
     html = html.replace(/<button type="button" data-set="(\w+)">([^<]*)<\/button>/g, (m, x, name) =>
       '<a class="btn' + (x === l ? " on" : "") + '" href="' + pre(x) + dir + '/" hreflang="' + x + '">' + name + "</a>");
-    html = html.replace(/href="\.\/\?rol=leraar"/g, 'href="' + app + '?rol=leraar"').replace(/href="\.\/"/g, 'href="' + app + '"');
+    html = html.replace(/href="\.\/\?rol=leraar"/g, 'href="' + pre(l) + '?rol=leraar"').replace(/href="\.\/"/g, 'href="' + pre(l) + '"');
     // links between the teacher and the school page (leraren/#en, scholen/#en): to that page in this language
-    html = html.replace(/href="(leraren|scholen)\/(#\w+)?"/g, (m, p) => 'href="' + (LANGS.includes(l) || p === "leraren" ? pre(l) : "/en/") + p + '/"');
+    html = html.replace(/href="(leraren|scholen)\/(#\w+)?"/g, (m, p) => 'href="' + pre(l) + p + '/"');
     // beta labels on the instruments (<span data-ins="bass">…</span> in the source)
     html = html.replace(/<span data-ins="(\w+)">([^<]*)<\/span>/g, (m, k, name) => name + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : ""));
     // the page's own script switched languages with #nl/#en…: here, an old link /leraren/#en goes to /en/leraren/
     html = html.replace(/<script>\n\(function \(\) \{\n  var L =[\s\S]*?<\/script>/, l === "nl"
-      ? '<script>(function(){var h=(location.hash||"").slice(1);if(/^(' + langs.slice(1).join("|") + ')$/.test(h))location.replace("/"+h+"/' + dir + '/");})();</script>' : "");
+      ? '<script>(function(){var h=(location.hash||"").slice(1);if(/^(' + LANGS.slice(1).join("|") + ')$/.test(h))location.replace("/"+h+"/' + dir + '/");})();</script>' : "");
     html = html.replace(/\.langs button\.on/g, ".langs .btn.on");
     write(l === "nl" ? dir + "/index.html" : l + "/" + dir + "/index.html", html);
   }
@@ -414,11 +468,11 @@ function sitemap() {
 }
 
 homePages();
-langPages("leraren", LERAREN_META, PUBLIC);
+langPages("leraren", LERAREN_META);
 langPages("scholen", SCHOLEN_META);
 let items = [];
 try { items = await libraryItems(); } catch (e) { console.warn("library items not read (" + e.message + "): no item pages this time"); }
 libraryPages(items);
-console.log("pages: " + PUBLIC.length + " start pages, " + PUBLIC.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
+console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
 // the app code borrowed above leaves timers behind that would keep Node running (and the deploy waiting) forever
 process.exit(0);

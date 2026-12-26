@@ -119,7 +119,10 @@ function exampleSong() { const EXAMPLE = {     // inside the function: boot() ab
   es: ["Ejemplo", "Rock con power chords (canción de práctica)", "Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
   de: ["Beispiel", "Powerchord-Rock (Übungslied)", "Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."],
   pt: ["Exemplo", "Rock com power chords (música de estudo)", "Demo. Toque em ⋯ (no canto superior direito) → Colocar em ‘Praticando agora’; a parte vai então para o topo da sua lista."],
-  it: ["Esempio", "Rock con power chord (brano di studio)", "Demo. Tocca ⋯ (in alto a destra) → Metti in ‘In studio’; la parte va allora in cima alla tua lista."]
+  it: ["Esempio", "Rock con power chord (brano di studio)", "Demo. Tocca ⋯ (in alto a destra) → Metti in ‘In studio’; la parte va allora in cima alla tua lista."],
+  pl: ["Przykład", "Rock na power chordach (utwór do ćwiczenia)", "Demo. Stuknij ⋯ (w prawym górnym rogu) → Dodaj do „Teraz ćwiczę”; ta część trafi wtedy na górę listy."],
+  ru: ["Пример", "Рок на пауэр-аккордах (учебная песня)", "Демо. Нажми ⋯ (справа вверху) → Добавить в «Сейчас учу»; эта часть поднимется наверх списка."],
+  ar: ["مثال", "روك بالباور كورد (أغنية للتمرّن)", "نسخة تجريبية. اضغط ⋯ (في الأعلى) ← أضف إلى «أتمرّن الآن»؛ فينتقل الجزء إلى أعلى قائمتك."]
 };
   const [artist, title, notes] = EXAMPLE[lang()] || EXAMPLE.en; return {
   kind: "liedje", artist, title, tuning: "Standaard", capo: 0, bpm: 120,

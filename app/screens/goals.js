@@ -447,7 +447,7 @@ function goalForm(g0) {
     el("div", { class: "row goal-foot" }, btn,
       g && !g.done ? el("button", { onclick: () => { ov.remove(); finishGoal(g); } }, "✓ Afronden") : null,
       g && g.done ? el("button", { onclick: () => { ov.remove(); reopenGoal(g); } }, "↺ Heropenen") : null,
-      g ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      g ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
 export { goalDay, goalToday, toggleToday, goalForm, goalsOf, goalsSection, ideasFor, milestones, practisedPart };

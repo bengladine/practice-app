@@ -399,7 +399,7 @@ function songForm(song, prefill, opts) {
     el("div", { class: "row" },
       saveBtn,
       el("button", { onclick: close }, "Annuleren"),
-      song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      song ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
   // from outside: unsaved files ask that; otherwise what you typed asks "weggooien?"
   ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || askDiscard();
   setKind(kind);

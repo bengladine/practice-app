@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="canonical" href="https://practime.app/privacy/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- practime.app/privacy/: the privacy notice (GDPR art. 13), in Dutch, English, French, Spanish, German, Portuguese and Italian. Plain HTML on purpose:
+<!-- practime.app/privacy/: the privacy notice (GDPR art. 13), in Dutch, English, French, Spanish, German, Portuguese, Italian, Polish, Russian and Arabic. Plain HTML on purpose:
      no sign-in, no Firebase, no fonts from elsewhere. Keep it in step with app/core/erase.js and firestore.rules.
      The contact address is also CONTACT in app/core/brand.js. -->
 <base href="../">
@@ -20,14 +20,15 @@
   main.privacy h2 { font-size: 1.15rem; margin: 28px 0 6px; }
   main.privacy li { margin: 4px 0; }
   main.privacy table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-  main.privacy td, main.privacy th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line, #ddd); }
+  main.privacy td, main.privacy th { text-align: start; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line, #ddd); }
   .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
   .langs button, .langs .btn { padding: 6px 12px; font-size: .9rem; }
   .langs button.on { background: var(--accent, #e4632b); border-color: var(--accent, #e4632b); color: #fff; }
   [data-l] { display: none; }
   html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"],
   html[data-lang="es"] [data-l="es"], html[data-lang="de"] [data-l="de"],
-  html[data-lang="pt"] [data-l="pt"], html[data-lang="it"] [data-l="it"] { display: block; }
+  html[data-lang="pt"] [data-l="pt"], html[data-lang="it"] [data-l="it"],
+  html[data-lang="pl"] [data-l="pl"], html[data-lang="ru"] [data-l="ru"], html[data-lang="ar"] [data-l="ar"] { display: block; }
 </style>
 </head>
 <body>
@@ -40,7 +41,10 @@
   <button type="button" data-set="de">Deutsch</button>
   <button type="button" data-set="pt">Português</button>
   <button type="button" data-set="it">Italiano</button>
-  <a class="btn" style="margin-left:auto;padding:6px 12px" href="./">← Practime</a>
+  <button type="button" data-set="pl">Polski</button>
+  <button type="button" data-set="ru">Русский</button>
+  <button type="button" data-set="ar">العربية</button>
+  <a class="btn" style="margin-inline-start:auto;padding:6px 12px" href="./">← Practime</a>
 </nav>
 
 <!-- ================= Nederlands ================= -->
@@ -527,20 +531,189 @@ con il permesso di un genitore, di solito tramite il tuo insegnante di musica.</
 <li>Qualcosa non va? Puoi presentare un reclamo all'<a href="https://www.dataprotectionauthority.be" rel="noopener">autorità per la protezione dei dati</a> belga.</li>
 </ul>
 </section>
+<section data-l="pl" lang="pl">
+<h1>Prywatność</h1>
+<p class="hint">Ostatnia aktualizacja: 19 grudnia 2026</p>
+<p>Practime to aplikacja do ćwiczenia dla muzyków i ich nauczycieli. Przechowujemy tylko to, czego aplikacja potrzebuje do działania, niczego nie sprzedajemy i nie pokazujemy reklam.</p>
+
+<h2>Kto za to odpowiada?</h2>
+<p>Practime tworzy Ben (Drumhof), Gandawa, Belgia. Pytania o Twoje dane:
+<a href="mailto:hello@practime.app">hello@practime.app</a> (jeśli możesz, po angielsku).</p>
+
+<h2>Co przechowujemy</h2>
+<table>
+<tr><th>Co</th><th>Po co</th></tr>
+<tr><td>Twoje imię i nazwisko, adres e-mail i zdjęcie profilowe z Google (albo tylko adres e-mail, jeśli logujesz się linkiem z e-maila lub hasłem; samo hasło przechowuje w zaszyfrowanej postaci Google Firebase, my nigdy go nie widzimy)</td><td>Aby Cię zalogować i powiązać dane z Tobą</td></tr>
+<tr><td>Twoje utwory, ćwiczenia, pliki (PDF-y, zdjęcia), cele, rutyny, odhaczone kroki i dni ćwiczeń</td><td>To jest właśnie aplikacja</td></tr>
+<tr><td>Jeśli chodzisz na lekcje: Twoje imię (wpisane przez nauczyciela), zadania, odhaczone kroki, pytania i nagrania dźwiękowe dla nauczyciela</td><td>Aby nauczyciel mógł zadawać i śledzić ćwiczenia</td></tr>
+<tr><td>Jeśli chodzisz na lekcje: tygodnie, w których aplikacja była otwierana, dni ćwiczeń oraz liczba odhaczonych ćwiczeń z najnowszego zadania (tylko daty i liczby, bez nazwisk i treści)</td><td>Aby sprawdzić, czy aplikacja pomaga uczniom ćwiczyć regularnie</td></tr>
+<tr><td>Jeśli uczysz: Twoi uczniowie, ich zadania, rozliczenia lekcji (stawka, lekcje, płatności) i plan lekcji (kiedy są lekcje; jeśli to włączysz, także zsynchronizowany z Kalendarzem Google). Rozliczenia widzisz tylko Ty; jeśli to włączysz, uczeń widzi wyłącznie własne saldo (nadpłatę lub kwotę do zapłaty)</td><td>Aby uczyć i mieć porządek w lekcjach</td></tr>
+<tr><td>To, co udostępniasz w bibliotece, oraz Twoje pomysły i prośby w „Czegoś brakuje?”</td><td>Aby pokazać je innym lub na nie odpowiedzieć</td></tr>
+<tr><td>Jeśli włączysz powiadomienia: kod techniczny Twojego urządzenia</td><td>Aby wysłać Ci przypomnienie</td></tr>
+</table>
+<p><b>Tylko na Twoim urządzeniu</b> (nie u nas): nagrania własnej gry podczas ćwiczenia, wybór wyglądu i języka. Jeśli korzystasz z aplikacji bez konta, wszystko pozostaje w przeglądarce, dopóki się nie zalogujesz.</p>
+<p>Podstawą prawną jest nasza umowa z Tobą (korzystasz z aplikacji), a w przypadku rozliczeń lekcji prawnie uzasadniony interes nauczyciela, który prowadzi ewidencję swoich lekcji.</p>
+
+<h2>Kalendarz Google (tylko jeśli uczysz i to włączysz)</h2>
+<p>Plan lekcji jest w aplikacji. Jeśli włączysz „Synchronizuj z Kalendarzem Google”, wybierasz konto Google i dajesz Practime zgodę na wyświetlanie i edytowanie wydarzeń w głównym kalendarzu tego konta.</p>
+<ul>
+<li><b>Co aplikacja z tym robi:</b> wpisuje lekcje zaplanowane w Practime do Twojego Kalendarza Google oraz zmienia je lub usuwa, gdy robisz to w aplikacji. Odczytuje wydarzenia od około 8 tygodni wstecz do 10 tygodni naprzód, aby pokazać lekcje w widoku tygodnia i zauważyć, że lekcja została przesunięta lub usunięta w Google. Innych wydarzeń nie rusza.</li>
+<li><b>Co przechowujemy:</b> adres e-mail wybranego konta oraz, dla każdej lekcji utworzonej przez aplikację, powiązanie z wydarzeniem w Google (z zaplanowaną godziną i tytułem). Nie przechowujemy innych wydarzeń: Twoja przeglądarka pobiera je bezpośrednio z Google. Klucz dostępu Google pozostaje tylko w Twojej przeglądarce, najwyżej przez godzinę.</li>
+<li><b>Bez udostępniania:</b> nie przekazujemy nikomu danych z Twojego Kalendarza Google, nie sprzedajemy ich, nie używamy ich do reklam ani do trenowania modeli AI i nikt ich nie czyta.</li>
+<li><b>Wyłączanie:</b> stuknij „Stop” pod planem lekcji w aplikacji; to, co już jest w Google, tam zostaje. Samą zgodę wycofasz na stronie <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</li>
+</ul>
+<p>Wykorzystywanie przez Practime informacji otrzymanych z interfejsów API Google oraz przekazywanie ich do innych aplikacji odbywa się zgodnie z
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, w tym z wymogami Limited Use.</p>
+
+<h2>Kto jeszcze to widzi</h2>
+<ul>
+<li><b>Twój nauczyciel</b> widzi Twoje zadania, odhaczone kroki, dni ćwiczeń i pytania. Inni uczniowie nie widzą niczego Twojego.</li>
+<li><b>Google Firebase</b> (logowanie i przechowywanie) oraz <b>GitHub Pages</b> (strona) przechowują i przetwarzają dane na nasze zlecenie. Mogą korzystać z serwerów poza UE; obejmują to Ramy ochrony danych UE–USA oraz standardowe klauzule umowne Komisji Europejskiej.</li>
+<li><b>Anthropic</b> (Claude) czyta treść prośby w „Czegoś brakuje?”, aby na nią odpowiedzieć. Nie wpisuj tam więc danych osobowych.</li>
+<li>Gdy szukasz utworu, zapytanie trafia do danej strony (np. Ultimate Guitar, YouTube, Deezer lub lrclib). Filmy są wyświetlane przez youtube-nocookie.com.</li>
+</ul>
+
+<h2>Dzieci</h2>
+<p>W Belgii zgodę na taką aplikację można wyrazić samodzielnie od 13. roku życia. Jeśli masz mniej lat, korzystasz z Practime tylko za zgodą rodzica, zwykle za pośrednictwem nauczyciela muzyki.</p>
+
+<h2>Jak długo</h2>
+<p>Tak długo, jak istnieje Twoje konto. Jeśli usuniesz konto, wszystko znika od razu. Kopie zapasowe Google są nadpisywane w ciągu kilku tygodni.</p>
+
+<h2>Twoje prawa</h2>
+<ul>
+<li><b>Pobieranie</b>: Konto (kółko w prawym górnym rogu) → „Pobierz swoje dane” daje Ci plik ze wszystkim.</li>
+<li><b>Usuwanie</b>: Konto → „Usuń konto” usuwa konto i wszystkie dane, od razu i na zawsze.</li>
+<li><b>Dostęp, sprostowanie, sprzeciw</b> lub cokolwiek, czego nie możesz zrobić samodzielnie: napisz na <a href="mailto:hello@practime.app">hello@practime.app</a>. Odpowiadamy w ciągu miesiąca.</li>
+<li>Coś jest nie tak? Możesz złożyć skargę do belgijskiego <a href="https://www.dataprotectionauthority.be" rel="noopener">organu ochrony danych</a>.</li>
+</ul>
+</section>
+<section data-l="ru" lang="ru">
+<h1>Конфиденциальность</h1>
+<p class="hint">Последнее обновление: 19 декабря 2026 года</p>
+<p>Practime — приложение для занятий для музыкантов и их преподавателей. Мы храним только то, что нужно для работы приложения, ничего не продаём и не показываем рекламу.</p>
+
+<h2>Кто отвечает?</h2>
+<p>Practime делает Ben (Drumhof), Гент, Бельгия. Вопросы о твоих данных:
+<a href="mailto:hello@practime.app">hello@practime.app</a> (по возможности на английском).</p>
+
+<h2>Что мы храним</h2>
+<table>
+<tr><th>Что</th><th>Зачем</th></tr>
+<tr><td>Твоё имя, адрес электронной почты и фото профиля из Google (или только адрес почты, если ты входишь по ссылке из письма или с паролем; сам пароль в зашифрованном виде хранит Google Firebase, мы его никогда не видим)</td><td>Для входа и чтобы данные оставались с тобой</td></tr>
+<tr><td>Твои песни, упражнения, файлы (PDF, фото), цели, программы, отметки и дни занятий</td><td>Это и есть приложение</td></tr>
+<tr><td>Если ты берёшь уроки: твоё имя (его вписывает преподаватель), задания, отметки, вопросы и аудиозаписи для преподавателя</td><td>Чтобы преподаватель мог давать задания и следить за ними</td></tr>
+<tr><td>Если ты берёшь уроки: недели, в которые приложение открывалось, дни занятий и сколько упражнений последнего задания отмечено (только даты и числа, без имён и содержания)</td><td>Чтобы понять, помогает ли приложение заниматься регулярно</td></tr>
+<tr><td>Если ты преподаёшь: твои ученики, их задания, учёт уроков (ставка, уроки, оплаты) и расписание (когда уроки; если включить, ещё и с синхронизацией с Google Календарём). Учёт видишь только ты; если включить, ученик видит только свой баланс (аванс или долг)</td><td>Чтобы преподавать и вести учёт</td></tr>
+<tr><td>То, чем ты делишься в библиотеке, твои идеи и запросы в «Чего-то не хватает?»</td><td>Чтобы показать их другим или ответить на них</td></tr>
+<tr><td>Если ты включишь уведомления: технический код твоего устройства</td><td>Чтобы присылать напоминания</td></tr>
+</table>
+<p><b>Только на твоём устройстве</b> (не у нас): записи своей игры во время занятий, выбор оформления и языка. Если пользоваться приложением без аккаунта, всё остаётся только в браузере, пока ты не войдёшь.</p>
+<p>Правовое основание — наше соглашение с тобой (ты пользуешься приложением), а для учёта уроков — законный интерес преподавателя вести учёт своих уроков.</p>
+
+<h2>Google Календарь (только если ты преподаёшь и включишь это)</h2>
+<p>Расписание уроков хранится в приложении. Если включить «Синхронизировать с Google Календарём», ты выбираешь аккаунт Google и даёшь Practime разрешение просматривать и изменять события в основном календаре этого аккаунта.</p>
+<ul>
+<li><b>Что приложение с этим делает:</b> вносит уроки, запланированные в Practime, в твой Google Календарь и меняет или удаляет их, когда ты делаешь это в приложении. Оно читает события примерно от 8 недель назад до 10 недель вперёд, чтобы показать уроки в недельном виде и заметить, если урок перенесён или удалён в Google. Другие события оно не трогает.</li>
+<li><b>Что мы храним:</b> адрес почты выбранного аккаунта и, для каждого созданного приложением урока, связь с событием в Google (с запланированными временем и названием). Другие события мы не храним: браузер получает их напрямую от Google. Ключ доступа Google остаётся только в твоём браузере, не дольше часа.</li>
+<li><b>Без передачи:</b> мы никому не передаём данные из твоего Google Календаря, не продаём их, не используем для рекламы или обучения моделей ИИ, и никто их не читает.</li>
+<li><b>Отключение:</b> нажми «Стоп» под расписанием в приложении; то, что уже есть в Google, там и останется. Само разрешение отзывается на странице <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</li>
+</ul>
+<p>Practime использует информацию, полученную из API Google, и передаёт её другим приложениям в соответствии с
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, включая требования Limited Use.</p>
+
+<h2>Кто ещё это видит</h2>
+<ul>
+<li><b>Твой преподаватель</b> видит твои задания, отметки, дни занятий и вопросы. Другие ученики не видят ничего твоего.</li>
+<li><b>Google Firebase</b> (вход и хранение) и <b>GitHub Pages</b> (сайт) хранят и обрабатывают данные по нашему поручению. Они могут использовать серверы за пределами ЕС; это регулируется соглашением EU-US Data Privacy Framework и стандартными договорными условиями Европейской комиссии.</li>
+<li><b>Anthropic</b> (Claude) читает текст запроса в «Чего-то не хватает?», чтобы на него ответить. Поэтому не указывай там личные данные.</li>
+<li>Когда ты ищешь песню, запрос уходит на соответствующий сайт (например, Ultimate Guitar, YouTube, Deezer или lrclib). Видео показываются через youtube-nocookie.com.</li>
+</ul>
+
+<h2>Дети</h2>
+<p>В Бельгии самостоятельно дать согласие на такое приложение можно с 13 лет. Если тебе меньше, пользуйся Practime только с разрешения родителей, обычно через преподавателя музыки.</p>
+
+<h2>Как долго</h2>
+<p>Пока существует твой аккаунт. Если удалить аккаунт, всё сразу исчезает. Резервные копии Google перезаписываются в течение нескольких недель.</p>
+
+<h2>Твои права</h2>
+<ul>
+<li><b>Скачать</b>: Аккаунт (кружок справа вверху) → «Скачать свои данные» — ты получишь файл со всем содержимым.</li>
+<li><b>Удалить</b>: Аккаунт → «Удалить аккаунт» стирает аккаунт и все данные, сразу и навсегда.</li>
+<li><b>Доступ, исправление, возражение</b> или то, что не получается сделать самостоятельно: напиши на <a href="mailto:hello@practime.app">hello@practime.app</a>. Мы отвечаем в течение месяца.</li>
+<li>Что-то не так? Можно подать жалобу в бельгийский <a href="https://www.dataprotectionauthority.be" rel="noopener">орган по защите данных</a>.</li>
+</ul>
+</section>
+<section data-l="ar" lang="ar" dir="rtl">
+<h1>الخصوصية</h1>
+<p class="hint">آخر تحديث: 19 ديسمبر 2026</p>
+<p>Practime تطبيق للتمرّن للموسيقيين ومعلّميهم. لا نحفظ إلا ما يحتاج إليه التطبيق كي يعمل، ولا نبيع أي شيء لأحد ولا نعرض إعلانات.</p>
+
+<h2>من المسؤول؟</h2>
+<p>Practime من صنع Ben (Drumhof)، غنت، بلجيكا. للأسئلة عن بياناتك:
+<a href="mailto:hello@practime.app">hello@practime.app</a> (بالإنجليزية إن أمكن).</p>
+
+<h2>ما الذي نحفظه</h2>
+<table>
+<tr><th>ماذا</th><th>لماذا</th></tr>
+<tr><td>اسمك وبريدك الإلكتروني وصورة ملفك الشخصي من Google (أو بريدك الإلكتروني فقط إذا سجّلت الدخول برابط يصلك بالبريد أو بكلمة مرور؛ وكلمة المرور نفسها تحفظها Google Firebase مشفّرة ولا نراها أبدًا)</td><td>لتسجيل دخولك وربط بياناتك بك</td></tr>
+<tr><td>أغانيك وتمارينك وملفاتك (ملفات PDF وصور) وأهدافك وروتيناتك وما علّمته منجزًا وأيام تمرّنك</td><td>هذا هو التطبيق نفسه</td></tr>
+<tr><td>إذا كنت تأخذ دروسًا: اسمك الأول (يكتبه معلّمك) وواجباتك وما علّمته منجزًا وأسئلتك وتسجيلاتك الصوتية لمعلّمك</td><td>كي يعطيك معلّمك الواجبات ويتابعها</td></tr>
+<tr><td>إذا كنت تأخذ دروسًا: الأسابيع التي فتحت فيها التطبيق، والأيام التي تمرّنت فيها، وعدد التمارين المنجزة من أحدث واجب (تواريخ وأعداد فقط، دون أسماء أو محتوى)</td><td>لنعرف إن كان التطبيق يساعد الطلاب على مواصلة التمرّن</td></tr>
+<tr><td>إذا كنت تدرّس: طلابك وواجباتهم وإدارة دروسك (الأجر والدروس والمدفوعات) وجدول دروسك (مواعيد الدروس؛ وتُزامَن أيضًا مع تقويم Google إذا فعّلت ذلك). لا يرى إدارة الدروس أحد غيرك؛ وإذا فعّلت ذلك، يرى الطالب رصيده هو فقط (رصيد متبقٍّ أو مبلغ مستحق)</td><td>للتدريس ومتابعة الدروس</td></tr>
+<tr><td>ما تشاركه في المكتبة، وأفكارك وطلباتك في «ينقصك شيء؟»</td><td>لعرضها على الآخرين أو الرد عليها</td></tr>
+<tr><td>إذا فعّلت الإشعارات: رمز تقني لجهازك</td><td>لإرسال تذكير إليك</td></tr>
+</table>
+<p><b>على جهازك فقط</b> (وليس لدينا): التسجيلات التي تصنعها لنفسك أثناء التمرّن، واختيارك للمظهر واللغة. وإذا استخدمت التطبيق دون حساب، يبقى كل شيء في متصفحك فقط إلى أن تسجّل الدخول.</p>
+<p>الأساس القانوني هو اتفاقنا معك (أنت تستخدم التطبيق)، أما إدارة الدروس فأساسها المصلحة المشروعة لمعلّمك في متابعة دروسه.</p>
+
+<h2>تقويم Google (فقط إذا كنت تدرّس وفعّلته)</h2>
+<p>جدول دروسك موجود في التطبيق. إذا فعّلت «مزامنة مع تقويم Google»، تختار حساب Google وتمنح Practime إذنًا لعرض الأحداث وتعديلها في التقويم الرئيسي لذلك الحساب.</p>
+<ul>
+<li><b>ماذا يفعل التطبيق به:</b> يضع الدروس التي تخطّط لها في Practime في تقويم Google لديك، ويعدّلها أو يحذفها حين تفعل ذلك في التطبيق. ويقرأ أحداثك من نحو 8 أسابيع مضت حتى 10 أسابيع قادمة، ليعرض دروسك في عرض الأسبوع ويلاحظ إن نقلت درسًا أو حذفته في Google. ولا يمسّ الأحداث الأخرى.</li>
+<li><b>ما الذي نحفظه:</b> البريد الإلكتروني للحساب المختار، ولكل درس أنشأه التطبيق ارتباطه بالحدث في Google (مع الوقت والعنوان كما خطّطت لهما). لا نحفظ أحداثك الأخرى: يجلبها متصفحك من Google مباشرة. ويبقى مفتاح الوصول من Google في متصفحك فقط، لمدة ساعة على الأكثر.</li>
+<li><b>دون مشاركة:</b> لا ننقل بيانات تقويم Google لديك إلى أحد، ولا نبيعها، ولا نستخدمها للإعلانات أو لتدريب نماذج الذكاء الاصطناعي، ولا يقرؤها أحد.</li>
+<li><b>الإيقاف:</b> اضغط «إيقاف» أسفل جدولك في التطبيق؛ وما هو موجود في Google يبقى هناك. ويمكنك سحب الإذن نفسه من <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</li>
+</ul>
+<p>يلتزم Practime في استخدام المعلومات الواردة من واجهات Google البرمجية ونقلها إلى أي تطبيق آخر بسياسة
+<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>، بما في ذلك متطلبات Limited Use.</p>
+
+<h2>من يراها أيضًا</h2>
+<ul>
+<li><b>معلّمك</b> يرى واجباتك وما أنجزته وأيام تمرّنك وأسئلتك. ولا يرى الطلاب الآخرون شيئًا يخصّك.</li>
+<li><b>Google Firebase</b> (تسجيل الدخول والتخزين) و<b>GitHub Pages</b> (الموقع) يحفظان البيانات ويعالجانها لحسابنا. وقد يستخدمان خوادم خارج الاتحاد الأوروبي؛ ويغطي ذلك إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة والبنود التعاقدية القياسية للمفوضية الأوروبية.</li>
+<li><b>Anthropic</b> (Claude) يقرأ نص الطلب في «ينقصك شيء؟» كي يرد عليه. لذلك لا تكتب فيه بيانات شخصية.</li>
+<li>عندما تبحث عن أغنية، يُرسَل بحثك إلى الموقع المعني (مثل Ultimate Guitar أو YouTube أو Deezer أو lrclib). وتُعرض مقاطع الفيديو عبر youtube-nocookie.com.</li>
+</ul>
+
+<h2>الأطفال</h2>
+<p>في بلجيكا يمكنك أن توافق بنفسك على تطبيق كهذا ابتداءً من سن 13 عامًا. إذا كنت أصغر من ذلك، فاستخدم Practime بإذن أحد والديك فقط، ويكون ذلك عادةً عن طريق معلّم الموسيقى.</p>
+
+<h2>إلى متى</h2>
+<p>ما دام حسابك موجودًا. إذا حذفت حسابك، يختفي كل شيء فورًا. وتُستبدل النسخ الاحتياطية لدى Google خلال بضعة أسابيع.</p>
+
+<h2>حقوقك</h2>
+<ul>
+<li><b>التنزيل</b>: الحساب (الدائرة في الأعلى) ← «تنزيل بياناتك» يعطيك ملفًا فيه كل شيء.</li>
+<li><b>الحذف</b>: الحساب ← «حذف الحساب» يمحو حسابك وكل بياناتك، فورًا ونهائيًا.</li>
+<li><b>الاطلاع والتصحيح والاعتراض</b> أو أي شيء لا تستطيع فعله بنفسك: راسلنا على <a href="mailto:hello@practime.app">hello@practime.app</a>. نرد خلال شهر.</li>
+<li>لست راضيًا؟ يمكنك تقديم شكوى إلى <a href="https://www.dataprotectionauthority.be" rel="noopener">هيئة حماية البيانات</a> البلجيكية.</li>
+</ul>
+</section>
 </main>
 <script>
 (function () {
   var pick = function (l) {
     document.documentElement.setAttribute("data-lang", l);
     document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-set]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-set") === l); });
   };
   var want = (location.hash || "").slice(1);
-  if (!/^(nl|en|fr|es|de|pt|it)$/.test(want)) {
+  if (!/^(nl|en|fr|es|de|pt|it|pl|ru|ar)$/.test(want)) {
     try { want = localStorage.getItem("pa-lang-privacy") || ""; } catch (e) {}
   }
-  if (!/^(nl|en|fr|es|de|pt|it)$/.test(want)) want = (navigator.language || "").slice(0, 2);
-  pick(/^(nl|en|fr|es|de|pt|it)$/.test(want) ? want : "en");
+  if (!/^(nl|en|fr|es|de|pt|it|pl|ru|ar)$/.test(want)) want = (navigator.language || "").slice(0, 2);
+  pick(/^(nl|en|fr|es|de|pt|it|pl|ru|ar)$/.test(want) ? want : "en");
   document.querySelectorAll("[data-set]").forEach(function (b) {
     b.addEventListener("click", function () { var l = b.getAttribute("data-set"); pick(l); try { localStorage.setItem("pa-lang-privacy", l); } catch (e) {} });
   });

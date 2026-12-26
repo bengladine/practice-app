@@ -1,4 +1,4 @@
-import { note } from "../core/i18n.js";
+import { note, tr } from "../core/i18n.js";
 import { app, el, prefs, savePrefs, toast } from "../core/dom.js";
 import { overlay } from "./forms.js";
 import { pop } from "../core/fx.js";
@@ -145,7 +145,7 @@ function tunerScreen() {
     const key = t[t.ins] || "std", tun = TUNINGS[t.ins].find(x => x[0] === key) || TUNINGS[t.ins][0];
     pickTxt.textContent = ""; pickTxt.append(el("span", null, INS_NAMES[t.ins]), el("span", { "data-notr": "" }, " · "), el("span", null, tun[1]));
     pickSub.textContent = stringsOf(t).map(m => short(m, flat())).join(" ") + " · ";
-    pickSub.append(el("span", null, (SHIFTS.find(([v]) => v === (+t.shift || 0)) || SHIFTS[0])[1].toLowerCase()));
+    pickSub.append(tr((SHIFTS.find(([v]) => v === (+t.shift || 0)) || SHIFTS[0])[1]).toLowerCase());   // (the row itself is data-notr)
   };
   tunSel.onchange = () => { t[t.ins] = tunSel.value; if (tunSel.value === "eigen" && !t.custom[t.ins]) t.custom[t.ins] = TUNINGS[t.ins][0][2].slice(); save(t); lock = null; tuned.clear(); drawAll(); };
   shiftSel.onchange = () => { t.shift = +shiftSel.value; save(t); tuned.clear(); drawAll(); };

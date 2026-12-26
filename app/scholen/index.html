@@ -5,7 +5,7 @@
 <link rel="canonical" href="https://practime.app/scholen/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- practime.app/scholen/: Practime for music schools and academies, for whoever decides for several teachers (a
-     coordinator, the director), in Dutch, English, French, Spanish, German, Portuguese and Italian. Same layout as the teacher page
+     coordinator, the director), in every language of the app. Same layout as the teacher page
      (app/leraren/index.html), which it links to for how it works for a teacher. Plain HTML: no sign-in, no Firebase.
      There is no school account in the app yet: each teacher has their own teacher account. Say only what the app does;
      the school management is announced for September 2027. The beta terms and prices are the same as in the beta box
@@ -27,20 +27,21 @@
   main.teach .lead { font-size: 1.15rem; margin: 6px 0 18px; }
   main.teach h2 { font-size: 1.15rem; margin: 28px 0 6px; }
   main.teach li { margin: 5px 0; }
-  main.teach ol.steps { padding-left: 1.3em; }
+  main.teach ol.steps { padding-inline-start: 1.3em; }
   main.teach ol.steps li::marker { font-weight: 700; color: var(--accent, #e4632b); }
   main.teach .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
   main.teach .cta .btn { padding: 10px 16px; }
   main.teach .pilot { border: 2px solid var(--accent, #e4632b); border-radius: 16px; padding: 4px 18px 10px; margin-top: 28px; }
   main.teach table.price { border-collapse: collapse; margin: 6px 0 10px; }
-  main.teach table.price td { padding: 4px 18px 4px 0; vertical-align: top; }
+  main.teach table.price td { padding: 4px 0; padding-inline-end: 18px; vertical-align: top; }
   .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
   .langs button, .langs .btn { padding: 6px 12px; font-size: .9rem; }
   .langs button.on { background: var(--accent, #e4632b); border-color: var(--accent, #e4632b); color: #fff; }
   [data-l] { display: none; }
   html[data-lang="nl"] [data-l="nl"], html[data-lang="en"] [data-l="en"], html[data-lang="fr"] [data-l="fr"],
   html[data-lang="es"] [data-l="es"], html[data-lang="de"] [data-l="de"],
-  html[data-lang="pt"] [data-l="pt"], html[data-lang="it"] [data-l="it"] { display: block; }
+  html[data-lang="pt"] [data-l="pt"], html[data-lang="it"] [data-l="it"],
+  html[data-lang="pl"] [data-l="pl"], html[data-lang="ru"] [data-l="ru"], html[data-lang="ar"] [data-l="ar"] { display: block; }
 </style>
 </head>
 <body>
@@ -53,7 +54,10 @@
   <button type="button" data-set="de">Deutsch</button>
   <button type="button" data-set="pt">Português</button>
   <button type="button" data-set="it">Italiano</button>
-  <a class="btn" style="margin-left:auto;padding:6px 12px" href="./">← Practime</a>
+  <button type="button" data-set="pl">Polski</button>
+  <button type="button" data-set="ru">Русский</button>
+  <button type="button" data-set="ar">العربية</button>
+  <a class="btn" style="margin-inline-start:auto;padding:6px 12px" href="./">← Practime</a>
 </nav>
 
 <!-- ================= Nederlands ================= -->
@@ -65,7 +69,7 @@
 <ul>
 <li><b>Gerichter oefenen tussen de lessen.</b> Geen vergeten huiswerkbriefjes: de oefening staat in de app, met het juiste tempo.</li>
 <li><b>Lessen die beginnen waar het nodig is.</b> De leraar ziet op welke dagen er geoefend werd, wat afgevinkt is en welke vragen er zijn.</li>
-<li><b>Eén app voor de hele school</b>: drums, gitaar, bas, ukelele, piano, orgel, cello en zang, in zeven talen. Op gsm, tablet en computer, niets te installeren.</li>
+<li><b>Eén app voor de hele school</b>: drums, gitaar, bas, ukelele, piano, orgel, cello en zang, in tien talen. Op gsm, tablet en computer, niets te installeren.</li>
 <li><b>Drums en gitaar zijn het verst uitgewerkt</b>, met een volledige reeks oefeningen. De andere instrumenten zijn in bèta: huiswerk geven en het oefenen opvolgen werkt voor elk instrument, en de oefeningen bouw ik verder uit samen met de leraren die ze gebruiken.</li>
 <li><b>Gratis voor leerlingen en ouders.</b> Altijd.</li>
 </ul>
@@ -120,7 +124,7 @@ voor jullie vragen over gegevensverwerking maak ik graag tijd.</p>
 <ul>
 <li><b>More focused practice between lessons.</b> No more forgotten homework notes: the exercise is in the app, at the right tempo.</li>
 <li><b>Lessons that start where they're needed.</b> The teacher sees which days were practised, what was ticked off and which questions came up.</li>
-<li><b>One app for the whole school</b>: drums, guitar, bass, ukulele, piano, organ, cello and voice, in seven languages. On phone, tablet and computer, nothing to install.</li>
+<li><b>One app for the whole school</b>: drums, guitar, bass, ukulele, piano, organ, cello and voice, in ten languages. On phone, tablet and computer, nothing to install.</li>
 <li><b>Drums and guitar are the most developed</b>, with a full set of exercises. The other instruments are in beta: giving homework and following the practice works for every instrument, and I build out the exercises together with the teachers who use them.</li>
 <li><b>Free for students and parents.</b> Always.</li>
 </ul>
@@ -175,7 +179,7 @@ and I'm happy to make time for your questions about data processing.</p>
 <ul>
 <li><b>Un entraînement plus ciblé entre les cours.</b> Fini les feuilles de devoirs oubliées : l'exercice est dans l'app, au bon tempo.</li>
 <li><b>Des cours qui commencent là où il le faut.</b> Le prof voit quels jours l'élève s'est entraîné, ce qui est coché et quelles questions il y a.</li>
-<li><b>Une app pour toute l'école</b> : batterie, guitare, basse, ukulélé, piano, orgue, violoncelle et chant, en sept langues. Sur téléphone, tablette et ordinateur, rien à installer.</li>
+<li><b>Une app pour toute l'école</b> : batterie, guitare, basse, ukulélé, piano, orgue, violoncelle et chant, en dix langues. Sur téléphone, tablette et ordinateur, rien à installer.</li>
 <li><b>La batterie et la guitare sont les plus abouties</b>, avec une série complète d'exercices. Les autres instruments sont en bêta : donner des devoirs et suivre l'entraînement fonctionne pour chaque instrument, et je développe les exercices avec les profs qui les utilisent.</li>
 <li><b>Gratuit pour les élèves et les parents.</b> Toujours.</li>
 </ul>
@@ -230,7 +234,7 @@ et je prends volontiers le temps de répondre à vos questions sur le traitement
 <ul>
 <li><b>Práctica más enfocada entre clases.</b> Se acabaron las hojas de deberes olvidadas: el ejercicio está en la app, al tempo correcto.</li>
 <li><b>Clases que empiezan donde hace falta.</b> El profe ve qué días se practicó, qué se marcó y qué preguntas hay.</li>
-<li><b>Una app para toda la escuela</b>: batería, guitarra, bajo, ukelele, piano, órgano, violonchelo y voz, en siete idiomas. En móvil, tableta y ordenador, sin instalar nada.</li>
+<li><b>Una app para toda la escuela</b>: batería, guitarra, bajo, ukelele, piano, órgano, violonchelo y voz, en diez idiomas. En móvil, tableta y ordenador, sin instalar nada.</li>
 <li><b>Batería y guitarra son las más desarrolladas</b>, con una serie completa de ejercicios. Los demás instrumentos están en beta: poner deberes y seguir la práctica funciona para cualquier instrumento, y desarrollo los ejercicios junto con los profes que los usan.</li>
 <li><b>Gratis para alumnos y familias.</b> Siempre.</li>
 </ul>
@@ -285,7 +289,7 @@ y con gusto respondo a vuestras preguntas sobre el tratamiento de datos.</p>
 <ul>
 <li><b>Gezielteres Üben zwischen den Stunden.</b> Keine vergessenen Hausaufgabenzettel mehr: Die Übung steht in der App, im richtigen Tempo.</li>
 <li><b>Stunden, die dort beginnen, wo es nötig ist.</b> Die Lehrkraft sieht, an welchen Tagen geübt wurde, was abgehakt ist und welche Fragen es gibt.</li>
-<li><b>Eine App für die ganze Schule</b>: Schlagzeug, Gitarre, Bass, Ukulele, Klavier, Orgel, Cello und Gesang, in sieben Sprachen. Auf Handy, Tablet und Computer, nichts zu installieren.</li>
+<li><b>Eine App für die ganze Schule</b>: Schlagzeug, Gitarre, Bass, Ukulele, Klavier, Orgel, Cello und Gesang, in zehn Sprachen. Auf Handy, Tablet und Computer, nichts zu installieren.</li>
 <li><b>Schlagzeug und Gitarre sind am weitesten ausgebaut</b>, mit einer vollständigen Reihe von Übungen. Die anderen Instrumente sind in der Beta: Hausaufgaben geben und das Üben verfolgen funktioniert für jedes Instrument, und die Übungen baue ich zusammen mit den Lehrkräften aus, die sie nutzen.</li>
 <li><b>Kostenlos für Schüler und Eltern.</b> Immer.</li>
 </ul>
@@ -340,7 +344,7 @@ und für Ihre Fragen zur Datenverarbeitung nehme ich mir gern Zeit.</p>
 <ul>
 <li><b>Prática mais focada entre as aulas.</b> Chega de bilhetes de lição esquecidos: o exercício está no app, no andamento certo.</li>
 <li><b>Aulas que começam por onde precisa.</b> O professor vê em que dias o aluno praticou, o que foi marcado e quais dúvidas surgiram.</li>
-<li><b>Um app para a escola inteira</b>: bateria, guitarra e violão, baixo, ukulele, piano, órgão, violoncelo e canto, em sete idiomas. No celular, tablet e computador, sem instalar nada.</li>
+<li><b>Um app para a escola inteira</b>: bateria, guitarra e violão, baixo, ukulele, piano, órgão, violoncelo e canto, em dez idiomas. No celular, tablet e computador, sem instalar nada.</li>
 <li><b>Bateria e guitarra são os mais completos</b>, com um conjunto inteiro de exercícios. Os outros instrumentos estão em beta: passar lição e acompanhar a prática funciona para todos, e eu amplio os exercícios junto com os professores que os usam.</li>
 <li><b>Grátis para alunos e pais.</b> Sempre.</li>
 </ul>
@@ -395,7 +399,7 @@ e reservo com prazer um tempo para suas perguntas sobre o tratamento de dados.</
 <ul>
 <li><b>Studio più mirato tra una lezione e l'altra.</b> Basta con i foglietti dei compiti dimenticati: l'esercizio è nell'app, al tempo giusto.</li>
 <li><b>Lezioni che cominciano da dove serve.</b> L'insegnante vede in quali giorni l'allievo ha studiato, che cosa ha spuntato e quali domande ci sono.</li>
-<li><b>Un'app per tutta la scuola</b>: batteria, chitarra, basso, ukulele, pianoforte, organo, violoncello e canto, in sette lingue. Su telefono, tablet e computer, senza installare nulla.</li>
+<li><b>Un'app per tutta la scuola</b>: batteria, chitarra, basso, ukulele, pianoforte, organo, violoncello e canto, in dieci lingue. Su telefono, tablet e computer, senza installare nulla.</li>
 <li><b>Batteria e chitarra sono i più sviluppati</b>, con una serie completa di esercizi. Gli altri strumenti sono in beta: assegnare i compiti e seguire lo studio funziona per tutti, e amplio gli esercizi insieme agli insegnanti che li usano.</li>
 <li><b>Gratis per allievi e genitori.</b> Sempre.</li>
 </ul>
@@ -440,13 +444,164 @@ e dedico volentieri del tempo alle vostre domande sul trattamento dei dati.</p>
 <p class="hint">Domande? Scrivetemi (in inglese, se potete): <a href="mailto:hello@practime.app?subject=Practime%20per%20la%20nostra%20scuola">hello@practime.app</a></p>
 <p class="hint">Ben (Drumhof), Gand, Belgio</p>
 </section>
+<section data-l="pl" lang="pl">
+<h1>Practime dla szkół muzycznych</h1>
+<p class="lead">Jedna aplikacja do ćwiczenia dla wszystkich nauczycieli i uczniów. Zadania są w aplikacji, uczniowie ćwiczą w domu z metronomem i drabinką tempa, a nauczyciel jeszcze przed lekcją widzi, co było ćwiczone.</p>
+
+<h2>Co to daje szkole</h2>
+<ul>
+<li><b>Bardziej skupione ćwiczenie między lekcjami.</b> Koniec z zapomnianymi karteczkami: ćwiczenie jest w aplikacji, z właściwym tempem.</li>
+<li><b>Lekcje, które zaczynają się tam, gdzie trzeba.</b> Nauczyciel widzi, w które dni uczeń ćwiczył, co odhaczył i jakie ma pytania.</li>
+<li><b>Jedna aplikacja dla całej szkoły</b>: perkusja, gitara, bas, ukulele, pianino, organy, wiolonczela i śpiew, w dziesięciu językach. Na telefonie, tablecie i komputerze, bez instalowania.</li>
+<li><b>Najbardziej rozbudowane są perkusja i gitara</b>, z pełnym zestawem ćwiczeń. Pozostałe instrumenty są w wersji beta: zadawanie i śledzenie ćwiczenia działa dla każdego instrumentu, a same ćwiczenia rozwijam razem z nauczycielami, którzy z nich korzystają.</li>
+<li><b>Za darmo dla uczniów i rodziców.</b> Zawsze.</li>
+</ul>
+
+<h2>Jak to działa w szkole</h2>
+<ol class="steps">
+<li>Każdy nauczyciel, który dołącza, dostaje własne <b>konto nauczyciela</b>. Chętnie pomogę na początku.</li>
+<li>Nauczyciel dodaje swoich uczniów, zadaje ćwiczenia i śledzi postępy. <a href="leraren/#pl">Jak to działa dla nauczycieli</a>.</li>
+<li>Uczniowie nie widzą siebie nawzajem, a to, co ćwiczą, widzi tylko ich nauczyciel.</li>
+<li>Po zakończeniu bety szkoła płaci za swoich nauczycieli, <b>jedną fakturą rocznie</b>.</li>
+</ol>
+
+<h2>Panel szkoły: we wrześniu</h2>
+<p>Na premierę we wrześniu 2027 przygotowuję panel dla szkoły: którzy nauczyciele biorą udział, zapraszanie i usuwanie nauczycieli oraz rozliczenia w jednym miejscu. Szkoły, które dołączą do bety, <b>współdecydują o tym, jak będzie wyglądał</b>.</p>
+
+<div class="pilot">
+<h2>Practime jest w wersji beta</h2>
+<ul>
+<li><b>Za darmo</b> dla nauczycieli do oficjalnej premiery we <b>wrześniu 2027</b>. Uczniowie nigdy nie płacą.</li>
+<li>Zacznijcie od kilku nauczycieli albo od całej szkoły: jak Wam wygodnie.</li>
+<li>O co proszę: szczera opinia nauczycieli, w wiadomości albo krótkiej rozmowie. To, czego Wam brakuje, trafia na początek mojej listy.</li>
+</ul>
+<p style="margin-bottom:4px"><b>Od września 2027</b></p>
+<table class="price">
+<tr><td>Za nauczyciela</td><td><b>3 € miesięcznie</b> (36 € rocznie)</td></tr>
+<tr><td>Uczniowie</td><td>zawsze za darmo</td></tr>
+</table>
+<p class="hint">Wtedy decydujecie, czy chcecie korzystać dalej.</p>
+</div>
+
+<h2>Prywatność</h2>
+<p>Aby dodać ucznia, wystarczy imię. Każdy może samodzielnie pobrać swoje dane i usunąć konto. Uczniowie poniżej 13 lat korzystają z aplikacji za zgodą rodzica. Wszystko jest opisane w <a href="privacy/#pl">informacji o prywatności</a>, a na pytania o przetwarzanie danych chętnie odpowiem.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">Umówcie rozmowę</a>
+<a class="btn" href="leraren/#pl">Dla nauczycieli</a>
+<a class="btn" href="./">Wypróbujcie sami (bez konta)</a>
+</div>
+<p class="hint">Pytania? Napiszcie do mnie (jeśli możecie, po angielsku): <a href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Gandawa, Belgia</p>
+</section>
+<section data-l="ru" lang="ru">
+<h1>Practime для музыкальных школ</h1>
+<p class="lead">Одно приложение для занятий для всех ваших преподавателей и учеников. Задания лежат в приложении, ученики занимаются дома с метрономом и лесенкой темпа, а преподаватель ещё до урока видит, что было сделано.</p>
+
+<h2>Что это даёт школе</h2>
+<ul>
+<li><b>Более осмысленные занятия между уроками.</b> Никаких потерянных записок: упражнение в приложении, в нужном темпе.</li>
+<li><b>Уроки, которые начинаются с нужного места.</b> Преподаватель видит, в какие дни ученик занимался, что отмечено и какие есть вопросы.</li>
+<li><b>Одно приложение на всю школу</b>: ударные, гитара, бас, укулеле, фортепиано, орган, виолончель и вокал, на десяти языках. На телефоне, планшете и компьютере, без установки.</li>
+<li><b>Лучше всего проработаны ударные и гитара</b>, с полным набором упражнений. Остальные инструменты в стадии бета: давать задания и следить за занятиями можно для любого инструмента, а сами упражнения я развиваю вместе с преподавателями, которые ими пользуются.</li>
+<li><b>Бесплатно для учеников и родителей.</b> Всегда.</li>
+</ul>
+
+<h2>Как это работает в школе</h2>
+<ol class="steps">
+<li>Каждый участвующий преподаватель получает свой <b>аккаунт преподавателя</b>. Я охотно помогу начать.</li>
+<li>Преподаватель добавляет учеников, даёт задания и следит за занятиями. <a href="leraren/#ru">Как это работает для преподавателей</a>.</li>
+<li>Ученики не видят друг друга, а то, что они учат, видит только их преподаватель.</li>
+<li>После беты школа платит за своих преподавателей <b>одним счётом в год</b>.</li>
+</ol>
+
+<h2>Управление школой: в сентябре</h2>
+<p>К запуску в сентябре 2027 года я готовлю обзор для школы: какие преподаватели участвуют, как пригласить или удалить преподавателя, и оплата в одном месте. Школы, которые присоединятся к бете, <b>помогают решить, каким он будет</b>.</p>
+
+<div class="pilot">
+<h2>Practime в стадии бета</h2>
+<ul>
+<li><b>Бесплатно</b> для ваших преподавателей до официального запуска в <b>сентябре 2027 года</b>. Ученики не платят никогда.</li>
+<li>Начните с нескольких преподавателей или со всей школы: как вам удобно.</li>
+<li>О чём я прошу: честные отзывы преподавателей, в сообщении или коротком разговоре. То, чего вам не хватает, попадает в начало моего списка.</li>
+</ul>
+<p style="margin-bottom:4px"><b>С сентября 2027 года</b></p>
+<table class="price">
+<tr><td>За преподавателя</td><td><b>3 € в месяц</b> (36 € в год)</td></tr>
+<tr><td>Ученики</td><td>всегда бесплатно</td></tr>
+</table>
+<p class="hint">Тогда вы и решите, продолжать ли.</p>
+</div>
+
+<h2>Конфиденциальность</h2>
+<p>Чтобы добавить ученика, достаточно имени. Каждый может сам скачать свои данные и удалить аккаунт. Ученики младше 13 лет пользуются приложением с согласия родителей. Всё описано в <a href="privacy/#ru">уведомлении о конфиденциальности</a>, а на вопросы об обработке данных я охотно отвечу.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">Договориться о встрече</a>
+<a class="btn" href="leraren/#ru">Для преподавателей</a>
+<a class="btn" href="./">Попробовать самим (без аккаунта)</a>
+</div>
+<p class="hint">Вопросы? Напишите мне (по возможности на английском): <a href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof), Гент, Бельгия</p>
+</section>
+<section data-l="ar" lang="ar" dir="rtl">
+<h1>Practime لمدارس الموسيقى</h1>
+<p class="lead">تطبيق واحد للتمرّن لجميع معلّميكم وطلابكم. الواجبات في التطبيق، والطلاب يتمرّنون في البيت مع المترونوم وتدرّج السرعة، والمعلّم يرى قبل الدرس ما الذي جرى التمرّن عليه.</p>
+
+<h2>ماذا يقدّم لمدرستكم</h2>
+<ul>
+<li><b>تمرّن أكثر تركيزًا بين الدروس.</b> لا أوراق واجبات منسيّة: التمرين في التطبيق، بالسرعة المناسبة.</li>
+<li><b>دروس تبدأ من حيث يلزم.</b> يرى المعلّم في أي أيام جرى التمرّن، وما الذي أُنجز، وما الأسئلة المطروحة.</li>
+<li><b>تطبيق واحد للمدرسة كلها</b>: الدرامز والغيتار والباص واليوكوليلي والبيانو والأورغن والتشيلو والغناء، بعشر لغات. على الهاتف والجهاز اللوحي والحاسوب، دون تثبيت أي شيء.</li>
+<li><b>الدرامز والغيتار هما الأكثر اكتمالًا</b>، مع مجموعة كاملة من التمارين. أما الآلات الأخرى فما زالت تجريبية: إعطاء الواجبات ومتابعة التمرّن يعملان لكل آلة، وأطوّر التمارين مع المعلّمين الذين يستخدمونها.</li>
+<li><b>مجاني للطلاب وأولياء الأمور.</b> دائمًا.</li>
+</ul>
+
+<h2>كيف يعمل في المدرسة</h2>
+<ol class="steps">
+<li>يحصل كل معلّم مشارك على <b>حساب معلّم</b> خاص به. ويسعدني أن أساعدكم في البداية.</li>
+<li>يضيف المعلّم طلابه ويعطي الواجبات ويتابع التمرّن. <a href="leraren/#ar">كيف يعمل للمعلّمين</a>.</li>
+<li>لا يرى الطلاب بعضهم بعضًا، ولا يرى ما يتمرّنون عليه إلا معلّمهم.</li>
+<li>بعد المرحلة التجريبية تدفع المدرسة عن معلّميها <b>بفاتورة واحدة في السنة</b>.</li>
+</ol>
+
+<h2>إدارة المدرسة: في سبتمبر</h2>
+<p>أعمل على صفحة للمدرسة تكون جاهزة عند الإطلاق في سبتمبر 2027: المعلّمون المشاركون، ودعوة المعلّمين وإزالتهم، والفواتير في مكان واحد. والمدارس التي تشارك في المرحلة التجريبية <b>تسهم في تحديد شكلها</b>.</p>
+
+<div class="pilot">
+<h2>Practime في مرحلة تجريبية</h2>
+<ul>
+<li><b>مجاني</b> لمعلّميكم حتى الإطلاق الرسمي في <b>سبتمبر 2027</b>. والطلاب لا يدفعون أبدًا.</li>
+<li>ابدؤوا ببضعة معلّمين أو بالمدرسة كلها: كما يناسبكم.</li>
+<li>ما أطلبه: آراء صريحة من معلّميكم، برسالة أو بمحادثة قصيرة. وما ينقصكم يصبح في أعلى قائمتي.</li>
+</ul>
+<p style="margin-bottom:4px"><b>ابتداءً من سبتمبر 2027</b></p>
+<table class="price">
+<tr><td>لكل معلّم</td><td><b>3 يورو شهريًا</b> (36 يورو سنويًا)</td></tr>
+<tr><td>الطلاب</td><td>مجاني دائمًا</td></tr>
+</table>
+<p class="hint">وعندها تقرّرون إن كنتم تريدون الاستمرار.</p>
+</div>
+
+<h2>الخصوصية</h2>
+<p>يكفي الاسم الأول لإضافة طالب. يمكن لكل شخص تنزيل بياناته وحذف حسابه بنفسه. ويستخدم الطلاب دون سن 13 عامًا التطبيق بموافقة أحد الوالدين. التفاصيل كلها في <a href="privacy/#ar">إشعار الخصوصية</a>، ويسعدني أن أجيب عن أسئلتكم حول معالجة البيانات.</p>
+
+<div class="cta">
+<a class="btn primary" href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">لنرتّب لقاءً</a>
+<a class="btn" href="leraren/#ar">للمعلّمين</a>
+<a class="btn" href="./">جرّبوه بأنفسكم (دون حساب)</a>
+</div>
+<p class="hint">لديكم أسئلة؟ راسلوني (بالإنجليزية إن أمكن): <a href="mailto:hello@practime.app?subject=Practime%20for%20our%20school">hello@practime.app</a></p>
+<p class="hint">Ben (Drumhof)، غنت، بلجيكا</p>
+</section>
 </main>
 <script>
 (function () {
-  var L = /^(nl|en|fr|es|de|pt|it)$/;
+  var L = /^(nl|en|fr|es|de|pt|it|pl|ru|ar)$/;
   var pick = function (l) {
     document.documentElement.setAttribute("data-lang", l);
     document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-set]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-set") === l); });
   };
   var want = (location.hash || "").slice(1);

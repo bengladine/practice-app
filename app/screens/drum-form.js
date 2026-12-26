@@ -187,7 +187,7 @@ function drumSongForm(song, opts) {
     stepsBox,
     el("div", { class: "set-list opt-list" }, due.node, noteRow.node, maatRow.node),
     el("div", { class: "row df-foot" }, saveBtn,
-      song ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: async () => { if (await deleteItem(s)) ov.remove(); } }, "🗑 Verwijderen") : null));
+      song ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: async () => { if (await deleteItem(s)) ov.remove(); } }, "🗑 Verwijderen") : null));
   ov.classList.add("drum-form");
   ov.canClose = () => added.length ? unsaved() : !ov.isDirty() || askDiscard();
   if (!song) title.focus();

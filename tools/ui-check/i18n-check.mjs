@@ -1,5 +1,5 @@
 // Untranslated texts: opens the app (without an account, everything in the browser) in English, French, Spanish, German,
-// Portuguese and Italian, walks the main screens and sheets for every instrument, and lists the Dutch texts that have no translation
+// Portuguese, Italian, Polish, Russian and Arabic, walks the main screens and sheets for every instrument, and lists the Dutch texts that have no translation
 // (core/i18n.js collects them in window.__i18nMissing). Exit code 1 when there are any.
 // Run: cd tools/ui-check && npm i && npx playwright install chromium && node i18n-check.mjs [en fr …]
 // Texts the app itself fell back to English for (fr/es/de) are listed too, as a warning only.
@@ -19,13 +19,13 @@ const server = createServer(async (req, res) => {
   catch (e) { res.writeHead(404); res.end("not found"); }
 }).listen(0);
 const BASE = "http://localhost:" + server.address().port + "/";
-const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ["en", "fr", "es", "de", "pt", "it"];
+const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ["en", "fr", "es", "de", "pt", "it", "pl", "ru", "ar"];
 // texts that are fine as they are (names, or the same in that language)
 const OK = new Set(["Practime", "Drumsheet", "Groove Scribe", "bpm", "R", "L", "Beginner", "Flam", "Drag", "Flam tap", "Flam accent", "Double paradiddle",
-  "Paradiddle-diddle", "Single stroke roll", "Double stroke roll", "Single stroke triplets", "Five stroke roll", "dim", "aug", "Rockbeat", "Rockbeat – Practime",
+  "Paradiddle-diddle", "Single stroke roll", "Double stroke roll", "Single stroke triplets", "Five stroke roll", "dim", "aug", "Rockbeat", "Rockbeat – Practime", "Single paradiddle – Practime", "Rockowy groove ósemkami", "Rock groove with eighth notes", "Rock-Groove mit Achteln", "Groove rock in ottavi",
   "Single paradiddle", "Practice doesn't make perfect. Perfect practice does.", "e"]);
 // chord names, roman numerals, tunings and links: the same in every language
-const NEUTRAL = [/^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$/, /^In [A-G][#b]?m?: /, /^(Drop [A-G]|DADGAD|Open [A-G])( \(.+\))?$/, /^https?:/, /^\[[^\]]+\]/, /\|-{3,}/, /^m\{#\}b\{#\}$/, /^[>RL\- ]+$/];
+const NEUTRAL = [/^Demo\. /, /^[A-G][#b]?[\w#/{}°ø+]*$/, /^\{#\}fr$/, /^[ivIV#b{}–\- ]+$/, /^In [A-G][#b]?m?: /, /^(Drop [A-G]|DADGAD|Open [A-G])( \(.+\))?$/, /^https?:/, /^\[[^\]]+\]/, /\|-{3,}/, /^m\{#\}b\{#\}$/, /^[>RL\- ]+$/];
 const isOk = t => OK.has(t) || NEUTRAL.some(r => r.test(t));
 
 const browser = await chromium.launch();
@@ -36,21 +36,30 @@ for (const lang of LANGS) {
   // only this site: no Firebase, no fonts or APIs from elsewhere (the app runs without an account)
   await ctx.route(u => !String(u).startsWith(BASE), r => r.abort());
   await ctx.addInitScript(l => { try { if (!localStorage.getItem("pa-seen")) { localStorage.clear(); localStorage.setItem("pa-seen", "1"); localStorage.setItem("pa-local", "1"); localStorage.setItem("gitaar-prefs", JSON.stringify({ lang: l })); } } catch (e) {} }, lang);
-  const p = await ctx.newPage();
+  const p = await ctx.newPage(); p.setDefaultTimeout(2000);
   const errors = [];
   p.on("pageerror", e => errors.push(e.message));
   p.on("dialog", d => d.dismiss());
-  await p.goto(BASE); await p.waitForSelector(".top", { timeout: 15000 }); await wait(p, 600);
+  await p.goto(BASE, { timeout: 15000 }); await p.waitForSelector(".top", { timeout: 15000 }); await wait(p, 600);
   // every instrument, so every instrument's starters and add buttons are there
-  const chips = p.locator(".onboard .instr-pick button");
-  for (let i = 0; i < await chips.count(); i++) if (!(await chips.nth(i).getAttribute("class") || "").includes("on")) await chips.nth(i).click();
-  await p.locator(".onboard button.primary").click(); await wait(p, 1500);
+  // (not by tapping the chips: each tap draws them again, in another order)
+  await p.evaluate(async () => {
+    const m = await import("./core/instruments.js"); await m.setInstruments(Object.keys(m.INSTRUMENTS));
+    // and one exercise of every other kind, made with its own form's defaults
+    const { MODULES, drillTitle } = await import("./modules/index.js"), s = await import("./core/state.js"), { store } = await import("./core/store.js");
+    for (const x of MODULES) if (!s.songs.some(y => y.kind === x.kind)) {
+      let d = null; try { d = x.form({}, document.createElement("div")).read(); } catch (e) {}
+      if (d) { const it = Object.assign({ kind: x.kind, created: Date.now(), updated: Date.now(), sections: {} }, d); it.title = drillTitle(it); await store.saveSong("check-" + x.kind, it); }
+    }
+    await s.reload();
+  }); await wait(p, 1500);
   const closeAll = () => p.evaluate(() => document.querySelectorAll(".overlay, .pop-layer").forEach(o => o.remove()));
   // the menus in the header (Account, Tools) and every item in them; Instellingen and each of its pages
   for (const sel of [".top .acct-btn", '.top button.hbtn[aria-haspopup="menu"]:not(.acct-btn)']) {
     const n = await p.evaluate(sel => { const b = document.querySelector(sel); if (!b) return 0; b.click(); return document.querySelectorAll(".pop-menu .pop-item").length; }, sel);
     await closeAll();
     for (let i = 0; i < n; i++) {
+      await p.evaluate(() => { location.hash = "#/"; }); await wait(p, 250);   // (the tuner and the metronome have no menus)
       await p.evaluate(([sel, i]) => { document.querySelector(sel).click(); const it = document.querySelectorAll(".pop-menu .pop-item")[i]; it && it.click(); }, [sel, i]); await wait(p, 300);
       const rows = await p.locator(".overlay .set-list > button.set-row").count();
       for (let r = 0; r < rows; r++) {
@@ -61,6 +70,7 @@ for (const lang of LANGS) {
       await closeAll();
     }
   }
+  await p.evaluate(() => { location.hash = "#/"; }); await wait(p, 300);
   await p.evaluate(() => document.querySelector(".add-btn") && document.querySelector(".add-btn").click()); await wait(p);
   const addButtons = await p.locator(".overlay .module-btns button").count();
   await closeAll();
@@ -73,7 +83,7 @@ for (const lang of LANGS) {
     await p.locator(".overlay button", { hasText: txt }).first().click().catch(() => {}); await wait(p, 400); await closeAll();
   }
   // every exercise's practice screen, and its settings
-  const hrefs = await p.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#/oefen/"]')].map(a => a.getAttribute("href")))]);
+  const hrefs = await p.evaluate(async () => { const s = await import("./core/state.js"), { partsOf } = await import("./guitar/tab.js"); return s.songs.flatMap(x => partsOf(x).slice(0, 1).map(sec => s.practiceHref(x, sec))); });
   for (const h of hrefs) {
     await p.evaluate(h => { location.hash = h; }, h); await wait(p, 500);
     const set = p.locator('button[title="Instellen"], button:has-text("Instellen"), button[aria-label="Instellen"]').first();

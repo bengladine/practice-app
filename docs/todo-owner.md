@@ -24,9 +24,10 @@ delete a line once it's done. Newest at the bottom of each list.
       German uses de-BE dates (Belgium's German-speaking community); say if you'd rather have de-DE.
       Music terms were compared with sources in December 2026 (Griffbrett, polirritmia). German notes: B by default, H is a
       choice under ⚙︎ → Nootnamen.
-- [ ] **Check the Portuguese, Italian and Arabic pages** (practime.app/pt/, /it/, /ar/ and their /leraren/): Claude wrote
-      them; the app itself is not in these languages yet. Compare visits and sign-ups before translating the app
-      (`PAGE_LANGS` in `tools/build-pages.mjs`).
+- [ ] **Have a musician who speaks it read the app once** in Portuguese, Italian, Polish, Russian and Arabic (⚙︎ → Taal, and
+      practime.app/pt/, /it/, /pl/, /ru/, /ar/ with their /leraren/, /scholen/ and /privacy/#…): Claude wrote all of it. Terms to look at
+      first: tempo-trap, sticking, rudiment, "Nu oefenen", and in Arabic كورد (or تآلف) and غروف.
+- [ ] **Publish `firestore.rules`** again: a library item can now be translated into `it`, `pt`, `ar`, `pl` and `ru` too.
 - [x] **Note names in French**: do ré mi is the default in French and Spanish (and for Italian, Portuguese, Arabic…
       browsers), and a choice for everyone under ⚙︎ → Nootnamen. Chords (Am, G7) and tabs stay letters.
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students

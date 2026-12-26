@@ -142,7 +142,7 @@ function goalForm(e, g0) {
     el("div", { class: "row", style: "margin-top:16px" },
       el("button", { class: "primary", onclick: save }, g0 ? "Opslaan" : "Doel geven"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      g0 ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      g0 ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
 export { activeGoals, goalCards, goalForm };

@@ -41,7 +41,7 @@ function installSteps() {
     li("Kies ‘Practime installeren’ of ‘App installeren’."),
     li("Lukt het niet in deze browser (bv. Firefox)? Open practime.app in Chrome of Edge.")];
   const ov = overlay("Op je beginscherm zetten",
-    el("ol", { style: "padding-left:20px;margin:0 0 12px" }, steps),
+    el("ol", { style: "padding-inline-start:20px;margin:0 0 12px" }, steps),
     // the home-screen app on an iPhone has its own storage: what you made without an account isn't in it
     LOCAL && isIOS ? el("p", { class: "hint" }, "Zonder account zit je werk niet in de app op je beginscherm. Log eerst hier in, dan neem je het mee.") : null,
     el("button", { class: "primary", onclick: () => ov.remove() }, "Oké"));

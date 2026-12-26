@@ -212,7 +212,10 @@ const INVITE = {
   es: (n, l) => "¡Hola " + n + "! Aquí tienes tu app para practicar con tus deberes. Abre el enlace e inicia sesión (solo una vez): " + l,
   de: (n, l) => "Hallo " + n + "! Hier ist deine Übe-App mit deinen Hausaufgaben. Öffne den Link und melde dich an (nur einmal): " + l,
   pt: (n, l) => "Oi, " + n + "! Aqui está seu app de prática com sua lição de casa. Abra o link e entre (só uma vez): " + l,
-  it: (n, l) => "Ciao " + n + "! Ecco la tua app per esercitarti, con i tuoi compiti. Apri il link e accedi (una volta sola): " + l
+  it: (n, l) => "Ciao " + n + "! Ecco la tua app per esercitarti, con i tuoi compiti. Apri il link e accedi (una volta sola): " + l,
+  pl: (n, l) => "Cześć, " + n + "! Oto Twoja aplikacja do ćwiczenia z zadaniami. Otwórz link i zaloguj się (tylko raz): " + l,
+  ru: (n, l) => "Привет, " + n + "! Вот твоё приложение для занятий с заданиями. Открой ссылку и войди (только один раз): " + l,
+  ar: (n, l) => "مرحبًا " + n + "! هذا تطبيقك للتمرّن وفيه واجباتك. افتح الرابط وسجّل الدخول (مرة واحدة فقط): " + l
 };
 function copyLink(e) {
   const link = inviteLink(e.id);
@@ -235,7 +238,8 @@ function copyLink(e) {
 
 function studentForm(e) {
   const name = el("input", { value: e ? e.name : "", placeholder: "Voornaam" });
-  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"), el("option", { value: "pt" }, "Português"), el("option", { value: "it" }, "Italiano"));
+  const lng = el("select", null, el("option", { value: "nl" }, "Nederlands"), el("option", { value: "en" }, "English"), el("option", { value: "fr" }, "Français"), el("option", { value: "es" }, "Español"), el("option", { value: "de" }, "Deutsch"), el("option", { value: "pt" }, "Português"), el("option", { value: "it" }, "Italiano"),
+    el("option", { value: "pl" }, "Polski"), el("option", { value: "ru" }, "Русский"), el("option", { value: "ar" }, "العربية"));
   lng.value = e ? e.lang || "nl" : lang();   // a new student: your own language
   // the instrument: the student sees this homework under that instrument (and under "Alles") in their app
   const ins = el("select", null, Object.entries(INSTRUMENTS).map(([k, v]) => el("option", { value: k }, v.name)));
@@ -357,7 +361,7 @@ function entryForm(e, existing, kind) {
     field("Datum", date), f.box, field("Notitie", note),
     el("div", { class: "row" }, el("button", { class: "primary", onclick: save }, existing ? "Opslaan" : "Toevoegen"),
       el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      existing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      existing ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 // a student's lessons and payments with the balance after each line (newest first, 6 unless you ask for all)
 const showAll = new Set();
@@ -950,7 +954,7 @@ function startCard() {
   return el("section", { class: "card start-card" },
     el("div", { class: "row", style: "margin:0;align-items:center" },
       el("b", { class: "grow" }, "Zo begin je"),
-      el("button", { class: "small ghost", style: "margin-left:auto", title: "Verbergen", "aria-label": "Verbergen", onclick: hide }, "✕")),
+      el("button", { class: "small ghost", style: "margin-inline-start:auto", title: "Verbergen", "aria-label": "Verbergen", onclick: hide }, "✕")),
     el("ol", { class: "start-steps" }, steps.map(([done, text]) => el("li", { class: done ? "done" : "" }, text))),
     el("p", { class: "hint", style: "margin:8px 0 0" }, "Tip: vraag bij de eerste les of ze de app op hun beginscherm zetten (📲 App). Loopt er iets mis? Account → Meld een probleem."));
 }
