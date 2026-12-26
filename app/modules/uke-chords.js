@@ -168,4 +168,4 @@ const ukeChordsModule = {
   }
 };
 
-export { findShape, shapeOf, ukeChordsModule };
+export { COMMON, findShape, shapeOf, ukeChordsModule };
