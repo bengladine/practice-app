@@ -1,7 +1,7 @@
 import { el, pad, prefs, put, savePrefs, toast, todayKey } from "../core/dom.js";
 import { audio, metro, stopMetronome } from "../core/metronome.js";
 import { secState, setSec } from "../core/state.js";
-import { CHORD_GROUPS, FAMILY, PROGS, QUAL, chordLong, chordOf, chordSym, chordToneNotes, chordVoicings, familyOk, parseRoman, progName, progShort, progTokens, progressionChords } from "../guitar/chords.js";
+import { CHORD_GROUPS, FAMILY, PROGS, QUAL, chordLong, chordOf, chordSym, chordToneNotes, chordVoicings, familyOk, parseRoman, progName, progShort, progTokens, progressionChords, shapeFor } from "../guitar/chords.js";
 import { chordCell, fretboard } from "../guitar/neck.js";
 import { click, ensureAudio, startSeq, strum } from "../guitar/sound.js";
 import { IVNAME, ROOTS, noteName, pcOf } from "../guitar/theory.js";
@@ -12,7 +12,26 @@ import { sel } from "./index.js";
 // Three modes: "wisselen" = change between chosen chords; "posities" = one chord in every place on the neck;
 // "schema" = a progression in roman numerals, in a key.
 const drillChords = item => item.mode === "posities" ? chordVoicings(item) : item.mode === "schema" ? progressionChords(item) : (item.chords || []).map(chordOf).filter(Boolean);
+// "Veel gebruikt" in the form: the first chords most guitarists learn
+const POPULAR = ["G", "C", "D", "Em", "Am", "E", "A", "Dm", "F", "Bm"];
+const ALL = CHORD_GROUPS.flatMap(g => Object.keys(g[1]));
+// what the search field finds: the chords in the list that start with it, and any other chord by its name (Ebm7,
+// F#dim) with a shape worked out for it, stored like a chord of your own ("Ebm7=x68676")
+function findChords(q) {
+  const low = q.trim().toLowerCase();
+  if (!low) return [];
+  // a small b or m is easy to mix up: "bm" is Bm, but "BM" isn't
+  const name = q.trim().charAt(0).toUpperCase() + q.trim().slice(1);
+  const hits = ALL.filter(c => c.toLowerCase().startsWith(low));
+  const m = name.match(/^([A-G][#b]?)(.*)$/), qual = m && Object.keys(QUAL).find(k => QUAL[k].sym === m[2]);
+  if (qual && pcOf(m[1]) >= 0 && !ALL.includes(name)) {
+    const sh = shapeFor(m[1], qual, "open", 6);
+    if (sh) hits.unshift(name + "=" + sh.frets.join(sh.frets.some(f => f > 9) ? " " : ""));
+  }
+  return hits;
+}
 const chordsModule = {
+  listen: true,
   id: "chords", kind: "akkoorden", instrument: "guitar",
   addLabel: "♯ Akkoorden", formName: "akkoorden", emptyMessage: "Kies minstens één akkoord of een geldig schema",
   icon: "♯", kicker: s => ({ posities: "Akkoorden · posities", schema: "Akkoordenschema" }[s.mode] || "Akkoorden · wisselen"),
@@ -135,22 +154,45 @@ const chordsModule = {
     const content = [];
     let mode = s.mode || "wisselen";
     let chosen = (s.chords || []).slice();
-    const beats = sel([["1", "1 tel"], ["2", "2 tellen"], ["4", "4 tellen (1 maat)"], ["8", "8 tellen (2 maten)"]], String(s.beats || 4));
-    const chosenBox = el("div", { class: "chips", style: "margin:0 0 8px" });
-    const custom = el("input", { placeholder: "bv. Hendrix=x76780" });
-    const draw = () => {
-      chosenBox.textContent = "";
-      if (!chosen.length) chosenBox.append(el("span", { class: "hint", style: "margin:0" }, "Tik hieronder op de akkoorden die je wil wisselen, in volgorde."));
-      chosen.forEach((c, i) => chosenBox.append(el("button", { class: "small on", type: "button", onclick: () => { chosen.splice(i, 1); draw(); } }, c.split("=")[0] + " ✕")));
-      preview.textContent = "";
-      const g = el("div", { class: "chords" });
-      chosen.map(chordOf).filter(Boolean).forEach(c => g.append(chordCell(c)));
-      preview.append(g);
+    let beatsNow = [1, 2, 4, 8].includes(+s.beats) ? +s.beats : 4, group = "";
+    const beats = el("div", { class: "chips", role: "group", "aria-label": "Elk akkoord / elke vorm", style: "margin:4px 0 12px" });
+    const drawBeats = () => {
+      beats.textContent = "";
+      [[1, "1 tel"], [2, "2 tellen"], [4, "1 maat"], [8, "2 maten"]].forEach(([n, t]) => beats.append(el("button", { type: "button", class: "small" + (n === beatsNow ? " on" : ""),
+        "aria-pressed": String(n === beatsNow), onclick: () => { beatsNow = n; drawBeats(); } }, t)));
     };
-    const groups = el("div");
-    CHORD_GROUPS.forEach(([name, list]) => groups.append(el("p", { class: "hint", style: "margin:8px 0 4px;font-weight:700" }, name),
-      el("div", { class: "chips", style: "margin:0" }, Object.keys(list).map(c =>
-        el("button", { class: "small", type: "button", onclick: () => { chosen.push(c); draw(); } }, c)))));
+    drawBeats();
+    // your chords in order, as diagrams: tap one to hear it, × takes it out
+    const picked = el("div", { class: "ch-picked" });
+    const search = el("input", { type: "search", placeholder: "Zoek een akkoord, bv. Bm of C7", "aria-label": "Zoek een akkoord", autocapitalize: "off", autocomplete: "off", spellcheck: "false" });
+    const tabs = el("div", { class: "ch-groups", role: "group", "aria-label": "Soort" }), list = el("div", { class: "chips ch-list" });
+    const custom = el("input", { placeholder: "bv. Hendrix=x76780" });
+    const drawList = () => {
+      const q = search.value.trim(), names = q ? findChords(q) : group ? Object.keys(CHORD_GROUPS.find(g => g[0] === group)[1]) : POPULAR;
+      tabs.hidden = !!q;
+      list.textContent = "";
+      names.forEach(c => list.append(el("button", { class: "small", type: "button", "data-notr": "", onclick: () => { chosen.push(c); search.value = ""; draw(); } },
+        c.split("=")[0] + (chosen.includes(c) ? " ✓" : ""))));
+      if (!names.length) list.append(el("span", { class: "hint", style: "margin:0" }, "Niet gevonden. Maak het hieronder zelf."));
+    };
+    search.oninput = drawList;
+    // Enter adds the first one found
+    search.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const c = findChords(search.value)[0]; if (c) { chosen.push(c); search.value = ""; draw(); } } };
+    [["", "Veel gebruikt"]].concat(CHORD_GROUPS.map(g => [g[0], g[0]])).forEach(([k, t]) => {
+      const b = el("button", { type: "button", class: "small" + (k === group ? " on" : ""), onclick: () => { group = k; [...tabs.children].forEach(x => x.classList.toggle("on", x === b)); drawList(); } }, t);
+      tabs.append(b);
+    });
+    const draw = () => {
+      picked.textContent = "";
+      if (!chosen.length) picked.append(el("p", { class: "hint ch-none" }, "Tik hieronder op de akkoorden die je wil wisselen, in volgorde."));
+      chosen.forEach((c, i) => {
+        const o = chordOf(c);
+        if (!o) return;
+        picked.append(el("div", { class: "ch-card" }, el("span", { class: "ch-n", "aria-hidden": "true" }, String(i + 1)), chordCell(o),
+          el("button", { type: "button", class: "ch-x", "aria-label": "Weg", title: "Weg", onclick: () => { chosen.splice(i, 1); draw(); } }, "×")));
+      });
+      drawList();
+    };
     const addCustom = () => {
       const v = custom.value.trim().replace(/\s*=\s*/, "=");
       if (!chordOf(v)) return toast("Schrijf het als naam=x32010 (6 snaren, lage E eerst, x = niet spelen)", 4000);
@@ -175,10 +217,13 @@ const chordsModule = {
     };
     proot.onchange = qual.onchange = fam.onchange = drawPos;
     draw(); drawPos();
-    const wisselPanel = el("div", null, el("label", { class: "field" }, "Wisselen tussen", chosenBox), preview, groups,
-      el("label", { class: "field", style: "margin-top:12px" }, "Eigen akkoord", el("div", { class: "row", style: "margin:4px 0 0;flex-wrap:nowrap" }, custom,
-        el("button", { class: "small", type: "button", onclick: addCustom }, "+"))),
+    const ownBox = el("div", { hidden: true }, el("div", { class: "row", style: "margin:4px 0 0;flex-wrap:nowrap" }, el("div", { class: "field", style: "flex:1;margin:0" }, custom),
+        el("button", { class: "small", type: "button", "aria-label": "Toevoegen", onclick: addCustom }, "+")),
       el("p", { class: "hint" }, "Fretten van lage E naar hoge e, x = niet spelen, 0 = open."));
+    const ownBtn = el("button", { type: "button", class: "ch-own", "aria-expanded": "false", onclick: () => { ownBox.hidden = !ownBox.hidden; ownBtn.setAttribute("aria-expanded", String(!ownBox.hidden)); if (!ownBox.hidden) custom.focus(); } }, "＋ Eigen akkoord maken");
+    custom.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } };
+    const wisselPanel = el("div", null, el("div", { class: "field", style: "margin:0" }, "Jouw akkoorden"), picked,
+      el("div", { class: "field" }, search), tabs, list, ownBtn, ownBox);
     const posPanel = el("div", null,
       el("div", { class: "grid3" }, field("Grondtoon", proot), field("Soort", qual), field("Vormen", fam)), famHint, posPreview);
     // schema (progression)
@@ -213,7 +258,7 @@ const chordsModule = {
       el("div", { class: "grid2" }, field("Toonsoort", skey), field("Schema", sprog)),
       field("Eigen schema", sown), field("Spelen als", sstyle), sHint, sPreview);
     drawSchema();
-    const segW = el("button", { type: "button" }, "⇄ Wisselen"), segP = el("button", { type: "button" }, "↕ Posities"), segS = el("button", { type: "button" }, "🎶 Schema");
+    const segW = el("button", { type: "button" }, "Wisselen"), segP = el("button", { type: "button" }, "Posities"), segS = el("button", { type: "button" }, "Schema");
     const setMode = m => {
       mode = m;
       [[segW, wisselPanel, "wisselen"], [segP, posPanel, "posities"], [segS, schemaPanel, "schema"]].forEach(([b, p, k]) => { b.classList.toggle("on", m === k); p.style.display = m === k ? "" : "none"; });
@@ -221,11 +266,11 @@ const chordsModule = {
     };
     segW.onclick = () => setMode("wisselen"); segP.onclick = () => setMode("posities"); segS.onclick = () => setMode("schema");
     setMode(mode);
-    content.push(el("div", { class: "seg" }, segW, segP, segS), wisselPanel, posPanel, schemaPanel, field("Elk akkoord / elke vorm", beats));
+    content.push(el("div", { class: "seg ch-seg" }, segW, segP, segS), wisselPanel, posPanel, schemaPanel, el("div", { class: "field", style: "margin:0" }, "Elk akkoord / elke vorm"), beats);
     read = () => mode === "posities"
-      ? (chordVoicings({ root: proot.value, qual: qual.value, family: fam.value }).length ? { mode, root: proot.value, qual: qual.value, family: fam.value, beats: +beats.value } : null)
-      : mode === "schema" ? (progressionChords(sd()).length && progTokens(sd()).every(parseRoman) ? Object.assign(sd(), { beats: +beats.value }) : null)
-      : (chosen.length ? { mode, chords: chosen.slice(), beats: +beats.value } : null);
+      ? (chordVoicings({ root: proot.value, qual: qual.value, family: fam.value }).length ? { mode, root: proot.value, qual: qual.value, family: fam.value, beats: beatsNow } : null)
+      : mode === "schema" ? (progressionChords(sd()).length && progTokens(sd()).every(parseRoman) ? Object.assign(sd(), { beats: beatsNow }) : null)
+      : (chosen.length ? { mode, chords: chosen.slice(), beats: beatsNow } : null);
     return { content, read };
   }
 };

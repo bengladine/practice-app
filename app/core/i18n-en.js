@@ -1661,6 +1661,13 @@ const EN = {
   "Tik op een vakje om te wisselen: ↓ omlaag, ↑ omhoog, × chuck, · niet aanslaan.": "Tap a box to change it: ↓ down, ↑ up, × chuck, · don't strum.",
   "↓ = omlaag, ↑ = omhoog, · = niet aanslaan. In {#}/{#} voel je twee grote tellen: op {#} en op {#}. Het tempo telt die grote tellen. Eén akkoord per maat.": "↓ = down, ↑ = up, · = don't strum. In {#}/{#} you feel two big beats: on {#} and on {#}. The tempo counts those big beats. One chord per bar.",
   "Maat": "Time signature",
+  "Veel gebruikt": "Common",
+  "Jouw akkoorden": "Your chords",
+  "Zoek een akkoord, bv. Bm of C{#}": "Find a chord, e.g. Bm or C{#}",
+  "Zoek een akkoord": "Find a chord",
+  "Niet gevonden. Maak het hieronder zelf.": "Not found. Make it yourself below.",
+  "＋ Eigen akkoord maken": "＋ Make your own chord",
+  "Beluister": "Listen",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

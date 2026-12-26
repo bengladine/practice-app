@@ -74,10 +74,10 @@ function chordDiagram(ch) {
   for (let r = 1; r <= rows; r++) s.append(sv("line", { x1: L, x2: L + top * W, y1: T + r * H, y2: T + r * H, class: "fb-fret" }));
   for (let i = 0; i <= top; i++) s.append(sv("line", { x1: L + i * W, x2: L + i * W, y1: T, y2: T + rows * H, class: "fb-string" }));
   if (base > 1) s.append(sv("text", { x: L + top * W + 9, y: T + H * .7, class: "cd-base" }, base + "fr"));
-  // barre: the lowest fret held on 3+ strings, from the first such string to the highest one
+  // barre: the lowest fret held on 3+ strings, from the first such string to the highest one (never over an open string)
   const bar = base > 1 || minF > 0 ? minF : 0;
   const barStr = bar ? ch.frets.map((f, i) => f === bar ? i : -1).filter(i => i >= 0) : [];
-  if (bar && barStr.length >= 3 && ch.frets[top] === bar) {
+  if (bar && barStr.length >= 3 && ch.frets[top] === bar && !ch.frets.slice(barStr[0]).includes(0)) {
     const a = barStr[0], yy = T + (bar - base + .5) * H;
     s.append(sv("rect", { x: L + a * W - 7, y: yy - 7, width: (top - a) * W + 14, height: 14, rx: 7, class: "cd-dot" }));
   }

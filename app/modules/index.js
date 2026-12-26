@@ -1,8 +1,10 @@
 import { dueRow } from "../screens/due.js";
 import { el, put, rid, slug, toast } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
+import { stopMetronome } from "../core/metronome.js";
 import { loadStrings } from "../guitar/sound.js";
 import { loadKeys } from "../piano/sound.js";
 import { partsOf } from "../guitar/tab.js";
@@ -50,6 +52,7 @@ import { warmupModule } from "./warmup.js";
 //   onEdit(old, config)    optional: adjust stored progress when an edit changes what it means
 //   icon, kicker(item)     the mark and the small label above the title on the list
 //   unit                   "bpm" (default) or "s" when the ladder counts seconds instead of tempo
+//   listen                 optional: true = the form has "▶ Beluister", which plays what you have chosen so far
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
 const MODULES = [scaleModule, chordsModule, ukeChordsModule, strumModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, timingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
@@ -96,7 +99,7 @@ function drillForm(kind, item, ins) {
   const asked = item && item._ask, start = item && !item._new ? instrumentOf(item) : list.includes(ins) ? ins : (mine[0] || list[0]);
   // the form gets the instrument: a module like the scale offers the tunings of that instrument (guitar / bass)
   const { content, read } = m.form(s, preview, start);
-  let insSel = null;
+  let insSel = null, close = () => {};
   // ask only when it isn't clear: editing, or a new one from "Alles" while you play more than one of its instruments
   // editing: the instruments you play (and the item's own), so a guitarist isn't asked "guitar or bass?"
   const choices = item && !item._new ? list.filter(k => mine.includes(k) || k === start) : mine;
@@ -107,7 +110,7 @@ function drillForm(kind, item, ins) {
     // guitar ↔ bass changes what the form offers (tunings, strings): open it again for the other instrument
     if (m.byInstrument) insSel.onchange = () => {
       const now = Object.assign({}, s, read() || {}, due.read() || {}, { instrument: insSel.value, tuning: undefined, _ask: true, _new: !item || !!item._new });
-      ov.remove(); drillForm(kind, now, insSel.value);
+      close(); drillForm(kind, now, insSel.value);
     };
   }
   const due = dueRow(s);
@@ -125,18 +128,43 @@ function drillForm(kind, item, ins) {
     const id = s.id || slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
     if (!s.id) { data.created = Date.now(); data.sections = { main: { pin: true } }; }
     else if (m.onEdit) m.onEdit(s, data);
-    try { await store.saveSong(id, data); ov.remove(); await reload(); toast(s.id ? "Opgeslagen" : "Toegevoegd aan ‘Nu oefenen’"); }
+    try { await store.saveSong(id, data); close(); await reload(); toast(s.id ? "Opgeslagen" : "Toegevoegd aan ‘Nu oefenen’"); }
     catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
   };
-  const del = async () => { if (await deleteItem(s)) ov.remove(); };
+  const del = async () => { if (await deleteItem(s)) close(); };
 
   const editing = !!(item && !item._new);
-  const ov = overlay((editing ? "Bewerken: " : "Nieuw: ") + m.formName, ...content,
-    el("div", { class: "set-list opt-list" }, due.node),
-    el("div", { class: "row" },
-      el("button", { class: "primary", onclick: save }, editing ? "Opslaan" : "📌 Oefenen"),
-      el("button", { onclick: () => ov.remove() }, "Annuleren"),
-      editing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+  const saveBtn = el("button", { class: "primary", onclick: save }, editing ? "Opslaan" : "📌 Oefenen");
+  const delBtn = editing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null;
+  const dates = el("div", { class: "set-list opt-list" }, due.node), title = (editing ? "Bewerken: " : "Nieuw: ") + m.formName;
+  if (!m.listen) {
+    const ov = overlay(title, ...content, dates, el("div", { class: "row" }, saveBtn, el("button", { onclick: () => ov.remove() }, "Annuleren"), delBtn));
+    close = () => ov.remove();
+    return;
+  }
+  // with "▶ Beluister": it and Save stay in view at the bottom, however long the form is; × at the top closes it
+  let playing = false;
+  const hear = el("button", { type: "button", class: "form-hear" });
+  const drawHear = on => { playing = on; hear.textContent = ""; hear.append(icon(on ? "stop" : "play", 18), el("span", null, on ? "Stop" : "Beluister")); };
+  const hush = () => { if (playing) stopMetronome(); };
+  hear.onclick = () => {
+    if (playing) return hush();
+    const d = read();
+    if (!d) return toast(m.emptyMessage);
+    const it = Object.assign({ kind: m.kind, sections: {} }, d, m.instruments ? { instrument: insSel ? insSel.value : start } : {});
+    const tempos = m.defaultTempos ? m.defaultTempos(it) : [60, 80, 100];
+    // the module's own ▶; it switches its button on and off by the class "on"
+    m.practice(it, { key: "main" }).play(tempos[Math.floor(tempos.length / 2)], { classList: { add: () => drawHear(true), remove: () => drawHear(false) } });
+  };
+  drawHear(false);
+  const body = el("div", null, content);
+  // changed something: what you hear is no longer what you chose
+  ["input", "change", "click"].forEach(t => body.addEventListener(t, e => { if (t !== "click" || e.target.closest("button")) hush(); }, true));
+  const ov = overlay(title, el("button", { type: "button", class: "sheet-info sheet-close-x", "aria-label": "Annuleren", title: "Annuleren", onclick: () => ov.dismiss() }, icon("x", 22)),
+    body, dates, delBtn ? el("div", { class: "row" }, delBtn) : null, el("div", { class: "form-bar" }, saveBtn, hear));
+  const gone = ov.remove.bind(ov);
+  ov.remove = () => { hush(); gone(); };
+  close = () => ov.remove();
 }
 
 export { MODULES, drillCards, drillForm, drillTitle, drillView, instrumentsOf, isDrill, moduleOf, sel, unitOf };

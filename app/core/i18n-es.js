@@ -2651,6 +2651,13 @@ const ES = {
   "Tik op een vakje om te wisselen: ↓ omlaag, ↑ omhoog, × chuck, · niet aanslaan.": "Toca una casilla para cambiarla: ↓ abajo, ↑ arriba, × chuck, · no tocar.",
   "↓ = omlaag, ↑ = omhoog, · = niet aanslaan. In {#}/{#} voel je twee grote tellen: op {#} en op {#}. Het tempo telt die grote tellen. Eén akkoord per maat.": "↓ = abajo, ↑ = arriba, · = no tocar. En {#}/{#} sientes dos tiempos grandes: en el {#} y en el {#}. El tempo cuenta esos tiempos grandes. Un acorde por compás.",
   "Maat": "Compás",
+  "Veel gebruikt": "Más usados",
+  "Jouw akkoorden": "Tus acordes",
+  "Zoek een akkoord, bv. Bm of C{#}": "Busca un acorde, p. ej. Bm o C{#}",
+  "Zoek een akkoord": "Busca un acorde",
+  "Niet gevonden. Maak het hieronder zelf.": "No encontrado. Créalo tú abajo.",
+  "＋ Eigen akkoord maken": "＋ Crear tu propio acorde",
+  "Beluister": "Escuchar",
 };
 
 const ES_RULES = [

@@ -2651,6 +2651,13 @@ const DE = {
   "Tik op een vakje om te wisselen: ↓ omlaag, ↑ omhoog, × chuck, · niet aanslaan.": "Tippe auf ein Feld, um es zu ändern: ↓ abwärts, ↑ aufwärts, × Chuck, · nicht anschlagen.",
   "↓ = omlaag, ↑ = omhoog, · = niet aanslaan. In {#}/{#} voel je twee grote tellen: op {#} en op {#}. Het tempo telt die grote tellen. Eén akkoord per maat.": "↓ = abwärts, ↑ = aufwärts, · = nicht anschlagen. Im {#}/{#} spürst du zwei große Schläge: auf {#} und auf {#}. Das Tempo zählt diese großen Schläge. Ein Akkord pro Takt.",
   "Maat": "Taktart",
+  "Veel gebruikt": "Häufig",
+  "Jouw akkoorden": "Deine Akkorde",
+  "Zoek een akkoord, bv. Bm of C{#}": "Akkord suchen, z. B. Bm oder C{#}",
+  "Zoek een akkoord": "Akkord suchen",
+  "Niet gevonden. Maak het hieronder zelf.": "Nicht gefunden. Erstelle ihn unten selbst.",
+  "＋ Eigen akkoord maken": "＋ Eigenen Akkord erstellen",
+  "Beluister": "Anhören",
 };
 
 const DE_RULES = [
