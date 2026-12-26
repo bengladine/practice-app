@@ -70,7 +70,7 @@ function guitarPractice(item) {
   const label = d.root + " " + SCALES[scale].name;
   const cards = [el("section", { class: "card" },
     el("p", { class: "label", style: "margin-top:0" }, progName(d.prog)),
-    el("div", { class: "row", style: "align-items:baseline;gap:14px;margin:0 0 8px", "data-notr": "" }, now, next),
+    el("div", { class: "row imp-head", style: "align-items:baseline;gap:14px;margin:0 0 8px", "data-notr": "" }, now, next),
     box,
     el("p", { class: "hint", style: "margin-top:8px" }, d.show === "akkoord" ? "Gekleurd = de noten van het akkoord dat nu klinkt (rood = grondtoon)."
       : d.show === "ladder" ? "Gekleurd = de toonladder (" + label + ")." : "Licht = de toonladder (" + label + "), sterk = de noten van het akkoord dat nu klinkt (rood = grondtoon)."),
@@ -125,7 +125,7 @@ const improviseModule = {
     const scaleLabel = d.root + " " + SCALES[scale].name;
     const cards = [el("section", { class: "card" },
       el("p", { class: "label", style: "margin-top:0" }, progName(d.prog)),
-      el("div", { class: "row", style: "align-items:baseline;gap:14px;margin:0 0 8px", "data-notr": "" }, now, next),
+      el("div", { class: "row imp-head", style: "align-items:baseline;gap:14px;margin:0 0 8px", "data-notr": "" }, now, next),
       kbBox,
       el("p", { class: "hint", style: "margin-top:8px" }, d.show === "akkoord" ? "Gekleurd = de noten van het akkoord dat nu klinkt (rood = grondtoon)."
         : d.show === "ladder" ? "Gekleurd = de toonladder (" + scaleLabel + "); die past over het hele schema."

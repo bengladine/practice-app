@@ -1802,7 +1802,7 @@ const ES = {
   "Nu haal ik (bpm)": "Ahora llego a (bpm)",
   "automatisch": "automático",
   "Leeg laten mag: dan is het plan alleen je oefendagen.": "Puedes dejarlo vacío: entonces el plan son solo tus días de práctica.",
-  "Start": "Inicio",
+  "Start": "Empezar",
   "Klaar op": "Listo el",
   "{#} maand": "{#} mes",
   "{#} maanden": "{#} meses",
@@ -2720,6 +2720,17 @@ const ES = {
   "bass drum": "bombo",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "¡Bienvenido! Ya estás conectado con tu profe. Tus deberes están arriba del todo.",
   "Deze taal laden lukt niet. Heb je internet?": "No se puede cargar este idioma. ¿Tienes internet?",
+  "Startdatum": "Fecha de inicio",
+  "frygisch (Kurd)": "frigia (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (ritmo árabe)",
+  "Baladi (Arabisch ritme)": "Baladi (ritmo árabe)",
+  "Saidi (Arabisch ritme)": "Saidi (ritmo árabe)",
+  "Kant-en-klare groove": "Groove ya hecho",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adaptado a la batería: el bombo toca el golpe grave (dum) y la caja el agudo (tek).",
 };
 
 const ES_RULES = [
@@ -2904,4 +2915,16 @@ const ES_RULES = [
 ];
 
 
-export { ES, ES_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const ES_DEMO = {
+  song: ["Ejemplo","Rock con power chords (canción de práctica)","Demo. Toca ⋯ (arriba a la derecha) → Añadir a ‘Practicando ahora’; la parte sube entonces arriba de tu lista."],
+  library: {
+    d1: ["Paradiddle con bombo en el tiempo","Primero lento y parejo. Sube el tempo solo cuando cada golpe suene igual de fuerte.",["rudimento","principiante"]],
+    d2: ["Groove de rock en corcheas","El groove con el que empieza todo.",["groove","rock"]],
+    d3: ["A pentatónica menor · posición 1","",["solo","blues"]],
+    d4: ["Por qué una escala mayor suena así","Una escala mayor tiene siete notas. Los intervalos son siempre: tono, tono, semitono, tono, tono, tono, semitono.\n\nEn la guitarra, un tono son dos trastes y un semitono un traste. Tócala en una cuerda desde el mi al aire: así oyes y ves el patrón.",["teoría"]],
+    d5: ["Diez minutos de calentamiento en el pad","Golpes simples, con calma",["calentamiento"]]
+  }
+};
+
+export { ES, ES_RULES, ES_DEMO };

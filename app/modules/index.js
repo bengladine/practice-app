@@ -137,7 +137,7 @@ function drillForm(kind, item, ins) {
 
   const editing = !!(item && !item._new);
   const saveBtn = el("button", { class: "primary", onclick: save }, editing ? "Opslaan" : "📌 Oefenen");
-  const delBtn = editing ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null;
+  const delBtn = editing ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null;
   const dates = el("div", { class: "set-list opt-list" }, due.node), title = (editing ? "Bewerken: " : "Nieuw: ") + m.formName;
   if (!m.listen) {
     const ov = overlay(title, ...content, dates, el("div", { class: "row" }, saveBtn, el("button", { onclick: () => ov.remove() }, "Annuleren"), delBtn));

@@ -442,12 +442,12 @@ function goalForm(g0) {
       el("button", { type: "button", class: "small", onclick: addStep }, icon("plus", 16), "Oefening"),
       el("button", { type: "button", class: "small", onclick: makeStep }, icon("edit", 16), "Nieuwe oefening")),
     el("div", { class: "goal-sum" }, plan, advBtn),
-    put(adv, el("div", { class: "grid2" }, field("Start", startIn), field("Klaar op", endIn)),
+    put(adv, el("div", { class: "grid2" }, field("Startdatum", startIn), field("Klaar op", endIn)),
       el("p", { class: "add-lbl" }, "Oefenplan"), advList, milestonesLine),
     el("div", { class: "row goal-foot" }, btn,
       g && !g.done ? el("button", { onclick: () => { ov.remove(); finishGoal(g); } }, "✓ Afronden") : null,
       g && g.done ? el("button", { onclick: () => { ov.remove(); reopenGoal(g); } }, "↺ Heropenen") : null,
-      g ? el("button", { class: "ghost", style: "margin-left:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
+      g ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 
 export { goalDay, goalToday, toggleToday, goalForm, goalsOf, goalsSection, ideasFor, milestones, practisedPart };

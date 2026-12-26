@@ -297,7 +297,7 @@ function accountSheet() {
     teacherShare(),
     el("div", { class: "row", style: "margin-top:18px" },
       el("button", { class: "ghost", style: "color:#b3261e", onclick: () => { ov.remove(); deleteSheet(); } }, "🗑 Account verwijderen"),
-      el("button", { style: "margin-left:auto", onclick: () => ov.remove() }, "Sluiten")));
+      el("button", { style: "margin-inline-start:auto", onclick: () => ov.remove() }, "Sluiten")));
 }
 
 // ---- problems: an e-mail with what we know about the device already filled in ----
@@ -341,7 +341,7 @@ function deleteSheet() {
   });
   const ov = overlay("Account verwijderen",
     el("p", { style: "margin-top:0" }, "Dit verwijdert je account en alles wat erbij hoort, voor altijd:"),
-    el("ul", { class: "hint", style: "margin:0 0 10px;padding-left:20px" },
+    el("ul", { class: "hint", style: "margin:0 0 10px;padding-inline-start:20px" },
       el("li", null, "je liedjes, oefeningen, bestanden, doelen, routines en je reeks"),
       el("li", null, "wat je deelde in de bibliotheek en je vragen aan je leraar"),
       el("li", null, "als je lesgeeft: je leerlingen, hun huiswerk, berichten en je boekhouding"),

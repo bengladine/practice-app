@@ -2720,6 +2720,17 @@ const DE = {
   "bass drum": "Bassdrum",
   "Welkom! Je bent verbonden met je leraar. Je huiswerk staat bovenaan.": "Willkommen! Du bist mit deinem Lehrer verbunden. Deine Hausaufgaben stehen ganz oben.",
   "Deze taal laden lukt niet. Heb je internet?": "Diese Sprache lässt sich nicht laden. Hast du Internet?",
+  "Startdatum": "Startdatum",
+  "frygisch (Kurd)": "phrygisch (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (arabischer Rhythmus)",
+  "Baladi (Arabisch ritme)": "Baladi (arabischer Rhythmus)",
+  "Saidi (Arabisch ritme)": "Saidi (arabischer Rhythmus)",
+  "Kant-en-klare groove": "Fertiger Groove",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Fürs Schlagzeug bearbeitet: Die Bassdrum spielt den tiefen Schlag (dum), die Snare den hohen (tek).",
 };
 
 const DE_RULES = [
@@ -2904,4 +2915,16 @@ const DE_RULES = [
 ];
 
 
-export { DE, DE_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const DE_DEMO = {
+  song: ["Beispiel","Powerchord-Rock (Übungslied)","Demo. Tipp oben rechts auf ⋯ → Zu ‘Jetzt üben’ hinzufügen; der Teil steht dann oben in deiner Liste."],
+  library: {
+    d1: ["Paradiddle mit Bassdrum auf der Zählzeit","Erst langsam und gleichmäßig. Erst wenn jeder Schlag gleich laut ist, das Tempo erhöhen.",["Rudiment","Anfänger"]],
+    d2: ["Rock-Groove mit Achteln","Der Groove, mit dem alles anfängt.",["Groove","Rock"]],
+    d3: ["A-Moll-Pentatonik · Position 1","",["Solo","Blues"]],
+    d4: ["Warum eine Durtonleiter so klingt","Eine Durtonleiter hat sieben Töne. Die Abstände sind immer: ganz, ganz, halb, ganz, ganz, ganz, halb.\n\nAuf der Gitarre ist ein Ganzton zwei Bünde, ein Halbton ein Bund. Spiel sie auf einer Saite ab der leeren E-Saite: dann hörst und siehst du das Muster.",["Theorie"]],
+    d5: ["Zehn Minuten Aufwärmen auf dem Pad","Einzelschläge, locker",["Aufwärmen"]]
+  }
+};
+
+export { DE, DE_RULES, DE_DEMO };

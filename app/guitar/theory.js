@@ -12,9 +12,12 @@ const SCALES = {
   pentmin: { name: "pentatonisch mineur", iv: [0, 3, 5, 7, 10], minor: true },
   pentmaj: { name: "pentatonisch majeur", iv: [0, 2, 4, 7, 9] },
   blues:   { name: "blues", iv: [0, 3, 5, 7, 10], blue: 6, minor: true },
-  harmmin: { name: "harmonisch mineur", iv: [0, 2, 3, 5, 7, 8, 11], minor: true },
+  harmmin: { name: "harmonisch mineur", iv: [0, 2, 3, 5, 7, 8, 11], minor: true, spell: true },
   dorisch: { name: "dorisch", iv: [0, 2, 3, 5, 7, 9, 10], minor: true },
   mixo:    { name: "mixolydisch", iv: [0, 2, 4, 5, 7, 9, 10] },
+  // two Arabic maqamat that fit ordinary semitones (Kurd = phrygian, Hijaz = phrygian with a major third)
+  frygisch: { name: "frygisch (Kurd)", iv: [0, 1, 3, 5, 7, 8, 10], minor: true, spell: true },
+  hijaz:   { name: "Hijaz", iv: [0, 1, 4, 5, 7, 8, 10], spell: true },
   // arpeggios: the chord's notes (bass lines, solos)
   arpmaj:  { name: "arpeggio majeur", iv: [0, 4, 7] },
   arpmin:  { name: "arpeggio mineur", iv: [0, 3, 7], minor: true },
@@ -73,7 +76,19 @@ const tuningSuffix = item => ["standaard", "bas", "uke"].includes(tuningKeyOf(it
 // shapes, work as if that string were an octave lower (frets stay the same), then give its notes their real pitch.
 const reentrant = open => open.length > 1 && open[0] > open[1];
 const linearOpen = open => reentrant(open) ? [open[0] - 12].concat(open.slice(1)) : open;
+// scales with both sharps and flats (spell: true): one letter per note, D Eb F# G A Bb C. Null when that takes a double flat.
+function spelled(root, iv) {
+  const L = "CDEFGAB", out = {};
+  for (let i = 0; i < iv.length; i++) {
+    const l = L[(L.indexOf(root[0]) + i) % 7], pc = mod12(pcOf(root) + iv[i]), acc = ["", "#", "b"][[0, 1, 11].indexOf(mod12(pc - pcOf(l)))];
+    if (acc == null) return null;
+    out[pc] = l + acc;
+  }
+  return out;
+}
 const noteName = (root, type, pc) => {
+  const own = (SCALES[type] || {}).spell && spelled(root, SCALES[type].iv);
+  if (own && own[mod12(pc)]) return own[mod12(pc)];
   const flat = /b/.test(root) || ((SCALES[type] || QUAL[type] || {}).minor ? ["D", "G", "C", "F"] : ["F"]).includes(root);
   return (flat ? NOTES_F : NOTES_S)[mod12(pc)];
 };

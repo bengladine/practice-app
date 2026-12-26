@@ -143,7 +143,7 @@ function calibrateForm(onDone) {
     el("div", { class: "row" }, auto, tap), status,
     field("Gevoeligheid", sens, "Hoe luid een slag moet zijn om te tellen. Komen er slagen bij die je niet speelde? Kies lager."),
     el("div", { class: "row" }, el("button", { onclick: () => { saveTimingPrefs({ lat: null, how: null, clickPeak: null }); status.textContent = calText(); onDone && onDone(); } }, "Meting wissen"),
-      el("button", { class: "primary", style: "margin-left:auto", onclick: () => ov.remove() }, "Klaar")));
+      el("button", { class: "primary", style: "margin-inline-start:auto", onclick: () => ov.remove() }, "Klaar")));
 }
 function calText() {
   const p = timingPrefs();

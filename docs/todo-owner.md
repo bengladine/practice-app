@@ -10,7 +10,7 @@ delete a line once it's done. Newest at the bottom of each list.
       stops halfway with a permission error, and 📊 Pilotcijfers (⚙︎ → Delen) stays empty.
       **Publish again after 2026-12-07**: the new rules open sign-in to everyone (until then, a new account sees
       "no access yet").
-- [ ] **Privacy page details** (`app/privacy/index.html`, all five languages; also the footer of `app/leraren/index.html`): check "Ben (Drumhof), Gent". Add your
+- [ ] **Privacy page details** (`app/privacy/index.html`, all languages; also the footer of `app/leraren/index.html`): check "Ben (Drumhof), Gent". Add your
       full name or company name and address.
 - [x] **Contact address**: hello@practime.app (Porkbun forwards it to your Gmail; Gmail sends as it via "Send mail
       as"), in `CONTACT` (`app/core/brand.js`), the privacy page and /leraren/. Your login (the owner check in
@@ -24,9 +24,11 @@ delete a line once it's done. Newest at the bottom of each list.
       German uses de-BE dates (Belgium's German-speaking community); say if you'd rather have de-DE.
       Music terms were compared with sources in December 2026 (Griffbrett, polirritmia). German notes: B by default, H is a
       choice under ⚙︎ → Nootnamen.
-- [ ] **Check the Portuguese, Italian and Arabic pages** (practime.app/pt/, /it/, /ar/ and their /leraren/): Claude wrote
-      them; the app itself is not in these languages yet. Compare visits and sign-ups before translating the app
-      (`PAGE_LANGS` in `tools/build-pages.mjs`).
+- [ ] **Have a musician who speaks it read the app once** in every language added since December 2026: Portuguese, Italian, Polish,
+      Russian, Arabic, Turkish, Indonesian, Ukrainian, Japanese, Korean, Chinese, Swedish, Danish, Norwegian, Finnish, Czech, Romanian,
+      Hungarian and Greek (⚙︎ → Taal, and practime.app/pt/, /ja/, /tr/… with their /leraren/, /scholen/ and /privacy/#…): Claude wrote all of it. Terms to look at
+      first: tempo-trap, sticking, rudiment, "Nu oefenen", and in Arabic كورد (or تآلف) and غروف.
+- [ ] **Publish `firestore.rules`** again: a library item can now be translated into any language, so a new language needs no new rules.
 - [x] **Note names in French**: do ré mi is the default in French and Spanish (and for Italian, Portuguese, Arabic…
       browsers), and a choice for everyone under ⚙︎ → Nootnamen. Chords (Am, G7) and tabs stay letters.
 - [ ] **Read the teacher page** (practime.app/leraren/): it promises a free pilot of about six weeks, that students

@@ -1696,6 +1696,17 @@ const FR = {
   "{#}×": "{#}×",
   "X:{#}\nK:C\nC D E F | G A B c |]": "X:{#}\nK:C\nC D E F | G A B c |]",
   "Deze taal laden lukt niet. Heb je internet?": "Impossible de charger cette langue. As-tu une connexion internet ?",
+  "Startdatum": "Date de début",
+  "frygisch (Kurd)": "phrygien (Kurd)",
+  "Hijaz": "Hijaz",
+  "Maqsum": "Maqsum",
+  "Baladi": "Baladi",
+  "Saidi": "Saidi",
+  "Maqsum (Arabisch ritme)": "Maqsum (rythme arabe)",
+  "Baladi (Arabisch ritme)": "Baladi (rythme arabe)",
+  "Saidi (Arabisch ritme)": "Saidi (rythme arabe)",
+  "Kant-en-klare groove": "Groove tout prêt",
+  "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adapté à la batterie : la grosse caisse joue le coup grave (dum), la caisse claire le coup aigu (tek).",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].
@@ -1881,4 +1892,16 @@ const FR_RULES = [
   [/^Je kan (\d+) vragen per maand stellen\. Je volgende kan vanaf (.+)\.$/, m => "Tu peux faire " + m[1] + " demandes par mois. La prochaine est possible à partir du " + m[2] + "."],
 ];
 
-export { FR, FR_RULES };
+// the demo's own texts: the example song [artist, title, notes] and the items of the demo library [title, text, tags]
+const FR_DEMO = {
+  song: ["Exemple","Rock en power chords (morceau d'exercice)","Démo. Touche ⋯ (en haut à droite) → Ajouter à ‘En cours’ ; la partie se place alors en haut de ta liste."],
+  library: {
+    d1: ["Paradiddle avec grosse caisse sur le temps","D'abord lent et régulier. Monte le tempo seulement quand chaque coup a le même volume.",["rudiment","débutant"]],
+    d2: ["Groove rock en croches","Le groove par lequel tout commence.",["groove","rock"]],
+    d3: ["A pentatonique mineure · position 1","",["solo","blues"]],
+    d4: ["Pourquoi une gamme majeure sonne ainsi","Une gamme majeure a sept notes. Les intervalles sont toujours : ton, ton, demi-ton, ton, ton, ton, demi-ton.\n\nÀ la guitare, un ton fait deux cases, un demi-ton une case. Joue-la sur une corde à partir du mi à vide : tu entends et tu vois le motif.",["théorie"]],
+    d5: ["Dix minutes d'échauffement sur le pad","Coups simples, calmement",["échauffement"]]
+  }
+};
+
+export { FR, FR_RULES, FR_DEMO };

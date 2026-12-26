@@ -68,7 +68,7 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   with the chord above each bar and shown on the neck; ▶ plays it with a click and (switch) the chords softly under it.
   Scales also have arpeggio types (major, minor, 7, m7, maj7), for every instrument.
 - **Toonladders & akkoorden** (generated, nothing to paste; stored as items with `kind` "toonladder" / "akkoorden", one part `main`):
-  - 🎼 Toonladder: root + scale (majeur, mineur, pentatonisch mineur/majeur, blues, harmonisch mineur, dorisch, mixolydisch)
+  - 🎼 Toonladder: root + scale (majeur, mineur, pentatonisch mineur/majeur, blues, harmonisch mineur, dorisch, mixolydisch, frygisch (Kurd), Hijaz)
     + position. Position n = start on scale degree n on the low E string, 2 notes per string for 5-note scales (the 5 boxes;
     blues adds the b5 inside the box), 3 per string for 7-note scales; also "1 octaaf" and "Hele hals" (frets 0–15).
     Fretboard diagram (notes / intervals / no names), tab up and down, ▶ tempo plays it in eighths and lights up each note.
@@ -339,23 +339,32 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   reply, and maybe an item or routine you add with ➕). `modules/rudiment-data.js` holds the rudiment data without
   browser code, so the agent can check answers against it. The start screen only shows requests that want a look
   (an answer to add, or news from the last 7 days), small at the bottom; all of them are folded on the ideas board.
-- **Language** (`core/i18n.js`, `core/i18n-en.js`, `-fr`, `-es`, `-de`): the app is written in Dutch; English, French,
-  Spanish and German are a layer on top that translates what's on screen with a dictionary per language (Dutch →
+- **Language** (`core/i18n.js`, one `core/i18n-<language>.js` each): the app is written in Dutch; the other 23 languages (`LANGS`: English,
+  French, Spanish, German, Portuguese (Brazil), Italian, Polish, Russian, Arabic, Turkish, Indonesian, Ukrainian, Japanese, Korean,
+  Chinese (simplified), Swedish, Danish, Norwegian, Finnish, Czech, Romanian, Hungarian, Greek) are a layer on top that translates what's on screen with a dictionary per language (Dutch →
   that language). Numbers don't need their own entries ("Lukt op 80" = "Lukt op {#}"); `EN_RULES` / `FR_RULES` / … handle texts
   with your own content in them ("Hierna: <step> · 5 min"); texts made of parts (" · ", " – ", " → ") or sentences
   are translated piece by piece; a leading note name or emoji stays. Only the dictionary of the language in use is
   loaded (`loadLang`; none for Dutch; `index.html` starts it next to the app), so every dictionary has to be complete: there is no
-  fallback to another language. Players are addressed informally (tu / tú / du). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
-  `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in French and Spanish and for a browser in Italian, Portuguese, Arabic…; only on screen,
-  items keep letters, and chord symbols, keys of a progression and tabs are always letters. In German there is a third choice: H for B, and B for Bb. Show a note name in new code with `note("F#")`.
+  fallback to another language. Players are addressed informally (tu / tú / du / ty / sen…; Japanese です・ます, Korean 해요; Polish, Russian, Ukrainian and Czech without a gendered past tense: "Gotowe", not "zrobiłeś").
+  Plurals in Polish, Russian, Ukrainian, Czech, Romanian and Arabic: `{#} [takt|takty|taktów]` in a dictionary or rule; the form follows the number (`FORMS`). Note names: letters (C D E) or do ré mi (`note()`, `NOTE_SPOTS` in
+  `core/i18n.js`; ⚙︎ → Nootnamen, `prefs.notes`), by default do ré mi in the languages of `DO_LANGS`, written their own way (`DO_AS`: До Ре Ми, دو ري مي, Ντο Ρε Μι); only on screen,
+  items keep letters, and chord symbols, keys of a progression and tabs are always letters. In German, Polish, Czech, Hungarian, Finnish and the Scandinavian languages (`H_LANGS`) there is a third choice: H for B, and B for Bb. Show a note name in new code with `note("F#")`.
   Never translated: inputs, textareas, `<pre>` (tabs, chord sheets), `.lyrics-text`, `[data-notr]` (song titles,
-  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`; the page reloads once the dictionary is in); not set = the browser's (Dutch → nl,
-  French → fr, Spanish → es, German → de, anything else → en). Dates use `locale()` (nl-BE, en-GB, fr-BE, es-ES, de-BE). confirm()/alert() and the
-  browser-tab title are translated too. A teacher picks the student's language (nl/en/fr/es/de) for homework titles.
-  **New text in the code?** Add its English to `core/i18n-en.js` and the same key to `-fr`, `-es` and `-de`. In a test,
+  artists, part names). Language: ⚙︎ → Taal, saved per device (`prefs.lang`; the page reloads once the dictionary is in); not set = the browser's (a language
+  the app doesn't have → en; nb and nn → no). Dates use `locale()` (`LOCALES`). The demo's own texts are next to each dictionary (`XX_DEMO`). confirm()/alert() and the
+  browser-tab title are translated too. A teacher picks the student's language (any of them) for homework titles.
+  **New text in the code?** Add its English to `core/i18n-en.js` and the same key to every other `core/i18n-<language>.js`. In a test,
   `window.__i18nMissing` lists what is shown but in no dictionary.
-  `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the four languages; it is
-  also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all four.
+  `node tools/check-i18n.mjs` reads the code and lists every text without a translation in one of the languages; it is
+  also a test (`agent/test/i18n.test.mjs`), so a push with an untranslated text turns red. `tools/add-i18n.mjs` adds texts to all of them.
+  **A new language?** Besides its dictionary: `LANGS`, `LOCALES` (+ `H_LANGS`/`DO_LANGS`) in `core/i18n.js`, the lists in `index.html` and
+  `library/index.html`, the per-language texts in `homework.js`, `teacher.js`, `write.js`, `agent/lib.mjs`, a section in `leraren/`, `scholen/`
+  and `privacy/`, `tools/build-pages.mjs`, and the lists in `tools/` and `agent/test/i18n.test.mjs`.
+- **Right to left** (Arabic): `<html dir="rtl">`, set before the first paint in `index.html` and by `core/i18n.js`. So in `app.css` and inline styles write
+  `margin-inline-start`, `inset-inline-end`, `text-align: start`… instead of left and right. What musicians read from left to right
+  in every language (necks, keyboards, staves, tabs, sticking, strums, beats, chords) is set to `direction: ltr` at the end of
+  `app.css`; add new notation there. `marks()` in `core/i18n.js` keeps "C#" and "+5" in one piece. " → " in a joined text turns into " ← ".
 - **Instruments** (`core/instruments.js`): you choose what you play ("Wat speel je?" on the list until chosen, later
   ⚙︎), saved as `meta.instruments`. Until then: the instruments of your items (old data = guitar). With one
   instrument the list only shows that; with more, tabs 🎸 Gitaar | 🥁 Drums | Alles (`prefs.tab`, per device).
@@ -404,7 +413,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   their students stay theirs, they can't add new ones) and unused links (📤 send again, ✕ withdraw).
 - `gitaarInvites/<code>` {created}: the old invite links; teacher links still carry one (`?invite=…&teacher=…`).
   👥 Delen (owner only): the app's address to send, "📤 Uitleg voor leraren" (practime.app/leraren/, the pilot page for
-  teachers in five languages), the teacher links and 📊 Pilotcijfers.
+  teachers in every language), the teacher links and 📊 Pilotcijfers.
 
 - `library/<id>` {type: item | routine | theory, title, desc, instrument, kind, level, tags, author, item | routine |
   theory, uid, shelf: new | proven, helped, fit {easy, right, hard}, reports, hidden, created, updated} + `votes/<uid>`,
@@ -420,7 +429,7 @@ One folder per person (Firebase uid), separate from the drum homework and the bo
   Tests: `rules-test/` (`npm install`, then `npm test`: starts the Firestore emulator, needs Java), which also check
   that the existing collections still work.
 
-Rules: the whole file is `firestore.rules` in the repository root (paste it in Firebase → Firestore → Rules). The part about this data:
+Rules: the whole file is `firestore.rules` in the repository root (published by `.github/workflows/firestore-rules.yml` when it changes on main). The part about this data:
 ```
 function gitaarAllowed() {
   return request.auth != null && request.auth.token.email_verified == true
