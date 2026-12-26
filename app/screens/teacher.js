@@ -1,3 +1,4 @@
+import { ask, askDiscard } from "../core/ask.js";
 import { hm as hoursMin, weekMinutes } from "../core/played.js";
 import { addDays, app, el, prefs, put, rid, savePrefs, today, todayKey, toast, ymd } from "../core/dom.js";
 import { hwFile, hwWord, markCarried, notYet, noteBlock, noteLines, putHwFile, routineLine } from "../core/homework.js";
@@ -92,14 +93,14 @@ async function syncNow() {
   catch (err) { sayTrouble(err); }
 }
 async function syncStop() {
-  if (!confirm("Stoppen met synchroniseren? Wat al in je Google Agenda staat, blijft daar staan.")) return;
+  if (!(await ask("Stoppen met synchroniseren? Wat al in je Google Agenda staat, blijft daar staan.", { yes: "Stoppen" }))) return;
   try { await cal.syncStop(); route(); toast("Je agenda staat nu alleen in de app"); }
   catch (err) { toast("Lukte niet: " + (err.code || err.message), 5000); }
 }
 async function cancelLesson(ev) {
   const s = (students || []).find(x => x.id === ev.sid);
   const also = cal.syncOn() ? " (ook uit je Google Agenda)" : "";
-  if (!confirm((s ? "Les van " + s.name : ev.title) + " op " + dayName(ev.start) + " " + hm(ev.start) + " verwijderen" + also + "?")) return false;
+  if (!(await ask((s ? "Les van " + s.name : ev.title) + " op " + dayName(ev.start) + " " + hm(ev.start) + " verwijderen" + also + "?", { yes: "Verwijderen", danger: true }))) return false;
   try { await keyFirst(); const n = await cal.remove(ev); savedToast(n, "Verwijderd"); route(); return true; }
   catch (err) { toast(err.message === "expired" ? "Verbind eerst met Google Agenda (Synchroniseren)" : "Verwijderen lukte niet: " + err.message, 5000); return false; }
 }
@@ -261,7 +262,7 @@ function studentForm(e) {
     } catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
-    if (!confirm(e.name + " en al het huiswerk en de vinkjes verwijderen? Dit kan je niet ongedaan maken.")) return;
+    if (!(await ask(e.name + " en al het huiswerk en de vinkjes verwijderen? Dit kan je niet ongedaan maken.", { yes: "Verwijderen", danger: true }))) return;
     try { await deleteMoney(e).catch(() => {}); await deleteStudent(e); ov.remove(); location.hash = "#/leraar"; refresh(); }
     catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
@@ -347,7 +348,7 @@ function entryForm(e, existing, kind) {
     catch (err) { toast("Opslaan mislukt: " + (err.code || err.message)); }
   };
   const del = async () => {
-    if (!confirm("Deze regel van " + dateLabel(existing.date) + " verwijderen?")) return;
+    if (!(await ask("Deze regel van " + dateLabel(existing.date) + " verwijderen?", { yes: "Verwijderen", danger: true }))) return;
     try { await deleteEntry(e, existing.id); ov.remove(); refresh(); } catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
   const ov = overlay((existing ? "Wijzigen" : kind === "betaling" ? "Betaling" : "Les") + " · " + e.name,
@@ -668,7 +669,7 @@ function saveSetForm(set) {
     const t = name.value.trim();
     if (t.length < 2) return toast("Geef de lesset een naam");
     const old = setsOf().find(x => x.title.toLowerCase() === t.toLowerCase());
-    if (old && !confirm("Er is al een lesset ‘" + old.title + "’. Vervangen?")) return;
+    if (old && !(await ask("Er is al een lesset ‘" + old.title + "’. Vervangen?", { yes: "Vervangen", danger: true }))) return;
     const rec = { id: old ? old.id : rid(), title: t, notes: set.notes || [], exercises: set.exercises, updated: Date.now() };
     if (set.routine) rec.routine = set.routine;
     try { await saveSets(setsOf().filter(x => x !== old).concat([rec])); ov.remove(); toast("Lesset bewaard ✓"); }
@@ -700,7 +701,7 @@ async function giveSet(st) {
     el("div", { class: "row" }, el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 async function deleteSet(st) {
-  if (!confirm("Lesset ‘" + st.title + "’ verwijderen? Het huiswerk dat je ermee gaf, blijft.")) return false;
+  if (!(await ask("Lesset ‘" + st.title + "’ verwijderen? Het huiswerk dat je ermee gaf, blijft.", { yes: "Verwijderen", danger: true }))) return false;
   await saveSets(setsOf().filter(x => x.id !== st.id));
   return true;
 }
@@ -844,7 +845,7 @@ function homeworkForm(e, hw, start) {
   showLib();
   loadOpen().then(showLib).catch(() => {});
   const del = async () => {
-    if (!confirm("‘" + hw.title + "’ verwijderen, met de vinkjes van " + e.name + " erbij?")) return;
+    if (!(await ask("‘" + hw.title + "’ verwijderen, met de vinkjes van " + e.name + " erbij?", { yes: "Verwijderen", danger: true }))) return;
     try { await deleteHomework(e.id, hw.id); ov.remove(); refresh(); }
     catch (err) { toast("Verwijderen mislukt: " + (err.code || err.message)); }
   };
@@ -883,7 +884,7 @@ function homeworkForm(e, hw, start) {
     money ? fold("Les & betaling · alleen voor jou", money.summary, false, money.box) : null,
     hw ? el("button", { class: "ghost small", style: "margin-top:12px;color:var(--danger)", onclick: del }, "🗑 Verwijderen") : null,
     el("div", { class: "sheet-foot" }, give));
-  ov.canClose = () => !(ov.isDirty() || changed) || confirm("Wijzigingen weggooien?");
+  ov.canClose = () => !(ov.isDirty() || changed) || askDiscard();
   closeButton(ov, "x", "Sluiten");
 }
 

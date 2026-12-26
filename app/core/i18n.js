@@ -171,9 +171,6 @@ const setRawTitle = v => titleProp ? titleProp.set.call(document, v) : (document
 function startI18n() {
   document.documentElement.lang = lang();
   if ((lang() === "nl" && !doremi()) || observer) return;
-  const nativeConfirm = window.confirm.bind(window), nativeAlert = window.alert.bind(window);
-  window.confirm = m => nativeConfirm(tr(m));
-  window.alert = m => nativeAlert(tr(m));
   translateNode(document.body);
   observer = new MutationObserver(list => {
     observer.disconnect();

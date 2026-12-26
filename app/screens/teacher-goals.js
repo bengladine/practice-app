@@ -1,3 +1,4 @@
+import { ask } from "../core/ask.js";
 import { addDays, el, put, rid, toast, today, todayKey, ymd } from "../core/dom.js";
 import { dateLabel, updateStudent } from "../core/homework.js";
 import { icon } from "../core/icons.js";
@@ -132,7 +133,7 @@ function goalForm(e, g0) {
     if (g0 && g0.done && t > g0.target) delete goal.done;   // "Hoger mikken": it's on again
     ov.remove(); saveGoal(e, goal);
   };
-  const del = () => { if (!confirm("Doel ‘" + g.title + "’ verwijderen?")) return; ov.remove(); saveGoals(e, goalsOf(e).filter(x => x.id !== g.id)); };
+  const del = async () => { if (!(await ask("Doel ‘" + g.title + "’ verwijderen?", { yes: "Verwijderen", danger: true }))) return; ov.remove(); saveGoals(e, goalsOf(e).filter(x => x.id !== g.id)); };
   const ov = overlay((g0 ? "Doel bewerken" : "Nieuw doel") + " · " + e.name,
     field("Oefening", ex, "Telt ook als je ze later opnieuw meegeeft."),
     el("div", { class: "grid2" }, field("Van (bpm)", from), field("Naar (bpm)", target)),

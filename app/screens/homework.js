@@ -1,3 +1,4 @@
+import { ask } from "../core/ask.js";
 import { app, el, put, toast } from "../core/dom.js";
 import { dateLabel, exerciseProgress, findExercise, markSeen, mine, noteBlock, removeExercise, unread } from "../core/homework.js";
 import { user } from "../core/store.js";
@@ -50,7 +51,7 @@ function hwMenuButton(entry, hw, i, old, it, st) {
         kept ? el("button", { onclick: go(() => setSec(it, "main", Object.assign({}, st, { pin: false }))) }, "📌 Niet meer oefenen") : null,
         own ? el("button", { onclick: go(() => { location.hash = "#/leraar/" + encodeURIComponent(entry.id); }) }, "✏️ Huiswerk bewerken") : null,
         own ? el("button", { class: "ghost danger", onclick: go(async () => {
-          if (!confirm("‘" + it.title + "’ uit het huiswerk halen?" + (hw.exercises.length === 1 ? " Het is de enige oefening: het hele huiswerk gaat dan weg." : ""))) return;
+          if (!(await ask("‘" + it.title + "’ uit het huiswerk halen?" + (hw.exercises.length === 1 ? " Het is de enige oefening: het hele huiswerk gaat dan weg." : ""), { yes: "Verwijderen", danger: true }))) return;
           try { await removeExercise(entry, hw, i); toast("Verwijderd"); }
           catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
         }) }, "🗑 Verwijderen") : null),

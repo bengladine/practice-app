@@ -1,3 +1,4 @@
+import { ask, showCopy } from "../core/ask.js";
 import { APP_NAME } from "../core/brand.js";
 import { el, toast } from "../core/dom.js";
 import { randomCode, store } from "../core/store.js";
@@ -57,7 +58,7 @@ function teachersBox() {
     try { url = await linkFor(code); } catch (e) { return toast("Link maken mislukt: " + (e.code || e.message), 4000); }
     const msg = (who ? who + ", " : "") + "word leraar in " + APP_NAME + ": " + url + " – log in met Google of met je e-mailadres. De link werkt één keer, " + DAYS + " dagen lang.";
     if (navigator.share) { try { await navigator.share({ title: APP_NAME, text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+    try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { showCopy("Kopieer dit bericht:", msg); }
   };
   async function draw() {
     box.textContent = "";
@@ -83,7 +84,7 @@ function teachersBox() {
           } catch (e) { toast("Opslaan mislukt: " + (e.code || e.message)); }
         } }, off.has(d.id) ? "Uit" : "Aan"),
       el("button", { class: "small ghost", title: "Geen leraar meer", "aria-label": "Geen leraar meer", onclick: async () => {
-        if (!confirm((d.data().name || d.data().email || "Deze leraar") + " geen leraar meer maken? Leerlingen die al bij hem of haar zijn, blijven.")) return;
+        if (!(await ask((d.data().name || d.data().email || "Deze leraar") + " geen leraar meer maken? Leerlingen die al bij hem of haar zijn, blijven.", { yes: "Verwijderen", danger: true }))) return;
         try { await F.deleteDoc(d.ref); draw(); } catch (e) { toast("Verwijderen mislukt: " + (e.code || e.message)); }
       } }, "✕"))));
     const fresh = links.filter(d => (d.data().created || 0) > Date.now() - DAYS * 864e5);

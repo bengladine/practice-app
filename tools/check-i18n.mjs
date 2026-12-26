@@ -99,7 +99,7 @@ export function collect() {
           return walk(n.callee, skip);
         }
         walk(n.callee, skip);
-        return n.arguments.forEach((a, i) => walk(a, skip, (n.callee.name === "el" && i >= 2) || (["toast", "confirm", "alert", "overlay", "field"].includes(n.callee.name) && i === 0)));
+        return n.arguments.forEach((a, i) => walk(a, skip, (n.callee.name === "el" && i >= 2) || (["toast", "ask", "askText", "showCopy", "overlay", "field"].includes(n.callee.name) && i === 0)));
       }
       if (n.type === "NewExpression" && /Error|RegExp/.test(n.callee.name || "")) return;
       if (n.type === "Property") {
@@ -107,7 +107,7 @@ export function collect() {
         if (["class", "style", "id", "href", "type"].includes(key)) return;
         // a module's name is shown as "Nieuw: …" and "Bewerken: …"
         if (key === "formName" && n.value.type === "Literal") return ["Nieuw: ", "Bewerken: "].forEach(p => add(p + n.value.value, line, true));
-        return walk(n.value, skip, ["placeholder", "title", "aria-label", "addLabel"].includes(key));
+        return walk(n.value, skip, ["placeholder", "title", "aria-label", "addLabel", "yes", "no"].includes(key));
       }
       if (isText(n)) {
         if (!skip) for (const t of texts(n)) add(t, line, sure);

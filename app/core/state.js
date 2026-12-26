@@ -1,3 +1,4 @@
+import { ask } from "./ask.js";
 import { partsOf } from "../guitar/tab.js";
 import { moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
@@ -103,7 +104,7 @@ export function setMeta(v) { return (meta = v); }
 
 // Delete a song or exercise (with its files) after asking; back to the list if you were practising it. true = deleted.
 async function deleteItem(s) {
-  if (!confirm("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.")) return false;
+  if (!(await ask("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.", { yes: "Verwijderen", danger: true }))) return false;
   try {
     for (const x of s.files || []) await store.deleteFile(x.id).catch(e => console.warn(e));
     await store.deleteSong(s.id);

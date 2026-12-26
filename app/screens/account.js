@@ -1,3 +1,4 @@
+import { ask, askText, showCopy } from "../core/ask.js";
 import { CONTACT } from "../core/brand.js";
 import { DEMO, LOCAL, el, toast } from "../core/dom.js";
 import { clearLocal, leaveLocal } from "../core/local.js";
@@ -209,7 +210,7 @@ async function completeEmailLink() {
   if (!A.isSignInWithEmailLink(auth, location.href)) return;
   let email = null;
   try { email = localStorage.getItem(EMAIL_KEY); } catch (e) {}
-  if (!email) email = prompt("Met welk e-mailadres vroeg je de link aan?");
+  if (!email) email = await askText("Met welk e-mailadres vroeg je de link aan?", { type: "email", autocomplete: "email" });
   if (!email) return;
   try {
     await A.signInWithEmailLink(auth, email.trim(), location.href);
@@ -240,7 +241,7 @@ function teacherShare() {
     el("button", { onclick: async () => {
       const msg = tr("Ik oefen met Practime. Je kan me daar huiswerk in geven:") + " " + page;
       if (navigator.share) { try { await navigator.share({ title: "Practime", text: msg }); return; } catch (e) { if (e.name === "AbortError") return; } }
-      try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { prompt("Kopieer dit bericht:", msg); }
+      try { await navigator.clipboard.writeText(msg); toast("Bericht met link gekopieerd: plak het in WhatsApp of een mail"); } catch (e) { showCopy("Kopieer dit bericht:", msg); }
     } }, "📤 Stuur naar je leraar"),
     el("p", { class: "hint", style: "margin:12px 0 0" }, "Ben je zelf leraar? ", el("a", { href: page, target: "_blank", rel: "noopener" }, "Zo werkt het voor leraren")),
     // signing up as a teacher (screens/teacher-signup.js); without an account first to the sign-in screen
@@ -263,7 +264,7 @@ function accountSheet() {
       teacherShare(),
       el("div", { class: "row", style: "margin-top:18px" },
         el("button", { class: "ghost", style: "color:#b3261e", onclick: async () => {
-          if (!confirm("Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.")) return;
+          if (!(await ask("Alles wat je zonder account maakte, wissen? Dit kan niet ongedaan worden.", { yes: "Wissen", danger: true }))) return;
           await clearLocal(); location.replace(location.pathname);
         } }, "🗑 Alles wissen")));
     return;
