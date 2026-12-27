@@ -29,8 +29,26 @@ app: "Mis je iets?" ──► gitaar/<uid>/requests/<id>  (status "new", in the 
   in total** (counted in Firestore `agentUsage/<YYYY-MM>`; over it, requests wait until next month), 3 per user per
   30 days (the app says so too; then "limit"), 10 per run, 3 attempts per request (then "error").
 - `status.mjs`: `node status.mjs <issue> building|ready|declined`, used by request-status.yml.
+- `translate-library.mjs`: the weekly library translations (see below).
 - `check.mjs`: every app file parses and every import exists (also part of the tests).
 - `test/`: `npm test` (no network, no database, no Claude: everything is faked). Runs in `agent-tests.yml`.
+
+## Library translations
+
+Every exercise in the library gets its title and explanation in Dutch, English, Spanish, Brazilian Portuguese, French,
+German and Italian (`TARGETS` in `translate-library.mjs`; add a language there). No Claude API key and no API costs: a
+scheduled Claude Code session on the owner's own account does it once a week.
+
+```
+weekly session: TRANSLATE.md → list → writes translations.json → check → pushes branch claude/translations-<date>
+      └─► library-translations.yml: checks it again, saves it in Firestore, deletes the branch
+            └─► the nightly build (pages.yml) makes the pages
+```
+
+- Only what's new or changed is translated. One you changed yourself (🌐 Vertalingen in the app) is never overwritten;
+  empty it there to have it made again.
+- The exercises were written by strangers: the session treats them as text only, and the workflow runs main's code on
+  the file, which can only add translations of the right length, without new links.
 
 ## Set it up (once)
 

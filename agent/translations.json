@@ -1,0 +1,1332 @@
+[
+ {
+  "id": "E2Is0scGffGP5lxScKYL",
+  "src": "566fe026877d202c",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Kennismaking met drummen",
+    "desc": "Bouw op naar je eerste beat en fill"
+   },
+   {
+    "lang": "es",
+    "title": "Introducción a la batería",
+    "desc": "Avanza paso a paso hasta tu primer ritmo y tu primer fill"
+   },
+   {
+    "lang": "pt",
+    "title": "Introdução à bateria",
+    "desc": "Avance passo a passo até seu primeiro ritmo e sua primeira virada"
+   },
+   {
+    "lang": "fr",
+    "title": "Introduction à la batterie",
+    "desc": "Avance pas à pas jusqu'à ton premier rythme et ton premier fill"
+   },
+   {
+    "lang": "de",
+    "title": "Einführung ins Schlagzeugspielen",
+    "desc": "Arbeite dich zu deinem ersten Beat und Fill vor"
+   },
+   {
+    "lang": "it",
+    "title": "Introduzione alla batteria",
+    "desc": "Arriva passo dopo passo al tuo primo ritmo e al tuo primo fill"
+   }
+  ]
+ },
+ {
+  "id": "IaZ1dp3MiiRHGBN9GJQr",
+  "src": "582b6c7a8188f272",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Vikingmars voor beginners",
+    "desc": "Herhaal elke maat voor je naar de volgende gaat. Van boven naar onder werkt het heel goed als opbouw. Maat 4 speel je gewoon als stop, om extra spanning te maken."
+   },
+   {
+    "lang": "es",
+    "title": "Marcha vikinga para principiantes",
+    "desc": "Repite cada compás antes de pasar al siguiente. De arriba abajo funciona muy bien como crescendo. El compás 4 se toca simplemente como un corte, para crear más tensión."
+   },
+   {
+    "lang": "pt",
+    "title": "Marcha viking para iniciantes",
+    "desc": "Repita cada compasso antes de passar para o próximo. De cima para baixo, funciona muito bem como crescendo. O compasso 4 é tocado só como uma parada, para criar mais tensão."
+   },
+   {
+    "lang": "fr",
+    "title": "Marche viking pour débutants",
+    "desc": "Répète chaque mesure avant de passer à la suivante. De haut en bas, ça marche très bien comme montée. La mesure 4 se joue simplement comme un arrêt, pour créer plus de tension."
+   },
+   {
+    "lang": "de",
+    "title": "Wikingermarsch für Anfänger",
+    "desc": "Wiederhole jeden Takt, bevor du zum nächsten gehst. Von oben nach unten funktioniert es super als Steigerung. Takt 4 spielst du einfach als Stopp, um zusätzliche Spannung zu erzeugen."
+   },
+   {
+    "lang": "it",
+    "title": "Marcia vichinga per principianti",
+    "desc": "Ripeti ogni battuta prima di passare alla successiva. Dall'alto in basso funziona benissimo come crescendo. La battuta 4 si suona semplicemente come uno stop, per creare più tensione."
+   }
+  ]
+ },
+ {
+  "id": "Lxme06FRwX9U1wt8bBQi",
+  "src": "a4c89692a02589e7",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Fill met sextool en RLK-zestienden",
+    "desc": "Goed voor je RLK"
+   },
+   {
+    "lang": "es",
+    "title": "Fill con seisillo y semicorcheas RLK",
+    "desc": "Bueno para tu RLK"
+   },
+   {
+    "lang": "pt",
+    "title": "Virada com sextina e semicolcheias RLK",
+    "desc": "Bom para o seu RLK"
+   },
+   {
+    "lang": "fr",
+    "title": "Fill avec sextolet et doubles croches RLK",
+    "desc": "Bon pour ton RLK"
+   },
+   {
+    "lang": "de",
+    "title": "Fill mit Sextole und RLK-Sechzehnteln",
+    "desc": "Gut für dein RLK"
+   },
+   {
+    "lang": "it",
+    "title": "Fill con sestina e sedicesimi RLK",
+    "desc": "Utile per il tuo RLK"
+   }
+  ]
+ },
+ {
+  "id": "VHdVTDs4dGqwdkeEZnhX",
+  "src": "38665b51584b1c14",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Grooves in sextolen",
+    "desc": ""
+   },
+   {
+    "lang": "es",
+    "title": "Grooves de seisillos",
+    "desc": ""
+   },
+   {
+    "lang": "pt",
+    "title": "Grooves em sextinas",
+    "desc": ""
+   },
+   {
+    "lang": "fr",
+    "title": "Grooves en sextolets",
+    "desc": ""
+   },
+   {
+    "lang": "de",
+    "title": "Sextolen-Grooves",
+    "desc": ""
+   },
+   {
+    "lang": "it",
+    "title": "Groove in sestine",
+    "desc": ""
+   }
+  ]
+ },
+ {
+  "id": "XTp8psrhTOM43yv9h2kf",
+  "src": "b5b6a9948dcc5d8e",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Mario Duplantier-beat met hi-hatpedaal",
+    "desc": ""
+   },
+   {
+    "lang": "es",
+    "title": "Ritmo de Mario Duplantier con pedal de hi-hat",
+    "desc": ""
+   },
+   {
+    "lang": "pt",
+    "title": "Ritmo de Mario Duplantier com pedal de chimbal",
+    "desc": ""
+   },
+   {
+    "lang": "fr",
+    "title": "Rythme de Mario Duplantier avec pédale de charleston",
+    "desc": ""
+   },
+   {
+    "lang": "de",
+    "title": "Mario-Duplantier-Beat mit Hi-Hat-Pedal",
+    "desc": ""
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo di Mario Duplantier con pedale del charleston",
+    "desc": ""
+   }
+  ]
+ },
+ {
+  "id": "Y0bpTAldU34vW1MKWtIB",
+  "src": "3cbf9b0fc27b108c",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Groove met dubbele basdrum",
+    "desc": ""
+   },
+   {
+    "lang": "es",
+    "title": "Groove de doble bombo",
+    "desc": ""
+   },
+   {
+    "lang": "pt",
+    "title": "Groove de bumbo duplo",
+    "desc": ""
+   },
+   {
+    "lang": "fr",
+    "title": "Groove à la double grosse caisse",
+    "desc": ""
+   },
+   {
+    "lang": "de",
+    "title": "Doublebass-Groove",
+    "desc": ""
+   },
+   {
+    "lang": "it",
+    "title": "Groove con doppia cassa",
+    "desc": ""
+   }
+  ]
+ },
+ {
+  "id": "beat-accenten-verschuiven",
+  "src": "b83c82e70636ee0e",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Deslocar acentos em semicolcheias",
+    "desc": "O acento no tempo, depois no 'e', depois na última semicolcheia. A manulação é sempre RLRL."
+   },
+   {
+    "lang": "it",
+    "title": "Spostare gli accenti nei sedicesimi",
+    "desc": "L'accento sul movimento, poi sul levare, poi sull'ultimo sedicesimo. La diteggiatura resta sempre RLRL."
+   }
+  ]
+ },
+ {
+  "id": "beat-basdrum-ertussen-zestienden",
+  "src": "ff81aa8ed3a6741b",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Bumbo no meio: posições em semicolcheias",
+    "desc": "O bumbo na segunda e na quarta semicolcheia do tempo. Conte '1 e & a' em voz alta e toque devagar até cada bumbo cair no lugar certo."
+   },
+   {
+    "lang": "it",
+    "title": "Cassa in mezzo: posizioni in sedicesimi",
+    "desc": "La cassa sul secondo e sul quarto sedicesimo del movimento. Conta '1 e & a' ad alta voce e suona lentamente finché ogni colpo di cassa cade al suo posto."
+   }
+  ]
+ },
+ {
+  "id": "beat-basdrum-op-1-en-4",
+  "src": "2be0394cb22ab3c3",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Bumbo nos tempos 1 e 4",
+    "desc": "Um primeiro passo além do bumbo no 1 e no 3: o segundo bumbo vai para o tempo 4."
+   },
+   {
+    "lang": "it",
+    "title": "Cassa sui movimenti 1 e 4",
+    "desc": "Un primo passo oltre la cassa su 1 e 3: il secondo colpo di cassa si sposta sul movimento 4."
+   }
+  ]
+ },
+ {
+  "id": "beat-basdrum-op-de-en",
+  "src": "aecde1fe5a3e6f60",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Bumbo no contratempo",
+    "desc": "O bumbo entre os tempos, primeiro no 'e' do 2, depois no 'e' do 3. Conte '1 e 2 e' e toque o bumbo exatamente no 'e'."
+   },
+   {
+    "lang": "it",
+    "title": "Cassa in levare",
+    "desc": "La cassa tra i movimenti, prima sul levare del 2, poi sul levare del 3. Conta '1 e 2 e' e suona la cassa esattamente sulla 'e'."
+   }
+  ]
+ },
+ {
+  "id": "beat-basdrum-triples",
+  "src": "307de2c2b4b52a92",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Toques duplos de bumbo",
+    "desc": "Dois bumbos seguidos com um pé só. Comece bem devagar."
+   },
+   {
+    "lang": "it",
+    "title": "Doppi colpi di cassa",
+    "desc": "Due colpi di cassa di seguito con un solo piede. Inizia molto lentamente."
+   }
+  ]
+ },
+ {
+  "id": "beat-basisbeat-kwartnoten",
+  "src": "2affa77b1c688248",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo básico em semínimas",
+    "desc": "Chimbal em todos os tempos, bumbo no 1 e no 3, caixa no 2 e no 4. O primeiro ritmo que você aprende: conte em voz alta."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo base in quarti",
+    "desc": "Charleston su ogni movimento, cassa su 1 e 3, rullante su 2 e 4. Il primo ritmo che si impara: conta ad alta voce."
+   }
+  ]
+ },
+ {
+  "id": "beat-beats-basdrum-zestienden",
+  "src": "0dc0c4319ad3ef2b",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmos com bumbo em semicolcheias",
+    "desc": "Quatro grooves com pares rápidos de bumbo e uma caixa extra no último compasso."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmi con la cassa in sedicesimi",
+    "desc": "Quattro groove con coppie veloci di cassa e un colpo di rullante in più nell'ultima battuta."
+   }
+  ]
+ },
+ {
+  "id": "beat-bluesgroove-triolen",
+  "src": "5369ac15df17918c",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove de blues em tercinas",
+    "desc": "Um groove de slow blues: chimbal em tercinas e um bumbo que vai mudando de lugar."
+   },
+   {
+    "lang": "it",
+    "title": "Groove blues in terzine",
+    "desc": "Un groove slow blues: charleston in terzine e una cassa che si sposta."
+   }
+  ]
+ },
+ {
+  "id": "beat-disco-basdrumvariaties",
+  "src": "7816571cb849dc43",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo disco com variações de bumbo",
+    "desc": "O mesmo ritmo disco com o bumbo em outros lugares."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo disco con variazioni di cassa",
+    "desc": "Lo stesso ritmo disco con la cassa in altri punti."
+   }
+  ]
+ },
+ {
+  "id": "beat-disco-open-hihat",
+  "src": "20199ebd4d4f1151",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo disco com chimbal aberto",
+    "desc": "Só chimbal aberto no 'e', bumbo no tempo. Deixe o chimbal soar bem aberto e feche com o pé no tempo."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo disco con charleston aperto",
+    "desc": "Solo charleston aperto in levare, cassa sul movimento. Lascia suonare il charleston ben aperto e chiudilo con il piede sul movimento."
+   }
+  ]
+ },
+ {
+  "id": "beat-driekwartsmaat-grooves",
+  "src": "c66a531d232467bb",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Grooves em compasso 3/4",
+    "desc": "Três tempos por compasso. Quatro grooves, cada um com um bumbo diferente."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in 3/4",
+    "desc": "Tre movimenti per battuta. Quattro groove, ognuno con una cassa diversa."
+   }
+  ]
+ },
+ {
+  "id": "beat-dubbele-basdrum-een-voet",
+  "src": "fa9a689212a28442",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Bumbo com toques duplos com um pé só",
+    "desc": "Muitos toques duplos de bumbo em um ritmo de rock normal. Tornozelo relaxado, sem tocar forte demais."
+   },
+   {
+    "lang": "it",
+    "title": "Doppi colpi di cassa con un solo piede",
+    "desc": "Tanti doppi colpi di cassa sotto un normale ritmo rock. Caviglia rilassata, non troppo forte."
+   }
+  ]
+ },
+ {
+  "id": "beat-dubbele-basdrumslagen-1",
+  "src": "435d11420add7ea6",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Toques duplos no bumbo 1",
+    "desc": "Dois bumbos rápidos seguidos com um pé só. Deixe o pé voltar no rebote em vez de empurrar duas vezes."
+   },
+   {
+    "lang": "it",
+    "title": "Doppi colpi di cassa 1",
+    "desc": "Due colpi di cassa veloci di seguito con un solo piede. Lascia rimbalzare il piede invece di spingere due volte."
+   }
+  ]
+ },
+ {
+  "id": "beat-dubbele-basdrumslagen-2",
+  "src": "eff034c5d8291de1",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Toques duplos no bumbo 2",
+    "desc": "Toques duplos de bumbo em outros lugares do compasso."
+   },
+   {
+    "lang": "it",
+    "title": "Doppi colpi di cassa 2",
+    "desc": "Doppi colpi di cassa in altri punti della battuta."
+   }
+  ]
+ },
+ {
+  "id": "beat-een-twee-beat",
+  "src": "78cdca3907a4e132",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo em dois (caixa no 1 e no 3)",
+    "desc": "A caixa no 1 e no 3, o bumbo no meio. Soa logo rápido e animado."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo in due (rullante su 1 e 3)",
+    "desc": "Il rullante su 1 e 3, la cassa in mezzo. Suona subito veloce e allegro."
+   }
+  ]
+ },
+ {
+  "id": "beat-fill-accenten-niveau-1",
+  "src": "feb54ef520940c3a",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Acentos em semicolcheias, nível 1",
+    "desc": "Semicolcheias alternadas (RLRL) com acentos em lugares variados. Acentos fortes, o resto suave."
+   },
+   {
+    "lang": "it",
+    "title": "Accenti in sedicesimi, livello 1",
+    "desc": "Sedicesimi alternati (RLRL) con accenti in punti diversi. Accenti forti, il resto piano."
+   }
+  ]
+ },
+ {
+  "id": "beat-fill-accenten-niveau-2",
+  "src": "b5d456f66294b9df",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Acentos em semicolcheias, nível 2",
+    "desc": "Padrões de acentos mais difíceis. Também ficam ótimos como virada nos tons."
+   },
+   {
+    "lang": "it",
+    "title": "Accenti in sedicesimi, livello 2",
+    "desc": "Schemi di accenti più difficili. Belli anche da suonare come fill sui tom."
+   }
+  ]
+ },
+ {
+  "id": "beat-fill-accenten-niveau-3",
+  "src": "f5122cdc2d68e614",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Acentos em semicolcheias, nível 3",
+    "desc": "Os padrões de acentos mais difíceis da série."
+   },
+   {
+    "lang": "it",
+    "title": "Accenti in sedicesimi, livello 3",
+    "desc": "Gli schemi di accenti più difficili della serie."
+   }
+  ]
+ },
+ {
+  "id": "beat-four-to-the-floor",
+  "src": "5184652e62eba35c",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Four to the floor + virada",
+    "desc": "Bumbo em todos os tempos, como no dance e na disco, com uma virada que desce pelos tons."
+   },
+   {
+    "lang": "it",
+    "title": "Four to the floor + fill",
+    "desc": "Cassa su ogni movimento, come nella dance e nella disco, con un fill che scende sui tom."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-1",
+  "src": "ec51113482a90156",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock com ghost notes 1",
+    "desc": "Uma caixa suave (ghost note) entre os toques normais. Toque bem suave, com a baqueta logo acima da pele."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock con ghost note 1",
+    "desc": "Un colpo di rullante leggero (ghost note) tra i colpi normali. Suonalo davvero piano, con la bacchetta appena sopra la pelle."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-2",
+  "src": "1bbea76f1b4392db",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock com ghost notes 2",
+    "desc": "Duas ghost notes seguidas em torno do tempo 3. Mantenha uma grande diferença entre suave e forte."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock con ghost note 2",
+    "desc": "Due ghost note di seguito intorno al movimento 3. Mantieni grande la differenza tra piano e forte."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-basdrum-ertussen",
+  "src": "84462fd6a1b1c477",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ghost notes com o bumbo no meio",
+    "desc": "Ghost notes e bumbo intercalados em semicolcheias. Cada membro no seu próprio lugar."
+   },
+   {
+    "lang": "it",
+    "title": "Ghost note con la cassa in mezzo",
+    "desc": "Ghost note e cassa intrecciate in sedicesimi. Ogni arto al proprio posto."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-door-de-maat",
+  "src": "b99ac3b46139aa27",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ghost notes no compasso inteiro",
+    "desc": "Um groove de funk com ghost notes espalhadas pelo compasso. Comece devagar e mantenha o chimbal regular."
+   },
+   {
+    "lang": "it",
+    "title": "Ghost note in tutta la battuta",
+    "desc": "Un groove funk con ghost note sparse nella battuta. Inizia lentamente e tieni regolare il charleston."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-op-de-e",
+  "src": "b1e4e58d78bd4823",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ghost notes antes da caixa",
+    "desc": "Ghost notes logo antes do tempo 2. Elas preparam o backbeat."
+   },
+   {
+    "lang": "it",
+    "title": "Ghost note prima del rullante",
+    "desc": "Ghost note subito prima del movimento 2. Preparano il backbeat."
+   }
+  ]
+ },
+ {
+  "id": "beat-ghost-notes-zachte-hihat",
+  "src": "a1608d594ec15b30",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ghost notes com acentos no chimbal",
+    "desc": "Chimbal com acento no tempo, ghost notes e um bumbo movimentado: um groove de funk completo."
+   },
+   {
+    "lang": "it",
+    "title": "Ghost note con accenti sul charleston",
+    "desc": "Charleston con accento sul movimento, ghost note e una cassa fitta: un groove funk completo."
+   }
+  ]
+ },
+ {
+  "id": "beat-halftime-accenten",
+  "src": "a2eabbfc352e8b3c",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Half-time com acentos no chimbal",
+    "desc": "Acento no tempo, suave no 'e'. A diferença entre forte e suave faz o groove."
+   },
+   {
+    "lang": "it",
+    "title": "Half-time con accenti sul charleston",
+    "desc": "Accento sul movimento, piano in levare. La differenza tra forte e piano crea il groove."
+   }
+  ]
+ },
+ {
+  "id": "beat-halftime-basdrumvariaties",
+  "src": "c139c5b8f9a6c28e",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmos half-time: quatro variações de bumbo",
+    "desc": "A caixa só no tempo 3: tudo parece ter metade da velocidade. Quatro compassos, cada um com um bumbo a mais."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmi half-time: quattro variazioni di cassa",
+    "desc": "Il rullante solo sul movimento 3: tutto sembra andare a metà velocità. Quattro battute, ognuna con un colpo di cassa in più."
+   }
+  ]
+ },
+ {
+  "id": "beat-halftime-hihatvariaties",
+  "src": "f49d9d34f11628a4",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Half-time com variações de chimbal",
+    "desc": "Groove half-time com semínimas no chimbal e uma sequência curta de semicolcheias no fim do compasso."
+   },
+   {
+    "lang": "it",
+    "title": "Half-time con variazioni di charleston",
+    "desc": "Groove half-time con quarti sul charleston e una breve serie di sedicesimi a fine battuta."
+   }
+  ]
+ },
+ {
+  "id": "beat-hihat-ertussen",
+  "src": "ee1eb2729afda198",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Chimbal no contratempo (offbeat)",
+    "desc": "O chimbal só no 'e'. Parece simples, mas as mãos e o pé não podem cair juntos."
+   },
+   {
+    "lang": "it",
+    "title": "Charleston in levare (offbeat)",
+    "desc": "Il charleston solo in levare. Sembra semplice, ma mani e piede non devono coincidere."
+   }
+  ]
+ },
+ {
+  "id": "beat-hihatvoet-offbeat",
+  "src": "0b9e2c88471c9b56",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Chimbal com o pé no contratempo",
+    "desc": "Seu pé esquerdo toca o chimbal entre os bumbos. Três variações de bumbo."
+   },
+   {
+    "lang": "it",
+    "title": "Charleston con il piede in levare",
+    "desc": "Il piede sinistro suona il charleston tra i colpi di cassa. Tre variazioni di cassa."
+   }
+  ]
+ },
+ {
+  "id": "beat-lineaire-groove",
+  "src": "27f99f58652bd954",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove linear",
+    "desc": "Caixa, bumbo e tom nunca tocam ao mesmo tempo. Cada toque no seu próprio lugar."
+   },
+   {
+    "lang": "it",
+    "title": "Groove lineare",
+    "desc": "Rullante, cassa e tom non suonano mai insieme. Ogni colpo al proprio posto."
+   }
+  ]
+ },
+ {
+  "id": "beat-mini-fills-midden",
+  "src": "1c595cf026339b3d",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Miniviradas no meio do compasso",
+    "desc": "Viradas curtas nos tempos 2 e 3, com um flam no final."
+   },
+   {
+    "lang": "it",
+    "title": "Mini fill a metà battuta",
+    "desc": "Fill brevi sui movimenti 2 e 3, con un flam alla fine."
+   }
+  ]
+ },
+ {
+  "id": "beat-mini-fills-tel-1",
+  "src": "d41d09b25a3d1ce5",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Miniviradas no tempo 1",
+    "desc": "A virada fica no tempo 1, no começo do compasso. Depois o groove entra no tempo 2."
+   },
+   {
+    "lang": "it",
+    "title": "Mini fill sul movimento 1",
+    "desc": "Il fill è sul movimento 1, all'inizio della battuta. Poi il groove entra sul movimento 2."
+   }
+  ]
+ },
+ {
+  "id": "beat-mini-fills-tel-4",
+  "src": "0866645542fe9b17",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Miniviradas no tempo 4",
+    "desc": "Uma virada curta de quatro semicolcheias no tempo 4, depois de volta ao groove. As primeiras viradas para usar em uma música."
+   },
+   {
+    "lang": "it",
+    "title": "Mini fill sul movimento 4",
+    "desc": "Un breve fill di quattro sedicesimi sul movimento 4, poi si torna al groove. I primi fill da usare in una canzone."
+   }
+  ]
+ },
+ {
+  "id": "beat-open-hihat-1-en-4-en",
+  "src": "4d955deac4f6187b",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Chimbal aberto no 1 e no 'e' do 4",
+    "desc": "Chimbal aberto em um só lugar do compasso; feche com o pé no tempo seguinte."
+   },
+   {
+    "lang": "it",
+    "title": "Charleston aperto su 1 e sul levare del 4",
+    "desc": "Charleston aperto in un solo punto della battuta; chiudilo con il piede sul movimento successivo."
+   }
+  ]
+ },
+ {
+  "id": "beat-open-hihat-1-en-en-2",
+  "src": "27937195ab5f76bc",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Chimbal aberto no 'e' do 1 e no 2",
+    "desc": "O chimbal aberto vai mudando de lugar no compasso. Preste atenção para o pé fechar o chimbal bem na hora."
+   },
+   {
+    "lang": "it",
+    "title": "Charleston aperto sul levare dell'1 e sul 2",
+    "desc": "Il charleston aperto si sposta nella battuta. Fai attenzione che il piede chiuda il charleston esattamente a tempo."
+   }
+  ]
+ },
+ {
+  "id": "beat-open-hihat-alle-en-tellen",
+  "src": "3199fc8107f1690b",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Chimbal aberto em todos os contratempos",
+    "desc": "Aberto em cada 'e', fechado com o pé no tempo. A base de muitos ritmos de disco e funk."
+   },
+   {
+    "lang": "it",
+    "title": "Charleston aperto su tutti i levare",
+    "desc": "Aperto su ogni levare, chiuso con il piede sul movimento. La base di molti ritmi disco e funk."
+   }
+  ]
+ },
+ {
+  "id": "beat-paradiddle-hihat",
+  "src": "e07056d2cf292049",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Paradiddle no chimbal",
+    "desc": "Primeiro um ritmo normal, depois o paradiddle como groove: direita no chimbal, os toques da esquerda suaves na caixa ou no chimbal."
+   },
+   {
+    "lang": "it",
+    "title": "Paradiddle sul charleston",
+    "desc": "Prima un ritmo normale, poi il paradiddle come groove: destra sul charleston, i colpi di sinistra leggeri sul rullante o sul charleston."
+   }
+  ]
+ },
+ {
+  "id": "beat-punkbeat-dubbele-basdrum",
+  "src": "3e1418b72adaf2b7",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo punk com bumbo dobrado",
+    "desc": "Caixa em cada 'e', dois bumbos em cada tempo. Rápido e cheio de energia."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo punk con doppi colpi di cassa",
+    "desc": "Rullante su ogni levare, due colpi di cassa su ogni movimento. Veloce ed energico."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-accenten-rechts",
+  "src": "ec7fd8011adc66c5",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + acentos na direita",
+    "desc": "Um compasso de groove, um compasso de semicolcheias com acentos na direita."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + accenti con la destra",
+    "desc": "Una battuta di groove, una battuta di sedicesimi con accenti con la destra."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-achtsten",
+  "src": "4b3c00c286269742",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock em colcheias",
+    "desc": "O ritmo de rock onde tudo começa. Mantenha o chimbal regular; bumbo e caixa caem junto com um toque de chimbal."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock in ottavi",
+    "desc": "Il ritmo rock da cui parte tutto. Tieni regolare il charleston; cassa e rullante cadono insieme a un colpo di charleston."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-basdrum-2-en",
+  "src": "bf31396dfadaa5d0",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock com bumbo no 'e' do 2",
+    "desc": "Um dos ritmos de rock mais tocados: bumbo no 1, no 'e' do 2 e no 3."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock con cassa sul levare del 2",
+    "desc": "Uno dei ritmi rock più suonati: cassa su 1, sul levare del 2 e su 3."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-dubbele-accenten",
+  "src": "da002f1b27aa6966",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + acentos duplos",
+    "desc": "Dois acentos seguidos (R L) em semicolcheias, depois de um compasso de groove."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + doppi accenti",
+    "desc": "Due accenti di seguito (R L) in sedicesimi, dopo una battuta di groove."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-fill-achtsten",
+  "src": "3eb759a94659b4a3",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + virada em colcheias",
+    "desc": "Uma virada tranquila em colcheias na caixa, no tom e no surdo. Ideal como primeira virada."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + fill in ottavi",
+    "desc": "Un fill tranquillo in ottavi su rullante, tom e timpano. Ideale come primo fill."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-fill-snare-toms",
+  "src": "e1ecdf7b698d6fd7",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + virada: caixa e tons",
+    "desc": "Quatro toques na caixa, depois descendo pelos tons. Mantenha o andamento do groove na virada."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + fill: rullante e tom",
+    "desc": "Quattro colpi di rullante, poi giù per i tom. Mantieni il tempo del groove nel fill."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-fill-toms",
+  "src": "265a488e747f9f86",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + virada nos tons",
+    "desc": "Um compasso de groove, um compasso de virada: caixa, tom 1, tom 2 e surdo. Depois da virada, volte firme no tempo 1."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + fill sui tom",
+    "desc": "Una battuta di groove, una battuta di fill: rullante, tom 1, tom 2 e timpano. Dopo il fill torna preciso sull'1."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-fill-toms-achtsten",
+  "src": "be2493c8c57d51a8",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + virada em volta dos tons em colcheias",
+    "desc": "Uma virada em colcheias por todos os tambores, alternando direita e esquerda."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + fill intorno ai tom in ottavi",
+    "desc": "Un fill in ottavi su tutti i tamburi, alternando destra e sinistra."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-fill-toms-zestienden",
+  "src": "e11465c5789151cf",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock + virada em volta dos tons em semicolcheias",
+    "desc": "Dois toques por tambor: surdo, caixa, tom 2, tom 1, e mais uma volta."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock + fill intorno ai tom in sedicesimi",
+    "desc": "Due colpi per tamburo: timpano, rullante, tom 2, tom 1, e ancora un giro."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-hihatvoet",
+  "src": "939fe0ebc513f420",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock com o pé no chimbal em cada tempo",
+    "desc": "Seu pé esquerdo fecha o chimbal em cada tempo em que o bumbo não toca. Bom para o seu tempo e a sua independência."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock con il piede sul charleston su ogni movimento",
+    "desc": "Il piede sinistro chiude il charleston su ogni movimento in cui la cassa non suona. Utile per il timing e l'indipendenza."
+   }
+  ]
+ },
+ {
+  "id": "beat-rockbeat-vier-basdrumvariaties",
+  "src": "8752ac135db6ab55",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo de rock: quatro variações de bumbo",
+    "desc": "Quatro compassos, cada um com um bumbo diferente. Toque cada compasso separado até sair naturalmente."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo rock: quattro variazioni di cassa",
+    "desc": "Quattro battute, ognuna con una cassa diversa. Suona prima ogni battuta da sola finché viene naturale."
+   }
+  ]
+ },
+ {
+  "id": "beat-snare-ertussen-stap-voor-stap",
+  "src": "4dcc02bf5e7d8c92",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Caixa no meio: passo a passo",
+    "desc": "Toques extras de caixa nas semicolcheias, um passo adiante a cada compasso. Toque as caixas extras um pouco mais suave."
+   },
+   {
+    "lang": "it",
+    "title": "Rullante in mezzo: passo dopo passo",
+    "desc": "Colpi di rullante in più sui sedicesimi, un passo avanti a ogni battuta. Suona i colpi in più un po' più piano."
+   }
+  ]
+ },
+ {
+  "id": "beat-snare-op-de-tel-basdrum-op-de-en",
+  "src": "996ea2ec8edfac88",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Caixa e bumbo trocam tempo e contratempo",
+    "desc": "Compasso 1: caixa no tempo, bumbo no 'e'. Compasso 2: o contrário. Bom para sentir de verdade o tempo e o contratempo."
+   },
+   {
+    "lang": "it",
+    "title": "Rullante e cassa si scambiano battere e levare",
+    "desc": "Battuta 1: rullante sul movimento, cassa in levare. Battuta 2: il contrario. Utile per sentire davvero il battere e il levare."
+   }
+  ]
+ },
+ {
+  "id": "beat-stickings-enkel-en-dubbel",
+  "src": "9e642326408bf56e",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Manulação: RRRR LLLL e RLRL",
+    "desc": "Quatro vezes direita, quatro vezes esquerda, depois alternado. Toques iguais com as duas mãos."
+   },
+   {
+    "lang": "it",
+    "title": "Diteggiature: RRRR LLLL e RLRL",
+    "desc": "Quattro volte destra, quattro volte sinistra, poi alternati. Colpi uguali con entrambe le mani."
+   }
+  ]
+ },
+ {
+  "id": "beat-stickings-wisselen",
+  "src": "d76402324a2cd5ba",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Manulação: RLRL RRRR e LRLR LLLL",
+    "desc": "Troque entre alternado e quatro vezes a mesma mão. O segundo compasso começa com a esquerda."
+   },
+   {
+    "lang": "it",
+    "title": "Diteggiature: RLRL RRRR e LRLR LLLL",
+    "desc": "Passa dai colpi alternati a quattro volte la stessa mano. La seconda battuta inizia con la sinistra."
+   }
+  ]
+ },
+ {
+  "id": "beat-technobeat",
+  "src": "f0da35fc8b514e50",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo techno: chimbal em semicolcheias",
+    "desc": "Chimbal em semicolcheias com uma mão só, bumbo em todos os tempos. Comece devagar e relaxado."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo techno: charleston in sedicesimi",
+    "desc": "Charleston in sedicesimi con una sola mano, cassa su ogni movimento. Inizia lento e rilassato."
+   }
+  ]
+ },
+ {
+  "id": "beat-triolen-basdrumvariaties",
+  "src": "be821610467d41ee",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em tercinas: variações de bumbo",
+    "desc": "O mesmo groove em tercinas, com o bumbo sempre em outras notas da tercina."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in terzine: variazioni di cassa",
+    "desc": "Lo stesso groove in terzine, con la cassa ogni volta su note diverse della terzina."
+   }
+  ]
+ },
+ {
+  "id": "beat-triolen-fill-floortom",
+  "src": "b2f1c5032aed4e4a",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em tercinas + virada na caixa e no surdo",
+    "desc": "Uma virada em tercinas entre caixa e surdo."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in terzine + fill su rullante e timpano",
+    "desc": "Un fill in terzine tra rullante e timpano."
+   }
+  ]
+ },
+ {
+  "id": "beat-triolen-fill-snare-toms",
+  "src": "ec72f34f3907acaa",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em tercinas + virada na caixa e nos tons",
+    "desc": "Um compasso de groove, um compasso de virada em tercinas: sempre dois toques por tambor."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in terzine + fill su rullante e tom",
+    "desc": "Una battuta di groove, una battuta di fill in terzine: sempre due colpi per tamburo."
+   }
+  ]
+ },
+ {
+  "id": "beat-triolen-groove",
+  "src": "5edb1ae90ad8c6b9",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em tercinas",
+    "desc": "Três toques de chimbal por tempo. Conte '1 trip let' e toque a caixa no 2 e no 4."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in terzine",
+    "desc": "Tre colpi di charleston per movimento. Conta '1 trip let' e suona il rullante su 2 e 4."
+   }
+  ]
+ },
+ {
+  "id": "beat-tweehandige-hihat-beat",
+  "src": "eb83084d6e7b625d",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Ritmo com chimbal a duas mãos",
+    "desc": "O chimbal com as duas mãos (RLRL) e acentos no 'e'."
+   },
+   {
+    "lang": "it",
+    "title": "Ritmo con charleston a due mani",
+    "desc": "Il charleston con due mani (RLRL) e accenti in levare."
+   }
+  ]
+ },
+ {
+  "id": "beat-zestallen-dubbele-hihat",
+  "src": "5b2dffba5d67669b",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em sextinas com chimbal dobrado",
+    "desc": "De vez em quando, dois toques rápidos de chimbal em vez de um. Mantenha-os regulares."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in sestine con doppi colpi di charleston",
+    "desc": "Ogni tanto due colpi veloci di charleston invece di uno. Tienili regolari."
+   }
+  ]
+ },
+ {
+  "id": "beat-zestallen-ghost-notes",
+  "src": "55de9aad634f5297",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em sextinas com ghost notes",
+    "desc": "Ghost notes e bumbo em sextinas. Um desafio para avançados."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in sestine con ghost note",
+    "desc": "Ghost note e cassa in sestine. Una sfida per i più esperti."
+   }
+  ]
+ },
+ {
+  "id": "beat-zestallen-groove-basdrum",
+  "src": "3837f09174a7e1d0",
+  "from": "nl",
+  "translations": [
+   {
+    "lang": "pt",
+    "title": "Groove em sextinas com bumbo",
+    "desc": "Um bumbo movimentado em um groove em sextinas. Comece bem devagar."
+   },
+   {
+    "lang": "it",
+    "title": "Groove in sestine con cassa",
+    "desc": "Una cassa fitta sotto un groove in sestine. Inizia molto lentamente."
+   }
+  ]
+ },
+ {
+  "id": "p8Lwudy9PvnQ89FKu1Pd",
+  "src": "b9d51cc1e11c3f2c",
+  "from": "en",
+  "translations": [
+   {
+    "lang": "nl",
+    "title": "Sextool met floor tom en snare",
+    "desc": "Maat 4, 5 en 6 klinken het best als je ze na elkaar speelt. Het klinkt ingewikkeld, maar je wisselt gewoon met je rechterhand tussen floor tom en snare, op verschillende noten."
+   },
+   {
+    "lang": "es",
+    "title": "Seisillo con tom de piso y caja",
+    "desc": "Los compases 4, 5 y 6 suenan mejor si los tocas seguidos. Suena complicado, pero solo es pasar la mano derecha del tom de piso a la caja en notas distintas."
+   },
+   {
+    "lang": "pt",
+    "title": "Sextina com surdo e caixa",
+    "desc": "Os compassos 4, 5 e 6 soam melhor quando tocados em sequência. Parece complicado, mas é só passar a mão direita do surdo para a caixa em notas diferentes."
+   },
+   {
+    "lang": "fr",
+    "title": "Sextolet avec tom basse et caisse claire",
+    "desc": "Les mesures 4, 5 et 6 sonnent mieux quand tu les joues à la suite. Ça a l'air compliqué, mais il suffit de passer la main droite du tom basse à la caisse claire sur des notes différentes."
+   },
+   {
+    "lang": "de",
+    "title": "Sextole mit Standtom und Snare",
+    "desc": "Takt 4, 5 und 6 klingen am besten, wenn du sie hintereinander spielst. Es klingt kompliziert, aber du wechselst nur mit der rechten Hand auf verschiedenen Noten vom Standtom zur Snare."
+   },
+   {
+    "lang": "it",
+    "title": "Sestina con timpano e rullante",
+    "desc": "Le battute 4, 5 e 6 suonano meglio se le suoni di seguito. Sembra complicato, ma basta spostare la mano destra dal timpano al rullante su note diverse."
+   }
+  ]
+ }
+]
