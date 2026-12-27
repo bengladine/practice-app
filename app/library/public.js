@@ -14,6 +14,7 @@ import { langReady } from "../core/i18n.js";
 import { LEVELS, LEVEL_NAMES, byBest, isProven, levelOf, localized } from "../core/library.js";
 import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
+import { hasPage } from "./pages.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
 import { PAGE, backToCard, body, card, instrumentName, kindLabel, moreButton, publicLink } from "../screens/library.js";
 
@@ -24,7 +25,9 @@ const ID = params.get("id") || (location.pathname.match(/\/library\/([\w-]+)\/?$
 const BUILT = !!document.querySelector('link[rel="alternate"][hreflang]');
 const libRoot = () => location.pathname.replace(/library\/.*$/, "library/");
 const inApp = id => "./" + (id ? "#/bibliotheek/" + encodeURIComponent(id) : "");
-const here = id => BUILT ? libRoot() + id + "/" : "library/?id=" + encodeURIComponent(id) + (params.has("emu") ? "&emu" : "");
+// (in a language the item isn't translated into: its page as written; the app around it stays in your language)
+const PATH_LANG = (location.pathname.match(/\/([a-z]{2})\/library\//) || [])[1] || "nl";
+const here = x => BUILT ? (hasPage(x, PATH_LANG) ? libRoot() : libRoot().replace(/[a-z]{2}\/library\/$/, "library/")) + x.id + "/" : "library/?id=" + encodeURIComponent(x.id) + (params.has("emu") ? "&emu" : "");
 
 async function database() {
   const { initializeApp } = await import(FB + "firebase-app.js");
@@ -114,7 +117,7 @@ function showList(box, all) {
       && (!words || (x.title + " " + (x.tags || []).join(" ") + " " + (x.desc || "")).toLowerCase().includes(words)))
       .sort(byBest);
     if (!shown.length) list.append(el("p", { class: "empty" }, all.length ? "Niets voor deze keuze." : "Nog leeg. Binnenkort!"));
-    shown.slice(0, limit).forEach(x => list.append(card(x, here(x.id))));
+    shown.slice(0, limit).forEach(x => list.append(card(x, here(x))));
     if (shown.length > limit) list.append(moreButton(shown.length - limit, () => { limit += PAGE; draw(); }));
   };
   ins.onchange = () => { filters.ins = ins.value; fillKinds(); again(); };

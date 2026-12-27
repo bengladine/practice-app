@@ -5,7 +5,8 @@
 //   /leraren/    /en/leraren/    …                                                for teachers (from app/leraren/index.html)
 //   /scholen/    /en/scholen/    …                                                for music schools (from app/scholen/index.html)
 //   /library/    /en/library/    …                                                the public exercise library
-//   /library/<id>/  /en/library/<id>/  …                                          each public library item
+//   /library/<id>/  /en/library/<id>/  …                                          each public library item: as written, and in the
+//                                                                                 languages it is translated into (app/library/pages.js)
 //   /sitemap.xml                                                                  all of the above, with their languages
 // Every page is still the app (or the public library): the script starts as always and replaces the static text, which
 // is hidden as soon as scripts run (html.js .prerender), so a visitor sees the app and a search engine sees the text.
@@ -21,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
+import { hasPage } from "../app/library/pages.js";
 
 const SITE = process.argv[2] || "_site";
 const ORIGIN = "https://practime.app";
@@ -694,7 +696,7 @@ function head(html, { lang, title, desc, path, alts, base }) {
 const SPIN = '<p class="sub loading"><span class="spinner" aria-hidden="true"></span>…</p>';
 const fillMain = (html, inner, start = SPIN) => html.replace(/<main id="app">[\s\S]*?<\/main>/,
   '<main id="app">' + start + '\n<div class="prerender">\n' + inner + "\n</div></main>");
-const langNav = (l, pathOf) => '<p class="links prerender-langs">' + LANGS.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
+const langNav = (l, pathOf, langs = LANGS) => '<p class="links prerender-langs">' + langs.map(x => x === l ? "<b>" + x.toUpperCase() + "</b>" : '<a href="' + pathOf(x) + '" hreflang="' + x + '">' + x.toUpperCase() + "</a>").join(" · ") + "</p>";
 
 // ---- the start page per language ----
 function homePages() {
@@ -835,7 +837,7 @@ function libraryPages(items) {
   for (const l of LANGS) {
     const t = TXT[l];
     const list = items.slice().sort(sortBest).map(x => { const w = words(x, l);
-      return '<li><a href="' + pre(l) + "library/" + x.id + '/">' + esc(w.title) + "</a> · " + esc(kindOf(l, x)) + (x.type === "item" ? "" : " · " + esc(instrName(l, x.instrument))) +
+      return '<li><a href="' + pre(hasPage(x, l) ? l : "nl") + "library/" + x.id + '/">' + esc(w.title) + "</a> · " + esc(kindOf(l, x)) + (x.type === "item" ? "" : " · " + esc(instrName(l, x.instrument))) +
         " · " + esc(T(l, LEVEL[x.level] || "Gemiddeld")) + (x.shelf === "proven" ? " · <b>" + esc(t.proven) + "</b>" : "") + (w.desc ? "<br>" + esc(w.desc) : "") + "</li>"; }).join("\n");
     const inner = ["<h1>" + esc(t.libH1) + "</h1>", "<p>" + esc(t.libLead) + "</p>", list ? "<ul>" + list + "</ul>" : "<p>" + esc(t.empty) + "</p>",
       '<p class="links"><a href="' + pre(l) + '">' + esc(t.open) + '</a> · <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>", langNav(l, x => pre(x) + "library/")].join("\n");
@@ -843,13 +845,15 @@ function libraryPages(items) {
     write(l === "nl" ? "library/index.html" : l + "/library/index.html", fillMain(html, inner));
   }
   pages.push({ alts });
-  let drawn = 0;
+  let drawn = 0, itemPages = 0;
   for (const x of items) {
-    const ialts = LANGS.map(l => [l, pre(l) + "library/" + x.id + "/"]);
+    const langs = LANGS.filter(l => hasPage(x, l));
+    // (not translated: we don't know in which language it was written, so the page doesn't claim one)
+    const ialts = langs.map(l => [langs.length > 1 ? l : "x-default", pre(l) + "library/" + x.id + "/"]);
     const q = x.type === "item" && x.item && x.item.groove ? String(x.item.groove).replace(/^\?/, "") : null;
     const pic = q && drawGroove ? drawGroove(q) : null;
     if (pic) { write("library/" + x.id + "/groove.svg", pic.svg); drawn++; }
-    for (const l of LANGS) {
+    for (const l of langs) {
       const t = TXT[l], w = words(x, l), kind = kindOf(l, x), g = GROOVE_TXT[l];
       const level = T(l, LEVEL[x.level] || "Gemiddeld");
       const facts = q ? grooveFacts(l, q, x.item.bpm) : "";
@@ -868,7 +872,7 @@ function libraryPages(items) {
         (x.tags || []).length ? "<p>" + x.tags.map(g => "#" + esc(g)).join(" ") + "</p>" : "",
         '<p><a class="btn primary" href="' + pre(l) + "#/bibliotheek/" + encodeURIComponent(x.id) + '">' + esc(t.add) + "</a>" +
           (q ? ' · <a href="https://drumsheet.app/?' + esc(q) + '">' + esc(g.ds) + "</a>" : "") + "</p>",
-        langNav(l, y => pre(y) + "library/" + x.id + "/")].filter(Boolean).join("\n");
+        langs.length > 1 ? langNav(l, y => pre(y) + "library/" + x.id + "/", langs) : ""].filter(Boolean).join("\n");
       // a groove: "Rock beat – drum beat with sheet music | Practime", "Drum beat in 4/4 · 2 bars · 90 bpm, easy. See the …"
       const title = q ? w.title + " – " + (isFill(x) ? g.fill : g.beat) + " | Practime" : w.title + " – Practime";
       const desc = q ? (isFill(x) ? g.Fill : g.Beat) + ": " + facts + " · " + level + ". " + g.more + (w.desc ? " " + w.desc : "") : t.itemDesc(w.title, kind);
@@ -876,8 +880,10 @@ function libraryPages(items) {
       write((l === "nl" ? "" : l + "/") + "library/" + x.id + "/index.html", fillMain(html, inner));
     }
     pages.push({ alts: ialts });
+    itemPages += langs.length;
   }
   if (items.length) console.log("notation: " + drawn + " grooves drawn");
+  return itemPages;
 }
 
 // ---- sitemap.xml (each page with its languages) ----
@@ -895,7 +901,7 @@ langPages("leraren", LERAREN_META);
 langPages("scholen", SCHOLEN_META);
 let items = [];
 try { items = await libraryItems(); } catch (e) { console.warn("library items not read (" + e.message + "): no item pages this time"); }
-libraryPages(items);
-console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + items.length * LANGS.length + " item pages; sitemap: " + sitemap() + " addresses");
+const itemPages = libraryPages(items);
+console.log("pages: " + LANGS.length + " start pages, " + LANGS.length + " teacher pages, " + LANGS.length + " school pages, " + LANGS.length + " library pages, " + itemPages + " pages for " + items.length + " items; sitemap: " + sitemap() + " addresses");
 // the app code borrowed above leaves timers behind that would keep Node running (and the deploy waiting) forever
 process.exit(0);

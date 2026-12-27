@@ -5,10 +5,15 @@
 <script>
   // Old address …/app/… (from before practime.app): go to the same page at the root, keeping ?query and #hash.
   // Also used as 404.html: anything under /app/ is sent to the root; any other unknown page to the app's start.
+  // A library item: /el/library/<id>/ without a page in that language → the item as written (/library/<id>/); no page at
+  // all yet (shared today) → /library/?id=<id>, which reads it from the database.
   // Loop guard: if a stale cached copy of the old start page (which pointed to app/) sends us back here within a
   // few seconds, ask for a fresh copy of the start page instead (?fresh=… is a different address, so not cached).
   var p = location.pathname, i = p.indexOf("/app/");
   var to = i >= 0 ? p.slice(0, i) + "/" + p.slice(i + 5) : "/", q = location.search;
+  var lib = i < 0 && p.match(/^\/(?:([a-z]{2})\/)?library\/([\w-]+)\/?$/);
+  if (lib && lib[1]) to = "/library/" + lib[2] + "/";
+  else if (lib) { to = "/library/"; q = "?id=" + lib[2]; }
   try {
     var last = +sessionStorage.getItem("app-redirect") || 0;
     if (Date.now() - last < 8000) q = (q ? q + "&" : "?") + "fresh=" + Date.now();
