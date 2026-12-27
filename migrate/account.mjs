@@ -8,15 +8,16 @@
 // requests ("Mis je iets?": they stay with the account that asked). Teacher things (students, ledger, teachers/)
 // aren't in gitaar/<uid> and stay where they are. The old account isn't changed: nothing is deleted there.
 // Safe to run again: docs that already exist in the new account are kept. The new account gets app access
-// (gitaarAccess/<e-mail>) if it hasn't got it. The log of a public repo is public: addresses are shown masked.
+// (gitaarAccess/<e-mail>) if it hasn't got it. The log of a public repo is public: addresses are left out.
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { input, safeErrors } from "./private-log.mjs";
 
-const MODE = process.env.MODE === "copy" ? "copy" : "dry-run", write = MODE === "copy";
+safeErrors();
+const MODE = input("mode") === "copy" ? "copy" : "dry-run", write = MODE === "copy";
 const SKIP = new Set(["devices", "requests"]);
-const mask = e => (e || "?").replace(/^(.)[^@]*(@.).*?(\.[^.]+)$/, "$1***$2***$3");
-const FROM = (process.env.FROM || "").trim().toLowerCase(), TO = (process.env.TO || "").trim().toLowerCase();
+const FROM = input("from").trim().toLowerCase(), TO = input("to").trim().toLowerCase();
 if (!process.env.NEW_SERVICE_ACCOUNT) { console.log("Missing secret FIREBASE_SERVICE_ACCOUNT: nothing done."); process.exit(1); }
 if (!FROM || !TO || FROM === TO) { console.log("Give two different e-mail addresses (from and to)."); process.exit(1); }
 const app = initializeApp({ credential: cert(JSON.parse(process.env.NEW_SERVICE_ACCOUNT)) });
@@ -26,7 +27,7 @@ async function uidOf(email, what) {
   try { return (await auth.getUserByEmail(email)).uid; }
   catch (e) {
     if (e.code !== "auth/user-not-found") throw e;
-    console.log(`${what} ${mask(email)} has no Practime account.` + (what === "To" ? " Sign in once on practime.app with it, then run this again." : ""));
+    console.log(`The "${what}" address has no Practime account.` + (what === "To" ? " Sign in once on practime.app with it, then run this again." : ""));
     process.exit(1);
   }
 }
@@ -65,5 +66,5 @@ if (o.exists) {
 for (const [k, v] of Object.entries(stats))
   console.log(typeof v === "number" ? `${k}: ${v} (not copied)` : `${k}: ${v.copy} copy${v.kept ? `, ${v.kept} already there` : ""}`);
 const access = db.collection("gitaarAccess").doc(TO);
-if (!(await access.get()).exists) { console.log(`App access for ${mask(TO)}: added`); if (write) await access.set({ added: Date.now() }); }
-console.log(`\n${mask(FROM)} → ${mask(TO)}. ${write ? "Copied. Reload the app in the new account." : "Dry run: nothing written."}`);
+if (!(await access.get()).exists) { console.log(`App access for the new account: added`); if (write) await access.set({ added: Date.now() }); }
+console.log(`\n${write ? "Copied. Reload the app in the new account." : "Dry run: nothing written."}`);

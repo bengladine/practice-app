@@ -33,8 +33,7 @@ jobs:
         working-directory: migrate
       - run: node students.mjs
         working-directory: migrate
+        # the inputs are read from the event file (migrate/private-log.mjs): as env, GitHub would print them in the public log
         env:
-          MODE: ${{ inputs.mode }}
-          STUDENTS: ${{ inputs.students }}
           OLD_SERVICE_ACCOUNT: ${{ secrets.DRUMHOF_SERVICE_ACCOUNT }}
           NEW_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
