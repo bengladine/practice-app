@@ -1,0 +1,55 @@
+# Translates new and changed library exercises with Claude, every week. See agent/README.md "Library translations".
+# Needs the repository secrets ANTHROPIC_API_KEY and FIREBASE_SERVICE_ACCOUNT; without them it does nothing.
+name: Library · translate
+on:
+  schedule:
+    - cron: "41 1 * * 1"     # Monday night, before the nightly build of the pages (pages.yml)
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only count what's missing (costs nothing, changes nothing)"
+        type: boolean
+        default: false
+      limit:
+        description: "At most this many exercises (empty = all)"
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: translate-library
+  cancel-in-progress: false
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Secrets present?
+        id: ready
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::notice::ANTHROPIC_API_KEY or FIREBASE_SERVICE_ACCOUNT is not set: nothing to do (see agent/README.md)."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.go == 'yes'
+      - uses: actions/setup-node@v5
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: agent
+      - run: node translate-library.mjs $DRY "--limit=$LIMIT"
+        if: steps.ready.outputs.go == 'yes'
+        working-directory: agent
+        env:
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+          LIMIT: ${{ inputs.limit }}

@@ -29,8 +29,21 @@ app: "Mis je iets?" ──► gitaar/<uid>/requests/<id>  (status "new", in the 
   in total** (counted in Firestore `agentUsage/<YYYY-MM>`; over it, requests wait until next month), 3 per user per
   30 days (the app says so too; then "limit"), 10 per run, 3 attempts per request (then "error").
 - `status.mjs`: `node status.mjs <issue> building|ready|declined`, used by request-status.yml.
+- `translate-library.mjs`: the weekly translations (see below).
 - `check.mjs`: every app file parses and every import exists (also part of the tests).
 - `test/`: `npm test` (no network, no database, no Claude: everything is faked). Runs in `agent-tests.yml`.
+
+## Library translations
+
+`translate-library.mjs`, every Monday night (`translate-library.yml`): every exercise in the library gets its title and
+explanation in Dutch, English, Spanish, Brazilian Portuguese, French, German and Italian (`TARGETS`). The nightly build
+then makes the pages in those languages. Another language: add it to `TARGETS` and `NAMES`.
+
+- Only what's missing goes to Claude, so a week without new exercises costs nothing.
+- A translation you changed yourself (🌐 Vertalingen in the app) is never overwritten. When the maker changes the
+  exercise, the automatic ones are made again. To have one made again: empty it in 🌐 Vertalingen.
+- Try it: *Actions → Library · translate → Run workflow*, with "Only count" or a small limit.
+- Cost: roughly 1 cent per exercise. `LIMITS.usdPerMonth` ($5) stops it for the month; the rest waits.
 
 ## Set it up (once)
 
