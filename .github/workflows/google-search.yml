@@ -1,0 +1,28 @@
+# Google Search: submits the sitemap and shows how many pages Google has indexed, and why not (agent/google-search.mjs).
+# Every Monday, by hand (Run workflow), and when the script changes. Needs FIREBASE_SERVICE_ACCOUNT.
+name: Google Search
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  push:
+    branches: [main]
+    paths: ["agent/google-search.mjs", ".github/workflows/google-search.yml"]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: google-search
+jobs:
+  search:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Sitemap and index
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node agent/google-search.mjs
