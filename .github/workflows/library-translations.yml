@@ -1,0 +1,38 @@
+# Saves the library translations that the weekly Claude session wrote (agent/translations.json). See agent/README.md
+# "Library translations". The code comes from main; only the file comes from the pushed branch.
+name: Library · translations
+on:
+  push:
+    branches: [main, "claude/translations-*"]
+    paths: ["agent/translations.json"]
+permissions:
+  contents: write          # deletes the claude/translations-* branch afterwards
+concurrency:
+  group: library-translations
+  cancel-in-progress: false
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: The pushed translations
+        run: |
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:agent/translations.json" > agent/translations.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent/package-lock.json
+      - run: npm ci
+        working-directory: agent
+      - run: node translate-library.mjs apply
+        working-directory: agent
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Delete the branch
+        if: startsWith(github.ref_name, 'claude/translations-')
+        run: git push origin --delete "$GITHUB_REF_NAME"
