@@ -7,14 +7,19 @@ on:
   push:
     branches: [main]
     paths: ["agent/google-search.mjs", ".github/workflows/google-search.yml"]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      report_key:
+        description: "RSA public key (base64 DER): print the search numbers, encrypted with it (agent/search-report.mjs)"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
   group: google-search
 jobs:
   search:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || inputs.report_key
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,3 +31,9 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: node agent/google-search.mjs
+      - name: Search numbers (encrypted)
+        if: always() && inputs.report_key
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          REPORT_KEY: ${{ inputs.report_key }}
+        run: node agent/search-report.mjs
