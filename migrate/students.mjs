@@ -23,9 +23,11 @@ import crypto from "node:crypto";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { input, safeErrors } from "./private-log.mjs";
 
-const MODE = process.env.MODE === "copy" ? "copy" : "dry-run", write = MODE === "copy";
-const CODES = String(process.env.STUDENTS || "").split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+safeErrors();
+const MODE = input("mode") === "copy" ? "copy" : "dry-run", write = MODE === "copy";
+const CODES = input("students").split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
 const TEACHER_EMAIL = "drumhof.gent@gmail.com", OLD_SITE = "https://drumhof.com/huiswerk/";
 const need = k => { const v = process.env[k]; if (!v) { console.log(`Missing secret ${k}: nothing done.`); process.exit(1); } return JSON.parse(v); };
 if (!CODES.length) { console.log("No students given (input 'students', e.g. ben)."); process.exit(1); }
@@ -52,6 +54,7 @@ const pdfFile = p => {
 
 // one old homework doc → { doc, map: old exercise index → new indexes, notes about what was guessed }
 function convert(hid, a, warn) {
+  const where = (hid.match(/^\d{4}-\d{2}-\d{2}/) || ["homework without a date"])[0];
   const olds = Array.isArray(a.exercises) ? a.exercises : [a];
   const exercises = [], map = [];
   olds.forEach((ex, i) => {
@@ -61,11 +64,11 @@ function convert(hid, a, warn) {
     const focus = list(ex.focus).map(String).filter(Boolean); if (focus.length) base.focus = focus;
     const tempos = list(ex.tempos).map(Number).filter(n => n > 0); if (tempos.length) base.tempos = tempos;
     const video = list(ex.video)[0]; if (video) base.video = video;
-    if (list(ex.video).length > 1) warn.push(`${hid} #${i + 1}: ${list(ex.video).length} videos, only the first one came along`);
+    if (list(ex.video).length > 1) warn.push(`${where} #${i + 1}: ${list(ex.video).length} videos, only the first one came along`);
     if (ex.type) base.type = ex.type;
     const files = [pdfFile(ex.pdf), i === 0 ? pdfFile(a.pdf) : null].filter(Boolean); if (files.length) base.files = files;
     const grooves = list(ex.groove).map(g => typeof g === "string" ? { url: g } : g).map(g => Object.assign({}, g, { q: grooveQuery(g.url) }));
-    if (grooves.some(g => !g.q)) warn.push(`${hid} #${i + 1}: a link that isn't a groove was left out`);
+    if (grooves.some(g => !g.q)) warn.push(`${where} #${i + 1}: a link that isn't a groove was left out`);
     const ok = grooves.filter(g => g.q);
     map[i] = [];
     if (!ok.length) { map[i].push(exercises.length); exercises.push(Object.assign({ kind: "oefening", title }, base)); return; }
@@ -75,7 +78,7 @@ function convert(hid, a, warn) {
     });
   });
   const date = /^\d{4}-\d{2}-\d{2}/.test(hid) ? hid.slice(0, 10) : null;
-  if (!date) warn.push(`${hid}: no date in the id; sorted by its id`);
+  if (!date) warn.push("homework without a date in the id; sorted by its id");
   const doc = { date: date || hid, title: a.title || "Huiswerk " + (a.date || hid), notes: list(a.notes).map(String), exercises,
     updated: ms(a.updated) || 1, migratedFrom: true };
   return { doc, map, oldIds: olds.map((ex, i) => Array.isArray(a.exercises) ? hid + "/" + (ex.id || i) : (a.id || hid)) };
@@ -90,20 +93,21 @@ async function setIfNew(ref, data, stats, key) {
 console.log(`Mode: ${MODE}\n`);
 let teacher;
 try { teacher = await newAuth.getUserByEmail(TEACHER_EMAIL); }
-catch (e) { console.log(`The teacher account ${TEACHER_EMAIL} isn't in Practime yet: sign in there once first.`); process.exit(1); }
+catch (e) { console.log(`The teacher account isn't in Practime yet: sign in there once first.`); process.exit(1); }
 const teacherName = (teacher.displayName || "").split(" ")[0] || "Ben";
 
 // "all": every student doc in the drum homework, in alphabetical order of code
 if (CODES.length === 1 && CODES[0] === "all") {
   CODES.length = 0;
   CODES.push(...(await oldDb.collection("students").get()).docs.map(d => d.id).sort());
-  console.log(`All students in the drum homework: ${CODES.length} (${CODES.join(", ")})\n`);
+  console.log(`All students in the drum homework: ${CODES.length}, numbered in alphabetical order of code\n`);
 }
 
-for (const code of CODES) {
+for (const [nr, code] of CODES.entries()) {
+  const label = `student ${nr + 1}`;   // the place in the input (or alphabetical for "all"): the log is public
   const warn = [], stats = {};
   const st = await oldDb.doc(`students/${code}`).get();
-  if (!st.exists) { console.log(`- ${code}: not found in the drum homework, skipped\n`); continue; }
+  if (!st.exists) { console.log(`- ${label}: not found in the drum homework, skipped\n`); continue; }
   const name = st.get("name") || code, lang = st.get("lang") === "en" ? "en" : "nl";
   const found = await newDb.collection("students").where("migratedFrom", "==", code).get();
   const mineFound = found.docs.filter(d => d.get("teacher") === teacher.uid);
@@ -158,7 +162,7 @@ for (const code of CODES) {
   const seen = {};
   for (const m of (await oldDb.collection(`progress/${code}/messages`).get()).docs) {
     const v = m.data(), mapped = exIndex[v.ex];
-    if (!mapped) { warn.push(`a message for an exercise that no longer exists ("${String(v.text || "").slice(0, 30)}…"); left out`); continue; }
+    if (!mapped) { warn.push(`a message for an exercise that no longer exists; left out`); continue; }
     const [hid, idxs] = mapped, ex = idxs[0];
     seen[hid + "~" + ex] = now;
     const msg = { from: v.from === "teacher" ? "teacher" : "student", text: String(v.text || "").slice(0, 1000), hw: hid, ex, exTitle: v.exTitle || "", at: ms(v.at) || now };
@@ -186,7 +190,7 @@ for (const code of CODES) {
   }
 
   const n = k => (stats[k] || 0) + (stats[k + "Kept"] ? ` (+${stats[k + "Kept"]} already there)` : "");
-  console.log(`- ${name} (${code}): entry ${stats.entry}; homework ${n("homework")} with ${stats.exercises || 0} exercises ` +
+  console.log(`- ${label}: entry ${stats.entry}; homework ${n("homework")} with ${stats.exercises || 0} exercises ` +
     `(${stats.grooves || 0} grooves, ${stats.pdfs || 0} with a PDF); ${stats.dayCount} practice days; ticks on ${n("ticks")} homework; ` +
     `messages ${n("messages")}; recordings ${n("recordings")}; bookkeeping: rate ${stats.rate ? "yes" : stats.rateKept ? "already there" : "none"}, ${n("ledger")} lessons/payments`);
   warn.forEach(w => console.log("    note: " + w));

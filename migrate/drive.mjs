@@ -21,9 +21,11 @@ import fs from "node:fs";
 import { cert, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { input, safeErrors } from "./private-log.mjs";
 
-const MODE = process.env.MODE === "copy" ? "copy" : "dry-run", write = MODE === "copy";
-const WANT = String(process.env.STUDENTS || "").split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+safeErrors();
+const MODE = input("mode") === "copy" ? "copy" : "dry-run", write = MODE === "copy";
+const WANT = input("students").split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
 const TEACHER_EMAIL = "drumhof.gent@gmail.com", TEACHING = process.env.TEACHING_FOLDER || "1W1yRtPu-28xz4G61serCNUW7EluqpnMg";
 const MAX_BYTES = 15e6, CHUNK = 900000;
 const GROOVES = JSON.parse(fs.readFileSync(new URL("./drive-grooves.json", import.meta.url), "utf8"));
@@ -121,7 +123,7 @@ function lesson(date, files, student, warn) {
   for (const f of [...files.filter(f => !isText(f)), ...files.filter(isText)]) {
     if (seen.has(f.id)) continue;
     seen.add(f.id);
-    const where = f.path;
+    const where = `${date || "no date"}, file ${seen.size}`;   // not its name: the log is public
     if (isText(f)) {
       if (isPlan(f.name)) { warn.push(`${where}: lesson plan, left out`); continue; }
       const lines = String(f.text || "").replace(/\\([&!*_#-])/g, "$1").split(/\r?\n/).map(l => l.trim());
@@ -182,12 +184,13 @@ for (const f of top) {
 }
 const names = Object.keys(perStudent).sort((a, b) => a.localeCompare(b, "nl"));
 const pick = WANT.includes("all") ? names : names.filter(n => WANT.includes(norm(n)));
-WANT.filter(w => w !== "all" && !names.some(n => norm(n) === w)).forEach(w => console.log(`- ${w}: no folder or files with that name in Teaching`));
+WANT.filter(w => w !== "all" && !names.some(n => norm(n) === w)).forEach(w => console.log(`- name ${WANT.indexOf(w) + 1} in the input: no folder or files with that name in Teaching`));
+const label = name => `folder ${names.indexOf(name) + 1}`;   // its place in Teaching, alphabetical: the log is public
 const unmatched = [];
 
 for (const name of pick) {
   const match = byName[norm(name)] || [];
-  if (match.length !== 1) { unmatched.push(`${name} (${match.length ? match.length + " Practime students with that first name" : "no Practime student with that first name"})`); continue; }
+  if (match.length !== 1) { unmatched.push(`${label(name)} (${match.length ? match.length + " Practime students with that first name" : "no Practime student with that first name"})`); continue; }
   const sid = match[0].id, warn = [], stats = { homework: 0, kept: 0, exercises: 0, grooves: 0, files: 0, filesKept: 0, bytes: 0 };
   const files = [];
   for (const it of perStudent[name]) {
@@ -215,9 +218,9 @@ for (const name of pick) {
     stats.homework++; stats.exercises += l.doc.exercises.length; stats.grooves += l.doc.exercises.filter(x => x.kind === "groove").length;
     if (write) await ref.set(l.doc);
   }
-  console.log(`- ${name}: ${stats.homework} lessons added${stats.kept ? ` (+${stats.kept} already there)` : ""}, ${stats.exercises} exercises ` +
+  console.log(`- ${label(name)}: ${stats.homework} lessons added${stats.kept ? ` (+${stats.kept} already there)` : ""}, ${stats.exercises} exercises ` +
     `(${stats.grooves} Drumsheet grooves), ${stats.files} files (${(stats.bytes / 1e6).toFixed(1)} MB)${stats.filesKept ? ` (+${stats.filesKept} already there)` : ""}`);
   warn.forEach(w => console.log("    note: " + w));
 }
-if (unmatched.length) console.log(`\nNot imported (match them by giving the Practime student the same first name as the Drive folder):\n  ` + unmatched.join("\n  "));
+if (unmatched.length) console.log(`\nNot imported, folders numbered in alphabetical order (match them by giving the Practime student the same first name as the Drive folder):\n  ` + unmatched.join("\n  "));
 console.log("\n" + (write ? "Imported. Drive is unchanged." : "Dry run: nothing written."));

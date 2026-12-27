@@ -21,6 +21,7 @@ homework, so the old page keeps working (a student can keep using it until they 
 1. Secret `DRUMHOF_SERVICE_ACCOUNT` (see above; add it again if it was deleted after the guitar move).
 2. Actions → **Move drum students** → Run workflow → students: their old codes (e.g. `ben`, or `casper, clea`), or
    `all` for everyone in the drum homework → mode **dry-run**. The log shows per student what would be copied and notes on anything that didn't fit.
+   Students are numbered, in the order you typed them (`all`: alphabetical by code): the log is public.
 3. The same with **copy**. Running it again adds only what is missing.
 4. In Practime → 👩‍🏫 the student is there (with their homework, ticks, messages). Send them their link (Link); they
    sign in once (Google or e-mail) and their old practice days join their streak.
@@ -36,7 +37,7 @@ Neither are reminders (turn them on again in the new account) and "Mis je iets?"
 
 1. Sign in once on practime.app with the new account (the workflow needs it to exist; it gives it app access).
 2. Actions → "Copy practice data to another account" → Run workflow → both e-mail addresses, mode `dry-run`.
-   The log says what would be copied (addresses masked).
+   The log says what would be copied (without the addresses).
 3. The same with mode `copy`, then reload the app in the new account.
 
 # Importing old homework from Google Drive
@@ -56,6 +57,7 @@ the PDFs attached and the beats in them as playable Drumsheet grooves (`drive-gr
      `client_email` (ends in `iam.gserviceaccount.com`). In Drive, share the **Teaching** folder with that address as
      **Viewer** (untick "Notify people").
 3. Actions → **Import Drive homework** → Run workflow → students `all` (or a few first names) → **dry-run**. The log
-   shows per student how many lessons, grooves and files would be added, and what is left out.
+   shows per student how many lessons, grooves and files would be added, and what is left out. Students are numbered in
+   alphabetical order of their Drive folder, without names: the log is public.
 4. The same with **copy**. Running it again adds only lessons that aren't there yet.
 5. Afterwards you can remove the service account from the Teaching folder's sharing again.
