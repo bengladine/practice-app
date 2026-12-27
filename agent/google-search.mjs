@@ -1,5 +1,6 @@
 // Practime in Google Search. Run by .github/workflows/google-search.yml with the Firebase service account:
-//   1. switches on the two Google APIs this needs (once; if the key may not do that, it says so)
+//   1. needs two Google APIs, switched on by hand in the Google Cloud console (done 2026-12-27; the key may not do that):
+//      Google Search Console API and Site Verification API
 //   2. proves to Google that practime.app is ours: Google names a file, that file goes in app/ (public by design), and
 //      once it is online Google checks it and the service account can use Search Console for the site
 //   3. submits sitemap.xml
@@ -30,13 +31,6 @@ async function login(scope) {
   };
 }
 
-// ---- 1. the APIs ----
-const cloud = await login("https://www.googleapis.com/auth/cloud-platform");
-for (const api of ["siteverification.googleapis.com", "searchconsole.googleapis.com"]) {
-  const r = await cloud("POST", `https://serviceusage.googleapis.com/v1/projects/${PROJECT}/services/${api}:enable`, {});
-  console.log("API " + api + ": " + (r.ok ? "on" : "could not switch it on (" + r.why + ")"));
-}
-
 const google = await login("https://www.googleapis.com/auth/siteverification https://www.googleapis.com/auth/webmasters");
 // (an API that was just switched on can take a minute)
 async function call(...a) {
@@ -58,6 +52,8 @@ if (!property) {
   const file = t.json.token;
   if (!/^google[\w-]+\.html$/.test(file)) stop("verification file: unexpected name");
   if (!existsSync(new URL("../app/" + file, import.meta.url))) stop("TO DO: add app/" + file + ' with the text "google-site-verification: ' + file + '" and publish the site');
+  // (just added: wait until the site with the file is online)
+  for (let i = 0; i < 18 && !(await fetch(SITE + file)).ok; i++) await wait(10);
   const v = await call("POST", "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE", { site });
   if (!v.ok) stop("verification: " + v.why);
   const add = await call("PUT", "https://searchconsole.googleapis.com/webmasters/v3/sites/" + enc(SITE));
