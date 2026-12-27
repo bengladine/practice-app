@@ -10,6 +10,8 @@
 //   /sitemap.xml                                                                  all of the above, with their languages
 // Every page is still the app (or the public library): the script starts as always and replaces the static text, which
 // is hidden as soon as scripts run (html.js .prerender), so a visitor sees the app and a search engine sees the text.
+// The start page's text is not hidden: it stands under the app (.intro, core/local.js) for everyone without an account.
+// Google runs the page too: with only the opening screen to see, it took the start pages for empty ("Soft 404", 2026-12).
 // A language page sets the app's language when the visitor hasn't chosen one yet.
 // The library items are read from Firestore (the public query the rules allow: hidden == false). If that fails, the
 // build goes on without item pages. An item can carry translations: i18n: { en: { title, desc }, … } (screens/library.js).
@@ -707,7 +709,6 @@ function homePages() {
     const instruments = INSTR.map(([k, nl]) => "<li>" + esc(T(l, nl)) + (BETA[k] ? ' <span class="beta-tag">' + esc(T(l, "beta")) + "</span>" : "") + "</li>").join("");
     const inner = [
       "<h1>" + esc(t.h1) + "</h1>", "<p>" + esc(t.lead) + "</p>",
-      '<p><a class="btn primary" href="' + pre(l) + '">' + esc(t.open) + "</a></p>",
       "<h2>" + esc(t.stuH) + "</h2>", "<p>" + esc(t.stu) + "</p>",
       "<h2>" + esc(t.teaH) + "</h2>", "<p>" + esc(t.tea) + ' <a href="' + pre(l) + 'leraren/">' + esc(t.teaLink) + "</a></p>",
       "<h2>" + esc(t.insH) + "</h2>", "<ul>" + instruments + "</ul>",
@@ -716,7 +717,7 @@ function homePages() {
     let html = head(src, { lang: l, title: t.title, desc: t.desc, path: pre(l), alts, base: l === "nl" ? null : "../" });
     // the opening screen of index.html (the logo) stays
     const boot = (src.match(/<div class="boot">[\s\S]*?<\/div>/) || [SPIN])[0].replace("Laden…", "…");
-    html = fillMain(html.replace(/<noscript>[\s\S]*?<\/noscript>/, ""), inner, boot);
+    html = html.replace(/<main id="app">[\s\S]*?<\/main>/, '<main id="app">' + boot + '</main>\n<section class="about intro" lang="' + l + '" data-notr>\n' + inner + "\n</section>");
     write(l === "nl" ? "index.html" : l + "/index.html", html);
   }
   pages.push({ alts });

@@ -2,6 +2,7 @@ import { APP_NAME, APP_TITLE } from "./core/brand.js";
 import { app, el } from "./core/dom.js";
 import { reduced } from "./core/fx.js";
 import { setRawTitle } from "./core/i18n.js";
+import { dropIntro, homeTitle } from "./core/local.js";
 import { keepAwake, stopMetronome } from "./core/metronome.js";
 import { songs } from "./core/state.js";
 import { stopMic } from "./guitar/mic.js";
@@ -58,6 +59,7 @@ document.addEventListener("click", e => {
 function route() {
   if (!songs) return;
   window.__booted = true;
+  dropIntro();
   const m = location.hash.match(/^#\/oefen\/([^/]+)\/([^/]+)$/);
   const prev = current.screen, leaveY = window.scrollY;   // before the screen is emptied
   stopMetronome();
@@ -182,7 +184,7 @@ function route() {
     return;
   }
   keepAwake(false);
-  document.title = APP_TITLE;
+  if (homeTitle()) setRawTitle(homeTitle()); else document.title = APP_TITLE;
   current = { screen: "list" };
   listScreen();
   if (prev === "oefen") window.scrollTo(0, listScroll.y);

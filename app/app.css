@@ -951,6 +951,12 @@ table.pilot td.none { color: var(--muted); }
 .about { margin: 22px 4px 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
 .about p { margin: 0 0 8px; }
 .about .links a { color: inherit; }
+/* the text of the start page (tools/build-pages.mjs): under the opening screen while the app starts, then under the list */
+.intro { padding-bottom: 72px; }
+body > .intro { max-width: 640px; margin-inline: auto; padding-inline: 16px; }
+@media (scripting: enabled) { body:has(.boot) > .intro { margin-top: 100vh; } }
+.intro h1 { font-size: 1.25rem; margin: 0 0 8px; color: var(--ink); } .intro h2 { font-size: 1rem; margin: 16px 0 4px; color: var(--ink); }
+.intro ul { margin: 0 0 12px; padding-inline-start: 20px; } .intro a { color: inherit; }
 /* busy: a spinner while signing in or loading an account (screens/account.js, main.js) */
 .spinner { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%;
   border: 2.5px solid color-mix(in srgb, var(--accent) 22%, transparent); border-top-color: var(--accent); animation: spin .8s linear infinite; }

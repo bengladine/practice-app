@@ -8,12 +8,12 @@ import { completeEmailLink, emailSignIn, loadingScreen, signIn, verifyScreen } f
 import { attach as attachHomework, studentCode } from "./core/homework.js";
 import { redeemTeacherLink, teacherCode } from "./screens/teacher-invite.js";
 import { teacherSignup, wantsTeacher } from "./screens/teacher-signup.js";
-import { hadAccount, localContent, markAccount, offerMove, startLocal, wantsSignIn } from "./core/local.js";
+import { dropIntro, hadAccount, localContent, markAccount, offerMove, startLocal, wantsSignIn } from "./core/local.js";
 
 // ================= sign-in / boot =================
 let needsRules = false;
 const isOwner = () => !DEMO && user && (user.email || "").toLowerCase() === OWNER;
-function screen(...kids) { window.__booted = true; app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
+function screen(...kids) { window.__booted = true; dropIntro(); app.textContent = ""; put(app, el("div", { class: "top" }, el("h1", null, APP_ICON + " " + APP_NAME)), kids); }
 setSongs(null);
 const i18n = langReady().then(startI18n);   // the dictionary of your language, before anything is on screen
 
