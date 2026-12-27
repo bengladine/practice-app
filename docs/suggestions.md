@@ -40,6 +40,9 @@ level (easy / intermediate / hard).
 - **Two shelves, "New" and "Proven"**: a new item starts in New and moves to Proven after enough "helped me" votes.
   Ben (later: teachers he trusts) can move items to Proven straight away. Most people browse Proven, so junk stays
   out of sight.
+- **Pages per library item** (tools/build-pages.mjs): one page as written, plus one per language it is translated into
+  (`app/library/pages.js`), and a drawing for a groove: about 20 to 40 kB per item. GitHub Pages allows about 1 GB, so
+  room for some 25,000 items. Before that: pages only for Bewezen, then pages made on request (other hosting).
 - **Voting kept warm**: only "👍 helped me", no downvotes. One vote per user (`library/<id>/votes/<uid>`, counter
   and vote in one batch, like the ideas board).
 - **Level, corrected by users**: the author picks easy / intermediate / hard; after practising, people tap "too easy /
