@@ -7,7 +7,8 @@
 // Safari wipes a site's storage after about 7 days without a visit, so the list keeps a gentle "log in" note.
 import { ask } from "./ask.js";
 import { overlay } from "../screens/forms.js";
-import { LOCAL, el, rid, toast } from "./dom.js";
+import { LOCAL, el, prefs, rid, savePrefs, toast } from "./dom.js";
+import { lang } from "./i18n.js";
 import { songs } from "./state.js";
 import { idbDo, store } from "./store.js";
 
@@ -29,7 +30,7 @@ function startLocal() {
   try { localStorage.setItem("pa-local", "1"); } catch (e) { return toast("Deze browser bewaart niets (privévenster?)."); }
   // ask the browser not to clear it when space runs low (Chrome, Firefox; Safari decides for itself)
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-  location.replace(location.pathname + location.hash);
+  location.replace(location.pathname + "?gast" + location.hash);
 }
 // to the sign-in screen; what's here stays, and is offered to the account once you're in. A normal navigation, so
 // the browser's back button returns to the list
@@ -146,12 +147,21 @@ function localNote() {
       c ? null : [" ", el("a", { href: "leraren/" }, "Geef je les?")]),
     el("button", { class: "small" + (c ? " primary" : ""), onclick: leaveLocal }, "Inloggen"));
 }
-// what Practime is, under the list (also for search engines, which see the app without an account)
+// what Practime is, under the list (also for search engines, which see the app without an account): the text and the
+// title of the page you came in on (tools/build-pages.mjs), when that page is in the language of the app
+const intro = document.querySelector("body > .intro"), introTitle = document.title;
+const introFits = () => LOCAL && !!intro && intro.lang === lang();
+const homeTitle = () => introFits() ? introTitle : null;
+// its language links: the app goes along (a page never changes a language you have already)
+if (intro) intro.addEventListener("click", e => { const x = e.target.closest("a[hreflang]"); if (x) { prefs.lang = x.hreflang; savePrefs(); } });
+// any other screen than the list without an account: not under it
+const dropIntro = () => { if (intro) intro.remove(); };
 function localAbout() {
   if (!LOCAL) return null;
+  if (introFits()) return intro;
   return el("section", { class: "about", style: "padding-bottom:72px" },
     el("p", null, "Practime is een oefenapp voor gitaar, bas, ukelele, drums, piano, orgel, cello en zang: metronoom en tempo-ladder, toonladders en akkoorden, grooves en rudimenten, gehoortraining en bladlezen. Je leraar kan er huiswerk in zetten en ziet wat je oefent. Gratis voor leerlingen."),
     el("p", { class: "links" }, el("a", { href: "leraren/" }, "Voor leraren"), " · ", el("a", { href: "library/" }, "Bibliotheek"), " · ", el("a", { href: "privacy/" }, "Privacy")));
 }
 
-export { clearLocal, hadAccount, wantsSignIn, leaveLocal, localAbout, localContent, localNote, markAccount, offerMove, seedStarters, startLocal };
+export { clearLocal, dropIntro, hadAccount, homeTitle, wantsSignIn, leaveLocal, localAbout, localContent, localNote, markAccount, offerMove, seedStarters, startLocal };

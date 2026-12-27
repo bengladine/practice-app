@@ -7,6 +7,13 @@ const app = document.getElementById("app");
 // this browser, and is offered to move into the account after signing in).
 const LOCAL = (() => { try {
   if (/[?&](leerling|teacher|rol)=/.test(location.search)) localStorage.removeItem("pa-local");
+  // just started without an account (startLocal in core/local.js): also said in the address, because a browser that forgets
+  // localStorage at each load (Google's) would otherwise open the page again and again. Taken out of the address at once
+  if (/[?&]gast\b/.test(location.search)) {
+    history.replaceState(history.state, "", location.pathname + location.hash);
+    localStorage.setItem("pa-local", "1");
+    return true;
+  }
   return localStorage.getItem("pa-local") === "1";
 } catch (e) { return false; } })();
 const DEMO = new URLSearchParams(location.search).has("demo") || LOCAL;
