@@ -1171,14 +1171,15 @@ button.switch.on { background: var(--ok); border-color: var(--ok); color: #fff; 
 .top .hbtn .acct { width: 24px; height: 24px; font-size: .75rem; background: var(--accent); color: var(--on-accent); }
 .top .hbtn .acct.none { background: transparent; color: var(--ink); }
 @media (max-width: 400px) { .top .hbtn { min-width: 46px; padding: 2px; } .top { gap: 4px; } }
-/* a small menu under a header button (screens/forms.js popMenu) */
-.pop-layer { position: fixed; inset: 0; z-index: 20; background: rgba(10,8,6,.12); }
+/* a small menu at a ⋯ or header button (screens/forms.js popMenu) */
+.pop-layer { position: fixed; inset: 0; z-index: 20; background: rgba(10,8,6,.12); touch-action: none; }
 .pop-menu { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); background: var(--card); border-radius: 16px; overflow: hidden;
   box-shadow: 0 10px 30px rgba(30,27,24,.25); animation: fade .15s ease-out; }
 .pop-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 0; background: none;
   color: var(--ink); font-weight: 600; text-align: start; box-shadow: none; }
 .pop-item + .pop-item { border-top: 1px solid var(--soft); }
 .pop-item .ic { color: var(--muted); }
+.pop-item.danger, .pop-item.danger .ic { color: var(--danger); }
 .pop-item .hint { margin: 0; }
 .pop-item:hover, .pop-item:focus-visible { background: var(--soft); }
 /* ⚙︎ Instellingen: rows with their value, each opening its own page */

@@ -262,7 +262,8 @@ function pinRow(s, sec, inPart) {
       el("div", { class: "t", "data-notr": !isDrill(s) && (sec.key !== "geheel" || s.kind === "oefening") }, sec.key === "geheel" && s.kind === "oefening" ? s.title : sec.title),
       // the next step of the ladder (the last one once all are done), and the end date
       el("div", { class: "p" }, (tempos.find(t => !ticks.includes(t)) || tempos[tempos.length - 1]) + (unitOf(s) === "s" ? " s" : " bpm"), dueDate(s, info), inPart ? ago : null)),
-    el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(s, sec); } }, icon("more", 20)),
+    el("button", { class: "small ghost more-btn", title: "Meer", "aria-label": "Meer", "aria-haspopup": "menu", "aria-expanded": "false",
+      onclick: e => { e.preventDefault(); e.stopPropagation(); pinMenu(e.currentTarget, s, sec); } }, icon("more", 20)),
     el("span", { class: "go" }, icon("play", 16)), info ? dueBar(info) : null);
 }
 // a song under "Nu oefenen": its name (opens the whole song, every part with 📌 Vastzetten) and the parts you practise
@@ -282,15 +283,12 @@ function songGroup(s, secs) {
   return el("div", { class: "pgroup" }, head, secs.map(sec => pinRow(s, sec, true)), info ? dueBar(info) : null);
 }
 // ⋯ on a "Nu oefenen" row: edit, take it off the list, or delete it, without opening it in the list below
-function pinMenu(s, sec) {
-  const go = f => () => { ov.remove(); f(); };
-  const ov = overlay(sec.title,
-    el("div", { class: "row", style: "margin:0" },
-      el("button", { onclick: go(() => isDrill(s) ? drillForm(s.kind, s) : songForm(s)) }, "✏️ Bewerken"),
-      el("button", { onclick: go(() => setSec(s, sec.key, { pin: false })) }, "📌 Niet meer vastzetten"),
-      shareable(s) && libraryVisible() ? el("button", { onclick: go(() => shareItem(s)) }, "📤 Delen") : null,
-      el("button", { class: "ghost danger", onclick: go(() => deleteItem(s)) }, "🗑 Verwijderen")),
-    el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
+function pinMenu(anchor, s, sec) {
+  popMenu(anchor, [
+    ["edit", "Bewerken", () => isDrill(s) ? drillForm(s.kind, s) : songForm(s)],
+    ["pin", "Niet meer vastzetten", () => setSec(s, sec.key, { pin: false })],
+    shareable(s) && libraryVisible() ? ["share", "Delen", () => shareItem(s)] : null,
+    ["trash", "Verwijderen", () => deleteItem(s)]]);
 }
 
 // a header button: its icon with a short label under it (a link, or a button that opens a menu)
