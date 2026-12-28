@@ -1625,3 +1625,19 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 [dir="rtl"] .mtr-preset { direction: ltr; }
 [dir="rtl"] .mtr-sw:checked::after { transform: translateX(-20px); }
 [dir="rtl"] .lib-chips-wrap::after { background: linear-gradient(270deg, transparent, var(--bg)); }
+
+/* jamming (modules/improvise.js): the grooves in one row that scrolls, who plays along, and the tempo */
+.jam-beats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
+.jam-beats::-webkit-scrollbar { display: none; }
+.jam-beats button { flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
+.jam-beats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.jam-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.jam-parts button { justify-content: center; min-height: 44px; padding: 6px 4px; font-size: .9rem; }
+.jam-parts button[aria-pressed="false"] { color: var(--muted); background: none; }
+.jam-parts button[aria-pressed="false"] span:last-child { text-decoration: line-through; }
+.jam-tempo { margin-top: 14px; flex-wrap: nowrap; }
+.jam-tempo .label { flex: 1; }
+.jam-tempo .fp-step { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.jam-bpm { font-family: var(--head); font-size: 1.35rem; min-width: 5.2em; text-align: center; white-space: nowrap; }
+.jam-notes.tones .chip { background: var(--ink); color: var(--bg); font-weight: 700; }
+.jam-notes.tones .chip:first-child { background: var(--pin); color: #fff; }

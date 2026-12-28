@@ -2731,6 +2731,14 @@ const KO = {
   "Saidi (Arabisch ritme)": "사이디(아랍 리듬)",
   "Kant-en-klare groove": "준비된 그루브",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "드럼 세트용 편곡: 베이스 드럼이 낮은 소리(둠), 스네어가 높은 소리(텍)를 쳐요.",
+  "Jam hierover": "이 비트로 잼하기",
+  "Nieuw: jammen": "새로 만들기: 잼",
+  "Bewerken: jammen": "편집: 잼",
+  "Enkel drums": "드럼만",
+  "Enkel drums, zonder akkoorden": "드럼만, 코드 없음",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "비트 위에서 마음껏 연주하세요: 리프, 스케일, 솔로.",
+  "Akkoorden toevoegen": "코드 추가",
+  "Geen drums": "드럼 없음",
 };
 
 const KO_RULES = [

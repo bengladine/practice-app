@@ -2731,6 +2731,14 @@ const EL = {
   "Saidi (Arabisch ritme)": "Saidi (αραβικός ρυθμός)",
   "Kant-en-klare groove": "Έτοιμο groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Προσαρμοσμένο για ντραμς: η μπότα παίζει το βαθύ χτύπημα (ντουμ), το ταμπούρο το ψηλό (τεκ).",
+  "Jam hierover": "Τζαμάρισε πάνω σε αυτό",
+  "Nieuw: jammen": "Νέο: τζαμάρισμα",
+  "Bewerken: jammen": "Επεξεργασία: τζαμάρισμα",
+  "Enkel drums": "Μόνο ντραμς",
+  "Enkel drums, zonder akkoorden": "Μόνο ντραμς, χωρίς συγχορδίες",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Παίξε ό,τι θέλεις πάνω στον ρυθμό: ένα riff, μια κλίμακα ή ένα σόλο.",
+  "Akkoorden toevoegen": "Προσθήκη συγχορδιών",
+  "Geen drums": "Χωρίς ντραμς",
 };
 
 const EL_RULES = [

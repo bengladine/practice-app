@@ -2731,6 +2731,14 @@ const TR = {
   "Saidi (Arabisch ritme)": "Saidi (Arap ritmi)",
   "Kant-en-klare groove": "Hazır groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Davul setine uyarlandı: bas davul kalın vuruşu (düm), trampet ince vuruşu (tek) çalar.",
+  "Jam hierover": "Bunun üzerine çal",
+  "Nieuw: jammen": "Yeni: jam",
+  "Bewerken: jammen": "Düzenle: jam",
+  "Enkel drums": "Yalnızca davul",
+  "Enkel drums, zonder akkoorden": "Yalnızca davul, akorsuz",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Ritmin üzerine canın ne isterse çal: bir riff, bir gam ya da bir solo.",
+  "Akkoorden toevoegen": "Akor ekle",
+  "Geen drums": "Davul yok",
 };
 
 const TR_RULES = [

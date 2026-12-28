@@ -44,7 +44,7 @@ function presetGroups(ins) {
   return cache[ins];
 }
 // the item of yours that is this preset (same kind and title), if you have it
-const ownPreset = data => songs.find(s => s.kind === data.kind && s.title === data.title && (!data.instrument || !s.instrument || s.instrument === data.instrument));
+const ownPreset = data => songs.find(s => s.kind === data.kind && s.title === data.title && (!data.beat || s.beat === data.beat) && (!data.instrument || !s.instrument || s.instrument === data.instrument));
 // make it yours (or use the one you have): { item, part }
 async function addPreset(data, pin) {
   const have = ownPreset(data);

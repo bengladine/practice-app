@@ -2731,6 +2731,14 @@ const RO = {
   "Saidi (Arabisch ritme)": "Saidi (ritm arab)",
   "Kant-en-klare groove": "Groove gata făcut",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adaptat pentru tobe: toba mare cântă lovitura gravă (dum), toba mică pe cea acută (tek).",
+  "Jam hierover": "Jam peste acest ritm",
+  "Nieuw: jammen": "Nou: jam",
+  "Bewerken: jammen": "Modifică: jam",
+  "Enkel drums": "Doar tobe",
+  "Enkel drums, zonder akkoorden": "Doar tobe, fără acorduri",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Cântă ce vrei peste ritm: un riff, o gamă sau un solo.",
+  "Akkoorden toevoegen": "Adaugă acorduri",
+  "Geen drums": "Fără tobe",
 };
 
 const RO_RULES = [

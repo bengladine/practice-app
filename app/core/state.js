@@ -8,7 +8,7 @@ import { store } from "./store.js";
 // ================= state =================
 let meta = { days: [] }, songs = [];
 const openSongs = new Set();
-const OLD_PREFIX = { onafhankelijkheid: "Onafhankelijkheid · ", lezen: "Lezen · ", polyritme: "Polyritme " };
+const OLD_PREFIX = { onafhankelijkheid: "Onafhankelijkheid · ", lezen: "Lezen · ", polyritme: "Polyritme ", improviseren: "Improviseren · " };
 async function reload() {
   const r = await store.load();
   meta = Object.assign({ days: [] }, r.meta);

@@ -2732,6 +2732,14 @@ const PT = {
   "Saidi (Arabisch ritme)": "Saidi (ritmo árabe)",
   "Kant-en-klare groove": "Groove pronto",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adaptado para bateria: o bumbo toca o som grave (dum) e a caixa, o agudo (tek).",
+  "Jam hierover": "Improvisar por cima",
+  "Nieuw: jammen": "Novo: jam",
+  "Bewerken: jammen": "Editar: jam",
+  "Enkel drums": "Só bateria",
+  "Enkel drums, zonder akkoorden": "Só bateria, sem acordes",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Toque o que quiser sobre o ritmo: um riff, uma escala ou um solo.",
+  "Akkoorden toevoegen": "Adicionar acordes",
+  "Geen drums": "Sem bateria",
 };
 
 const PT_RULES = [

@@ -1,0 +1,85 @@
+import { GROOVES } from "./groove-presets.js";
+
+// ================= grooves to jam over, without the browser (the request agent and the tests use it too) =================
+// The same query as a Drumsheet / Groove Scribe link (modules/groove.js): "TimeSig=4/4&Div=16&…&H=|x-x-…|&S=|…|&K=|…|".
+// The groove exercise shows and plays it in Drumsheet, on another site; to jam, the drums have to stay exactly together
+// with the bass and the chords and follow the tempo slider, so the app reads the notes here and plays them itself
+// (core/drums.js, core/band.js).
+const q = (name, bpm, div, h, s, k) => ({ id: name.toLowerCase().replace(/\W+/g, "-"), name, bpm,
+  groove: "TimeSig=4/4&Div=" + div + "&Tempo=" + bpm + "&Measures=1&H=|" + h + "|&S=|" + s + "|&K=|" + k + "|" });
+const BEATS = [
+  q("Rock", 100, 16, "x-x-x-x-x-x-x-x-", "----o-------o---", "o-------o-o-----"),
+  q("Shuffle", 90, 12, "x-xx-xx-xx-x", "---o-----o--", "o-----o-o---"),
+  q("Funk", 95, 16, "x-x-x-x-x-x-x-x-", "----O--g-g--O--g", "o-o---o---o-----"),
+  q("Bossa nova", 120, 16, "x-x-x-x-x-x-x-x-", "x--x--x---x--x--", "o-----o-o-----o-"),
+  q("Jazz", 120, 12, "r--r-rr--r-r", "------------", "---x-----x--"),
+  q("Reggae", 75, 12, "x-xx-xx-xx-x", "------x-----", "------o-----"),
+  q("Disco", 115, 16, "x-o-x-o-x-o-x-o-", "----o-------o---", "o---o---o---o---"),
+  q("Ballad 6/8", 60, 12, "xxxxxxxxxxxx", "---o-----o--", "o-----o----o"),
+  ...GROOVES.map(g => ({ id: g.name.toLowerCase(), name: g.name, bpm: +g.groove.match(/Tempo=(\d+)/)[1], groove: g.groove }))
+];
+const beatOf = groove => BEATS.find(b => b.groove === groove);
+
+const param = (groove, k) => { const m = String(groove || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } };
+
+// what a letter plays: the drums of core/drums.js (null = nothing, or only a sign in the notation)
+const VOICES = {
+  H: { "-": null, x: "hat", X: "hatAccent", o: "open", c: "crash", r: "ride", b: "bell", s: "crash", m: "cowbell", n: "click", N: "click", "+": "hat" },
+  S: { "-": null, o: "snare", O: "accent", g: "ghost", x: "rim", f: "flam", d: "flam", b: "snare", B: "snare" },
+  K: { "-": null, o: "kick", x: "foot", X: "kickFoot" },
+  T1: { "-": null }, T2: { "-": null }, T3: { "-": null }, T4: { "-": null }
+};
+const TOMS = { T1: "tom1", T2: "tom2", T3: "tom2", T4: "floor" };
+
+// A groove as bars of hits: [{ len (in quarter notes), count, unit, triplets, hits: [{ at (quarter notes from the bar's
+// start), v, dur (an open hi-hat: until the next hi-hat closes it) }] }]; [] when it can't be read.
+function readBeat(groove) {
+  const timeSig = param(groove, "TimeSig") || "4/4", n = Math.min(32, Math.max(1, +param(groove, "Measures") || 1));
+  const meters = (param(groove, "Meters") || "").split(/[,|]/);
+  const lines = {};
+  for (const k in VOICES) {
+    const v = param(groove, k);
+    if (v == null) continue;
+    let bars = v.replace(/^\||\|$/g, "").split("|");
+    // written without bar lines: cut in equal pieces
+    if (bars.length !== n) { const all = bars.join(""), per = all.length / n; if (!Number.isInteger(per)) continue; bars = Array.from({ length: n }, (_, i) => all.slice(i * per, (i + 1) * per)); }
+    lines[k] = bars;
+  }
+  if (!Object.values(lines).some(bars => bars.some(b => /[^-]/.test(b)))) return [];
+  const swing = Math.min(60, Math.max(0, +param(groove, "Swing") || 0)) / 100;
+  const out = [];
+  for (let b = 0; b < n; b++) {
+    const m = (meters[b] || timeSig).match(/^(\d+)\/(\d+)$/) || [, 4, 4], count = +m[1] || 4, unit = +m[2] || 4, len = count * 4 / unit;
+    const hits = [];
+    let triplets = false;
+    for (const k in lines) {
+      const s = lines[k][b] || "", step = len / s.length, per = Math.round(1 / step);
+      if (per % 3 === 0) triplets = true;
+      [...s].forEach((c, i) => {
+        const v = c === "-" ? null : TOMS[k] || VOICES[k][c] || (k === "H" ? "hat" : k === "S" ? "snare" : "kick");
+        // swing moves every second note later, by a part of a step (Groove Scribe: 33 % = triplets)
+        if (v) hits.push({ at: i * step + (swing && per % 2 === 0 && i % 2 ? swing * step : 0), v });
+      });
+    }
+    hits.sort((x, y) => x.at - y.at);
+    out.push({ len, count, unit, triplets, hits });
+  }
+  // an open hi-hat rings until the next hi-hat stroke or the foot; the groove repeats, so after the last bar comes the first
+  const starts = []; let total = 0;
+  out.forEach(b => { starts.push(total); total += b.len; });
+  const shut = out.flatMap((b, i) => b.hits.filter(h => ["hat", "hatAccent", "open", "foot", "kickFoot"].includes(h.v)).map(h => starts[i] + h.at));
+  out.forEach((b, i) => b.hits.forEach(h => {
+    if (h.v !== "open") return;
+    const t = starts[i] + h.at, next = shut.find(x => x > t + 1e-6);
+    h.dur = (next == null ? shut[0] + total : next) - t;
+  }));
+  return out;
+}
+// where the bass plays along between two points of a bar: on the bass drum (at least an eighth apart), always on the first beat
+function bassSpots(bar, from, to) {
+  const out = [0];
+  (bar ? bar.hits : []).filter(h => /^kick/.test(h.v) && h.at > from && h.at < to - .25).forEach(h => { if (h.at - from - out[out.length - 1] >= .5) out.push(h.at - from); });
+  return out;
+}
+
+export { BEATS, bassSpots, beatOf, readBeat };

@@ -2731,6 +2731,14 @@ const JA = {
   "Saidi (Arabisch ritme)": "サイディ（アラブのリズム）",
   "Kant-en-klare groove": "既製のグルーヴ",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "ドラムセット用のアレンジ：バスドラムが低い音（ドゥム）、スネアが高い音（テク）を演奏します。",
+  "Jam hierover": "これに合わせてジャム",
+  "Nieuw: jammen": "新規：ジャム",
+  "Bewerken: jammen": "編集：ジャム",
+  "Enkel drums": "ドラムのみ",
+  "Enkel drums, zonder akkoorden": "ドラムのみ（コードなし）",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "ビートに合わせて自由に弾こう：リフ、スケール、ソロ。",
+  "Akkoorden toevoegen": "コードを追加",
+  "Geen drums": "ドラムなし",
 };
 
 const JA_RULES = [

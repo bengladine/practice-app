@@ -2731,6 +2731,14 @@ const UK = {
   "Saidi (Arabisch ritme)": "Саїді (арабський ритм)",
   "Kant-en-klare groove": "Готовий грув",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Адаптовано для ударної установки: бас-барабан грає низький удар (дум), малий – високий (тек).",
+  "Jam hierover": "Джем під цей ритм",
+  "Nieuw: jammen": "Нова: джем",
+  "Bewerken: jammen": "Редагувати: джем",
+  "Enkel drums": "Лише ударні",
+  "Enkel drums, zonder akkoorden": "Лише ударні, без акордів",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Грай що завгодно під цей ритм: риф, гаму чи соло.",
+  "Akkoorden toevoegen": "Додати акорди",
+  "Geen drums": "Без ударних",
 };
 
 const UK_RULES = [

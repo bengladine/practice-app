@@ -2731,6 +2731,14 @@ const ZH = {
   "Saidi (Arabisch ritme)": "Saidi（阿拉伯节奏）",
   "Kant-en-klare groove": "现成的律动",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "为爵士鼓改编：底鼓打低音（dum），军鼓打高音（tek）。",
+  "Jam hierover": "跟着它即兴",
+  "Nieuw: jammen": "新建：即兴合奏",
+  "Bewerken: jammen": "编辑：即兴合奏",
+  "Enkel drums": "仅鼓",
+  "Enkel drums, zonder akkoorden": "仅鼓，无和弦",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "跟着节拍随意演奏：一段 riff、一个音阶或一段独奏。",
+  "Akkoorden toevoegen": "添加和弦",
+  "Geen drums": "无鼓",
 };
 
 const ZH_RULES = [

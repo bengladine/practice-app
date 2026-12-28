@@ -1,0 +1,10 @@
+Drum kit recordings (d<number>.mp3): Virtuosity Drums by Versilian Studios and Karoryfer Samples, played by Austin McMahon
+at Virtuosity Musical Instruments, Boston.
+Source: https://github.com/sfzinstruments/virtuosity_drums (commit 9f04cf9a734527edfbb0a4eee1f674e45bbf71bc; copied 2026-12-28)
+Which file each number is: tools/drum-samples.py
+
+License, from the library's LICENSE file: CC0 1.0 Universal (public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/ : free for any use, also commercial, no credit needed.
+
+Changes made here (tools/drum-samples.py): microphones mixed to mono, the silence in front cut off, shortened with a
+fade, brought to the same peak, encoded as 96 kbit/s MP3.

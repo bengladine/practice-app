@@ -2731,6 +2731,14 @@ const FI = {
   "Saidi (Arabisch ritme)": "Saidi (arabialainen rytmi)",
   "Kant-en-klare groove": "Valmis groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Sovitettu rumpusetille: bassorumpu soittaa matalan iskun (dum), virveli korkean (tek).",
+  "Jam hierover": "Jammaile tämän päälle",
+  "Nieuw: jammen": "Uusi: jammailu",
+  "Bewerken: jammen": "Muokkaa: jammailu",
+  "Enkel drums": "Vain rummut",
+  "Enkel drums, zonder akkoorden": "Vain rummut, ei sointuja",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Soita biitin päälle mitä haluat: riffi, asteikko tai soolo.",
+  "Akkoorden toevoegen": "Lisää sointuja",
+  "Geen drums": "Ei rumpuja",
 };
 
 const FI_RULES = [

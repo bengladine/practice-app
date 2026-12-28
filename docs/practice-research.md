@@ -50,7 +50,7 @@ principles have more research behind them (sources at the bottom). ✓ = the app
 3. ~~Check-ups for "Kan ik"~~ (done: after 1 week, 2 weeks, 1, 2, 4 months, "Even checken" on the list).
 4. ~~Strum patterns~~ (done: `modules/strum.js`, guitar and ukulele).
 5. **A drone** under cello scales and the intonation trainer (small; the main string-player method).
-6. **Bass with drums**: the bassline over a simple drum groove instead of a click.
+6. **Bass with drums**: jamming over a drum groove on bass is there (2026-12-28, kind "improviseren"); the bassline exercise itself still has a click.
 7. **Shuffle in routines** (interleaving), and a "next tempo" suggestion.
 8. Smaller: breath exercises (voice), one hand + pedal (organ), chunk plan for a PDF piece (piano).
 

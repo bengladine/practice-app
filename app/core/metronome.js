@@ -121,7 +121,7 @@ function vizStart() {
     }
     v.box.classList.toggle("gap", !!m.gap);
     if (m.countUntil && audio.currentTime < m.countUntil) {
-      const left = Math.ceil((m.countUntil - audio.currentTime) * m.bpm / 60), txt = "Aftellen… " + left;
+      const left = Math.ceil((m.countUntil - audio.currentTime) * m.bpm / 60 * (m.per || 1)), txt = "Aftellen… " + left;
       if (v.info.textContent !== txt) v.info.textContent = txt;
     } else if (m.click) {
       const o = metroOpts(), txt = [o.speed ? "⏫ +" + o.step + " bpm per " + (o.every === 1 ? "maat" : o.every + " maten") : "", o.gap ? "🔇 " + o.on + " aan, " + o.off + " stil" : ""].filter(Boolean).join(" · ");
@@ -133,7 +133,7 @@ function vizStart() {
       v.dots.classList.toggle("many", m.bar > 4);
     }
     const lat = (audio.outputLatency || audio.baseLatency || 0);
-    const beats = (audio.currentTime - lat - m.t0) * m.bpm / 60;
+    const beats = (audio.currentTime - lat - m.t0) * m.bpm / 60 * (m.per || 1);   // per: beats in a quarter note (core/band.js: 6/8 = 2)
     const angle = 26 * Math.cos(Math.PI * beats);                 // at the end of the swing on every beat
     v.arm.setAttribute("transform", "rotate(" + (beats < 0 ? 26 : angle).toFixed(2) + " 60 128)");
     const n = Math.floor(beats), idx = ((n % m.bar) + m.bar) % m.bar;

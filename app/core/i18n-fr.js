@@ -1707,6 +1707,14 @@ const FR = {
   "Saidi (Arabisch ritme)": "Saidi (rythme arabe)",
   "Kant-en-klare groove": "Groove tout prêt",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Adapté à la batterie : la grosse caisse joue le coup grave (dum), la caisse claire le coup aigu (tek).",
+  "Jam hierover": "Improviser dessus",
+  "Nieuw: jammen": "Nouveau : jam",
+  "Bewerken: jammen": "Modifier : jam",
+  "Enkel drums": "Batterie seule",
+  "Enkel drums, zonder akkoorden": "Batterie seule, sans accords",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Joue ce que tu veux sur le rythme : un riff, une gamme ou un solo.",
+  "Akkoorden toevoegen": "Ajouter des accords",
+  "Geen drums": "Sans batterie",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

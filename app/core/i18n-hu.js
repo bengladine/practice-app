@@ -2731,6 +2731,14 @@ const HU = {
   "Saidi (Arabisch ritme)": "Saidi (arab ritmus)",
   "Kant-en-klare groove": "Kész groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Dobszerelésre átdolgozva: a nagydob a mély ütést (dum), a pergődob a magasat (tek) játssza.",
+  "Jam hierover": "Jammelj erre",
+  "Nieuw: jammen": "Új: jammelés",
+  "Bewerken: jammen": "Szerkesztés: jammelés",
+  "Enkel drums": "Csak dob",
+  "Enkel drums, zonder akkoorden": "Csak dob, akkordok nélkül",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Játssz a ritmusra, amit akarsz: egy riffet, egy skálát vagy egy szólót.",
+  "Akkoorden toevoegen": "Akkordok hozzáadása",
+  "Geen drums": "Dob nélkül",
 };
 
 const HU_RULES = [

@@ -7,11 +7,14 @@ import { FIT_NAMES, HIDE_AT, SHARES_A_DAY, LEVELS, LEVEL_NAMES, PROVEN_AT, byBes
 const shareFailed = e => e && e.code === "limit"
   ? "Je deelde vandaag al " + SHARES_A_DAY + " dingen in de bibliotheek. Morgen kan je weer delen."
   : "Delen mislukt: " + ((e && (e.code || e.message)) || "");
-import { meta, reload, songs } from "../core/state.js";
+import { meta, practiceHref, reload, secState, setSec, songs } from "../core/state.js";
+import { addPreset } from "../modules/presets.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
 import { MODULES, drillForm, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
 import { DRUMSHEET, grooveCardPreview, grooveQuery } from "../modules/groove.js";
+import { jamItem } from "../modules/improvise.js";
+import { readBeat } from "../modules/beat-data.js";
 import { drumCategories } from "./drum-library.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
@@ -75,7 +78,7 @@ function cleanConfig(s) {
 // only what a module builds, small, and a groove of at most 32 bars (as in Drumsheet)
 function configOk(c) {
   if (!c || !moduleOf(c.kind) || Object.keys(c).length > 40 || JSON.stringify(c).length > 4000) return false;
-  const bars = String(c.groove || "").match(/(?:^|&)Measures=(\d+)/);
+  const bars = String(c.groove || c.beat || "").match(/(?:^|&)Measures=(\d+)/);
   return !bars || +bars[1] <= 32;
 }
 // (one you took from the library too: changed, it is shared as a variation of it; unchanged, shareItem says so)
@@ -542,6 +545,21 @@ function family(x) {
   if (x.basedOn && !known) lib().get(x.basedOn).then(o => { if (o && !isHidden(o)) show(o); }).catch(() => {});
   return box;
 }
+// "Jam hierover" on a drum groove: an exercise of yours where the app plays that groove and you play over it, on the
+// instrument you play (not for someone who only drums: for them the groove itself is the exercise)
+function jamBtn(x) {
+  const q = grooveOf(x), mine = myInstruments(), ins = [currentTab(), ...mine].find(k => k !== "drums" && mine.includes(k));
+  if (!q || !ins || !readBeat(q).length) return null;
+  const b = el("button", { onclick: async () => {
+    b.disabled = true;
+    try {
+      const { item, part } = await addPreset(jamItem(q, x.title, ins, +x.item.bpm), true);
+      if (!secState(item, part).pin) await setSec(item, part, { pin: true, done: false }, true);
+      location.hash = practiceHref(item, { key: part });
+    } catch (e) { b.disabled = false; toast("Lukt niet: " + (e.code || e.message)); }
+  } }, icon("note", 18), "Jam hierover");
+  return b;
+}
 function libraryItemScreen(id) {
   app.className = "";
   const box = el("div");
@@ -569,6 +587,7 @@ function libraryItemScreen(id) {
       el("div", { class: "row lib-actions" },
         added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
           : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
+        jamBtn(x),
         own ? null : thumbs(x),
         el("button", { class: "small", onclick: () => shareLink(x) }, "🔗 Link"),
         grooveOf(x) ? el("a", { class: "btn small", href: DRUMSHEET + "/?" + grooveOf(x), target: "_blank", rel: "noopener" }, "🥁 Openen in Drumsheet") : null,
@@ -972,12 +991,13 @@ async function shareExercise(ex) {
 }
 // "📚 Uit de bibliotheek" in the homework form: an exercise of the library for this student's instrument; onPick gets
 // it as an exercise (the teacher can still add a goal and tempos)
-async function pickFromLibrary(instrument, onPick) {
+// only: just these ones (x => true / false; a groove to jam over)
+async function pickFromLibrary(instrument, onPick, only) {
   const q = el("input", { type: "search", placeholder: "Zoeken of tag", class: "pick-q" });
   const list = el("div", { class: "hw-exlist pick-list" }, el("p", { class: "hint" }, "Laden…"));
   const ov = overlay("Uit de bibliotheek", q, list, el("div", { class: "row", style: "margin-top:12px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
   const all = (await libraryList().catch(() => [])).filter(x => x.type === "item" && x.item && moduleOf(x.kind) && !isHidden(x) &&
-    (!instrument || !x.instrument || x.instrument === instrument)).sort(byBest);
+    (!instrument || !x.instrument || x.instrument === instrument) && (!only || only(x))).sort(byBest);
   const draw = () => {
     const words = q.value.trim().toLowerCase().replace(/^#/, "");
     const hits = all.filter(x => !words || (x.title + " " + (x.desc || "") + " " + (x.tags || []).join(" ")).toLowerCase().includes(words)).slice(0, 80);

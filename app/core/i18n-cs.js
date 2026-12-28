@@ -2731,6 +2731,14 @@ const CS = {
   "Saidi (Arabisch ritme)": "Saidi (arabský rytmus)",
   "Kant-en-klare groove": "Hotový groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Upraveno pro bicí soupravu: basový buben hraje hluboký úder (dum), malý buben vysoký (tek).",
+  "Jam hierover": "Jamovat do tohoto",
+  "Nieuw: jammen": "Nové: jamování",
+  "Bewerken: jammen": "Upravit: jamování",
+  "Enkel drums": "Jen bicí",
+  "Enkel drums, zonder akkoorden": "Jen bicí, bez akordů",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Hraj do rytmu, co chceš: riff, stupnici nebo sólo.",
+  "Akkoorden toevoegen": "Přidat akordy",
+  "Geen drums": "Bez bicích",
 };
 
 const CS_RULES = [

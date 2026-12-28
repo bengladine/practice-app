@@ -2731,6 +2731,14 @@ const DA = {
   "Saidi (Arabisch ritme)": "Saidi (arabisk rytme)",
   "Kant-en-klare groove": "Færdigt groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Tilpasset trommesæt: stortrommen spiller det dybe slag (dum), lilletrommen det høje (tek).",
+  "Jam hierover": "Jam over denne",
+  "Nieuw: jammen": "Ny: jamme",
+  "Bewerken: jammen": "Rediger: jamme",
+  "Enkel drums": "Kun trommer",
+  "Enkel drums, zonder akkoorden": "Kun trommer, uden akkorder",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Spil, hvad du vil, over beatet: et riff, en skala eller en solo.",
+  "Akkoorden toevoegen": "Tilføj akkorder",
+  "Geen drums": "Ingen trommer",
 };
 
 const DA_RULES = [

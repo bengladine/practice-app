@@ -105,10 +105,10 @@ export function catalog() {
    c) { "kind": "pianoakkoorden", "mode": "lead", "root": ROOT, "prog": PROG, "bass": true|false, "beats": 2|4, "bpm": N }
       (play it yourself from the chord symbols; the app gives the beat and maybe the bass; a good voicing to compare)
 
-14. kind "improviseren" (piano, organ or guitar: a progression loops, the keyboard or neck shows what fits the chord that sounds now):
-   { "kind": "improviseren", "instrument": "piano"|"organ"|"guitar", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
-     "beats": 2|4, "click": true|false, "bpm": 30-240 }
-   Guitar only, also: "ladder": "pent" (pentatonic) | "heel" (the whole scale), "pos": "1".."5" (a position on the neck) or "hals" (whole neck).
+14. kind "improviseren" (in the app "Jammen"; every instrument but drums: a drum groove, bass and chords loop and you play over them; the keyboard, neck or note names show what fits the chord that sounds now):
+   { "kind": "improviseren", "instrument": "piano"|"organ"|"guitar"|"bass"|"ukulele"|"cello"|"voice", "root": ROOT, "prog": PROG or "" (only drums, needs beat), "show": "akkoord"|"ladder"|"beide",
+     "beats": 2|4, "click": true|false, "beat": QUERY (optional, the drum groove; without it a click), "bpm": 30-240 }
+   Guitar and bass only, also: "ladder": "pent" (pentatonic) | "heel" (the whole scale), "pos": "1".."5" (a position on the neck) or "hals" (whole neck).
 
 15. kind "pedaal" (organ pedal: bass lines for the feet on a pedal board, L/R toes):
    { "kind": "pedaal", "pattern": "steps"|"root5"|"octave"|"walk"|"root", "root": ROOT, "prog": PROG (not for steps), "pedalOn": true|false, "bpm": 30-200 }
@@ -328,11 +328,12 @@ export function validateItem(raw) {
     return { ok: true, item: { kind: k, pattern: o.pattern, root: o.root, prog: o.prog, pedalOn: o.pedalOn !== false, bpm: o.bpm } };
   }
   if (k === "improviseren") {
-    if (!ROOTS.includes(o.root) || !PROGS.some(p => p[1] === o.prog) || !["akkoord", "ladder", "beide"].includes(o.show) || ![2, 4].includes(o.beats)) return fail("improviseren fields");
-    if (o.instrument && !["piano", "organ", "guitar"].includes(o.instrument)) return fail("instrument");
+    if (!ROOTS.includes(o.root) || !(PROGS.some(p => p[1] === o.prog) || (o.prog === "" && o.beat)) || !["akkoord", "ladder", "beide"].includes(o.show) || ![2, 4].includes(o.beats)) return fail("improviseren fields");
+    if (o.beat && !grooveOk(o.beat)) return fail("beat");
+    if (o.instrument && !["piano", "organ", "guitar", "bass", "ukulele", "cello", "voice"].includes(o.instrument)) return fail("instrument");
     if (!isInt(o.bpm) || o.bpm < 30 || o.bpm > 240) return fail("bpm");
-    const gtr = {};
-    if (o.instrument === "guitar") {
+    const gtr = o.beat ? { beat: o.beat } : {};
+    if (["guitar", "bass"].includes(o.instrument)) {
       if (o.ladder !== undefined && !["pent", "heel"].includes(o.ladder)) return fail("ladder");
       if (o.pos !== undefined && !["1", "2", "3", "4", "5", "hals"].includes(o.pos)) return fail("pos");
       Object.assign(gtr, { ladder: o.ladder || "pent", pos: o.pos || "1" });

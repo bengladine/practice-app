@@ -2733,6 +2733,14 @@ const AR = {
   "Saidi (Arabisch ritme)": "صعيدي (إيقاع عربي)",
   "Kant-en-klare groove": "غروف جاهز",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "موزّع للدرامز: الباص درام يعزف الدُم والسنير يعزف التك.",
+  "Jam hierover": "اعزف فوق هذا الإيقاع",
+  "Nieuw: jammen": "جديد: جام",
+  "Bewerken: jammen": "تعديل: جام",
+  "Enkel drums": "درامز فقط",
+  "Enkel drums, zonder akkoorden": "درامز فقط، بلا كوردات",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "اعزف ما تشاء فوق الإيقاع: ريف أو سلّمًا أو سولو.",
+  "Akkoorden toevoegen": "أضف كوردات",
+  "Geen drums": "بلا درامز",
 };
 
 const AR_RULES = [

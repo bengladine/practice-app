@@ -234,10 +234,13 @@ function practiceScreen(song, sec, opts = {}) {
   const ownStart = drill && (drill.unit === "s" || [].concat(drill.cards || []).some(c => c && c.querySelector && c.querySelector("button.primary")));
   if (ladder && !tempoOnly && !ownStart && !opts.view) {
     const curBtn = () => rows.querySelector(".step.cur .lad-play") || rows.querySelector(".lad-play");
-    const label = () => { const b = curBtn(), t = b && b.closest(".step").dataset.t, on = b && b.classList.contains("on");
+    // drill.free: the exercise has its own tempo slider (jamming): play at that tempo instead of the ladder's step
+    const free = drill && drill.free;
+    const label = () => { const b = curBtn(), t = free ? free.bpm() : b && b.closest(".step").dataset.t, on = free ? free.on() : b && b.classList.contains("on");
       bigPlay.textContent = ""; bigPlay.append(icon(on ? "stop" : "play", 18), on ? " Stop" : " Speel op " + t + (drill && drill.unit ? " " + drill.unit : " bpm")); };
-    bigPlay = el("button", { class: "primary big-play", onclick: () => { const b = curBtn(); if (b) b.click(); setTimeout(label, 50); } });
+    bigPlay = el("button", { class: "primary big-play", onclick: () => { const b = curBtn(); if (free) { started(); free.toggle(); } else if (b) b.click(); setTimeout(label, 50); } });
     new MutationObserver(label).observe(rows, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+    if (free) free.changed = label;
     label();
   }
   // record yourself and listen back (not for the games that time you in seconds)

@@ -245,11 +245,19 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
 - **Scale positions** (`guitar/scales.js`, no browser needed, tests in `agent/test/guitar.test.mjs`): scales 2 or 3 notes
   per string, arpeggios within one hand position (`arpBox`). Scale items also have `order` (up and down, thirds, groups
   of 3 / 4) and `sub` (notes per beat, 2 when missing); the whole neck ignores both.
-- **Improvise on guitar**: the module below, with the neck instead of the keyboard, over a bass and a strummed guitar;
+- **Jamming on guitar and bass**: the module below, with the neck instead of the keyboard (guitar: over a strummed guitar);
   extra fields `ladder` ("pent" / "heel") and `pos`. The scale (`keyScale`, all instruments) follows the I chord, not
   the first chord, and may be mixolydian, dorian or harmonic minor when that fits the chords better.
-- **Improvise** (`modules/improvise.js`, kind "improviseren", piano + organ + guitar): a progression from PROGS loops (bass +
-  voice-led chords on 1 and 3, optional click); the keyboard shows what fits the chord that sounds now: its chord
+- **Jammen** (`modules/improvise.js`, kind "improviseren", called Improviseren until 2026-12-28; every instrument but
+  drums): a band loops and you play over it. `beat` = a drum groove (the query of a Drumsheet link, like `groove` in the
+  groove module; not named `groove`, so the library and Drumsheet don't take it for a drum exercise), `prog` "" = only drums.
+  The app plays the groove itself, not Drumsheet: `modules/beat-data.js` reads the notes (and has the ready-made ones),
+  `core/drums.js` plays a recorded kit (`core/drumkit/`, CC0, made by `tools/drum-samples.py`), `core/band.js` loops bar
+  after bar at a tempo that can change while it plays (the slider). On the screen you choose another groove, the tempo,
+  and drums / bass / chords on or off (kept in `sections.main.jam`). **Jam hierover** on a drum groove in the library
+  makes such an exercise with only that groove.
+  The progression comes from PROGS (bass + voice-led chords on 1 and 3; with a groove the bass follows the bass drum, without
+  one there is an optional click); the keyboard shows what fits the chord that sounds now: its chord
   tones (root red), the key's scale (major / natural minor / blues for blues progressions), or both (scale light,
   chord tones strong), plus the next chord. **Lead sheet**: the chords module's third mode "lead": only the chord
   symbols (the current one marked), the app gives the beat (and the bass), 👁 shows a voice-led voicing to compare.

@@ -2733,6 +2733,14 @@ const RU = {
   "Saidi (Arabisch ritme)": "Саиди (арабский ритм)",
   "Kant-en-klare groove": "Готовый грув",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Аранжировано для установки: бочка играет низкий удар (дум), малый — высокий (так).",
+  "Jam hierover": "Джем под этот ритм",
+  "Nieuw: jammen": "Новое: джем",
+  "Bewerken: jammen": "Изменить: джем",
+  "Enkel drums": "Только ударные",
+  "Enkel drums, zonder akkoorden": "Только ударные, без аккордов",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Играй что хочешь под этот ритм: рифф, гамму или соло.",
+  "Akkoorden toevoegen": "Добавить аккорды",
+  "Geen drums": "Без ударных",
 };
 
 const RU_RULES = [

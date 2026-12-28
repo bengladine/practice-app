@@ -1744,6 +1744,14 @@ const EN = {
   "Saidi (Arabisch ritme)": "Saidi (Arabic rhythm)",
   "Kant-en-klare groove": "Ready-made groove",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Arranged for drum kit: the bass drum plays the low stroke (dum), the snare the high one (tek).",
+  "Jam hierover": "Jam over this",
+  "Nieuw: jammen": "New: jam",
+  "Bewerken: jammen": "Edit: jam",
+  "Enkel drums": "Drums only",
+  "Enkel drums, zonder akkoorden": "Drums only, no chords",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Play whatever you like over the beat: a riff, a scale or a solo.",
+  "Akkoorden toevoegen": "Add chords",
+  "Geen drums": "No drums",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

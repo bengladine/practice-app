@@ -2731,6 +2731,14 @@ const ID = {
   "Saidi (Arabisch ritme)": "Saidi (ritme Arab)",
   "Kant-en-klare groove": "Groove siap pakai",
   "Bewerkt voor drumstel: de bass drum speelt de lage slag (dum), de snare de hoge (tek).": "Disesuaikan untuk drum set: bass drum memainkan pukulan rendah (dum), snare pukulan tinggi (tek).",
+  "Jam hierover": "Jam dengan ini",
+  "Nieuw: jammen": "Baru: jam",
+  "Bewerken: jammen": "Edit: jam",
+  "Enkel drums": "Hanya drum",
+  "Enkel drums, zonder akkoorden": "Hanya drum, tanpa akor",
+  "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Mainkan apa saja di atas beat ini: riff, tangga nada, atau solo.",
+  "Akkoorden toevoegen": "Tambah akor",
+  "Geen drums": "Tanpa drum",
 };
 
 const ID_RULES = [
