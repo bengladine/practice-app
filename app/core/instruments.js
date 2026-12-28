@@ -36,7 +36,8 @@ function instrumentOf(item) {
   const m = moduleOf(item.kind);
   if (!m) return INSTRUMENTS[item.instrument] ? item.instrument : "guitar";
   const list = instrumentsOf(m);
-  if (list.includes(item.instrument)) return item.instrument;
+  // (a jam the owner made for bass, cello…: modules/index.js jamOrImprovise)
+  if (list.includes(item.instrument) || (item.kind === "improviseren" && INSTRUMENTS[item.instrument])) return item.instrument;
   return (m.aliases && m.aliases[item.kind]) || list[0];
 }
 const instrumentsChosen = () => Array.isArray(meta.instruments) && meta.instruments.some(k => INSTRUMENTS[k]);

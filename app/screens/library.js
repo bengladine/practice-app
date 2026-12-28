@@ -11,9 +11,9 @@ import { meta, practiceHref, reload, secState, setSec, songs } from "../core/sta
 import { addPreset } from "../modules/presets.js";
 import { store, user } from "../core/store.js";
 import { sheet } from "../piano/abc.js";
-import { MODULES, drillForm, instrumentsOf, isDrill, moduleOf } from "../modules/index.js";
+import { MODULES, drillForm, instrumentsOf, isDrill, jamOn, moduleOf } from "../modules/index.js";
 import { DRUMSHEET, grooveCardPreview, grooveQuery } from "../modules/groove.js";
-import { jamItem } from "../modules/improvise.js";
+import { jamItem } from "../modules/jam.js";
 import { readBeat } from "../modules/beat-data.js";
 import { drumCategories } from "./drum-library.js";
 import { route } from "../router.js";
@@ -546,10 +546,10 @@ function family(x) {
   return box;
 }
 // "Jam hierover" on a drum groove: an exercise of yours where the app plays that groove and you play over it, on the
-// instrument you play (not for someone who only drums: for them the groove itself is the exercise)
+// instrument you play (only the owner for now; not for someone who only drums: for them the groove itself is the exercise)
 function jamBtn(x) {
   const q = grooveOf(x), mine = myInstruments(), ins = [currentTab(), ...mine].find(k => k !== "drums" && mine.includes(k));
-  if (!q || !ins || !readBeat(q).length) return null;
+  if (!jamOn() || !q || !ins || !readBeat(q).length) return null;
   const b = el("button", { onclick: async () => {
     b.disabled = true;
     try {

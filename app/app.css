@@ -1626,7 +1626,7 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 [dir="rtl"] .mtr-sw:checked::after { transform: translateX(-20px); }
 [dir="rtl"] .lib-chips-wrap::after { background: linear-gradient(270deg, transparent, var(--bg)); }
 
-/* jamming (modules/improvise.js): the grooves in one row that scrolls, who plays along, and the tempo */
+/* jamming (modules/jam.js): the grooves in one row that scrolls, who plays along, and the tempo */
 .jam-beats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
 .jam-beats::-webkit-scrollbar { display: none; }
 .jam-beats button { flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px; font-size: .95rem; white-space: nowrap; }

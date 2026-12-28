@@ -4,6 +4,7 @@ import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf, myInstruments } from "../core/instruments.js";
 import { deleteItem, practiceHref, reload, secState, setSec } from "../core/state.js";
 import { store } from "../core/store.js";
+import { isOwnerUser } from "../core/library.js";
 import { stopMetronome } from "../core/metronome.js";
 import { loadStrings } from "../guitar/sound.js";
 import { loadKeys } from "../piano/sound.js";
@@ -19,6 +20,7 @@ import { chordsModule } from "./chords.js";
 import { earModule } from "./ear.js";
 import { grooveModule } from "./groove.js";
 import { improviseModule } from "./improvise.js";
+import { isJam, jamModule } from "./jam.js";
 import { independenceModule } from "./independence.js";
 import { noteFinderModule } from "./note-finder.js";
 import { noteReadingModule } from "./note-reading.js";
@@ -57,7 +59,16 @@ import { warmupModule } from "./warmup.js";
 //                          before you start) or for drums (the Drumsheet preview in those forms has its own ▶)
 //   defaultTempos(item)    optional: the ladder for a new item (default 60 · 80 · 100 bpm)
 // Modules don't touch Firebase: saving, pinning and the list are done here and in the core.
-const MODULES = [scaleModule, chordsModule, ukeChordsModule, strumModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, timingModule, pianoScaleModule, pianoChordsModule, improviseModule, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
+// Jammen (modules/jam.js) is being tried out: only the owner sees it, everyone else keeps Improviseren. An exercise that
+// was made with it (given as homework, say) opens in it for everyone. To open it for all: put jamModule in MODULES,
+// and remove improvise.js, jamOn and jamOrImprovise (and add the fields to the prompt in agent/lib.mjs).
+const jamOn = () => isOwnerUser();
+const jamOrImprovise = {};
+for (const k of Object.keys(jamModule)) Object.defineProperty(jamOrImprovise, k, { enumerable: true, get() {
+  if (typeof jamModule[k] !== "function") return (jamOn() ? jamModule : improviseModule)[k];
+  return (item, ...more) => { const m = jamOn() || isJam(item) ? jamModule : improviseModule; return m[k] && m[k](item, ...more); };
+} });
+const MODULES = [scaleModule, chordsModule, ukeChordsModule, strumModule, noteFinderModule, basslineModule, earModule, grooveModule, rudimentModule, polyrhythmModule, independenceModule, readingModule, timingModule, pianoScaleModule, pianoChordsModule, jamOrImprovise, noteReadingModule, sightReadingModule, accompanyModule, pedalModule, warmupModule, pitchMatchModule, celloScaleModule, bowingModule];
 const moduleOf = kind => MODULES.find(m => m.kind === kind || (m.aliases && m.aliases[kind]));
 const instrumentsOf = m => m.instruments || [m.instrument];
 const isDrill = s => !!moduleOf(s.kind);
@@ -172,4 +183,4 @@ function drillForm(kind, item, ins) {
   close = () => ov.remove();
 }
 
-export { MODULES, drillCards, drillForm, drillTitle, drillView, instrumentsOf, isDrill, moduleOf, sel, unitOf };
+export { MODULES, drillCards, drillForm, drillTitle, drillView, instrumentsOf, isDrill, jamOn, moduleOf, sel, unitOf };

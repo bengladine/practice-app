@@ -248,8 +248,8 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
 - **Jamming on guitar and bass**: the module below, with the neck instead of the keyboard (guitar: over a strummed guitar);
   extra fields `ladder` ("pent" / "heel") and `pos`. The scale (`keyScale`, all instruments) follows the I chord, not
   the first chord, and may be mixolydian, dorian or harmonic minor when that fits the chords better.
-- **Jammen** (`modules/improvise.js`, kind "improviseren", called Improviseren until 2026-12-28; every instrument but
-  drums): a band loops and you play over it. `beat` = a drum groove (the query of a Drumsheet link, like `groove` in the
+- **Jammen** (`modules/jam.js`, kind "improviseren"; since 2026-12-28 **only for the owner**, `jamOn` in `modules/index.js`;
+  everyone else has Improviseren, `modules/improvise.js`: piano, organ and guitar, no grooves; every instrument but drums): a band loops and you play over it. `beat` = a drum groove (the query of a Drumsheet link, like `groove` in the
   groove module; not named `groove`, so the library and Drumsheet don't take it for a drum exercise), `prog` "" = only drums.
   The app plays the groove itself, not Drumsheet: `modules/beat-data.js` reads the notes (and has the ready-made ones),
   `core/drums.js` plays a recorded kit (`core/drumkit/`, CC0, made by `tools/drum-samples.py`), `core/band.js` loops bar

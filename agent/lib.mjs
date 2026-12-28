@@ -105,10 +105,10 @@ export function catalog() {
    c) { "kind": "pianoakkoorden", "mode": "lead", "root": ROOT, "prog": PROG, "bass": true|false, "beats": 2|4, "bpm": N }
       (play it yourself from the chord symbols; the app gives the beat and maybe the bass; a good voicing to compare)
 
-14. kind "improviseren" (in the app "Jammen"; every instrument but drums: a drum groove, bass and chords loop and you play over them; the keyboard, neck or note names show what fits the chord that sounds now):
-   { "kind": "improviseren", "instrument": "piano"|"organ"|"guitar"|"bass"|"ukulele"|"cello"|"voice", "root": ROOT, "prog": PROG or "" (only drums, needs beat), "show": "akkoord"|"ladder"|"beide",
-     "beats": 2|4, "click": true|false, "beat": QUERY (optional, the drum groove; without it a click), "bpm": 30-240 }
-   Guitar and bass only, also: "ladder": "pent" (pentatonic) | "heel" (the whole scale), "pos": "1".."5" (a position on the neck) or "hals" (whole neck).
+14. kind "improviseren" (piano, organ or guitar: a progression loops, the keyboard or neck shows what fits the chord that sounds now):
+   { "kind": "improviseren", "instrument": "piano"|"organ"|"guitar", "root": ROOT, "prog": PROG, "show": "akkoord"|"ladder"|"beide",
+     "beats": 2|4, "click": true|false, "bpm": 30-240 }
+   Guitar only, also: "ladder": "pent" (pentatonic) | "heel" (the whole scale), "pos": "1".."5" (a position on the neck) or "hals" (whole neck).
 
 15. kind "pedaal" (organ pedal: bass lines for the feet on a pedal board, L/R toes):
    { "kind": "pedaal", "pattern": "steps"|"root5"|"octave"|"walk"|"root", "root": ROOT, "prog": PROG (not for steps), "pedalOn": true|false, "bpm": 30-200 }

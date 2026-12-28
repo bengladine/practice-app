@@ -1,6 +1,6 @@
 import { ask } from "./ask.js";
 import { partsOf } from "../guitar/tab.js";
-import { moduleOf } from "../modules/index.js";
+import { jamOn, moduleOf } from "../modules/index.js";
 import { route } from "../router.js";
 import { toast, todayKey } from "./dom.js";
 import { store } from "./store.js";
@@ -14,7 +14,7 @@ async function reload() {
   meta = Object.assign({ days: [] }, r.meta);
   songs = r.songs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
   // titles made before the category moved to the kicker only: shown without it (not saved; editing makes a new title)
-  for (const s of songs) { const p = OLD_PREFIX[s.kind]; if (p && typeof s.title === "string" && s.title.startsWith(p)) s.title = s.title.slice(p.length); }
+  for (const s of songs) { const p = OLD_PREFIX[s.kind]; if (p && (s.kind !== "improviseren" || jamOn()) && typeof s.title === "string" && s.title.startsWith(p)) s.title = s.title.slice(p.length); }
   route();
 }
 // Coming back to the app: add the practice days saved meanwhile on another device (or another tab), so yesterday
