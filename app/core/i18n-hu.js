@@ -2739,6 +2739,7 @@ const HU = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Játssz a ritmusra, amit akarsz: egy riffet, egy skálát vagy egy szólót.",
   "Akkoorden toevoegen": "Akkordok hozzáadása",
   "Geen drums": "Dob nélkül",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "A link egy könyvtárbeli gyakorlatot nyit meg. Előbb oszd meg ott, utána rögtön elküldheted a linket.",
 };
 
 const HU_RULES = [

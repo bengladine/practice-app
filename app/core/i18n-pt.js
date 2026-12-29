@@ -2740,6 +2740,7 @@ const PT = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Toque o que quiser sobre o ritmo: um riff, uma escala ou um solo.",
   "Akkoorden toevoegen": "Adicionar acordes",
   "Geen drums": "Sem bateria",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Um link abre um exercício da biblioteca. Compartilhe-o lá primeiro e você já pode enviar o link.",
 };
 
 const PT_RULES = [

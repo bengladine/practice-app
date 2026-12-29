@@ -14,8 +14,7 @@ import { partSettings, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
-import { shareItem, shareable } from "./library.js";
-import { libraryVisible } from "../core/library.js";
+import { shareMenu } from "./library.js";
 import { sheet } from "../piano/abc.js";
 import { PLAY_MIN, playLine, trackPlaying } from "../core/playtime.js";
 
@@ -56,7 +55,7 @@ function practiceScreen(song, sec, opts = {}) {
       s0.done ? null : s0.pin ? ["pin", "Uit ‘Nu oefenen’ halen", () => setSec(song, sec.key, { pin: false })] : ["pin", "Op ‘Nu oefenen’ zetten", () => setSec(song, sec.key, { pin: true, done: false })],
       ["settings", "Instellen", () => partSettings(song, sec)],
       ["edit", "Bewerken", () => drill ? drillForm(song.kind, song) : songForm(song)],
-      shareable(song) && libraryVisible() ? ["share", "Delen", () => shareItem(song)] : null,
+      ...shareMenu(song),
       ["info", "Hoe telt oefenen?", () => toast("Speel " + PLAY_MIN + " minuten op een oefenscherm (of vink iets af): dan telt vandaag als oefendag.", 5000)],
       ["trash", "Verwijderen", () => deleteItem(song)]]);
   }

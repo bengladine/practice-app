@@ -290,8 +290,9 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
   play their own tempo.
 - **Exercise library** (`screens/library.js`, data in `core/library.js`, `#/bibliotheek`, `#/bibliotheek/<id>` = the
   share link of one item; "📚 Bibliotheek" behind +). Everyone with access shares, but only what the app can build:
-  a module item ("📤 Delen" in the ⋯ menu of a "Nu oefenen" row and in the header of its practice screen), a routine
-  ("📤 Delen" in the routine form; module steps go along with their settings, free steps keep their label, songs and
+  a module item ("Delen in de bibliotheek" in the ⋯ menu of a "Nu oefenen" row and of its practice screen; "Link sturen"
+  there sends the link of what is in the library, and else goes through the same form first), a routine
+  ("📤 Delen in de bibliotheek" in the routine form; module steps go along with their settings, free steps keep their label, songs and
   homework stay home) or a short theory card (title, up to 3000 characters in paragraphs, optional notation in abc up to
   600 characters, drawn with abcjs). No PDFs, photos, tabs, lyrics or songs: an item's files, notes, progress
   (`sections`) and where it came from are stripped (`cleanConfig`), a groove may be at most 8 bars.

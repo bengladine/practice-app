@@ -2739,6 +2739,7 @@ const CS = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Hraj do rytmu, co chceš: riff, stupnici nebo sólo.",
   "Akkoorden toevoegen": "Přidat akordy",
   "Geen drums": "Bez bicích",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Odkaz otevře cvičení z knihovny. Nejdřív ho tam sdílej, pak můžeš odkaz hned poslat.",
 };
 
 const CS_RULES = [

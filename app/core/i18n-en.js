@@ -1752,6 +1752,7 @@ const EN = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Play whatever you like over the beat: a riff, a scale or a solo.",
   "Akkoorden toevoegen": "Add chords",
   "Geen drums": "No drums",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "A link opens an exercise from the library. Share it there first, then you can send the link right away.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

@@ -2739,6 +2739,7 @@ const ES = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Toca lo que quieras sobre el ritmo: un riff, una escala o un solo.",
   "Akkoorden toevoegen": "Añadir acordes",
   "Geen drums": "Sin batería",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un enlace abre un ejercicio de la biblioteca. Compártelo primero ahí y podrás enviar el enlace enseguida.",
 };
 
 const ES_RULES = [

@@ -2739,6 +2739,7 @@ const EL = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Παίξε ό,τι θέλεις πάνω στον ρυθμό: ένα riff, μια κλίμακα ή ένα σόλο.",
   "Akkoorden toevoegen": "Προσθήκη συγχορδιών",
   "Geen drums": "Χωρίς ντραμς",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ένας σύνδεσμος ανοίγει μια άσκηση από τη βιβλιοθήκη. Κοινοποίησέ την πρώτα εκεί και μετά στείλε αμέσως τον σύνδεσμο.",
 };
 
 const EL_RULES = [

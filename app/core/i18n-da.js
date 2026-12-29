@@ -2739,6 +2739,7 @@ const DA = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Spil, hvad du vil, over beatet: et riff, en skala eller en solo.",
   "Akkoorden toevoegen": "Tilføj akkorder",
   "Geen drums": "Ingen trommer",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Et link åbner en øvelse fra biblioteket. Del den der først, så kan du sende linket med det samme.",
 };
 
 const DA_RULES = [

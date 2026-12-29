@@ -843,7 +843,24 @@ async function remember(what, id) {
   else if (what.routine) { what.routine.libId = id; await store.saveMeta({ routines: meta.routines }); }
 }
 
-async function shareItem(s) {
+// in the ⋯ menu of an exercise: its link, and (when it isn't there yet) putting it in the library
+const shareMenu = s => !shareable(s) || !libraryVisible() ? [] : [
+  ["link", "Link sturen", () => sendLink(s)],
+  s.libId ? null : ["library", "Delen in de bibliotheek", () => shareItem(s)]];
+// a link shows an item of the library: yours there, or the one you took it from (unchanged). Not there yet: first the
+// form to share it, which then sends the link right away
+async function sendLink(s) {
+  const id = s.libId || s.fromLib;
+  if (id) {
+    let x;
+    try { x = await lib().get(id); }
+    catch (e) { if (e.code !== "permission-denied") return toast("Laden mislukt: " + (e.code || e.message)); }
+    if (x && (s.libId || (x.item && sig(x.item) === sig(cleanConfig(s))))) return shareLink(x);
+  }
+  return shareItem(s, { link: true });
+}
+
+async function shareItem(s, { link = false } = {}) {
   if (!shareable(s)) return toast("Alleen oefeningen die de app zelf maakt kunnen gedeeld worden");
   if (s.libId && (await lib().get(s.libId).catch(() => null))) { location.hash = "#/bibliotheek/" + encodeURIComponent(s.libId); return toast("Dit staat al in de bibliotheek"); }
   if (!configOk(cleanConfig(s))) return toast("Te groot om te delen: een groove mag hoogstens 32 maten zijn");
@@ -855,7 +872,7 @@ async function shareItem(s) {
       return toast("Dit komt al uit de bibliotheek. Verander er iets aan, dan kan je het delen als variatie.", 4500);
     if (orig) { rec.basedOn = s.fromLib; Object.assign(rec, { level: orig.level || rec.level, tags: (orig.tags || []).slice(0, 6) }); }
   }
-  shareForm(rec, { what: { song: s } });
+  shareForm(rec, { what: { song: s }, link });
 }
 async function shareRoutine(r) {
   if (r.fromLib) return toast("Dit komt al uit de bibliotheek");
@@ -939,6 +956,8 @@ function shareForm(x, opts = {}) {
       if (opts.what) await remember(opts.what, id);
       forgetList();
       ov.remove();
+      // it was for the link: send that, and stay where you are
+      if (opts.link) return shareLink(Object.assign({}, x, rec, { id }));
       // shared from a form that is still open (homework): stay there
       if (opts.stay) return toast("Gedeeld! Het staat nu in de bibliotheek.", 3500);
       toast("Gedeeld! Dank je.");
@@ -946,6 +965,7 @@ function shareForm(x, opts = {}) {
     } catch (e) { toast(shareFailed(e)); }
   };
   const ov = overlay(edit ? "Bewerken" : theory ? "Theorie delen" : "Delen in de bibliotheek",
+    opts.link ? el("p", { class: "note", style: "margin-top:0" }, "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.") : null,
     edit ? null : el("p", { class: "hint", style: "margin-top:0" }, "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen."),
     !edit && !theory ? el("p", { class: "label", style: "margin-top:0" }, kindLabel(x)) : null,
     !edit && x.type === "item" && moduleOf(x.kind) ? el("div", { class: "fb-wrap" }, (() => { try { return moduleOf(x.kind).preview(asItem({ id: "new", title: x.title }, x.item)); } catch (e) { return null; } })()) : null,
@@ -1032,4 +1052,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libraryMineScreen, libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareRoutine, shareable };
+export { libraryMineScreen, libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareMenu, shareRoutine, shareable };

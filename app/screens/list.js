@@ -18,8 +18,8 @@ import { overlay, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { requestForm, requestsSection } from "./requests.js";
 import { routineById, routineForm, routineHref, routinesOf, routinesSection, session, startStep, stepTarget, totalMin } from "./routine.js";
-import { shareItem, shareable, weekCard } from "./library.js";
-import { libraryVisible, loadOpen } from "../core/library.js";
+import { shareMenu, weekCard } from "./library.js";
+import { loadOpen } from "../core/library.js";
 import { goalDay, goalToday, goalsSection, toggleToday } from "./goals.js";
 import { dueInfo, fmtDay, lastPractised, plannedOn } from "../core/due.js";
 import { agoText, dueBar } from "./due.js";
@@ -287,7 +287,7 @@ function pinMenu(anchor, s, sec) {
   popMenu(anchor, [
     ["edit", "Bewerken", () => isDrill(s) ? drillForm(s.kind, s) : songForm(s)],
     ["pin", "Niet meer vastzetten", () => setSec(s, sec.key, { pin: false })],
-    shareable(s) && libraryVisible() ? ["share", "Delen", () => shareItem(s)] : null,
+    ...shareMenu(s),
     ["trash", "Verwijderen", () => deleteItem(s)]]);
 }
 

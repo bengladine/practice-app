@@ -2739,6 +2739,7 @@ const DE = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Spiel, was du willst, über den Beat: ein Riff, eine Tonleiter oder ein Solo.",
   "Akkoorden toevoegen": "Akkorde hinzufügen",
   "Geen drums": "Kein Schlagzeug",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ein Link öffnet eine Übung aus der Bibliothek. Teile sie zuerst dort, dann kannst du den Link gleich senden.",
 };
 
 const DE_RULES = [

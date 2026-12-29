@@ -2739,6 +2739,7 @@ const JA = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "ビートに合わせて自由に弾こう：リフ、スケール、ソロ。",
   "Akkoorden toevoegen": "コードを追加",
   "Geen drums": "ドラムなし",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "リンクはライブラリの練習を開きます。先にライブラリで共有すると、すぐにリンクを送れます。",
 };
 
 const JA_RULES = [

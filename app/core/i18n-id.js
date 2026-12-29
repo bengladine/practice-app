@@ -2739,6 +2739,7 @@ const ID = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Mainkan apa saja di atas beat ini: riff, tangga nada, atau solo.",
   "Akkoorden toevoegen": "Tambah akor",
   "Geen drums": "Tanpa drum",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Tautan membuka latihan dari perpustakaan. Bagikan dulu di sana, lalu kamu bisa langsung mengirim tautannya.",
 };
 
 const ID_RULES = [

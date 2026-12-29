@@ -2739,6 +2739,7 @@ const FI = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Soita biitin päälle mitä haluat: riffi, asteikko tai soolo.",
   "Akkoorden toevoegen": "Lisää sointuja",
   "Geen drums": "Ei rumpuja",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Linkki avaa harjoituksen kirjastosta. Jaa se ensin siellä, niin voit lähettää linkin heti.",
 };
 
 const FI_RULES = [
