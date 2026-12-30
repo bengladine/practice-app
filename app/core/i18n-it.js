@@ -2741,6 +2741,11 @@ const IT = {
   "Akkoorden toevoegen": "Aggiungi accordi",
   "Geen drums": "Senza batteria",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un link apre un esercizio della libreria. Condividilo prima lì, poi puoi inviare subito il link.",
+  "Wat speelt mee": "Cosa suona con te",
+  "Metronoomopties": "Opzioni del metronomo",
+  "Niets": "Niente",
+  "Jij speelt": "Suoni tu",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ suona ciò che è attivo in “Cosa suona con te”.",
 };
 
 const IT_RULES = [

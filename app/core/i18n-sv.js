@@ -2740,6 +2740,11 @@ const SV = {
   "Akkoorden toevoegen": "Lägg till ackord",
   "Geen drums": "Inga trummor",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "En länk öppnar en övning från biblioteket. Dela den där först, sedan kan du skicka länken direkt.",
+  "Wat speelt mee": "Det som spelar med",
+  "Metronoomopties": "Metronomalternativ",
+  "Niets": "Inget",
+  "Jij speelt": "Du spelar",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ spelar det som är på under ”Det som spelar med”.",
 };
 
 const SV_RULES = [

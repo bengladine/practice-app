@@ -2080,7 +2080,7 @@ const CS = {
   "Met leraarlink": "S odkazem pro učitele",
   "Staat uit: tik om aan te zetten": "Vypnuto: klepnutím zapneš",
   "Staat aan: tik om uit te zetten": "Zapnuto: klepnutím vypneš",
-  "Aan": "Na",
+  "Aan": "Zapnuto",
   "Uit": "Vypnuto",
   "Vertalingen": "Překlady",
   "🌐 Vertalingen": "🌐 Překlady",
@@ -2740,6 +2740,11 @@ const CS = {
   "Akkoorden toevoegen": "Přidat akordy",
   "Geen drums": "Bez bicích",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Odkaz otevře cvičení z knihovny. Nejdřív ho tam sdílej, pak můžeš odkaz hned poslat.",
+  "Wat speelt mee": "Co hraje s tebou",
+  "Metronoomopties": "Možnosti metronomu",
+  "Niets": "Nic",
+  "Jij speelt": "Hraješ ty",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ přehraje to, co je zapnuté v „Co hraje s tebou“.",
 };
 
 const CS_RULES = [

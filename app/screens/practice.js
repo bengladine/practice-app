@@ -16,7 +16,7 @@ import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
 import { shareMenu } from "./library.js";
 import { sheet } from "../piano/abc.js";
-import { grooveRow } from "./groove-row.js";
+import { playAlong } from "./play-along.js";
 import { PLAY_MIN, playLine, trackPlaying } from "../core/playtime.js";
 
 // ================= practice screen (one part) =================
@@ -104,8 +104,18 @@ function practiceScreen(song, sec, opts = {}) {
   // the ladder's buttons: play at that tempo (■ on the one playing: tap to stop); for a groove in the Drumsheet player
   // (tempoOnly) they only choose the tempo (the player is another site, with its own ▶), so the chosen one is marked
   const tempoOnly = !!(drill && drill.tempoOnly);
-  const ladHelp = el("p", { class: "hint lad-help", hidden: true }, drill ? drill.hint : "🥁 = metronoom");
-  const steps = el("section", { class: "card ladder" + (tempoOnly ? " tempo-pick" : "") },
+  // "Wat speelt mee" (screens/play-along.js; only the owner for now, like Jammen): metronome, drums and the exercise's own
+  // notes on or off. A drum exercise then also plays in the app. Not for jamming, the games on time, or an exercise that
+  // listens to your timing
+  let along = null;
+  if (jamOn() && !opts.view && !(opts.hw && song.noTempos) && !(drill && (drill.free || drill.noGroove || drill.unit === "s" || (tempoOnly && !drill.groove)))) {
+    const { bar } = meterOf(maatOf(song, sec.key));
+    along = playAlong(song, sec.key, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } });
+    if (drill) [].concat(drill.cards || []).forEach(c => c && c.querySelectorAll && c.querySelectorAll("[data-tick]").forEach(b => { b.hidden = true; }));
+  }
+  const pickOnly = tempoOnly && !along;   // the tempo buttons only choose
+  const ladHelp = el("p", { class: "hint lad-help", hidden: true }, along ? "▶ speelt wat aan staat bij ‘Wat speelt mee’." : drill ? drill.hint : "🥁 = metronoom");
+  const steps = el("section", { class: "card ladder" + (pickOnly ? " tempo-pick" : "") },
     el("div", { class: "lad-head" }, el("p", { class: "label" }, drill && drill.unit === "s" ? "Tijd-trap" : "Tempo-trap"),
       el("button", { type: "button", class: "lib-info", "aria-label": "Uitleg", "aria-expanded": "false", onclick: e => {
         ladHelp.hidden = !ladHelp.hidden; e.currentTarget.setAttribute("aria-expanded", String(!ladHelp.hidden)); } }, icon("info", 18))), ladHelp);
@@ -117,12 +127,7 @@ function practiceScreen(song, sec, opts = {}) {
   const dated = !!song.due && !opts.hw && !opts.view && !st.done;
   const rows = el("div", { class: "ladder-rows" });
   steps.append(rows);
-  // a drum groove instead of the click (only the owner for now, like Jammen). Not for what has its own drums (Drumsheet,
-  // jamming), the games on time, or an exercise that listens to your timing
-  if (jamOn() && !opts.view && !(drill && (tempoOnly || drill.free || drill.noGroove || drill.unit === "s"))) {
-    const { bar } = meterOf(maatOf(song, sec.key));
-    rows.before(grooveRow(song, sec.key, drill ? drill.meter || {} : { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 }));
-  }
+  if (along) rows.before(along.box);
   let pick = null;                     // the step you tapped to work on (this visit only)
   const ticked = () => secState(song, sec.key).ticks || [];
   function tick(t, on) {
@@ -140,12 +145,17 @@ function practiceScreen(song, sec, opts = {}) {
     const btn = el("button", { class: "lad-play", onclick: () => {
       started();
       if (metro && metro.bpm === t) return stopMetronome();
+      // a drum exercise: the notation goes to this tempo too (and stops, if it was playing by its own ▶)
+      if (along && tempoOnly) {
+        if (drill.current() !== t || document.querySelector("iframe.groove-frame.playing")) drill.play(t, btn);
+        return along.play(t, btn);
+      }
       if (drill) return drill.play(t, btn);
       startMetronome(t, () => btn.classList.remove("on"), maatOf(song, sec.key));
       btn.classList.add("on");
-    } }, tempoOnly ? t + " bpm" : (drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""), tempoOnly ? null : icon("stop", 16));
-    if (tempoOnly && (drill.current() || tempos[0]) === t) btn.classList.add("on");
-    if (!tempoOnly && metro && metro.bpm === t) btn.classList.add("on");
+    } }, pickOnly ? t + " bpm" : (along ? "▶" : drill ? drill.playLabel : "🥁") + " " + t + (drill && drill.unit ? " " + drill.unit : ""), pickOnly ? null : icon("stop", 16));
+    if (pickOnly && (drill.current() || tempos[0]) === t) btn.classList.add("on");
+    if (!pickOnly && metro && metro.bpm === t) btn.classList.add("on");
     // the state for screen readers follows the look ("on" = playing, or the chosen tempo)
     const pressed = () => btn.setAttribute("aria-pressed", String(btn.classList.contains("on")));
     pressed(); new MutationObserver(pressed).observe(btn, { attributes: true, attributeFilter: ["class"] });
@@ -238,7 +248,7 @@ function practiceScreen(song, sec, opts = {}) {
   let bigPlay = null;
   // also not when the exercise has its own start button (ear training, the half hour of sight-reading) or a time ladder
   const ownStart = drill && (drill.unit === "s" || [].concat(drill.cards || []).some(c => c && c.querySelector && c.querySelector("button.primary")));
-  if (ladder && !tempoOnly && !ownStart && !opts.view) {
+  if (ladder && !pickOnly && !ownStart && !opts.view) {
     const curBtn = () => rows.querySelector(".step.cur .lad-play") || rows.querySelector(".lad-play");
     // drill.free: the exercise has its own tempo slider (jamming): play at that tempo instead of the ladder's step
     const free = drill && drill.free;

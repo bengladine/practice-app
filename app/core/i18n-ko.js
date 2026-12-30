@@ -2080,7 +2080,7 @@ const KO = {
   "Met leraarlink": "선생님 링크로 가입",
   "Staat uit: tik om aan te zetten": "꺼짐: 눌러서 켜기",
   "Staat aan: tik om uit te zetten": "켜짐: 눌러서 끄기",
-  "Aan": "연주할 악기",
+  "Aan": "켜짐",
   "Uit": "꺼짐",
   "Vertalingen": "번역",
   "🌐 Vertalingen": "🌐 번역",
@@ -2740,6 +2740,11 @@ const KO = {
   "Akkoorden toevoegen": "코드 추가",
   "Geen drums": "드럼 없음",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "링크는 라이브러리에 있는 연습을 엽니다. 먼저 라이브러리에 공유하면 바로 링크를 보낼 수 있어요.",
+  "Wat speelt mee": "함께 나오는 소리",
+  "Metronoomopties": "메트로놈 옵션",
+  "Niets": "없음",
+  "Jij speelt": "직접 연주",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ ‘함께 나오는 소리’에서 켠 것을 재생해요.",
 };
 
 const KO_RULES = [

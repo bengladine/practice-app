@@ -54,7 +54,7 @@ function playSheet({ notes, extra = [], bpm, beats = 4, bars = null, note, chord
     (steps[j] || []).forEach(x => x.kind === "n" ? note(time, x.midi, .42, 60 / bpm * x.d * .95) : chord(time, x.midis, .28, 60 / bpm * x.d * .95));
     const b = starts.indexOf(j);
     if (b >= 0 && onBar) later(time, () => onBar(b));
-  }, () => onStop && onStop(false));
+  }, () => onStop && onStop(false), 1);
 }
 // the two switches under a piece (per device): 🔊 a click on every beat, 🔁 play it again and again
 function sheetSwitches(loopKey, loopDefault) {
@@ -62,6 +62,7 @@ function sheetSwitches(loopKey, loopDefault) {
   const mk = (k, d, text) => {
     const b = el("button", { type: "button", class: "small" });
     const draw = () => { b.classList.toggle("on", on(k, d)); b.textContent = text + (on(k, d) ? " aan" : " uit"); };
+    if (k === "sheetTick") b.dataset.tick = "";   // hidden where "Wat speelt mee" has the metronome (screens/practice.js)
     b.onclick = () => { prefs[k] = !on(k, d); savePrefs(); draw(); };
     draw(); return b;
   };

@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { el, mmss } from "../core/dom.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { secState, setSec } from "../core/state.js";
@@ -56,11 +57,11 @@ const sightReadingModule = {
       el("p", { class: "hint" }, "Bekijk eerst het hele stuk: de toonsoort, de maatsoort, waar het hoog of laag gaat. Studeer het in, alleen, binnen het halfuur. " +
         "Speel het dan in één keer door, ook als er iets misgaat, en luister daarna naar de versie van de app (▶ hieronder)."))];
     const play = (t, btn) => {
-      playSheet({ notes: piece.events, bpm: t, note, chord: () => {}, tick: sw.tick(), loop: sw.loop(), onBar: n => box.firstChild && box.firstChild.bar && box.firstChild.bar(n),
+      playSheet({ notes: piece.events, bpm: t, note: (...a) => ownOn() && note(...a), chord: () => {}, tick: sw.tick(), loop: sw.loop(), onBar: n => box.firstChild && box.firstChild.bar && box.firstChild.bar(n),
         onStop: () => { btn.classList.remove("on"); box.firstChild && box.firstChild.bar && box.firstChild.bar(null); } });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "▶", hint: "▶ = de app speelt het stuk, na één maat aftellen" };
+    return { cards, play, playLabel: "▶", hint: "▶ = de app speelt het stuk, na één maat aftellen", clickOn: sw.tick(), own: true, ownStart: true };
   },
   preview: item => { const d = defaults(item); return el("p", { class: "hint" }, LEVELS.find(l => l[0] === d.level)[1] + " · " + KEYS.find(k => k[0] === d.keysig)[1]); },
   form(s, preview) {

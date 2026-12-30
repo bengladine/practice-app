@@ -2740,6 +2740,11 @@ const NO = {
   "Akkoorden toevoegen": "Legg til akkorder",
   "Geen drums": "Ingen trommer",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "En lenke åpner en øvelse fra biblioteket. Del den der først, så kan du sende lenken med en gang.",
+  "Wat speelt mee": "Det som spiller med",
+  "Metronoomopties": "Metronominnstillinger",
+  "Niets": "Ingenting",
+  "Jij speelt": "Du spiller",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ spiller det som er på under «Det som spiller med».",
 };
 
 const NO_RULES = [

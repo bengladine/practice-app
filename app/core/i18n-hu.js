@@ -2080,7 +2080,7 @@ const HU = {
   "Met leraarlink": "Tanári linkkel",
   "Staat uit: tik om aan te zetten": "Ki: koppints a bekapcsoláshoz",
   "Staat aan: tik om uit te zetten": "Be: koppints a kikapcsoláshoz",
-  "Aan": "Ezen",
+  "Aan": "Be",
   "Uit": "Ki",
   "Vertalingen": "Fordítások",
   "🌐 Vertalingen": "🌐 Fordítások",
@@ -2740,6 +2740,11 @@ const HU = {
   "Akkoorden toevoegen": "Akkordok hozzáadása",
   "Geen drums": "Dob nélkül",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "A link egy könyvtárbeli gyakorlatot nyit meg. Előbb oszd meg ott, utána rögtön elküldheted a linket.",
+  "Wat speelt mee": "Mi szóljon veled",
+  "Metronoomopties": "Metronóm beállításai",
+  "Niets": "Semmi",
+  "Jij speelt": "Te játszol",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ azt játssza, ami be van kapcsolva a „Mi szóljon veled” résznél.",
 };
 
 const HU_RULES = [

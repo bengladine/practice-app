@@ -121,7 +121,9 @@ level (easy / intermediate / hard).
 
 - Jamming (2026-12-28): Improviseren became Jammen: over a drum groove (also from the library: Jam hierover), with a tempo
   slider and drums / bass / chords on or off.
-  A groove instead of the click in every exercise that clicks (2026-12-30). Later: also in Gewoon spelen.
+  Metronome, drums and the exercise's own notes, each on or off, in every exercise that clicks and in the drum exercises
+  ("Wat speelt mee", 2026-12-30). Later: also in Gewoon spelen; riffs (written, recorded, from the library); the notation
+  that moves along when the app plays the groove.
 - Guitar (2026-12-26): arpeggios in one position, improvising on the neck, scales in thirds / groups / triplets /
   sixteenths, strumming in 3/4 and 6/8 and your own pattern.
 - Practice reminders (push, `push/`), practime.app (Pages from `app/`), guitar users moved from drumhof.com/gitaar

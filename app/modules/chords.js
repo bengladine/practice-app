@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { el, pad, prefs, put, savePrefs, toast, todayKey } from "../core/dom.js";
 import { audio, metro, stopMetronome } from "../core/metronome.js";
 import { secState, setSec } from "../core/state.js";
@@ -80,7 +81,7 @@ const chordsModule = {
         if (i === 0 && metro && metro.visual) metro.visual.bar = beats;
         const ci = order[Math.floor(i / beats) % order.length], b = i % beats;
         click(time, b === 0);
-        if (b === 0) strum(chords[ci].frets, time, .3, 60 / t * beats - .05);
+        if (b === 0 && ownOn()) strum(chords[ci].frets, time, .3, 60 / t * beats - .05);
         later(time, () => mark(ci, b));
       }, () => { btn.classList.remove("on"); mark(-1, -1); });
       btn.classList.add("on");
@@ -142,7 +143,7 @@ const chordsModule = {
           ". Rood = grondtoon, geel = de vorm die nu speelt.")) : null
     ];
     return { cards, after: !posMode && !schemaMode && chords.length > 1 ? [oneMin] : [], play, playLabel: "▶",
-             hint: posMode ? "▶ = speelt elke vorm, van laag naar hoog en terug" : "▶ = metronoom, wisselt elke " + beats + " tellen" };
+             hint: posMode ? "▶ = speelt elke vorm, van laag naar hoog en terug" : "▶ = metronoom, wisselt elke " + beats + " tellen", own: true, meter: { bar: beats } };
   },
   preview(item) {
     const preview = el("div", { class: "chords" });

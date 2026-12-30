@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { el, prefs, savePrefs } from "../core/dom.js";
 import { QUAL } from "../guitar/chords.js";
 import { fretboard } from "../guitar/neck.js";
@@ -108,14 +109,14 @@ const basslineModule = {
     const play = (t, btn) => {
       startSeq(t, line.steps, (i, time, later) => {
         const x = line.notes[i % line.notes.length], inBar = i % line.perBar;
-        pluck(time, x.p, .7, 60 / t / line.steps * .95, "bass");
+        if (ownOn()) pluck(time, x.p, .7, 60 / t / line.steps * .95, "bass");
         if (i % line.steps === 0) click(time, inBar === 0);
         if (inBar === 0 && pad.checked) pianoChord(time, padNotes(x.chord), .12, 60 / t * 4 * .95);
         later(time, () => fb && fb.hit(x));
       }, () => { btn.classList.remove("on"); fb && fb.hit(null); });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "▶", hint: "▶ = speelt de baslijn met een tik op elke tel" };
+    return { cards, play, playLabel: "▶", hint: "▶ = speelt de baslijn met een tik op elke tel", own: true };
   },
   preview: item => { const d = defaults(item), T = tuningOf(Object.assign({}, item, { instrument: "bass" })); return el("pre", { class: "tab", "data-notr": "" }, lineTab(lineOf(d, T), T)); },
   form(s, preview) {

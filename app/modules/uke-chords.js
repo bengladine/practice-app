@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { el, pad, put, toast, todayKey } from "../core/dom.js";
 import { audio, metro, stopMetronome } from "../core/metronome.js";
 import { secState, setSec } from "../core/state.js";
@@ -90,7 +91,7 @@ const ukeChordsModule = {
         if (i === 0 && metro && metro.visual) metro.visual.bar = beats;
         const ci = Math.floor(i / beats) % chords.length, b = i % beats;
         click(time, b === 0);
-        if (b === 0) strum(chords[ci].frets, time, .3, 60 / t * beats - .05, chords[ci].open);
+        if (b === 0 && ownOn()) strum(chords[ci].frets, time, .3, 60 / t * beats - .05, chords[ci].open);
         later(time, () => mark(ci, b));
       }, () => { btn.classList.remove("on"); mark(-1, -1); });
       btn.classList.add("on");
@@ -130,7 +131,7 @@ const ukeChordsModule = {
         el("div", { class: "row", style: "margin:0;justify-content:space-between" }, el("span", { class: "label", style: "margin:0" }, schema ? (progName(item) || "Akkoordenschema") + " · in " + item.root : "Akkoorden"), beatBox),
         grid,
         el("p", { class: "hint", style: "margin-top:8px" }, "Tik op een akkoord om het te horen. Elk akkoord " + beats + " tel" + (beats > 1 ? "len" : "") + ". Snaren van links naar rechts: " + T.names.join(" ") + ". ○ = open snaar."))],
-      after: !schema && chords.length > 1 ? [oneMin] : [], play, playLabel: "▶", hint: "▶ = metronoom, wisselt elke " + beats + " tellen"
+      after: !schema && chords.length > 1 ? [oneMin] : [], play, playLabel: "▶", hint: "▶ = metronoom, wisselt elke " + beats + " tellen", own: true, meter: { bar: beats }
     };
   },
   preview(item) {

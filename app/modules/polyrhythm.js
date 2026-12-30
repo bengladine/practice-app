@@ -64,7 +64,7 @@ const polyrhythmModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id], groove: () => polyQuery(item, mode) };
   },
   preview: item => { const q = polyQuery(item, "both"); return q ? grooveFrame(q, defaults(item).bpm, "Voorbeeld") : el("p", { class: "hint" }, polyProblem(defaults(item))); },
   form(s, preview) {

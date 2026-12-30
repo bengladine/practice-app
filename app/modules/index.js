@@ -1,3 +1,4 @@
+import { setHearing } from "../core/backing.js";
 import { dueRow } from "../screens/due.js";
 import { el, put, rid, slug, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
@@ -49,7 +50,10 @@ import { warmupModule } from "./warmup.js";
 //   emptyMessage  shown when the form can't be saved yet
 //   title(config)          → the item's title
 //   practice(item, part)   → { cards, after?, play(bpm, button), playLabel, hint } for the practice screen; optional:
-//                          meter ({ bar: beats, triplets: true (swung) / "all" (6/8 counted in big beats) }: which drum grooves fit, else 4/4), noGroove (screens/groove-row.js)
+//                          meter ({ bar: beats, triplets: true (swung) / "all" (6/8 counted in big beats) }: which drum grooves fit, else 4/4),
+//                          own (true = the app can play the exercise's notes itself: then "Jij speelt" is a choice; ask ownOn(); ownStart: on to begin with),
+//                          clickOn (false = no metronome to start with), groove() (a drum exercise: what it plays now, a Drumsheet
+//                          query), noGroove (true = none of these switches): screens/play-along.js
 //   preview(item)          → element shown in the item's row on the list
 //   form(item, preview)    → { content: [elements], read() → config, or null if not valid yet }
 //   onEdit(old, config)    optional: adjust stored progress when an edit changes what it means
@@ -159,7 +163,7 @@ function drillForm(kind, item, ins) {
   // with "▶ Beluister": it and Save stay in view at the bottom, however long the form is; × at the top closes it
   let playing = false;
   const hear = el("button", { type: "button", class: "form-hear" });
-  const drawHear = on => { playing = on; hear.textContent = ""; hear.append(icon(on ? "stop" : "play", 18), el("span", null, on ? "Stop" : "Beluister")); };
+  const drawHear = on => { playing = on; setHearing(on); hear.textContent = ""; hear.append(icon(on ? "stop" : "play", 18), el("span", null, on ? "Stop" : "Beluister")); };
   const hush = () => { if (playing) stopMetronome(); };
   hear.onclick = () => {
     if (playing) return hush();
@@ -168,6 +172,7 @@ function drillForm(kind, item, ins) {
     // viewOnly: a practice screen that keeps something (a piece's seed) must not save it: this item doesn't exist yet
     let it = Object.assign({ kind: m.kind, sections: {}, viewOnly: true }, d, m.instruments ? { instrument: insSel ? insSel.value : start } : {});
     if (typeof m.listen === "function") it = m.listen(it);
+    stopMetronome();   // first: what still plays switches its own button off
     // the tempo you filled in, else the middle step of the ladder
     const tempos = m.defaultTempos ? m.defaultTempos(it) : [60, 80, 100];
     // the module's own ▶; it switches its button on and off by the class "on"

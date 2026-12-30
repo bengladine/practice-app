@@ -2740,6 +2740,11 @@ const DE = {
   "Akkoorden toevoegen": "Akkorde hinzufügen",
   "Geen drums": "Kein Schlagzeug",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ein Link öffnet eine Übung aus der Bibliothek. Teile sie zuerst dort, dann kannst du den Link gleich senden.",
+  "Wat speelt mee": "Was mitspielt",
+  "Metronoomopties": "Metronom-Optionen",
+  "Niets": "Nichts",
+  "Jij speelt": "Du spielst",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ spielt, was bei „Was mitspielt“ an ist.",
 };
 
 const DE_RULES = [

@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { click, startSeq } from "../guitar/sound.js";
@@ -64,13 +65,13 @@ const pianoScaleModule = {
     const play = (t, btn) => {
       startSeq(t, 2, (i, time, later) => {
         const ns = seqs.map(sq => sq[i % sq.length]);
-        ns.forEach(m => piano(time, m, .4, 60 / t * .5));
+        if (ownOn()) ns.forEach(m => piano(time, m, .4, 60 / t * .5));
         if (i % 2 === 0) click(time, i % 8 === 0);
         later(time, () => kb.light(ns));
       }, () => { btn.classList.remove("on"); kb.light(null); });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "🎹", hint: "🎹 = op en neer in achtsten, met tik op de tel" };
+    return { cards, play, playLabel: "🎹", hint: "🎹 = op en neer in achtsten, met tik op de tel", own: true };
   },
   preview: item => { const d = defaults(item), ms = scaleMidis(d, "r"), [lo, hi] = rangeFor(ms), marks = {};
     ms.forEach(m => { marks[m] = { cls: (m - ms[0]) % 12 === 0 ? "root" : "in", label: noteName(d.root, d.type, m) }; });

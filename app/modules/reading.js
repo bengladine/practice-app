@@ -44,7 +44,7 @@ const readingModule = {
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id] };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de notatie", tempoOnly: true, current: () => grooveTempo[item.id], groove: () => q };
   },
   preview: item => grooveFrame(readingQuery(item, randomBars(item)), defaults(item).bpm, "Voorbeeld"),
   form(s, preview) {

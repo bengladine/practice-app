@@ -2742,6 +2742,11 @@ const RU = {
   "Akkoorden toevoegen": "Добавить аккорды",
   "Geen drums": "Без ударных",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ссылка открывает упражнение из библиотеки. Сначала поделись им там, и сразу сможешь отправить ссылку.",
+  "Wat speelt mee": "Что играет с тобой",
+  "Metronoomopties": "Настройки метронома",
+  "Niets": "Ничего",
+  "Jij speelt": "Играешь ты",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ играет то, что включено в «Что играет с тобой».",
 };
 
 const RU_RULES = [

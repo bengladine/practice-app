@@ -1445,7 +1445,7 @@ body:has(main.freeplay) .mt { display: none; }
 .play-foot { position: sticky; bottom: 0; z-index: 5; margin: 12px 0 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 22%); }
 .play-foot .play-line { margin: 0 0 8px; text-align: center; }
 .big-play { width: 100%; min-height: 52px; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
-body.mt-on .play-foot { bottom: calc(110px + env(safe-area-inset-bottom)); background: none; }
+body.mt-on .play-foot { position: static; background: none; }   /* only the line is left: it scrolls along, not over the ladder */
 body.mt-on .big-play { display: none; }   /* the metronome bar has its own Stop */
 
 /* ---- teacher: one tappable row per student; student page with a 4-week grid ---- */
@@ -1643,13 +1643,21 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .jam-notes.tones .chip { background: var(--ink); color: var(--bg); font-weight: 700; }
 .jam-notes.tones .chip:first-child { background: var(--pin); color: #fff; }
 
-/* the Groove switch in the tempo card (screens/groove-row.js) */
-.groove-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
-.groove-head > b { flex: 1; }
-.groove-cur { background: none; border: 0; box-shadow: none; min-height: 44px; padding: 6px 4px; color: var(--muted); font-weight: 600; min-width: 0; }
-.groove-cur span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
-.groove-cur[aria-expanded="true"] svg { transform: rotate(180deg); }
-.groove-cur[hidden] { display: none; }
-.groove-more { padding: 2px 0 10px; }
+/* "Wat speelt mee" in the tempo card (screens/play-along.js) */
+.along { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.along-head { width: 100%; min-height: 48px; border: 0; background: none; box-shadow: none; padding: 4px 0; gap: 10px; text-align: start; color: var(--ink); }
+.along-head b { flex: none; }
+.along-sum { flex: 1; min-width: 0; text-align: end; color: var(--muted); font-weight: 400; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.along-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+.along-more { padding: 4px 0 8px; }
+.along-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.along-tile { flex-direction: column; justify-content: center; gap: 3px; min-height: 88px; padding: 10px 2px; border-radius: 14px; border-color: var(--line); }
+.along-tile b { font-size: clamp(.75rem, 3.3vw, .95rem); max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
+.along-tile small { font-weight: 400; font-size: .8rem; color: var(--muted); }
+.along-tile[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.along-tile[aria-pressed="true"] small { color: inherit; opacity: .8; }
+.along-drums { margin-top: 10px; }
+.along-drums[hidden] { display: none; }
+.along-opts { color: var(--muted); min-height: 44px; margin-top: 4px; padding-inline: 4px !important; }
 .groove-vol { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--muted); }
 .groove-vol .mtr-slider { margin: 0; }

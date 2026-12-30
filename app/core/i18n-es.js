@@ -2740,6 +2740,11 @@ const ES = {
   "Akkoorden toevoegen": "Añadir acordes",
   "Geen drums": "Sin batería",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un enlace abre un ejercicio de la biblioteca. Compártelo primero ahí y podrás enviar el enlace enseguida.",
+  "Wat speelt mee": "Qué suena contigo",
+  "Metronoomopties": "Opciones del metrónomo",
+  "Niets": "Nada",
+  "Jij speelt": "Tocas tú",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ reproduce lo que está activado en «Qué suena contigo».",
 };
 
 const ES_RULES = [

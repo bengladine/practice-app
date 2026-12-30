@@ -2080,7 +2080,7 @@ const EL = {
   "Met leraarlink": "Με σύνδεσμο δασκάλου",
   "Staat uit: tik om aan te zetten": "Κλειστό: πάτησε για άνοιγμα",
   "Staat aan: tik om uit te zetten": "Ανοιχτό: πάτησε για κλείσιμο",
-  "Aan": "Σε",
+  "Aan": "Ανοιχτό",
   "Uit": "Κλειστό",
   "Vertalingen": "Μεταφράσεις",
   "🌐 Vertalingen": "🌐 Μεταφράσεις",
@@ -2740,6 +2740,11 @@ const EL = {
   "Akkoorden toevoegen": "Προσθήκη συγχορδιών",
   "Geen drums": "Χωρίς ντραμς",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ένας σύνδεσμος ανοίγει μια άσκηση από τη βιβλιοθήκη. Κοινοποίησέ την πρώτα εκεί και μετά στείλε αμέσως τον σύνδεσμο.",
+  "Wat speelt mee": "Τι παίζει μαζί σου",
+  "Metronoomopties": "Επιλογές μετρονόμου",
+  "Niets": "Τίποτα",
+  "Jij speelt": "Παίζεις εσύ",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ παίζει ό,τι είναι ενεργό στο «Τι παίζει μαζί σου».",
 };
 
 const EL_RULES = [

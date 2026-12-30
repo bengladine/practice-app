@@ -2741,6 +2741,11 @@ const PT = {
   "Akkoorden toevoegen": "Adicionar acordes",
   "Geen drums": "Sem bateria",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Um link abre um exercício da biblioteca. Compartilhe-o lá primeiro e você já pode enviar o link.",
+  "Wat speelt mee": "O que toca junto",
+  "Metronoomopties": "Opções do metrônomo",
+  "Niets": "Nada",
+  "Jij speelt": "Você toca",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ toca o que estiver ligado em “O que toca junto”.",
 };
 
 const PT_RULES = [

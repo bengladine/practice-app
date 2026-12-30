@@ -2080,7 +2080,7 @@ const ZH = {
   "Met leraarlink": "通过老师链接",
   "Staat uit: tik om aan te zetten": "关：点一下开启",
   "Staat aan: tik om uit te zetten": "开：点一下关闭",
-  "Aan": "用什么打",
+  "Aan": "开",
   "Uit": "关",
   "Vertalingen": "翻译",
   "🌐 Vertalingen": "🌐 翻译",
@@ -2740,6 +2740,11 @@ const ZH = {
   "Akkoorden toevoegen": "添加和弦",
   "Geen drums": "无鼓",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "链接会打开资料库中的练习。先分享到资料库，就可以马上发送链接。",
+  "Wat speelt mee": "伴奏内容",
+  "Metronoomopties": "节拍器选项",
+  "Niets": "无",
+  "Jij speelt": "你来弹",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ 播放“伴奏内容”中已开启的声音。",
 };
 
 const ZH_RULES = [

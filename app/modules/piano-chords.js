@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { PROGS, QUAL, chordSym } from "../guitar/chords.js";
@@ -80,8 +81,8 @@ const pianoChordsModule = {
         if (d.mode === "omk") {
           // 2 bars per inversion: bar 1 broken in eighths (up, then down), bar 2 the block on 1
           const b = blocks[Math.floor(beat / 8) % blocks.length], k = i % 16;
-          if (k < 8) { const up = b.rh.concat(b.rh.slice(1, -1).reverse()), m = up[k % up.length]; piano(time, m, .4, 60 / t * .5); later(time, () => { light(b); b.kb.light(m); }); }
-          else if (k === 8) { pianoChord(time, b.rh, .45, 60 / t * 4); later(time, () => { light(b); b.kb.light(b.rh); }); }
+          if (k < 8) { const up = b.rh.concat(b.rh.slice(1, -1).reverse()), m = up[k % up.length]; if (ownOn()) piano(time, m, .4, 60 / t * .5); later(time, () => { light(b); b.kb.light(m); }); }
+          else if (k === 8) { if (ownOn()) pianoChord(time, b.rh, .45, 60 / t * 4); later(time, () => { light(b); b.kb.light(b.rh); }); }
         } else if (d.mode === "lead") {
           const bi = Math.floor(beat / d.beats) % blocks.length, b = blocks[bi], first = beat % d.beats === 0;
           if (half === 0 && first) {
@@ -91,15 +92,15 @@ const pianoChordsModule = {
         } else {
           const b = blocks[Math.floor(beat / d.beats) % blocks.length], first = beat % d.beats === 0;
           if (half === 0 && (first || d.style === "tel")) {
-            pianoChord(time, b.rh, first ? .45 : .32, 60 / t * (d.style === "hou" ? d.beats : .9));
-            if (first) piano(time, b.lh[0], .45, 60 / t * d.beats);
+            if (ownOn()) pianoChord(time, b.rh, first ? .45 : .32, 60 / t * (d.style === "hou" ? d.beats : .9));
+            if (first && ownOn()) piano(time, b.lh[0], .45, 60 / t * d.beats);
             if (first) later(time, () => { light(b); b.kb.light(b.lh.concat(b.rh)); b.box.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
           }
         }
       }, () => { btn.classList.remove("on"); if (chips) chips.forEach(c => c.classList.remove("on")); if (lit) { lit.kb.light(null); lit.box.classList.remove("on"); } });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "🎹", hint: d.mode === "omk" ? "🎹 = elke omkering gebroken en samen" : d.mode === "lead" ? "🎹 = de tel" + (d.bass ? " en de bas" : "") + ": jij speelt de akkoorden" : "🎹 = het schema met stemvoering" };
+    return { cards, play, playLabel: "🎹", hint: d.mode === "omk" ? "🎹 = elke omkering gebroken en samen" : d.mode === "lead" ? "🎹 = de tel" + (d.bass ? " en de bas" : "") + ": jij speelt de akkoorden" : "🎹 = het schema met stemvoering", own: d.mode !== "lead" };
   },
   preview: item => {
     const d = defaults(item);

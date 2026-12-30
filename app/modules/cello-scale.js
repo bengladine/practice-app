@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { abcKey, abcNote, keySig, placeOf, scaleRange, spell, STRINGS } from "../cello/data.js";
@@ -54,11 +55,11 @@ const celloScaleModule = {
         (d.octaves === 2 && b.octaves === 1 ? " Twee octaven passen hier niet onder G4: dit is één octaaf." : "") +
         " Speel elke noot met een volle streek; luister of hij zuiver klinkt tegen de open snaren."))];
     const play = (t, btn) => {
-      playSheet({ notes: b.notes, bpm: t, beats: 4, note: (tm, m, v, dur) => bowed(tm, m, v * .9, dur), tick: sw.tick(), loop: sw.loop(),
+      playSheet({ notes: b.notes, bpm: t, beats: 4, note: (tm, m, v, dur) => ownOn() && bowed(tm, m, v * .9, dur), tick: sw.tick(), loop: sw.loop(),
         onBar: n => box.bar(n), onStop: () => { btn.classList.remove("on"); box.bar(null); } });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "▶", hint: "▶ = de toonladder op dat tempo, na één maat aftellen" };
+    return { cards, play, playLabel: "▶", hint: "▶ = de toonladder op dat tempo, na één maat aftellen", own: true, clickOn: sw.tick() };
   },
   preview: item => sheet(build(defaults(item)).abc),
   form(s, preview) {

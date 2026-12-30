@@ -1,4 +1,4 @@
-import { audio, beatHook, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
+import { audio, barPlan, beatHook, countInFrom, metro, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
 import { sampler } from "../core/sampler.js";
 import { OPEN } from "./theory.js";
 
@@ -141,26 +141,44 @@ function strum(frets, t, vol, dur, open) {
 }
 // kind: "count" = counting in (always a click), "bar" = a bar of the piece starts here (after a pickup, or starting over).
 // In startSeq a drum groove can take its place (core/backing.js).
-let seqBeat = 0;            // while startSeq asks for its steps: how long a beat lasts
+let seqBeat = 0, seqQuiet = false;   // while startSeq asks for its steps: how long a beat lasts, and is this a quiet bar
 function click(t, accent, kind) {
-  if (seqBeat && kind !== "count" && beatHook && beatHook.beat(t, seqBeat, kind === "bar")) return;
+  if (seqBeat && kind !== "count" && beatHook) {
+    if (seqQuiet) return beatHook.skip();
+    if (beatHook.beat(t, seqBeat, kind === "bar")) return;
+  }
   const o = audio.createOscillator(), g = audio.createGain();
   o.frequency.value = accent ? 1500 : 1000;
   g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + .05);
   o.connect(g).connect(master || audio.destination); o.start(t); o.stop(t + .06);
 }
 // Runs onStep(i, time) for every step (stepsPerBeat per beat) until stopped; shares the metronome's on/off.
-function startSeq(bpm, stepsPerBeat, onStep, onStop) {
+// counted: how many bars it counts in by itself (playSheet: 1). On a screen with "Wat speelt mee" the metronome's options work
+// here too: a count-in, faster, quiet bars (core/backing.js opts).
+function startSeq(bpm, stepsPerBeat, onStep, onStop, counted = 0) {
   stopMetronome();
   ensureAudio();
   beatHook && beatHook.start();
-  let next = audio.currentTime + 0.12, i = 0;
+  let next = audio.currentTime + 0.12, i = 0, cur = bpm;
+  const opts = () => beatHook && beatHook.opts(), o0 = opts(), bar = o0 ? o0.bar : 4;
+  const counting = !!o0 && o0.countIn && !counted;
+  if (counting) next = countInFrom(next, bar, bpm);
+  seqQuiet = false;
   const t0 = next;
   const timers = [];
   const later = (t, fn) => timers.push(setTimeout(fn, Math.max(0, (t - audio.currentTime) * 1000)));
-  const tick = () => { while (next < audio.currentTime + 0.2) { seqBeat = 60 / bpm; try { onStep(i, next, later); } finally { seqBeat = 0; } next += 60 / bpm / stepsPerBeat; i++; } };
+  const tick = () => { while (next < audio.currentTime + 0.2) {
+    const o = i % (bar * stepsPerBeat) === 0 && opts(), n = i / stepsPerBeat / bar - counted;
+    if (o && n > 0) {
+      const p = barPlan(o, n, bpm, cur), at = next;
+      if (p.bpm !== cur || p.silent !== seqQuiet) later(at, () => { if (metro && metro.timer === timer) Object.assign(metro.visual, { t0: at, bpm: p.bpm, gap: p.silent, countUntil: 0 }); });
+      cur = p.bpm; seqQuiet = p.silent;
+    }
+    seqBeat = 60 / cur; try { onStep(i, next, later); } finally { seqBeat = 0; } next += 60 / cur / stepsPerBeat; i++;
+  } };
+  const timer = setInterval(tick, 40);
   tick();
-  setMetro({ bpm, timer: setInterval(tick, 40), onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar: 4 } });
+  setMetro({ bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar: 4, countUntil: counting ? t0 : 0 } });
   vizStart();
 }
 

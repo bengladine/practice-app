@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { note as noteText } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { PROGS } from "../guitar/chords.js";
@@ -41,7 +42,7 @@ const pedalModule = {
         const x = line[i % line.length];
         click(time, i % 4 === 0);
         if (x.chord) organChord(time, x.chord.rh, .3, 60 / t * 3.8);
-        if (x.midi != null && (d.pedalOn || !isChord)) organ(time, x.midi, .5, 60 / t * .9);
+        if (x.midi != null && (d.pedalOn || !isChord) && ownOn()) organ(time, x.midi, .5, 60 / t * .9);
         later(time, () => {
           kb.light(x.midi == null ? null : x.midi);
           if (x.midi != null) foot.textContent = (x.foot === "L" ? "Links" : "Rechts") + " · " + noteText(keyName(x.midi, flats) + (Math.floor(x.midi / 12) - 1));
@@ -50,7 +51,7 @@ const pedalModule = {
       }, () => { btn.classList.remove("on"); kb.light(null); foot.textContent = "–"; chordName.textContent = ""; });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "🦶", hint: "🦶 = de baslijn op dat tempo (één noot per tel)" };
+    return { cards, play, playLabel: "🦶", hint: "🦶 = de baslijn op dat tempo (één noot per tel)", own: !isChord || !!d.pedalOn };
   },
   preview: item => { const d = defaults(item), flats = /b/.test(d.root) || d.root === "F";
     return el("p", { class: "hint", "data-notr": "" }, pedalLine(d).slice(0, 16).map(x => x.midi == null ? "·" : noteText(keyName(x.midi, flats)) + (x.foot ? "(" + x.foot + ")" : "")).join(" ") + " …"); },

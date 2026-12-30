@@ -78,7 +78,7 @@ const warmupModule = {
       }, () => { btn.classList.remove("on"); kb.light(null); target = null; now.textContent = "–"; });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "🌬", hint: "🌬 = de hele reeks op dat tempo (tel = één noot)" };
+    return { cards, play, playLabel: "🌬", hint: "🌬 = de hele reeks op dat tempo (tel = één noot)", clickOn: false };
   },
   preview: item => { const d = defaults(item), st = warmupStarts(d);
     return el("p", { class: "hint", "data-notr": "" }, pattern(d.pattern)[2].map(x => note(noteLabel(st[0] + x))).join(" ") + "  →  … " + note(noteLabel(Math.max(...st)))); },

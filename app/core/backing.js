@@ -2,43 +2,62 @@ import { ensureAudio, master } from "../guitar/sound.js";
 import { readBeat } from "../modules/beat-data.js";
 import { prefs } from "./dom.js";
 import { drum, loadDrums } from "./drums.js";
-import { audio, setBeatHook } from "./metronome.js";
+import { audio, metroOpts, setBeatHook } from "./metronome.js";
 
-// ---- a drum groove instead of the click, in any exercise (the Groove switch: screens/groove-row.js) ----
-// Everything that clicks tells this on every beat (startMetronome, and click() inside startSeq): beat(). With a groove on,
-// the drums of that one beat are planned and the click is left out. Beat by beat, so it follows what the click does: a
-// tempo that goes up, quiet bars, a count-in (stays a click), a piece that starts over.
-let now = null;               // { node, bars, starts, total }: only while the screen it belongs to (node) is there
+// ---- what plays along in any exercise: the click, drums, and the exercise's own notes, each on or off ("Wat speelt mee" on
+// the practice screen: screens/play-along.js) ----
+// Everything that clicks tells this on every beat (startMetronome, and click() inside startSeq): beat(). With drums on, the
+// drums of that one beat are planned; with the click off, the click is left out. Beat by beat, so it follows what the click
+// does: a tempo that goes up, quiet bars, a count-in (stays a click), a piece that starts over.
+// A drum exercise plays its own groove whole, with core/band.js; it only uses drumsOut() here.
+let now = null;               // { node, click, own, bar, drums: { hits, starts, total } | null }: only while its screen (node) is there
 let n = 0, out = null;
-// a groove (Drumsheet query) for the screen of `node`; null = the click again. Works while it plays.
-function setBacking(node, groove) {
-  const bars = groove ? readBeat(groove) : [];
-  if (!bars.length) { now = null; return; }
-  loadDrums();
+// for the screen of `node`. click / own: on or off; drums: a groove (Drumsheet query) or null; bar: beats per bar. Works while it plays.
+function setBacking(node, { click = true, own = true, drums = null, bar = 4 }) {
+  const bars = drums ? readBeat(drums) : [];
+  if (bars.length) loadDrums();
   // in beats of its own meter (6/8: eighths, like the metronome counts)
   let total = 0;
   const starts = bars.map(b => { const s = total; total += b.count; return s; });
   const hits = bars.flatMap((b, i) => b.hits.map(h => ({ at: starts[i] + h.at * b.unit / 4, v: h.v, dur: h.dur && h.dur * b.unit / 4 })));
-  now = { node, hits, starts, total };
+  now = { node, click, own, bar, drums: bars.length ? { hits, starts, total } : null };
 }
-const backingOn = () => !!now && now.node.isConnected;
+// is there such a choice on this screen?
+const backingOn = () => !!now && now.node.isConnected && !hearing;
+// "▶ Beluister" in a form over that screen plays the exercise whole, whatever is switched off behind it
+let hearing = false;
+const setHearing = on => { hearing = on; };
+// does the app play the exercise's own notes (the scale, the bass line), or do you?
+const ownOn = () => !backingOn() || now.own;
 const volume = () => prefs.grooveVol == null ? .8 : +prefs.grooveVol;
 function setBackingVolume(v) { prefs.grooveVol = v; if (out) out.gain.setTargetAtTime(v, audio.currentTime, .02); }
+// where the drums go: with their own volume, and silent at once when it stops
+function drumsOut() {
+  ensureAudio();
+  if (!out) { out = audio.createGain(); out.gain.value = volume(); out.connect(master); }
+  return out;
+}
+// drums switched off while it plays: also what was planned already
+function hush() { if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, audio.currentTime, .015); const o = out; out = null; setTimeout(() => o.disconnect(), 300); } }
 setBeatHook({
-  start() { n = 0; this.stop(); },
-  // stopping is at once, also for what was planned already
-  stop() { if (out) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(0, audio.currentTime, .015); const o = out; out = null; setTimeout(() => o.disconnect(), 300); } },
+  start() { n = 0; hush(); },
+  stop: hush,
   skip() { n++; },   // a quiet bar
+  // the metronome's options (count-in, faster, quiet bars) also work in what startSeq plays, on a screen with this choice
+  opts: () => backingOn() ? Object.assign({ bar: now.bar }, metroOpts()) : null,
   // a beat at t that lasts `len` s; bar: a bar of the piece starts here (after a pickup, or when it starts over)
+  // → true: no click needed
   beat(t, len, bar) {
     if (!backingOn()) return false;
-    ensureAudio();
-    if (!out) { out = audio.createGain(); out.gain.value = volume(); out.connect(master); }
-    if (bar && !now.starts.includes(n % now.total)) n = 0;
-    const p = n++ % now.total;
-    now.hits.forEach(h => { if (h.at >= p - 1e-6 && h.at < p + 1 - 1e-6) drum(t + (h.at - p) * len, h.v, h.dur && h.dur * len, out); });
-    return true;
+    const d = now.drums;
+    if (d) {
+      if (bar && !d.starts.includes(n % d.total)) n = 0;
+      const p = n % d.total;
+      d.hits.forEach(h => { if (h.at >= p - 1e-6 && h.at < p + 1 - 1e-6) drum(t + (h.at - p) * len, h.v, h.dur && h.dur * len, drumsOut()); });
+    }
+    n++;
+    return !now.click;
   }
 });
 
-export { backingOn, setBacking, setBackingVolume, volume };
+export { backingOn, drumsOut, hush, ownOn, setBacking, setBackingVolume, setHearing, volume };

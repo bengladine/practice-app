@@ -2080,7 +2080,7 @@ const JA = {
   "Met leraarlink": "先生用リンクで登録",
   "Staat uit: tik om aan te zetten": "オフ：タップでオン",
   "Staat aan: tik om uit te zetten": "オン：タップでオフ",
-  "Aan": "使う楽器",
+  "Aan": "オン",
   "Uit": "オフ",
   "Vertalingen": "翻訳",
   "🌐 Vertalingen": "🌐 翻訳",
@@ -2740,6 +2740,11 @@ const JA = {
   "Akkoorden toevoegen": "コードを追加",
   "Geen drums": "ドラムなし",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "リンクはライブラリの練習を開きます。先にライブラリで共有すると、すぐにリンクを送れます。",
+  "Wat speelt mee": "一緒に鳴らす音",
+  "Metronoomopties": "メトロノームのオプション",
+  "Niets": "なし",
+  "Jij speelt": "自分で弾く",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ は「一緒に鳴らす音」でオンにしたものを再生します。",
 };
 
 const JA_RULES = [

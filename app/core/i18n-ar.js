@@ -2742,6 +2742,11 @@ const AR = {
   "Akkoorden toevoegen": "أضف كوردات",
   "Geen drums": "بلا درامز",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "يفتح الرابط تمرينًا من المكتبة. شاركه هناك أولًا، ثم يمكنك إرسال الرابط فورًا.",
+  "Wat speelt mee": "ما يعزف معك",
+  "Metronoomopties": "خيارات المترونوم",
+  "Niets": "لا شيء",
+  "Jij speelt": "أنت تعزف",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ يشغّل ما هو مفعّل في «ما يعزف معك».",
 };
 
 const AR_RULES = [

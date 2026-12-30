@@ -2080,7 +2080,7 @@ const RO = {
   "Met leraarlink": "Cu link pentru profesori",
   "Staat uit: tik om aan te zetten": "Oprit: atinge ca să pornești",
   "Staat aan: tik om uit te zetten": "Pornit: atinge ca să oprești",
-  "Aan": "Pe",
+  "Aan": "Pornit",
   "Uit": "Oprit",
   "Vertalingen": "Traduceri",
   "🌐 Vertalingen": "🌐 Traduceri",
@@ -2740,6 +2740,11 @@ const RO = {
   "Akkoorden toevoegen": "Adaugă acorduri",
   "Geen drums": "Fără tobe",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un link deschide un exercițiu din bibliotecă. Partajează-l mai întâi acolo, apoi poți trimite linkul imediat.",
+  "Wat speelt mee": "Ce cântă cu tine",
+  "Metronoomopties": "Opțiuni metronom",
+  "Niets": "Nimic",
+  "Jij speelt": "Cânți tu",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ redă ce este pornit la „Ce cântă cu tine”.",
 };
 
 const RO_RULES = [

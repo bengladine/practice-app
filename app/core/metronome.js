@@ -7,7 +7,7 @@ import { secState } from "./state.js";
 
 // ================= metronome =================
 let audio = null, metro = null;
-// a drum groove instead of the click (core/backing.js): { start(), stop(), beat(time, seconds, bar) → true = it played }
+// what plays along with or instead of the click (core/backing.js): { start(), stop(), beat(time, seconds, bar) → true = no click, opts() }
 let beatHook = null;
 // time signature → beats per bar + where the groups of three start (6/8: 1 2 3 4 5 6 → accents on 1 and 4)
 const MAATSOORTEN = ["4/4", "3/4", "2/4", "6/8", "12/8", "9/8", "5/4", "7/8"];
@@ -24,6 +24,21 @@ function meterOf(maat) {
 const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2, countIn: false };
 const metroOpts = () => Object.assign({}, METRO_DEFAULTS, prefs.metro || {});
 const maatOf = (song, key) => (key && secState(song, key).maat) || song.maat || "4/4";
+// one bar of higher clicks from t; returns when the real start is
+function countInFrom(t, bar, bpm) {
+  for (let i = 0; i < bar; i++, t += 60 / bpm) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = i === 0 ? 2200 : 1800;
+    g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.05);
+  }
+  return t;
+}
+// what bar number n (0, 1, …) does with the options o: the tempo from there on (start: where you began, cur: now), silent or not
+function barPlan(o, n, start, cur) {
+  if (o.speed && n > 0 && n % Math.max(1, o.every) === 0) cur = Math.min(o.upTo > 0 ? Math.min(300, start + o.upTo) : 300, cur + Math.max(1, o.step));
+  return { bpm: cur, silent: !!o.gap && n % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on) };
+}
 function startMetronome(bpm, onStop, maat) {
   const { bar, groups } = meterOf(maat);
   stopMetronome();
@@ -32,12 +47,7 @@ function startMetronome(bpm, onStop, maat) {
   beatHook && beatHook.start();
   let next = audio.currentTime + 0.1, beat = 0, cur = bpm, silent = false;
   const counting = metroOpts().countIn;
-  if (counting) for (let i = 0; i < bar; i++, next += 60 / bpm) {
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.frequency.value = i === 0 ? 2200 : 1800;
-    g.gain.setValueAtTime(0.45, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.04);
-    o.connect(g).connect(audio.destination); o.start(next); o.stop(next + 0.05);
-  }
+  if (counting) next = countInFrom(next, bar, bpm);
   const timers = [];
   // what the metronome bar shows follows the sound: changed when that bar starts, not when it's scheduled
   const showAt = (t, patch) => timers.push(setTimeout(() => { if (metro && metro.timer === timer) Object.assign(metro.visual, patch); },
@@ -46,14 +56,8 @@ function startMetronome(bpm, onStop, maat) {
     while (next < audio.currentTime + 0.2) {
       const b = beat % bar;
       if (b === 0 && beat > 0) {
-        const o = metroOpts(), n = beat / bar;                       // n = bars played so far
-        let changed = false;
-        if (o.speed && n % Math.max(1, o.every) === 0) {
-          const top = o.upTo > 0 ? Math.min(300, bpm + o.upTo) : 300, nb = Math.min(top, cur + Math.max(1, o.step));
-          if (nb !== cur) { cur = nb; changed = true; }
-        }
-        const gapNow = !!o.gap && n % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on);
-        if (gapNow !== silent || changed) { silent = gapNow; showAt(next, { t0: next, bpm: cur, gap: silent }); }
+        const p = barPlan(metroOpts(), beat / bar, bpm, cur);
+        if (p.silent !== silent || p.bpm !== cur) { cur = p.bpm; silent = p.silent; showAt(next, { t0: next, bpm: cur, gap: silent }); }
       }
       if (!silent && !(beatHook && beatHook.beat(next, 60 / cur))) {
         const o = audio.createOscillator(), g = audio.createGain();
@@ -210,4 +214,4 @@ export function setAudio(v) { return (audio = v); }
 export function setBeatHook(v) { beatHook = v; }
 export function setMetro(v) { return (metro = v); }
 
-export { METRO_DEFAULTS, MAATSOORTEN, audio, beatHook, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };
+export { METRO_DEFAULTS, MAATSOORTEN, audio, barPlan, beatHook, countInFrom, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };

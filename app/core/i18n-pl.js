@@ -2742,6 +2742,11 @@ const PL = {
   "Akkoorden toevoegen": "Dodaj akordy",
   "Geen drums": "Bez perkusji",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Link otwiera ćwiczenie z biblioteki. Najpierw udostępnij je tam, a potem od razu możesz wysłać link.",
+  "Wat speelt mee": "Co gra z tobą",
+  "Metronoomopties": "Opcje metronomu",
+  "Niets": "Nic",
+  "Jij speelt": "Ty grasz",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ gra to, co jest włączone w „Co gra z tobą”.",
 };
 
 const PL_RULES = [

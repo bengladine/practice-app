@@ -2080,7 +2080,7 @@ const UK = {
   "Met leraarlink": "За посиланням викладача",
   "Staat uit: tik om aan te zetten": "Вимкнено: торкнись, щоб увімкнути",
   "Staat aan: tik om uit te zetten": "Увімкнено: торкнись, щоб вимкнути",
-  "Aan": "На чому",
+  "Aan": "Увімк.",
   "Uit": "Вимк.",
   "Vertalingen": "Переклади",
   "🌐 Vertalingen": "🌐 Переклади",
@@ -2740,6 +2740,11 @@ const UK = {
   "Akkoorden toevoegen": "Додати акорди",
   "Geen drums": "Без ударних",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Посилання відкриває вправу з бібліотеки. Спершу опублікуй її там, і одразу зможеш надіслати посилання.",
+  "Wat speelt mee": "Що грає з тобою",
+  "Metronoomopties": "Налаштування метронома",
+  "Niets": "Нічого",
+  "Jij speelt": "Граєш ти",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ грає те, що ввімкнено в «Що грає з тобою».",
 };
 
 const UK_RULES = [

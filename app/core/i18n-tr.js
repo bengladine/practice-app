@@ -2080,7 +2080,7 @@ const TR = {
   "Met leraarlink": "Öğretmen bağlantısıyla",
   "Staat uit: tik om aan te zetten": "Kapalı: açmak için dokun",
   "Staat aan: tik om uit te zetten": "Açık: kapatmak için dokun",
-  "Aan": "Çalınan",
+  "Aan": "Açık",
   "Uit": "Kapalı",
   "Vertalingen": "Çeviriler",
   "🌐 Vertalingen": "🌐 Çeviriler",
@@ -2740,6 +2740,11 @@ const TR = {
   "Akkoorden toevoegen": "Akor ekle",
   "Geen drums": "Davul yok",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Bağlantı, kütüphanedeki bir alıştırmayı açar. Önce orada paylaş, sonra bağlantıyı hemen gönderebilirsin.",
+  "Wat speelt mee": "Seninle ne çalıyor",
+  "Metronoomopties": "Metronom seçenekleri",
+  "Niets": "Hiçbir şey",
+  "Jij speelt": "Sen çalıyorsun",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶, “Seninle ne çalıyor” altında açık olanları çalar.",
 };
 
 const TR_RULES = [

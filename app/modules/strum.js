@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { audio, metro } from "../core/metronome.js";
 import { el, put } from "../core/dom.js";
 import { instrumentOf } from "../core/instruments.js";
@@ -89,6 +90,7 @@ const strumModule = {
         // shuffle: the "&" comes late, at 2/3 of the beat
         const at = time + (swing && slot % 2 ? 60 / t / 6 : 0), len = 60 / t / per * 1.8;
         if (slot % per === 0) click(time, slot === 0);
+        if (!ownOn()) { later(at, () => light(bar, slot)); return; }
         if (x === "D") strumDir(chords[bar], at, true, slot % per === 0 ? .32 : .26, len);
         if (x === "U") strumDir(chords[bar], at, false, .2, len);
         if (x === "x") chuck(at);
@@ -103,7 +105,7 @@ const strumModule = {
       el("p", { class: "hint" }, "↓ = omlaag, ↑ = omhoog, × = chuck (demp de snaren met je handpalm), · = je hand gaat mee maar raakt de snaren niet. " +
         "Hou je hand altijd in beweging: omlaag op de tel, omhoog op de ‘&’. Eén akkoord per maat." + (swing ? " Shuffle: de ‘&’ komt wat later, zoals in een blues." : ""))),
       el("section", { class: "card" }, el("p", { class: "label", style: "margin-top:0" }, "Akkoorden"), grid)];
-    return { cards, play, playLabel: "▶", hint: "▶ = speelt het patroon mee, met een tik op elke tel", meter: { bar: beats, triplets: per === 3 ? "all" : !!swing } };
+    return { cards, play, playLabel: "▶", hint: "▶ = speelt het patroon mee, met een tik op elke tel", own: true, meter: { bar: beats, triplets: per === 3 ? "all" : !!swing } };
   },
   preview: item => { const d = defaults(item); return el("div", { class: "strum-bars small" }, barView(patOf(item), d.chords.join(" – "))); },
   form(s, preview, ins) {

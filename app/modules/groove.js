@@ -202,13 +202,18 @@ const grooveModule = {
     const cards = [el("section", { class: "card" },
       label, now, box, status, bars,
       el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), dsLink))];
+    // the bars the player has now: without the hidden ones, or only the ones you tapped (for "Wat speelt mee", which plays them in the app)
+    const chosen = () => {
+      const pick = barPick[item.id], h = hidden(), ks = Array.from({ length: total }, (_, i) => i + 1).filter(k => pick ? k >= pick.from && k <= pick.to : !h.includes(k));
+      return ks.length && ks.length < total ? pickMeasures("?" + item.groove, ks).slice(1) : item.groove;
+    };
     // a tempo button reloads the groove at that tempo (the player is another site: it starts with its own ▶)
     const play = (t, btn) => {
       show(t);
       btn.closest(".card").querySelectorAll(".step button").forEach(b => b.classList.toggle("on", b === btn));
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de groove", tempoOnly: true, current: () => grooveTempo[item.id] };
+    return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de groove", tempoOnly: true, current: () => grooveTempo[item.id], groove: chosen };
   },
   preview: item => el("div", null,
     el("p", { class: "hint", style: "margin:0 0 6px" }, grooveInfo(item.groove) + (item.bpm ? " · " + item.bpm + " bpm" : "")),

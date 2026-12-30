@@ -2080,7 +2080,7 @@ const ID = {
   "Met leraarlink": "Dengan tautan guru",
   "Staat uit: tik om aan te zetten": "Mati: ketuk untuk menyalakan",
   "Staat aan: tik om uit te zetten": "Nyala: ketuk untuk mematikan",
-  "Aan": "Pada",
+  "Aan": "Nyala",
   "Uit": "Mati",
   "Vertalingen": "Terjemahan",
   "🌐 Vertalingen": "🌐 Terjemahan",
@@ -2740,6 +2740,11 @@ const ID = {
   "Akkoorden toevoegen": "Tambah akor",
   "Geen drums": "Tanpa drum",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Tautan membuka latihan dari perpustakaan. Bagikan dulu di sana, lalu kamu bisa langsung mengirim tautannya.",
+  "Wat speelt mee": "Yang ikut bermain",
+  "Metronoomopties": "Opsi metronom",
+  "Niets": "Tidak ada",
+  "Jij speelt": "Kamu yang main",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ memainkan yang aktif di ‘Yang ikut bermain’.",
 };
 
 const ID_RULES = [

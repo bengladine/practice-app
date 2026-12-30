@@ -248,12 +248,17 @@ Placeholder name "🎵 Perfecting Practice" (short name under the home-screen ic
 - **Jamming on guitar and bass**: the module below, with the neck instead of the keyboard (guitar: over a strummed guitar);
   extra fields `ladder` ("pent" / "heel") and `pos`. The scale (`keyScale`, all instruments) follows the I chord, not
   the first chord, and may be mixolydian, dorian or harmonic minor when that fits the chords better.
-- **A drum groove in any exercise** (since 2026-12-30, only the owner for now: `jamOn`): the Groove switch in the tempo
-  card (`screens/groove-row.js`) plays drums instead of the click. `core/backing.js` is told of every beat by
-  `startMetronome` and by `click()` inside `startSeq`, so a new exercise that clicks has it by itself; it returns `meter`
-  when it isn't in 4/4. A count-in stays a click: `click(t, accent, "count")`; `"bar"` = a bar of the piece starts here.
-  Kept in `sections.<part>.groove`. Not in the drum exercises in Drumsheet (another site plays those), the games on time,
-  and the timing trainer (it listens with the microphone).
+- **What plays along** (since 2026-12-30, only the owner for now: `jamOn`; replaced the Groove switch): one line in the
+  tempo card ("Wat speelt mee · Metronoom", `screens/play-along.js`) that folds open to switches for the metronome, drums
+  and the exercise's own notes, in any combination; only the metronome to start with. Kept in `sections.<part>.along`.
+  `core/backing.js` is told of every beat by `startMetronome` and by `click()` inside `startSeq`, plays the drums and says
+  whether the click sounds, so a new exercise that clicks has it by itself. It returns `meter` when it isn't in 4/4, and
+  `own: true` when the app plays its notes, which it then only does if `ownOn()`. A count-in stays a click:
+  `click(t, accent, "count")`; `"bar"` = a bar of the piece starts here. On these screens the metronome's options (count-in,
+  faster, quiet bars: `barPlan`) work in `startSeq` too.
+  A drum exercise gives `groove()`, and its tempo buttons then play it in the app (`core/band.js`), with or without the
+  drums; Drumsheet's own ▶ in the notation still works, and one stops the other. The notation doesn't move along yet.
+  Not in Jammen, the games on time, and the timing trainer (it listens with the microphone).
 - **Jammen** (`modules/jam.js`, kind "improviseren"; since 2026-12-28 **only for the owner**, `jamOn` in `modules/index.js`;
   everyone else has Improviseren, `modules/improvise.js`: piano, organ and guitar, no grooves; every instrument but drums): a band loops and you play over it. `beat` = a drum groove (the query of a Drumsheet link, like `groove` in the
   groove module; not named `groove`, so the library and Drumsheet don't take it for a drum exercise), `prog` "" = only drums.

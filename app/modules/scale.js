@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { note as noteText } from "../core/i18n.js";
 import { el, prefs, savePrefs } from "../core/dom.js";
 import { startMetronome } from "../core/metronome.js";
@@ -75,14 +76,14 @@ const scaleModule = {
     if (item.pos === "hals") { startMetronome(t, () => btn.classList.remove("on")); btn.classList.add("on"); return; }
     startSeq(t, sub, (i, time, later) => {
       const n = seq[i % seq.length];
-      pluck(time, n.p, .45, 60 / t / sub * 1.8, instrumentOf(item));
+      if (ownOn()) pluck(time, n.p, .45, 60 / t / sub * 1.8, instrumentOf(item));
       if (i % sub === 0) click(time, i % (4 * sub) === 0);
       later(time, () => fb && fb.hit(n));
     }, () => { btn.classList.remove("on"); fb && fb.hit(null); });
     btn.classList.add("on");
   };
   return { cards, play, playLabel: item.pos === "hals" ? "🥁" : "▶",
-           hint: item.pos === "hals" ? "🥁 = metronoom" : "▶ = speelt de toonladder op en neer (" + ["", "kwarten", "achtsten", "triolen", "zestienden"][sub] + ")" };
+           hint: item.pos === "hals" ? "🥁 = metronoom" : "▶ = speelt de toonladder op en neer (" + ["", "kwarten", "achtsten", "triolen", "zestienden"][sub] + ")", own: item.pos !== "hals" };
   },
   preview: item => fretboard(item, scaleNotes(item.root, item.type, item.pos, tuningOf(item).open), "noot").svg,
   // ins: guitar or bass (modules/index.js drillForm): which tunings you can pick

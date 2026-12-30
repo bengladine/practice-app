@@ -57,7 +57,7 @@ const accompanyModule = {
         onStop: () => { btn.classList.remove("on"); sh() && sh().bar(null); } });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "▶", hint: "▶ = de melodie op dat tempo, na één maat aftellen", meter: { bar: beats } };
+    return { cards, play, playLabel: "▶", hint: "▶ = de melodie op dat tempo, na één maat aftellen", clickOn: sw.tick(), meter: { bar: beats } };
   },
   preview: item => el("p", { class: "hint", "data-notr": "" }, tuneOf(defaults(item).tune)[1]),
   form(s, preview) {

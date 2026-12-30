@@ -2080,7 +2080,7 @@ const FI = {
   "Met leraarlink": "Opettajalinkillä",
   "Staat uit: tik om aan te zetten": "Pois: ota käyttöön napauttamalla",
   "Staat aan: tik om uit te zetten": "Päällä: poista käytöstä napauttamalla",
-  "Aan": "Millä",
+  "Aan": "Päällä",
   "Uit": "Pois",
   "Vertalingen": "Käännökset",
   "🌐 Vertalingen": "🌐 Käännökset",
@@ -2740,6 +2740,11 @@ const FI = {
   "Akkoorden toevoegen": "Lisää sointuja",
   "Geen drums": "Ei rumpuja",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Linkki avaa harjoituksen kirjastosta. Jaa se ensin siellä, niin voit lähettää linkin heti.",
+  "Wat speelt mee": "Mikä soi mukana",
+  "Metronoomopties": "Metronomin asetukset",
+  "Niets": "Ei mitään",
+  "Jij speelt": "Sinä soitat",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ soittaa sen, mikä on päällä kohdassa ”Mikä soi mukana”.",
 };
 
 const FI_RULES = [

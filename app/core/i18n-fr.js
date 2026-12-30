@@ -1716,6 +1716,11 @@ const FR = {
   "Akkoorden toevoegen": "Ajouter des accords",
   "Geen drums": "Sans batterie",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un lien ouvre un exercice de la bibliothèque. Partage-le d'abord là, puis tu pourras envoyer le lien aussitôt.",
+  "Wat speelt mee": "Ce qui joue avec toi",
+  "Metronoomopties": "Options du métronome",
+  "Niets": "Rien",
+  "Jij speelt": "Tu joues",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ joue ce qui est activé dans « Ce qui joue avec toi ».",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

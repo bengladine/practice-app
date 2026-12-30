@@ -2080,7 +2080,7 @@ const DA = {
   "Met leraarlink": "Med et lærerlink",
   "Staat uit: tik om aan te zetten": "Fra: tryk for at slå til",
   "Staat aan: tik om uit te zetten": "Til: tryk for at slå fra",
-  "Aan": "På",
+  "Aan": "Til",
   "Uit": "Fra",
   "Vertalingen": "Oversættelser",
   "🌐 Vertalingen": "🌐 Oversættelser",
@@ -2740,6 +2740,11 @@ const DA = {
   "Akkoorden toevoegen": "Tilføj akkorder",
   "Geen drums": "Ingen trommer",
   "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Et link åbner en øvelse fra biblioteket. Del den der først, så kan du sende linket med det samme.",
+  "Wat speelt mee": "Det der spiller med",
+  "Metronoomopties": "Metronomindstillinger",
+  "Niets": "Intet",
+  "Jij speelt": "Du spiller",
+  "▶ speelt wat aan staat bij ‘Wat speelt mee’.": "▶ spiller det, der er slået til under ‘Det der spiller med’.",
 };
 
 const DA_RULES = [

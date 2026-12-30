@@ -1,3 +1,4 @@
+import { ownOn } from "../core/backing.js";
 import { el } from "../core/dom.js";
 import { STRINGS } from "../cello/data.js";
 import { bowed, loadCello } from "../cello/sound.js";
@@ -62,11 +63,11 @@ const bowingModule = {
         "Hou het strijkpunt tussen de kam en de toets, de stok recht en de klank gelijk van begin tot eind." +
         (patOf(d.pattern)[3] ? " Bij een snarenwissel beweegt vooral je arm, niet je pols." : "")))];
     const play = (tempo, btn) => {
-      playSheet({ notes, bpm: tempo, beats: 4, note: (tm, m, v, dur) => bowed(tm, m, v * .9, dur), tick: sw.tick(), loop: sw.loop(),
+      playSheet({ notes, bpm: tempo, beats: 4, note: (tm, m, v, dur) => ownOn() && bowed(tm, m, v * .9, dur), tick: sw.tick(), loop: sw.loop(),
         onBar: n => box.bar(n), onStop: () => { btn.classList.remove("on"); box.bar(null); } });
       btn.classList.add("on");
     };
-    return { cards, play, playLabel: "▶", hint: "▶ = speelt mee op dat tempo, na één maat aftellen" };
+    return { cards, play, playLabel: "▶", hint: "▶ = speelt mee op dat tempo, na één maat aftellen", own: true, clickOn: sw.tick() };
   },
   preview: item => sheet(abcOf(defaults(item))),
   form(s, preview) {
