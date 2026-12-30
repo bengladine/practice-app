@@ -164,7 +164,8 @@ function homeworkScreen(sid, hid, i) {
   if (!r) { app.append(el("p", { class: "error" }, "Deze oefening bestaat niet meer. ", el("a", { href: "#/" }, "Naar de lijst"))); return null; }
   const sec = { key: "main", title: r.item.title, text: "" };   // a free exercise's text is in the notes
   practiceScreen(r.item, sec, { hw: true, keep: r.entry.homework[0] && r.entry.homework[0].id !== hid });
-  app.append(messageCard(r.entry, r.hw, i, "student", () => route(), { teacher: r.entry.teacherName }));
+  // "Ik kan dit" stays the last thing on the page
+  app.insertBefore(messageCard(r.entry, r.hw, i, "student", () => route(), { teacher: r.entry.teacherName }), app.querySelector(":scope > .done-card"));
   markSeen(r.entry, "student", hid, i).catch(() => {});   // the "nieuw" labels stay until you leave this screen
   return r;
 }
