@@ -2793,6 +2793,11 @@ const ZH = {
   "Toon de tab": "显示六线谱",
   "Met punt (anderhalve keer zo lang)": "附点（1.5 倍时长）",
   "Tik op een noot in de tab om haar lengte te veranderen.": "点击谱上的音可更改其时长。",
+  "Riffs": "Riff",
+  "Riff · bas": "Riff · 贝斯",
+  "Riff · gitaar": "Riff · 吉他",
+  "Ook delen in de bibliotheek": "同时分享到资料库",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "要使用它，请打开一个练习: 伴奏内容 → Riff → 选择 riff。",
 };
 
 const ZH_RULES = [

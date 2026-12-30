@@ -2795,6 +2795,11 @@ const AR = {
   "Toon de tab": "أظهر التاب",
   "Met punt (anderhalve keer zo lang)": "منقوطة (أطول مرة ونصف)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "انقر نغمة في التاب لتغيير طولها.",
+  "Riffs": "ريفات",
+  "Riff · bas": "ريف · باص",
+  "Riff · gitaar": "ريف · جيتار",
+  "Ook delen in de bibliotheek": "شارك أيضًا في المكتبة",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "لاستخدامه افتح تمرينًا: ما يعزف معك → ريف → اختر ريفًا.",
 };
 
 const AR_RULES = [

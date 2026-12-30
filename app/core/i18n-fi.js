@@ -2793,6 +2793,11 @@ const FI = {
   "Toon de tab": "Näytä tabulatuuri",
   "Met punt (anderhalve keer zo lang)": "Pisteellinen (puolitoista kertaa pidempi)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Muuta sävelen pituutta napauttamalla sitä tabulatuurissa.",
+  "Riffs": "Riffit",
+  "Riff · bas": "Riffi · basso",
+  "Riff · gitaar": "Riffi · kitara",
+  "Ook delen in de bibliotheek": "Jaa myös kirjastoon",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Käytä avaamalla harjoitus: Mikä soi mukana → Riffi → Valitse riffi.",
 };
 
 const FI_RULES = [

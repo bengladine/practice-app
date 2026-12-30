@@ -2793,6 +2793,11 @@ const RO = {
   "Toon de tab": "Arată tabulatura",
   "Met punt (anderhalve keer zo lang)": "Cu punct (de o dată și jumătate mai lungă)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Atinge o notă din tabulatură ca să-i schimbi durata.",
+  "Riffs": "Riffuri",
+  "Riff · bas": "Riff · bas",
+  "Riff · gitaar": "Riff · chitară",
+  "Ook delen in de bibliotheek": "Distribuie și în bibliotecă",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Ca să-l folosești, deschide un exercițiu: Ce cântă cu tine → Riff → Alege un riff.",
 };
 
 const RO_RULES = [

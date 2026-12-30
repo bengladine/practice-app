@@ -1672,6 +1672,8 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .riff-ways { margin-top: 26px; }
 .riff-way b, .riff-way small { display: block; }
 .riff-way small { font-weight: 400; font-size: .88rem; color: var(--muted); margin-top: 2px; }
+.sheet > .pick-q:has(+ .riff-list) { margin-top: 14px; }
+.card > .riff-item { padding: 0; border: 0; box-shadow: none; margin: 0 0 8px; }
 .riff-item { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 14px; padding: 10px 12px; }
 .riff-item .grow { flex: 1; min-width: 0; }
 .riff-item b { display: block; overflow-wrap: anywhere; }

@@ -1769,6 +1769,11 @@ const FR = {
   "Toon de tab": "Afficher la tablature",
   "Met punt (anderhalve keer zo lang)": "Pointée (une fois et demie plus longue)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Tape une note dans la tablature pour changer sa durée.",
+  "Riffs": "Riffs",
+  "Riff · bas": "Riff · basse",
+  "Riff · gitaar": "Riff · guitare",
+  "Ook delen in de bibliotheek": "Partager aussi dans la bibliothèque",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Pour l'utiliser, ouvre un exercice: Ce qui joue avec toi → Riff → Choisir un riff.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

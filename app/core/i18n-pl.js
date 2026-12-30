@@ -2795,6 +2795,11 @@ const PL = {
   "Toon de tab": "Pokaż tabulaturę",
   "Met punt (anderhalve keer zo lang)": "Z kropką (półtora raza dłuższa)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Stuknij nutę w tabulaturze, aby zmienić jej długość.",
+  "Riffs": "Riffy",
+  "Riff · bas": "Riff · bas",
+  "Riff · gitaar": "Riff · gitara",
+  "Ook delen in de bibliotheek": "Udostępnij też w bibliotece",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Aby go użyć, otwórz ćwiczenie: Co gra z tobą → Riff → Wybierz riff.",
 };
 
 const PL_RULES = [

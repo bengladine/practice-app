@@ -825,7 +825,7 @@ async function libraryItems() {
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "library" }], where: { fieldFilter: { field: { fieldPath: "hidden" }, op: "EQUAL", value: { booleanValue: false } } } } }) });
   if (!r.ok) throw new Error("library query: " + r.status);
   return (await r.json()).filter(x => x.document).map(x => Object.assign({ id: x.document.name.split("/").pop() }, fromFs({ mapValue: x.document })))
-    .filter(x => /^[\w-]+$/.test(x.id));
+    .filter(x => /^[\w-]+$/.test(x.id) && x.kind !== "riff");   // riffs: only in the app, and only for the owner for now
 }
 // an item's words in a language: its translation (i18n.<lang>, see screens/library.js), else as written
 const words = (x, l) => Object.assign({ title: x.title, desc: x.desc || "" }, ((x.i18n || {})[l]) || {});

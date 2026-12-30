@@ -2793,6 +2793,11 @@ const DA = {
   "Toon de tab": "Vis tab",
   "Met punt (anderhalve keer zo lang)": "Punkteret (halvanden gang så lang)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Tryk på en tone i tabben for at ændre længden.",
+  "Riffs": "Riffs",
+  "Riff · bas": "Riff · bas",
+  "Riff · gitaar": "Riff · guitar",
+  "Ook delen in de bibliotheek": "Del også i biblioteket",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Åbn en øvelse for at bruge det: Det der spiller med → Riff → Vælg et riff.",
 };
 
 const DA_RULES = [

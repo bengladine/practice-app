@@ -2793,6 +2793,11 @@ const HU = {
   "Toon de tab": "Tab megjelenítése",
   "Met punt (anderhalve keer zo lang)": "Pontozott (másfélszer olyan hosszú)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Koppints egy hangra a tabban a hossza módosításához.",
+  "Riffs": "Riffek",
+  "Riff · bas": "Riff · basszus",
+  "Riff · gitaar": "Riff · gitár",
+  "Ook delen in de bibliotheek": "Megosztás a könyvtárban is",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "A használatához nyiss meg egy gyakorlatot: Mi szóljon veled → Riff → Riff választása.",
 };
 
 const HU_RULES = [

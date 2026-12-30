@@ -2793,6 +2793,11 @@ const TR = {
   "Toon de tab": "Tabı göster",
   "Met punt (anderhalve keer zo lang)": "Noktalı (bir buçuk kat uzun)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Uzunluğunu değiştirmek için tabdaki bir notaya dokun.",
+  "Riffs": "Riffler",
+  "Riff · bas": "Riff · bas",
+  "Riff · gitaar": "Riff · gitar",
+  "Ook delen in de bibliotheek": "Kütüphanede de paylaş",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Kullanmak için bir alıştırma aç: Seninle ne çalıyor → Riff → Riff seç.",
 };
 
 const TR_RULES = [

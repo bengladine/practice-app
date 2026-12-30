@@ -41,8 +41,10 @@ const TOMS = { T1: "tom1", T2: "tom2", T3: "tom2", T4: "floor" };
 
 // A groove as bars of hits: [{ len (in quarter notes), count, unit, triplets, hits: [{ at (quarter notes from the bar's
 // start), v, dur (an open hi-hat: until the next hi-hat closes it) }] }]; [] when it can't be read.
+// (Drumsheet has no limit on bars: whole songs come in too)
+const MAX_READ = 500;
 function readBeat(groove) {
-  const timeSig = param(groove, "TimeSig") || "4/4", n = Math.min(32, Math.max(1, +param(groove, "Measures") || 1));
+  const timeSig = param(groove, "TimeSig") || "4/4", n = Math.min(MAX_READ, Math.max(1, +param(groove, "Measures") || 1));
   const meters = (param(groove, "Meters") || "").split(/[,|]/);
   const lines = {};
   for (const k in VOICES) {
@@ -83,6 +85,13 @@ function readBeat(groove) {
   }));
   return out;
 }
+// the meter most bars of a groove have (as it says in the link when it can't be read), and whether all bars have it
+function mainMeter(groove) {
+  const bars = readBeat(groove), sig = (param(groove, "TimeSig") || "").match(/^(\d+)\/(\d+)$/) || [, 4, 4], n = new Map();
+  (bars.length ? bars : [{ count: +sig[1] || 4, unit: +sig[2] || 4 }]).forEach(b => { const k = b.count + "/" + b.unit; n.set(k, (n.get(k) || 0) + 1); });
+  const [count, unit] = [...n].sort((a, b) => b[1] - a[1])[0][0].split("/").map(Number);
+  return { count, unit, same: n.size === 1 };
+}
 // does groove q fit a piece with bars of `bar` beats (unit: 8 = eighths, as in 6/8)? Bars of 1, 2 or 8 beats go with 4/4.
 function fits(groove, { bar = 4, unit = 4 } = {}) {
   const n = unit === 4 && [1, 2, 8].includes(bar) ? 4 : bar, bars = readBeat(groove);
@@ -102,4 +111,4 @@ function bassSpots(bar, from, to) {
   return out;
 }
 
-export { BEATS, bassSpots, beatOf, fits, groovesFor, readBeat };
+export { BEATS, bassSpots, beatOf, fits, groovesFor, mainMeter, readBeat };

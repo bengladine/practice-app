@@ -530,6 +530,9 @@ function exerciseForm(ex, onDone, e, fresh) {
     save: async (data, r) => (await putHwFile(e.id, r.name, "audio/x-practime-riff", data)).id },
     // a free exercise only gets a tempo ladder, and so something to play the riff with, when it has tempos
     r => { riffed = true; if (r && !moduleOf(choose.value.split("|")[0]) && !numbers(tempos.value).length) tempos.value = String(r.shown || 80); })) : null;
+  // exercises in seconds (ear training, notes on the neck) and the timing check: nothing plays along there
+  const riffKind = () => { const m = moduleOf(choose.value.split("|")[0]); if (riffBox) riffBox.hidden = !!m && (m.unit === "s" || m.kind === "timing") && !riffs.length; };
+  choose.addEventListener("change", riffKind); riffKind();
   let riffed = false;
   const collect = () => {
     const item = read();

@@ -2793,6 +2793,11 @@ const EL = {
   "Toon de tab": "Εμφάνιση ταμπλατούρας",
   "Met punt (anderhalve keer zo lang)": "Παρεστιγμένη (μιάμιση φορά μεγαλύτερη)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Πάτα μια νότα στην ταμπλατούρα για να αλλάξεις τη διάρκειά της.",
+  "Riffs": "Riff",
+  "Riff · bas": "Riff · μπάσο",
+  "Riff · gitaar": "Riff · κιθάρα",
+  "Ook delen in de bibliotheek": "Κοινοποίηση και στη βιβλιοθήκη",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Για να το χρησιμοποιήσεις, άνοιξε μια άσκηση: Τι παίζει μαζί σου → Riff → Διάλεξε riff.",
 };
 
 const EL_RULES = [

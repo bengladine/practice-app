@@ -2793,6 +2793,11 @@ const UK = {
   "Toon de tab": "Показати табулатуру",
   "Met punt (anderhalve keer zo lang)": "З крапкою (у півтора раза довша)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Торкнись ноти в табулатурі, щоб змінити її тривалість.",
+  "Riffs": "Рифи",
+  "Riff · bas": "Риф · бас",
+  "Riff · gitaar": "Риф · гітара",
+  "Ook delen in de bibliotheek": "Також поділитися в бібліотеці",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Щоб використати, відкрий вправу: Що грає з тобою → Риф → Вибрати риф.",
 };
 
 const UK_RULES = [

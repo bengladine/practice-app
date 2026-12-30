@@ -2793,6 +2793,11 @@ const JA = {
   "Toon de tab": "タブ譜を表示",
   "Met punt (anderhalve keer zo lang)": "付点（1.5倍の長さ）",
   "Tik op een noot in de tab om haar lengte te veranderen.": "タブ譜の音をタップすると長さを変えられます。",
+  "Riffs": "リフ",
+  "Riff · bas": "リフ · ベース",
+  "Riff · gitaar": "リフ · ギター",
+  "Ook delen in de bibliotheek": "ライブラリにも共有する",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "使うには練習を開いて: 一緒に鳴らす音 → リフ → リフを選ぶ。",
 };
 
 const JA_RULES = [

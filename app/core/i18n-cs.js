@@ -2793,6 +2793,11 @@ const CS = {
   "Toon de tab": "Zobrazit tabulaturu",
   "Met punt (anderhalve keer zo lang)": "S tečkou (jedenapůlkrát delší)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Ťukni na tón v tabulatuře a změň jeho délku.",
+  "Riffs": "Riffy",
+  "Riff · bas": "Riff · basa",
+  "Riff · gitaar": "Riff · kytara",
+  "Ook delen in de bibliotheek": "Sdílet i v knihovně",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Pro použití otevři cvičení: Co hraje s tebou → Riff → Vybrat riff.",
 };
 
 const CS_RULES = [

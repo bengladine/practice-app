@@ -16,7 +16,7 @@ import { FB } from "../core/store.js";
 import { firebaseConfig } from "../firebase-config.js";
 import { hasPage } from "./pages.js";
 import { MODULES, instrumentsOf, moduleOf } from "../modules/index.js";
-import { PAGE, backToCard, body, card, instrumentName, kindLabel, moreButton, publicLink } from "../screens/library.js";
+import { PAGE, backToCard, body, card, instrumentName, isRiff, kindLabel, moreButton, publicLink } from "../screens/library.js";
 
 const params = new URLSearchParams(location.search);
 // one item: ?id=<id> (older links), or its own page /library/<id>/ (/en/library/<id>/ …, tools/build-pages.mjs)
@@ -60,7 +60,8 @@ async function start() {
       return showItem(box, localized(Object.assign({ id: d.id }, d.data())));
     }
     const q = await F.getDocs(F.query(F.collection(db, "library"), F.where("hidden", "==", false)));
-    showList(box, q.docs.map(d => localized(Object.assign({ id: d.id }, d.data()))));
+    // riffs: only in the app, and only for the owner for now (screens/library.js forMe)
+    showList(box, q.docs.map(d => localized(Object.assign({ id: d.id }, d.data()))).filter(x => !isRiff(x)));
   } catch (e) {
     box.textContent = "";
     // a link to something not (or no longer) public: it may still be in the app for people with access

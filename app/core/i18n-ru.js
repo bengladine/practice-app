@@ -2795,6 +2795,11 @@ const RU = {
   "Toon de tab": "Показать табулатуру",
   "Met punt (anderhalve keer zo lang)": "С точкой (в полтора раза длиннее)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Нажми ноту в табулатуре, чтобы изменить её длительность.",
+  "Riffs": "Риффы",
+  "Riff · bas": "Рифф · бас",
+  "Riff · gitaar": "Рифф · гитара",
+  "Ook delen in de bibliotheek": "Также поделиться в библиотеке",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Чтобы использовать, открой упражнение: Что играет с тобой → Рифф → Выбрать рифф.",
 };
 
 const RU_RULES = [

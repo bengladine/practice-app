@@ -2793,6 +2793,11 @@ const KO = {
   "Toon de tab": "타브 보기",
   "Met punt (anderhalve keer zo lang)": "점음표 (1.5배 길이)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "타브에서 음을 탭하면 길이를 바꿀 수 있어요.",
+  "Riffs": "리프",
+  "Riff · bas": "리프 · 베이스",
+  "Riff · gitaar": "리프 · 기타",
+  "Ook delen in de bibliotheek": "라이브러리에도 공유",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "사용하려면 연습을 여세요: 함께 나오는 소리 → 리프 → 리프 고르기.",
 };
 
 const KO_RULES = [

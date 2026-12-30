@@ -1,7 +1,7 @@
 // Jamming over a drum groove (app/modules/beat-data.js): the groove read from a Drumsheet link. No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BEATS, bassSpots, beatOf, fits, groovesFor, readBeat } from "../../app/modules/beat-data.js";
+import { BEATS, bassSpots, beatOf, fits, groovesFor, mainMeter, readBeat } from "../../app/modules/beat-data.js";
 import { grooveOk, validateItem } from "../lib.mjs";
 
 const at = (bar, v) => bar.hits.filter(h => h.v === v).map(h => +h.at.toFixed(3));
@@ -67,4 +67,16 @@ test("only grooves that fit the meter of the piece, and there is one for every m
   assert.ok(fits(BEATS[0].groove, { bar: 1 }) && fits(BEATS[0].groove, { bar: 8 }));
   assert.equal(groovesFor({ bar: 2, triplets: "all" })[0].name, "Ballad 12/8");
   assert.equal(readBeat(groovesFor({ bar: 2, triplets: true })[0].groove)[0].triplets, true);
+});
+
+test("the meter of a groove for a riff: long songs, a few other bars, nothing to read", () => {
+  const bars = (n, b) => "|" + Array(n).fill(b).join("|") + "|";
+  const long = "TimeSig=4/4&Measures=40&H=" + bars(40, "x-x-x-x-") + "&S=" + bars(40, "--o---o-");
+  assert.equal(readBeat(long).length, 40);
+  assert.deepEqual(mainMeter(long), { count: 4, unit: 4, same: true });
+  const song = "TimeSig=4/4&Meters=4/4,2/4,4/4&Measures=3&H=|x-x-x-x-|x-x-|x-x-x-x-|";
+  assert.deepEqual(readBeat(song).map(b => b.count), [4, 2, 4]);
+  assert.deepEqual(mainMeter(song), { count: 4, unit: 4, same: false });
+  assert.deepEqual(mainMeter("TimeSig=6/8&Measures=1&H=|------|"), { count: 6, unit: 8, same: true });
+  assert.deepEqual(mainMeter(""), { count: 4, unit: 4, same: true });
 });

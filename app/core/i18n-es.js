@@ -2793,6 +2793,11 @@ const ES = {
   "Toon de tab": "Mostrar la tablatura",
   "Met punt (anderhalve keer zo lang)": "Con puntillo (una vez y media más larga)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Toca una nota en la tablatura para cambiar su duración.",
+  "Riffs": "Riffs",
+  "Riff · bas": "Riff · bajo",
+  "Riff · gitaar": "Riff · guitarra",
+  "Ook delen in de bibliotheek": "Compartir también en la biblioteca",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Para usarlo, abre un ejercicio: Qué suena contigo → Riff → Elegir un riff.",
 };
 
 const ES_RULES = [

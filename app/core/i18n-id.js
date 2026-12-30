@@ -2793,6 +2793,11 @@ const ID = {
   "Toon de tab": "Tampilkan tab",
   "Met punt (anderhalve keer zo lang)": "Bertitik (satu setengah kali lebih panjang)",
   "Tik op een noot in de tab om haar lengte te veranderen.": "Ketuk nada di tab untuk mengubah panjangnya.",
+  "Riffs": "Riff",
+  "Riff · bas": "Riff · bass",
+  "Riff · gitaar": "Riff · gitar",
+  "Ook delen in de bibliotheek": "Bagikan juga ke perpustakaan",
+  "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Untuk memakainya, buka latihan: Yang ikut bermain → Riff → Pilih riff.",
 };
 
 const ID_RULES = [

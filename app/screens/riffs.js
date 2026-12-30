@@ -17,6 +17,8 @@ import { readBeat } from "../modules/beat-data.js";
 import { TUNINGS, defaultTuning, tuningsFor } from "../guitar/theory.js";
 import { chooseMic, micList, micProblem } from "../core/mic-in.js";
 import { MAX_FRET, RIFFS, formatNotes, parseNotes, perBeat, putNote, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf } from "../modules/riff-data.js";
+import { byBest, isHidden, libraryVisible } from "../core/library.js";
+import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
 import { overlay } from "./forms.js";
 
 // ================= adding a riff to an exercise: write it, record it or choose one =================
@@ -107,17 +109,31 @@ function playBtn(r, getCtx) {
 
 // ---- choose ----
 function chooseRiff(ctx) {
-  const list = el("div", { class: "riff-list" });
-  const row = (r, copy) => {
-    const b = playBtn(r, () => ctx);
-    return el("div", { class: "riff-item" }, b, el("div", { class: "grow" }, el("b", { "data-notr": "" }, r.name), aboutLine(r)),
-      el("button", { type: "button", class: "small sheet-close", onclick: () => { ov.remove(); ctx.add(copy ? Object.assign({}, r) : r); } }, "Toevoegen"));
+  const q = el("input", { type: "search", class: "pick-q", placeholder: "Zoeken", "aria-label": "Zoeken" }), list = el("div", { class: "riff-list" });
+  const row = (r, by) => el("div", { class: "riff-item" }, playBtn(r, () => ctx),
+    el("div", { class: "grow" }, el("b", { "data-notr": "" }, r.name), aboutLine(r), by ? el("span", { class: "hint", "data-notr": "" }, " · " + by) : null),
+    el("button", { type: "button", class: "small sheet-close", onclick: () => { ov.remove(); ctx.add(Object.assign({}, r)); } }, "Toevoegen"));
+  const all = allRiffs(), own = all.concat((ctx.more || []).filter(r => !all.some(x => x.id === r.id))).filter(r => riffFits(r, ctx.meter) && !r.id.startsWith("lib-") && !RIFFS.some(x => x.id === r.id));
+  const ready = RIFFS.filter(r => riffFits(r, ctx.meter));
+  // from the library (screens/library.js): null while it loads
+  let shared = libraryVisible() ? null : [];
+  const draw = () => {
+    const w = q.value.trim().toLowerCase(), hit = (r, more) => !w || (r.name + " " + (more || "")).toLowerCase().includes(w);
+    list.textContent = "";
+    const part = (title, rows) => { if (rows.length) list.append(el("p", { class: "label" }, title), ...rows); };
+    part("Mijn riffs", own.filter(r => hit(r)).map(r => row(r)));
+    part("Uit de bibliotheek", (shared || []).filter(({ x, r }) => hit(r, (x.tags || []).join(" ") + " " + (x.author || ""))).slice(0, 60).map(({ x, r }) => row(r, x.author)));
+    part("Kant-en-klaar", ready.filter(r => hit(r)).map(r => row(r)));
+    if (!shared) list.append(el("p", { class: "hint" }, "Laden…"));
+    else if (!list.children.length) list.append(el("p", { class: "hint" }, w ? "Niets gevonden." : "Nog geen riffs die bij deze maat passen."));
   };
-  const all = allRiffs(), own = all.concat((ctx.more || []).filter(r => !all.some(x => x.id === r.id))).filter(r => riffFits(r, ctx.meter) && !RIFFS.some(x => x.id === r.id)), ready = RIFFS.filter(r => riffFits(r, ctx.meter));
-  if (own.length) list.append(el("p", { class: "label" }, "Mijn riffs"), ...own.map(r => row(r)));
-  if (ready.length) list.append(el("p", { class: "label" }, "Kant-en-klaar"), ...ready.map(r => row(r, true)));
-  if (!own.length && !ready.length) list.append(el("p", { class: "hint" }, "Nog geen riffs die bij deze maat passen."));
-  const ov = sheet("Riff kiezen", list);
+  q.oninput = () => { stopMetronome(); draw(); };
+  const ov = sheet("Riff kiezen", [q, list]);
+  draw();
+  if (!shared) libraryList().catch(e => { console.warn("riffs:", e); return []; }).then(xs => {
+    shared = xs.filter(x => isRiff(x) && !isHidden(x) && !own.some(r => r.libId === x.id)).sort(byBest).map(x => ({ x, r: riffOf(x) })).filter(({ r }) => r && riffFits(r, ctx.meter));
+    if (ov.isConnected) { stopMetronome(); draw(); }
+  });
 }
 
 // ---- write ----
@@ -208,13 +224,16 @@ function writeRiff(ctx, old) {
   };
   hearBtn.onclick = listen;
   const name = el("input", { type: "text", "data-notr": "", maxlength: 40, value: r.name });
+  const share = libraryVisible() && !r.libId ? el("input", { type: "checkbox" }) : null;
   const used = allRiffs().map(x => x.name), free = () => { let i = 1; while (used.includes("Riff " + i)) i++; return "Riff " + i; };
   name.placeholder = free();
   const save = () => {
     if (!notes.length) return toast("Schrijf eerst een paar noten.");
-    const out = { id: old && !RIFFS.some(x => x.id === old.id) ? old.id : rid(), name: name.value.trim() || free(), ins: r.ins, bars: r.bars, count, unit, notes: formatNotes(notes) };
+    const out = { id: old && !old.id.startsWith("lib-") && !RIFFS.some(x => x.id === old.id) ? old.id : rid(), name: name.value.trim() || free(), ins: r.ins, bars: r.bars, count, unit, notes: formatNotes(notes) };
     if (r.tuning) out.tuning = r.tuning;
+    ["fromLib", "libId"].forEach(k => { if (old && old[k]) out[k] = old[k]; });
     ov.remove(); ctx.add(out);
+    if (share && share.checked) shareRiff(out, id => ctx.add(Object.assign(out, { libId: id })));
   };
   const setBars = n => { r.bars = n; notes = notes.filter(x => x[0] < end()).map(x => [x[0], x[1], x[2], Math.min(x[3], end() - x[0])]); undo = []; step = Math.min(step, end() - 1); draw(); };
   grid.onkeydown = e => {
@@ -252,7 +271,8 @@ function writeRiff(ctx, old) {
     el("div", { class: "riff-pos" }, btn(icon("left", 18), () => move(-1), { "aria-label": "Lager" }), posTxt, btn(icon("right", 18), () => move(1), { "aria-label": "Hoger" })),
     neck, tip,
     wide ? el("p", { class: "hint" }, "Typen kan ook: cijfers voor de fret, pijltjes om te bewegen, Backspace om te wissen, spatie om te luisteren.") : null,
-    el("label", { class: "field" }, "Naam", name));
+    el("label", { class: "field" }, "Naam", name),
+    share ? el("label", { class: "check riff-show" }, share, el("span", null, "Ook delen in de bibliotheek")) : null);
   const ov = sheet("Riff schrijven", [body, el("div", { class: "form-bar riff-bar-foot" }, el("button", { type: "button", class: "primary sheet-close", onclick: save }, "Riff gebruiken"), hearBtn)]);
   drawHear(false); draw();
   if (wide) grid.focus({ preventScroll: true });
@@ -416,4 +436,4 @@ function riffRows(list, stage, ctx, changed) {
   return box;
 }
 
-export { addRiff, dropRiffFiles, riffRows, riffInfo, writeRiff };
+export { aboutLine, addRiff, allRiffs, dropRiffFiles, playBtn, riffRows, riffInfo, writeRiff };

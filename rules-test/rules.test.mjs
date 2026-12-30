@@ -90,6 +90,12 @@ describe("existing collections keep working", () => {
 });
 
 describe("library: sharing", () => {
+  test("a written riff (kind riff) is an item; its author changes it", async () => {
+    const riff = Object.assign(ITEM("ann"), { kind: "riff", instrument: "bass", item: { kind: "riff", ins: "bass", bars: 2, count: 4, unit: 4, notes: "0.3.0.2 2.3.3.2", tuning: "basdropd" } });
+    await assertSucceeds(share(ann, "riff1", "ann", riff));
+    await assertSucceeds(updateDoc(doc(ann, "library", "riff1"), { item: Object.assign({}, riff.item, { notes: "0.3.5.2" }), updated: 2 }));
+    await assertFails(updateDoc(doc(bob, "library", "riff1"), { title: "Mine now" }));
+  });
   test("anyone signed in shares on the New shelf", async () => {
     await assertSucceeds(share(ann, "ann", "a", ITEM("ann")));
     await assertSucceeds(share(stranger, "str", "s", ITEM("str")));

@@ -18,6 +18,8 @@ import { readBeat } from "../modules/beat-data.js";
 import { drumCategories } from "./drum-library.js";
 import { route } from "../router.js";
 import { field, overlay } from "./forms.js";
+import { riffOk, riffTab } from "../modules/riff-data.js";
+import { aboutLine, allRiffs, playBtn } from "./riffs.js";
 import { routinesOf, stepTarget, stepTitle } from "./routine.js";
 
 // ================= exercise library (#/bibliotheek, #/bibliotheek/<id>) =================
@@ -40,7 +42,7 @@ const whoami = () => DEMO ? "demo" : myUid();
 function fromDevice() {
   try {
     const c = JSON.parse(localStorage.getItem(DEVICE_KEY) || "null");
-    if (c && c.uid === whoami() && Array.isArray(c.items)) { cache = c.items; loadedAt = c.at || 0; loadedFor = c.uid; cache.forEach(x => { seen[x.id] = x; }); }
+    if (c && c.uid === whoami() && Array.isArray(c.items)) { cache = c.items.filter(forMe); loadedAt = c.at || 0; loadedFor = c.uid; cache.forEach(x => { seen[x.id] = x; }); }
   } catch (e) { /* none, or damaged: load as usual */ }
 }
 function toDevice() {
@@ -54,8 +56,18 @@ const fresh = () => cache && loadedFor === whoami() && Date.now() - loadedAt < F
 // after sharing: load again (also not from this device's copy, which doesn't have it yet)
 function forgetList() { cache = null; loadedAt = 0; try { localStorage.removeItem(DEVICE_KEY); } catch (e) { /* none */ } }
 
+// riffs (kind "riff": { ins, bars, count, unit, notes, tuning? }, modules/riff-data.js) are library items without a module:
+// they play along with an exercise. Only the owner sees them for now, like the rest of the riffs
+const isRiff = x => x.type === "item" && x.kind === "riff" && !!x.item;
+const forMe = x => !isRiff(x) || jamOn();
+// a library item as a riff to add to an exercise (null: damaged, or from a newer app)
+function riffOf(x) {
+  const { kind, ...c } = x.item, r = Object.assign({}, c, { id: "lib-" + x.id, name: x.title, fromLib: x.id });
+  return !r.fid && riffOk(r) ? r : null;
+}
+
 async function loadList() {
-  try { cache = await lib().list(); cache.forEach(x => { seen[x.id] = x; }); loadedAt = Date.now(); loadedFor = whoami(); toDevice(); }
+  try { cache = (await lib().list()).filter(forMe); cache.forEach(x => { seen[x.id] = x; }); loadedAt = Date.now(); loadedFor = whoami(); toDevice(); }
   catch (e) { console.warn("library:", e); cache = cache || []; throw e; }
   return cache;
 }
@@ -109,7 +121,7 @@ const grooveOf = x => x.type === "item" && x.item && typeof x.item.groove === "s
 
 // what kind of thing it is: the module's name, "Routine" or "Theorie"
 const kindLabel = x => x.type === "routine" ? "Routine" : x.type === "theory" ? "Theorie"
-  : (moduleOf(x.kind) ? moduleOf(x.kind).kicker(Object.assign({}, x.item)) : x.kind);
+  : isRiff(x) ? (x.item.ins === "bass" ? "Riff · bas" : "Riff · gitaar") : (moduleOf(x.kind) ? moduleOf(x.kind).kicker(Object.assign({}, x.item)) : x.kind);
 const instrumentName = k => INSTRUMENTS[k] ? INSTRUMENTS[k].name : "";
 const asItem = (x, c) => Object.assign({ id: "lib-" + x.id, title: x.title, sections: {} }, c);
 
@@ -143,6 +155,7 @@ function libHead(title, back, right, under) {
 // (all instruments: the kinds of the ones you play, each name once)
 const kindsFor = ins => {
   const out = [["", "Alles"], ["routine", "Routines"], ["theory", "Theorie"]], names = new Set();
+  if (jamOn() && (!ins || ins === "guitar" || ins === "bass")) out.push(["riff", "Riffs"]);
   MODULES.filter(m => m.kind !== "timing" && (ins ? instrumentsOf(m).includes(ins) : instrumentsOf(m).some(k => myInstruments().includes(k)))).forEach(m => {
     const t = ((ins && m.labels && m.labels[ins]) || m.addLabel).replace(/^\S+\s+/, "").replace(/\s*\(.*\)$/, "");
     if (!names.has(t)) { names.add(t); out.push([m.kind, t]); }
@@ -204,7 +217,7 @@ function libraryScreen(returning) {
 
   const words = () => filters.q.trim().toLowerCase().replace(/^#/, "");
   const base = x => (!isHidden(x) || x.uid === myUid()) && (!filters.ins || x.instrument === filters.ins)
-    && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)));
+    && (!filters.kind || (filters.kind === "routine" || filters.kind === "theory" ? x.type === filters.kind : filters.kind === "riff" ? isRiff(x) : x.type === "item" && moduleOf(x.kind) === moduleOf(filters.kind)));
   const match = x => base(x)
     && (!filters.level || levelOf(x) === filters.level)
     && (!filters.tag || (x.tags || []).includes(filters.tag))
@@ -287,7 +300,7 @@ function libraryScreen(returning) {
     });
     [...groups].sort((a, b) => b[1].length - a[1].length).forEach(([k, xs]) => {
       const m = moduleOf(k);
-      const name = k === "routine" ? "Routines" : k === "theory" ? "Theorie" : m ? ((m.labels && m.labels[filters.ins]) || m.addLabel).replace(/^\S+\s+/, "") : k;
+      const name = k === "routine" ? "Routines" : k === "theory" ? "Theorie" : k === "riff" ? "Riffs" : m ? ((m.labels && m.labels[filters.ins]) || m.addLabel).replace(/^\S+\s+/, "") : k;
       const rest = xs.filter(x => !picked.has(x.id)).slice(0, 2);
       if (!rest.length) return;
       const all = () => { filters.kind = m ? m.kind : k; again(); bar.scrollIntoView({ block: "start" }); };
@@ -585,7 +598,8 @@ function libraryItemScreen(id) {
       body(x),
       family(x),
       el("div", { class: "row lib-actions" },
-        added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
+        isRiff(x) ? el("p", { class: "hint", style: "margin:0;flex-basis:100%" }, "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.")
+          : added ? el("span", { class: "chip ok" }, icon("check", 14), " Staat in je lijst")
           : el("button", { class: "primary", onclick: () => addToMine(x) }, "➕ Toevoegen aan mijn oefenlijst"),
         jamBtn(x),
         own ? null : thumbs(x),
@@ -636,7 +650,12 @@ function libraryItemScreen(id) {
 }
 
 // what it is: the module's own preview, a routine's steps, or the theory text with its notation
+function riffCard(x) {
+  const r = riffOf(x);
+  return r && el("section", { class: "card" }, el("div", { class: "riff-item" }, playBtn(r, () => null), el("div", { class: "grow" }, aboutLine(r))), el("pre", { class: "tab", "data-notr": "" }, riffTab(r, innerWidth > 700 ? 2 : 1)));
+}
 function body(x) {
+  if (isRiff(x) && jamOn() && riffOf(x)) return riffCard(x);
   if (x.type === "item") {
     const m = moduleOf(x.kind);
     if (!m) return el("p", { class: "hint" }, "Dit soort oefening kent deze versie van de app nog niet.");
@@ -812,6 +831,10 @@ async function removeItem(x) {
     if (src) await store.saveSong(src.id, { libId: null });
     const r = routinesOf().find(y => y.libId === x.id);
     if (r) { delete r.libId; await store.saveMeta({ routines: meta.routines }); }
+    // a riff of yours that was shared: it can be shared again
+    if (isRiff(x)) for (const s of songs) for (const [k, sec] of Object.entries(s.sections || {})) {
+      if (sec && (sec.riffs || []).some(q => q.libId === x.id)) await setSec(s, k, { riffs: sec.riffs.map(q => { if (q.libId !== x.id) return q; const { libId, ...rest } = q; return rest; }) }, true);
+    }
     if (cache) cache = cache.filter(y => y.id !== x.id);
     delete seen[x.id];
     toast("Verwijderd");
@@ -821,9 +844,9 @@ async function removeItem(x) {
 
 // the author: edit the text, update the exercise from your own (changed) version, or take it out
 function authorTools(x) {
-  const src = x.type === "item" ? songs.find(s => s.libId === x.id) : x.type === "routine" ? routinesOf().find(r => r.libId === x.id) : null;
+  const src = x.type === "item" ? songs.find(s => s.libId === x.id) : x.type === "routine" ? routinesOf().find(r => r.libId === x.id) : null, riff = isRiff(x) ? allRiffs().find(r => r.libId === x.id) : null;
   return el("div", { class: "row" },
-    el("button", { class: "small", onclick: () => shareForm(x, { edit: true, src }) }, "✏️ Bewerken"),
+    el("button", { class: "small", onclick: () => shareForm(x, { edit: true, src: src || riff }) }, "✏️ Bewerken"),
     el("button", { class: "small ghost danger", onclick: () => removeItem(x) }, "🗑 Uit de bibliotheek"));
 }
 
@@ -837,10 +860,25 @@ function recordForRoutine(r) {
   const first = steps.find(st => st.item);
   return { type: "routine", kind: null, routine: { steps }, instrument: first ? instrumentOf(first.item) : newItemInstrument(), title: r.title.slice(0, 80), desc: "", tags: [], level: "medium", author: "" };
 }
+function recordForRiff(r) {
+  const item = { kind: "riff", ins: r.ins, bars: r.bars, count: r.count, unit: r.unit, notes: r.notes };
+  if (r.tuning) item.tuning = r.tuning;
+  return { type: "item", kind: "riff", item, instrument: r.ins, title: r.name.slice(0, 80), desc: "", tags: [], level: "medium", author: "" };
+}
+// share a written riff (screens/riffs.js); done(id): it is in the library now. A recording isn't shared: too big, and it's you
+async function shareRiff(r, done) {
+  if (r.fid || !riffOk(r)) return;
+  const rec = recordForRiff(r), all = (await libraryList().catch(() => [])).filter(isRiff);
+  if ((r.libId && all.some(x => x.id === r.libId)) || all.some(x => sig(x.item) === sig(rec.item))) return toast("Dit staat al in de bibliotheek", 3500);
+  const orig = r.fromLib && all.find(x => x.id === r.fromLib);
+  if (orig) Object.assign(rec, { basedOn: orig.id, level: orig.level || rec.level, tags: (orig.tags || []).slice(0, 6) });
+  shareForm(rec, { stay: true, what: { done } });
+}
 // after sharing: your own item / routine remembers its library id
 async function remember(what, id) {
   if (what.song) { what.song.libId = id; await store.saveSong(what.song.id, { libId: id }); }
   else if (what.routine) { what.routine.libId = id; await store.saveMeta({ routines: meta.routines }); }
+  else if (what.done) what.done(id);
 }
 
 // in the ⋯ menu of an exercise: its link, and (when it isn't there yet) putting it in the library
@@ -933,8 +971,8 @@ function shareForm(x, opts = {}) {
       }
     }
     if (refresh && refresh.checked) {
-      const fresh = src.steps ? recordForRoutine(src) : recordForItem(src);
-      if (src.steps ? !fresh.routine.steps.length : !configOk(fresh.item)) return toast("Je versie kan niet gedeeld worden");
+      const fresh = src.steps ? recordForRoutine(src) : isRiff(x) ? recordForRiff(src) : recordForItem(src);
+      if (src.steps ? !fresh.routine.steps.length : !isRiff(x) && !configOk(fresh.item)) return toast("Je versie kan niet gedeeld worden");
       Object.assign(rec, src.steps ? { routine: fresh.routine } : { item: fresh.item, kind: fresh.kind }, { instrument: fresh.instrument });
     }
     try {
@@ -969,6 +1007,7 @@ function shareForm(x, opts = {}) {
     edit ? null : el("p", { class: "hint", style: "margin-top:0" }, "Iedereen met de app kan dit zien en overnemen. Alleen wat je zelf maakte: geen liedjes of materiaal van anderen."),
     !edit && !theory ? el("p", { class: "label", style: "margin-top:0" }, kindLabel(x)) : null,
     !edit && x.type === "item" && moduleOf(x.kind) ? el("div", { class: "fb-wrap" }, (() => { try { return moduleOf(x.kind).preview(asItem({ id: "new", title: x.title }, x.item)); } catch (e) { return null; } })()) : null,
+    !edit && isRiff(x) ? riffCard(Object.assign({ id: "new" }, x)) : null,
     !edit && x.basedOn ? el("p", { class: "note" }, "Je deelt dit als variatie: het origineel en jouw versie verwijzen naar elkaar.") : null,
     opts.left && opts.left.length ? el("p", { class: "note" }, "Gaat niet mee (liedjes en huiswerk blijven bij jou): ", el("span", { "data-notr": "" }, opts.left.join(", "))) : null,
     field("Titel", title),
@@ -1052,4 +1091,4 @@ function sharePicker() {
     el("div", { class: "row", style: "margin-top:18px" }, el("button", { onclick: () => ov.remove() }, "Sluiten")));
 }
 
-export { libraryMineScreen, libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, shareExercise, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareMenu, shareRoutine, shareable };
+export { libraryMineScreen, libraryList, libReturn, weekCard, addExerciseToMine, body, card, configOk, pickFromLibrary, pickRow, riffOf, isRiff, shareExercise, shareRiff, instrumentName, kindLabel, libraryItemScreen, libraryScreen, publicLink, shareItem, shareMenu, shareRoutine, shareable };
