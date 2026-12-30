@@ -96,3 +96,12 @@ test("the length of a written note changes, up to the next note on its string or
   assert.equal(formatNotes(setLength(a, 14, 8, 16)), "0.2.2.2 0.3.0.2 4.3.3.2 14.3.0.2");
   assert.equal(formatNotes(setLength(a, 4, 1, 16)), "0.2.2.2 0.3.0.2 4.3.3.1 14.3.0.1");
 });
+test("a late microphone: the recording still starts on the first beat, so the loop has no hole", () => {
+  for (const [name, steps] of [["eighths", [0, 2, 4, 6, 8, 10, 12, 14]], ["quarters", [0, 4, 8, 12]], ["funk", [0, 1, 3, 6, 8, 10, 11, 14]]])
+    for (const bpm of [80, 150]) for (const late of [-.02, 0, .06, .09, .12]) {
+      const step = 15 / bpm, x = new Float32Array(Math.round((32 * step + .9) * RATE));
+      for (let b = 0; b < 2; b++) for (const s of steps) { const a = Math.round((.3 + late + (b * 16 + s) * step) * RATE); for (let i = 0; i < 2000; i++) x[a + i] += .5 * Math.sin(i * .06) * Math.exp(-i / 500); }
+      const got = lateBy(x, .3, step);
+      assert.ok(Math.abs(got - late) < .01, name + " " + bpm + " bpm, late " + late + ": " + got);
+    }
+});

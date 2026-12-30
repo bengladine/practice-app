@@ -342,7 +342,7 @@ function recordRiff(ctx) {
     set.inert = true; recBtn.textContent = ""; recBtn.append(icon("stop", 18), " Stop"); big.classList.add("on");
     startBand({ bpm: bpm * ctx.k * one, countIn: false, onStop: () => {
       clearInterval(timer); busy = false;
-      if (mic) { const x = done && !closed ? mic.take(t0 + lat - .3, t0 + lat + beats * beatLen + .3) : null; if (x) return checkRiff(ctx, x, Object.assign({ tick, drums }, cfg), ov); }
+      if (mic) { const x = done && !closed ? mic.take(t0 + lat - .3, t0 + lat + beats * beatLen + .6) : null; if (x) return checkRiff(ctx, x, Object.assign({ tick, drums }, cfg), ov); }
       if (!closed) idle();
     }, nextBar: i => {
       const pre = i === 0, b = bs.length ? bs[(i - 1 + bs.length) % bs.length] : null;
@@ -352,7 +352,7 @@ function recordRiff(ctx) {
         later(t, () => { big.textContent = pre ? String(count - n) : (i - 1) * count + n + 1 + " / " + beats; what.textContent = pre ? "Eén maat aftellen, dan spelen" : "Opname loopt"; });
       } })).concat(!pre && b ? b.hits.map(h => ({ at: h.at, play: (t, q) => drum(t, h.v, h.dur && h.dur * q, drumsOut()) })) : []) };
     } });
-    timer = setInterval(() => { if (t0 && audio.currentTime > t0 + lat + beats * beatLen + .5) { done = true; stopMetronome(); } }, 40);
+    timer = setInterval(() => { if (t0 && audio.currentTime > t0 + lat + beats * beatLen + .8) { done = true; stopMetronome(); } }, 40);
   };
   recBtn.onclick = start;
   const step = (d, label, ic) => el("button", { type: "button", class: "fp-step", "aria-label": label, onclick: () => setBpm(bpm + d) }, icon(ic, 18));
@@ -365,13 +365,13 @@ function recordRiff(ctx) {
 }
 
 // ---- check what you recorded: is it on the beat? ----
-// x: samples from .3 s before the first beat to .3 s after the last; shift: seconds it is late
+// x: samples from .3 s before the first beat to .6 s after the last; shift: seconds it is late
 function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
   const { count, unit } = ctx.meter, beats = bars * count, beatLen = 60 / (bpm * ctx.k), secs = beats * beatLen, RATE = 24000, LEAD = .3;
   let top = 0; for (let i = 0; i < x.length; i++) top = Math.max(top, Math.abs(x[i]));
   if (top < .0008) { toast("Ik hoorde niets. Staat je microfoon aan?", 4000); before.remove(); return recordRiff(Object.assign({}, ctx, { bpm, take: { bars, tick, drums } })); }
   before.remove();
-  const auto = lateBy(x, LEAD, beatLen / perBeat({ unit }));
+  const auto = lateBy(x, LEAD, beatLen / perBeat({ unit }), perBeat({ unit }));
   let shift = auto, playing = false, saving = false;
   const r = { id: rid(), name: "", bars, count, unit, bpm: bpm * ctx.k, shown: bpm, fid: "riff-" + rid() };
   const cv = el("canvas", { class: "riff-wave", width: 680, height: 120, role: "img", "aria-label": "Opname" });

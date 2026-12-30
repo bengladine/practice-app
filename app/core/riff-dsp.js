@@ -78,11 +78,27 @@ function onsets(x, rate = RATE) {
   }
   return out;
 }
-// how much late (+) or early (−) it was played as a whole, in seconds: the middle distance of the notes to the nearest sixteenth.
-// at: where the first beat is in x; step: a sixteenth, in seconds. At most 60 ms: more could be the sixteenth next to it.
-function lateBy(x, at, step, rate = RATE) {
-  const lim = Math.min(.06, step * .45), d = onsets(x, rate).map(t => { const k = (t - at) / step; return (k - Math.round(k)) * step; }).filter(v => Math.abs(v) <= lim).sort((a, b) => a - b);
-  return d.length < 3 ? 0 : d[Math.floor(d.length / 2)];
+// how much late (+) or early (−) it was played as a whole, in seconds. A microphone or audio interface is easily 60–100 ms late,
+// about a whole sixteenth at 150 bpm, so the nearest sixteenth isn't enough: every shift that is possible is tried, and
+// the best has the notes where notes usually are (on a beat, then on eighths, then sixteenths and triplets) with the first note
+// on the first beat. at: where the first beat is in x; step: seconds, per of them in a beat.
+const EARLY = -.06, LATE = .16;
+function lateBy(x, at, step, per = 4, rate = RATE) {
+  const beat = step * per, on = onsets(x, rate).map(t => t - at);
+  if (on.length < 2) return 0;
+  const near = (t, d) => Math.abs(t - Math.round(t / d) * d), fit = d => Math.exp(-((d / .014) ** 2));
+  const grid = [[beat, 1], [beat / 2, .8], [beat / 4, .6], [beat / 3, .6]];
+  let best = 0, top = -Infinity;
+  for (let s = EARLY; s <= LATE + 1e-9; s += .002) {
+    let v = 0;
+    for (const t of on) v += Math.max(...grid.map(([d, w]) => w * fit(near(t - s, d))));
+    // (late by a little is what we expect, early isn't)
+    v = v / on.length + .3 * fit(on[0] - s) - (s < 0 ? -s * 4 : s * .5);
+    if (v > top) { top = v; best = s; }
+  }
+  // exactly: the middle of what is left
+  const left = on.map(t => grid.map(([d]) => { const u = t - best; return u - Math.round(u / d) * d; }).sort((a, b) => Math.abs(a) - Math.abs(b))[0]).filter(v => Math.abs(v) < .025).sort((a, b) => a - b);
+  return left.length ? best + left[Math.floor(left.length / 2)] : best;
 }
 // cut `secs` from `from` (seconds), with PRE on both sides, and as loud as other sounds
 function cut(x, from, secs, rate = RATE) {

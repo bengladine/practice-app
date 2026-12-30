@@ -51,11 +51,13 @@ function riffBeat(r, t, len, n) {
   if (!buf) return;
   const b = n % (r.bars * r.count), at = PRE * r.bpm / bpm + b * len, src = audio.createBufferSource(), g = audio.createGain();
   const late = Math.max(0, audio.currentTime - (t - FADE));
+  // the last beat rings on over the start of the next round (what was kept after it), so the loop has no hole in it
+  const ring = b === r.bars * r.count - 1 ? Math.min(.045, PRE * r.bpm / bpm) : 0;
   src.buffer = buf;
   g.gain.setValueAtTime(0, t - FADE + late); g.gain.linearRampToValueAtTime(vol, t + late);
-  g.gain.setValueAtTime(vol, t + len - FADE); g.gain.linearRampToValueAtTime(0, t + len);
+  g.gain.setValueAtTime(vol, t + len - (ring ? 0 : FADE)); g.gain.linearRampToValueAtTime(0, t + len + ring);
   src.connect(g).connect(bus());
-  src.start(t - FADE + late, at - FADE + late, len + FADE - late);
+  src.start(t - FADE + late, at - FADE + late, len + ring + FADE - late);
 }
 
 // ---- recording: the microphone's samples with the audio clock's time, so they can be laid on the beat ----
