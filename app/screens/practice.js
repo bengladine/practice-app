@@ -123,11 +123,12 @@ function practiceScreen(song, sec, opts = {}) {
     if (drill) [].concat(drill.cards || []).forEach(c => c && c.querySelectorAll && c.querySelectorAll("[data-tick]").forEach(b => { b.hidden = true; }));
   }
   const pickOnly = tempoOnly && !along;   // the tempo buttons only choose
-  const ladHelp = el("p", { class: "hint lad-help", hidden: true }, along ? "▶ speelt wat aan staat bij ‘Wat speelt mee’." : drill ? drill.hint : "🥁 = metronoom");
-  const steps = el("section", { class: "card ladder" + (pickOnly ? " tempo-pick" : "") },
-    el("div", { class: "lad-head" }, el("p", { class: "label" }, drill && drill.unit === "s" ? "Tijd-trap" : "Tempo-trap"),
+  // a tempo ladder speaks for itself; one in seconds says what it is (ⓘ: how it works)
+  const timed = !!drill && drill.unit === "s", ladHelp = timed ? el("p", { class: "hint lad-help", hidden: true }, drill.hint) : null;
+  const steps = el("section", { class: "card ladder" + (pickOnly ? " tempo-pick" : ""), "aria-label": timed ? "Tijd-trap" : "Tempo-trap" },
+    timed ? el("div", { class: "lad-head" }, el("p", { class: "label" }, "Tijd-trap"),
       el("button", { type: "button", class: "lib-info", "aria-label": "Uitleg", "aria-expanded": "false", onclick: e => {
-        ladHelp.hidden = !ladHelp.hidden; e.currentTarget.setAttribute("aria-expanded", String(!ladHelp.hidden)); } }, icon("info", 18))), ladHelp);
+        ladHelp.hidden = !ladHelp.hidden; e.currentTarget.setAttribute("aria-expanded", String(!ladHelp.hidden)); } }, icon("info", 18))) : null, ladHelp);
   // One control per row: the tempo (play it), then its state. The current step (the first one not done yet, or the
   // one you tapped) counts "3× foutloos" with ✓ / ✗; the others only say "Gehaald" or "Nog niet" (a tap makes it the
   // current one). A time ladder (seconds) has no count: there ✓ ticks the step at once.
