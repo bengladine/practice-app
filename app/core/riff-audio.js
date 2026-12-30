@@ -1,0 +1,98 @@
+import { ensureAudio, loadStrings, master, pluck } from "../guitar/sound.js";
+import { notesAt } from "../modules/riff-data.js";
+import { prefs } from "./dom.js";
+import { audio } from "./metronome.js";
+import { PRE, RATE, cut, decode, encode, resample, stretch } from "./riff-dsp.js";
+import { fileBytes, readB64 } from "./store.js";
+
+// ================= riffs that sound: playing one beat of a riff, and recording one =================
+// Everything plays beat by beat (core/backing.js, core/band.js), so a riff follows a tempo that goes up, quiet bars and a switch
+// that changes while it plays. Written: notes on the recorded bass or guitar. Recorded: that beat's piece of the recording; the
+// pieces overlap for FADE seconds, so you don't hear the seams.
+const FADE = .02, NEAR = [.8, 1.25];       // a recording is stretched to a tempo at most this much slower / faster
+const riffVolume = () => prefs.riffVol == null ? .8 : +prefs.riffVol;
+const recs = {};                           // fid → { x (samples) } once loaded, buf: { bpm: AudioBuffer }
+let out = null;
+function bus() {
+  ensureAudio();
+  if (!out) { out = audio.createGain(); out.gain.value = 1; out.connect(master); }
+  return out;
+}
+function hushRiff() { if (!out) return; const o = out; out = null; o.gain.setTargetAtTime(0, audio.currentTime, .015); setTimeout(() => o.disconnect(), 300); }
+// can it play at this tempo (beats of its own meter a minute)? (a written one always)
+const riffAt = (r, bpm) => !r.fid || (bpm / r.bpm >= NEAR[0] - 1e-9 && bpm / r.bpm <= NEAR[1] + 1e-9);
+// ready before the first beat: the notes of the instrument, or the recording (and at that tempo)
+function loadRiff(r, bpm) {
+  if (!r.fid) return Promise.resolve(loadStrings(r.ins));
+  const c = recs[r.fid] = recs[r.fid] || {};
+  if (!c.p) c.p = fileBytes(r.fid).then(f => { c.x = decode(f.bytes); }).catch(e => { c.p = null; throw e; });
+  return c.p.then(() => { if (bpm) recAt(r, bpm); });
+}
+// a recording that was just made: no need to fetch it
+const keepRec = (fid, x) => { recs[fid] = { x, p: Promise.resolve() }; };
+function recAt(r, bpm) {
+  const c = recs[r.fid];
+  if (!c || !c.x || !riffAt(r, bpm)) return null;
+  c.buf = c.buf || {};
+  const k = Math.round(bpm * 10) / 10;
+  if (!c.buf[k]) {
+    if (Object.keys(c.buf).length > 12) c.buf = {};
+    const y = stretch(c.x, r.bpm / bpm), b = new AudioBuffer({ length: y.length, numberOfChannels: 1, sampleRate: RATE });
+    b.copyToChannel(y, 0); c.buf[k] = b;
+  }
+  return c.buf[k];
+}
+// beat n of the riff (it repeats) at t; the beat lasts `len` seconds
+function riffBeat(r, t, len, n) {
+  const vol = riffVolume();
+  if (!r.fid) return notesAt(r, n).forEach(x => pluck(t + x.at * len, x.midi, vol * (r.ins === "bass" ? .8 : .42), x.len * len * .95, r.ins));
+  const bpm = 60 / len, buf = recAt(r, bpm);
+  if (!buf) return;
+  const b = n % (r.bars * r.count), at = PRE * r.bpm / bpm + b * len, src = audio.createBufferSource(), g = audio.createGain();
+  const late = Math.max(0, audio.currentTime - (t - FADE));
+  src.buffer = buf;
+  g.gain.setValueAtTime(0, t - FADE + late); g.gain.linearRampToValueAtTime(vol, t + late);
+  g.gain.setValueAtTime(vol, t + len - FADE); g.gain.linearRampToValueAtTime(0, t + len);
+  src.connect(g).connect(bus());
+  src.start(t - FADE + late, at - FADE + late, len + FADE - late);
+}
+
+// ---- recording: the microphone's samples with the audio clock's time, so they can be laid on the beat ----
+const WORKLET = `registerProcessor("practime-capture", class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(4096); this.n = 0; }
+  process(inputs) {
+    const x = inputs[0] && inputs[0][0];
+    if (!x) return true;
+    if (!this.n) this.t = currentTime;
+    this.b.set(x, this.n); this.n += x.length;
+    if (this.n >= 4096) { this.port.postMessage({ t: this.t, x: this.b.slice() }); this.n = 0; }
+    return true;
+  }
+});`;
+let loadedFor = null;
+// → { stop(), take(from, to) → samples at RATE between two times of the audio clock }
+async function openMic() {
+  ensureAudio();
+  if (!audio.audioWorklet || !navigator.mediaDevices) throw new Error("no-worklet");
+  if (loadedFor !== audio) {
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
+    await audio.audioWorklet.addModule(url); loadedFor = audio;
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const src = audio.createMediaStreamSource(stream), node = new AudioWorkletNode(audio, "practime-capture"), mute = audio.createGain(), parts = [];
+  mute.gain.value = 0;
+  node.port.onmessage = e => parts.push(e.data);
+  src.connect(node).connect(mute).connect(audio.destination);
+  return {
+    stop() { try { src.disconnect(); node.disconnect(); mute.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); },
+    take(from, to) {
+      const sr = audio.sampleRate, x = new Float32Array(Math.round((to - from) * sr));
+      parts.forEach(p => { const a = Math.round((p.t - from) * sr); for (let i = Math.max(0, -a); i < p.x.length && a + i < x.length; i++) x[a + i] = p.x[i]; });
+      return resample(x, sr);
+    }
+  };
+}
+// what goes to the account (store.putFile): base64
+const recB64 = x => readB64(new Blob([encode(x)]));
+
+export { cut, hushRiff, keepRec, loadRiff, openMic, recB64, riffAt, riffBeat, riffVolume };

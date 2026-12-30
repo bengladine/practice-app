@@ -108,9 +108,13 @@ function practiceScreen(song, sec, opts = {}) {
   // notes on or off. A drum exercise then also plays in the app. Not for jamming, the games on time, or an exercise that
   // listens to your timing
   let along = null;
+  let pick = null;                     // the step you tapped to work on (this visit only)
+  const ticked = () => secState(song, sec.key).ticks || [];
   if (jamOn() && !opts.view && !(opts.hw && song.noTempos) && !(drill && (drill.free || drill.noGroove || drill.unit === "s" || (tempoOnly && !drill.groove)))) {
     const { bar } = meterOf(maatOf(song, sec.key));
-    along = playAlong(song, sec.key, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } });
+    // the step you work on now: the first one not done yet, or the one you tapped
+    const bpm = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
+    along = playAlong(song, sec.key, Object.assign({ tempos, bpm }, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } }));
     if (drill) [].concat(drill.cards || []).forEach(c => c && c.querySelectorAll && c.querySelectorAll("[data-tick]").forEach(b => { b.hidden = true; }));
   }
   const pickOnly = tempoOnly && !along;   // the tempo buttons only choose
@@ -128,8 +132,6 @@ function practiceScreen(song, sec, opts = {}) {
   const rows = el("div", { class: "ladder-rows" });
   steps.append(rows);
   if (along) rows.before(along.box);
-  let pick = null;                     // the step you tapped to work on (this visit only)
-  const ticked = () => secState(song, sec.key).ticks || [];
   function tick(t, on) {
     const cur = ticked().filter(x => x !== t);
     if (on) cur.push(t);
@@ -145,6 +147,7 @@ function practiceScreen(song, sec, opts = {}) {
     const btn = el("button", { class: "lad-play", onclick: () => {
       started();
       if (metro && metro.bpm === t) return stopMetronome();
+      if (along) along.warn(t);
       // a drum exercise: the notation goes to this tempo too (and stops, if it was playing by its own ▶)
       if (along && tempoOnly) {
         if (drill.current() !== t || document.querySelector("iframe.groove-frame.playing")) drill.play(t, btn);

@@ -1,27 +1,33 @@
 import { drumsOut, hush, setBacking, setBackingVolume, volume } from "../core/backing.js";
 import { startBand } from "../core/band.js";
-import { el, prefs, savePrefs } from "../core/dom.js";
+import { el, prefs, savePrefs, toast } from "../core/dom.js";
 import { drum, loadDrums } from "../core/drums.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { libraryVisible } from "../core/library.js";
 import { metro, metroForm, metroOpts, stopMetronome } from "../core/metronome.js";
+import { hushRiff, loadRiff, riffAt, riffBeat, riffVolume } from "../core/riff-audio.js";
 import { secState, setSec } from "../core/state.js";
 import { click } from "../guitar/sound.js";
 import { beatOf, fits, groovesFor, readBeat } from "../modules/beat-data.js";
 import { pickBeat } from "../modules/jam.js";
+import { riffFits, riffMeter, riffOk } from "../modules/riff-data.js";
+import { ask } from "../core/ask.js";
+import { addRiff, dropRiffFiles, riffInfo, writeRiff } from "./riffs.js";
 
 // ================= "Wat speelt mee" on the practice screen: metronome, drums and the exercise's own notes, each on or off =================
 // One line in the tempo card that says what is on; tap it and the switches fold open. By default only the metronome. They
 // work while it plays. Kept per exercise in secState .along { click, drums, own, beat, name }; how loud the drums are, and the
 // groove you used last (the first choice elsewhere), per device in prefs.
+// Riffs (screens/riffs.js, modules/riff-data.js): a list per exercise, secState .riffs; one of them plays (.along.riff on or
+// off, .along.pick its id). tempos: the ladder, bpm(): the step you work on.
 // meter: which grooves fit (beat-data.js fits). own: the app can play the exercise's notes itself (a scale, a bass line);
 // off = you play (ownStart: on to begin with). groove() → the query of a drum exercise: then the drums are that groove, and play(t, btn, done) plays it here, in
 // the app (core/band.js), so it can be the metronome alone. Drumsheet's own ▶ in the notation still works; one stops the other.
 let band = false;             // a drum exercise plays here now
 window.addEventListener("groove-play", e => { if (band && e.detail.playing && !e.detail.app) stopMetronome(); });
 
-function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, clickOn = true }) {
+function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, clickOn = true, tempos = [80], bpm = () => tempos[0] }) {
   const box = el("div", { class: "along" });
   const saved = secState(item, key), old = saved.groove || {};      // .groove: the Groove switch this replaced
   const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, beat: old.beat || "", name: old.name || "" }, saved.along);
@@ -33,11 +39,18 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   if (!canDrum) s.drums = false;
   // chords that change every 1, 2 or 8 beats: still bars of 4 for the count-in and the metronome's options
   const bar = own && !meter.triplets && [1, 2, 8].includes(meter.bar) ? 4 : meter.bar || 4;
+  // riffs: only those in this meter. k: how many of their beats go in one beat of the ladder (a 6/8 groove counts quarter notes)
+  const gb = groove ? readBeat(groove()) : [];
+  const rm = groove ? (gb.length && gb.every(b => b.count === gb[0].count && b.unit === gb[0].unit) ? { count: gb[0].count, unit: gb[0].unit === 8 ? 8 : 4 } : null)
+    : riffMeter({ bar, unit: meter.unit, triplets: meter.triplets });
+  const k = groove && rm ? rm.unit / 4 : 1;
+  let riffs = (saved.riffs || []).filter(riffOk);
+  const usable = () => riffs.filter(r => riffFits(r, rm)), riff = () => usable().find(r => r.id === s.pick) || usable()[0] || null;
   const nameOf = () => (beatOf(s.beat) || { name: s.name || "Groove" }).name;
   const mine = [];                      // from the library: not in the list
 
   const ins = INSTRUMENTS[instrumentOf(item)] || INSTRUMENTS.guitar;
-  const tiles = [["click", "Metronoom", "metronome"], canDrum ? ["drums", "Drums", "drum"] : null, own ? ["own", ins.name, ins.ic] : null].filter(Boolean);
+  const tiles = [["click", "Metronoom", "metronome"], canDrum ? ["drums", "Drums", "drum"] : null, own ? ["own", ins.name, ins.ic] : null, rm ? ["riff", "Riff", "i-bass"] : null].filter(Boolean);
   const sum = el("span", { class: "along-sum" });
   const head = el("button", { type: "button", class: "along-head", "aria-expanded": "false", onclick: () => { more.hidden = !more.hidden; head.setAttribute("aria-expanded", String(!more.hidden)); } },
     el("b", null, "Wat speelt mee"), sum, icon("down", 18));
@@ -46,20 +59,29 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   const vol = el("input", { type: "range", min: 0, max: 1, step: .05, value: volume(), class: "mtr-slider", "aria-label": "Volume",
     oninput: () => setBackingVolume(+vol.value), onchange: savePrefs });
   const drumSet = el("div", { class: "along-drums" }, list.length ? chips : null, el("label", { class: "groove-vol" }, icon("volume", 18), vol));
-  const more = el("div", { class: "along-more", hidden: true }, row, drumSet,
+  const riffChips = el("div", { class: "jam-beats", role: "group", "aria-label": "Riff" }), riffBox = el("div");
+  const riffVol = el("input", { type: "range", min: 0, max: 1, step: .05, value: riffVolume(), class: "mtr-slider", "aria-label": "Volume",
+    oninput: () => { prefs.riffVol = +riffVol.value; }, onchange: savePrefs });
+  const riffSet = el("div", { class: "along-drums" }, riffChips, riffBox, el("label", { class: "groove-vol" }, icon("volume", 18), riffVol));
+  const more = el("div", { class: "along-more", hidden: true }, row, drumSet, riffSet,
     el("button", { type: "button", class: "small ghost along-opts", onclick: metroForm }, icon("settings", 18), "Metronoomopties"));
   box.append(head, more);
 
   const show = () => {
     sum.textContent = "";
+    const now = riff();
+    if (!now) s.riff = false;
     const on = tiles.filter(([k]) => s[k]);
     if (!on.length) sum.append(el("span", null, "Niets"));
-    on.forEach(([k, name], i) => sum.append(i ? ", " : "", el("span", null, name)));
+    on.forEach(([k, name], i) => sum.append(i ? ", " : "", k === "riff" ? el("span", { "data-notr": "" }, now.name) : el("span", null, name)));
     row.textContent = "";
-    tiles.forEach(([k, name, ic]) => row.append(el("button", { type: "button", class: "along-tile", "aria-pressed": String(!!s[k]), onclick: () => { s[k] = !s[k]; if (k === "drums" && !s.drums) hush(); changed(); row.querySelector('[data-k="' + k + '"]').focus(); }, "data-k": k },
-      icon(ic, 24), el("b", null, name), el("small", null, s[k] ? "Aan" : k === "own" ? "Jij speelt" : "Uit"))));
+    tiles.forEach(([k, name, ic]) => row.append(el("button", { type: "button", class: "along-tile", "aria-pressed": String(!!s[k]), onclick: () => { if (k === "riff" && !now) return add(); s[k] = !s[k]; if (k === "drums" && !s.drums) hush(); if (k === "riff" && !s.riff) hushRiff(); changed(); row.querySelector('[data-k="' + k + '"]').focus(); }, "data-k": k },
+      icon(ic, 24), el("b", null, name), el("small", null, s[k] ? "Aan" : k === "own" ? "Jij speelt" : k === "riff" && !now ? "Toevoegen" : "Uit"))));
+    row.classList.toggle("four", tiles.length > 3);
     drumSet.hidden = !s.drums;
-    setBacking(box, { click: s.click, own: own ? s.own : true, drums: s.drums && !groove ? s.beat : null, bar });
+    riffSet.hidden = !s.riff;
+    if (s.riff) drawRiffs(now);
+    setBacking(box, { click: s.click, own: own ? s.own : true, drums: s.drums && !groove ? s.beat : null, riff: s.riff && !groove ? now : null, bar });
     if (s.drums) loadDrums();
   };
   const changed = () => {
@@ -67,6 +89,28 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
     if (s.drums && !groove) { prefs.grooveLast = { beat: s.beat, name: s.name }; savePrefs(); }
     setSec(item, key, { along: Object.assign({}, s) }, true);
   };
+  // ---- riffs ----
+  const setRiffs = list => { riffs = list; setSec(item, key, { riffs }, true); };
+  const ctx = () => ({ meter: rm, bpm: bpm(), k, beat: groove ? (canDrum ? groove() : null) : list.length ? s.beat : null, add: r => {
+    // the same one again (or changed in the editor): in its place
+    setRiffs(riffs.some(x => x.id === r.id) ? riffs.map(x => x.id === r.id ? r : x) : riffs.concat(r));
+    s.riff = true; s.pick = r.id; changed();
+  } });
+  const add = () => addRiff(ctx());
+  function drawRiffs(now) {
+    riffChips.textContent = "";
+    usable().forEach(r => riffChips.append(el("button", { type: "button", "aria-pressed": String(r === now), "data-notr": "", onclick: () => { hushRiff(); s.pick = r.id; changed(); } }, r.name)));
+    riffChips.append(el("button", { type: "button", "aria-label": "Riff toevoegen", onclick: add }, icon("plus", 16), "Riff"));
+    riffBox.textContent = "";
+    riffBox.append(riffInfo(now, bpm() * k), el("div", { class: "riff-row" },
+      now.fid ? null : el("button", { type: "button", class: "small ghost", onclick: () => { stopMetronome(); writeRiff(ctx(), now); } }, icon("edit", 16), "Bewerken"),
+      el("button", { type: "button", class: "small ghost", onclick: async () => {
+        if (!await ask("Deze riff verwijderen?", { yes: "Verwijderen", danger: true })) return;
+        hushRiff(); setRiffs(riffs.filter(r => r.id !== now.id)); s.pick = ""; changed(); dropRiffFiles([now]);
+      } }, icon("trash", 16), "Verwijderen")));
+    // ready before you press ▶, at every tempo of the ladder
+    loadRiff(now).then(() => { if (now.fid) tempos.filter(t => riffAt(now, t * k)).forEach((t, i) => setTimeout(() => loadRiff(now, t * k), 60 * i)); }).catch(() => {});
+  }
   const choose = (b, n) => { s.beat = b; s.name = n; draw(); changed(); };
   function draw() {
     if (!beatOf(s.beat) && !mine.some(o => o.groove === s.beat)) mine.unshift({ name: nameOf(), groove: s.beat });
@@ -83,9 +127,9 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   // a drum exercise, played here: its groove in a loop, with the switches above and the metronome's options. Asked for bar by
   // bar, so other bars or another variation come in at the next bar.
   function play(t, btn, done) {
-    let q = "", bars = [], from = 0, r = null, cur = t;
+    let q = "", bars = [], from = 0, r = null, cur = t, beats = 0;
     const o0 = metroOpts();
-    const started = startBand({ bpm: t, countIn: o0.countIn, onStop: () => { band = false; btn.classList.remove("on"); done && done(); }, nextBar: i => {
+    const started = startBand({ bpm: t, countIn: o0.countIn, onStop: () => { band = false; hush(); hushRiff(); btn.classList.remove("on"); done && done(); }, nextBar: i => {
       const g = groove();
       if (g !== q) { q = g; bars = readBeat(q); from = i; }
       // nothing to read (it can't play the drums): bars of 4/4 clicks
@@ -96,8 +140,12 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
         if (metro) metro.bpm = t;       // the ladder's button stays the one you started
       }
       const quiet = o.gap && i % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on);
+      const base = beats, now = riff(); beats += b.count;
       const thirds = b.unit === 8 && b.count % 3 === 0 && b.count > 3;
-      const events = quiet ? [] : Array.from({ length: b.count }, (_, k) => ({ at: k * beat, play: x => s.click && click(x, k === 0 || (thirds && k % 3 === 0)) }))
+      const events = quiet ? [] : Array.from({ length: b.count }, (_, k) => ({ at: k * beat, play: (x, quarter) => {
+        if (s.click) click(x, k === 0 || (thirds && k % 3 === 0));
+        if (s.riff && now && riff() === now) riffBeat(now, x, quarter * beat, base + k);
+      } }))
         .concat(b.hits.map(h => ({ at: h.at, play: (x, quarter) => s.drums && drum(x, h.v, h.dur && h.dur * quarter, drumsOut()) })));
       return { len: b.len, count: b.count, unit: b.unit, events };
     } });
@@ -105,7 +153,9 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
     btn.classList.add("on");
     window.dispatchEvent(new CustomEvent("groove-play", { detail: { playing: true, app: true } }));   // a routine's timer starts
   }
-  return { box, play };
+  // you press a tempo that a recorded riff can't follow: say why it stays silent
+  const warn = t => { const r = s.riff && riff(); if (r && r.fid && !riffAt(r, t * k)) toast("Opgenomen op " + r.shown + " bpm: te ver van dit tempo om mee te spelen.", 4000); };
+  return { box, play, warn };
 }
 
 export { playAlong };

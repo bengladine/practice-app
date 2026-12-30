@@ -1,0 +1,82 @@
+// Riffs (app/modules/riff-data.js) and the sound of a recorded one (app/core/riff-dsp.js). No browser needed.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { RIFFS, STRINGS, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, stepsOf } from "../../app/modules/riff-data.js";
+import { PRE, RATE, cut, decode, encode, lateBy, onsets, resample, stretch } from "../../app/core/riff-dsp.js";
+
+const sine = (hz, secs, rate = RATE) => Float32Array.from({ length: Math.round(secs * rate) }, (_, i) => .5 * Math.sin(2 * Math.PI * hz * i / rate));
+// how often it goes up through zero per second
+const pitch = (x, rate = RATE) => { let n = 0, a = -1, b = 0; for (let i = 1; i < x.length; i++) if (x[i - 1] < 0 && x[i] >= 0) { if (a < 0) a = i; else n++; b = i; } return n / ((b - a) / rate); };
+
+test("every ready-made riff can be played, ends in time and has its own id", () => {
+  assert.equal(new Set(RIFFS.map(r => r.id)).size, RIFFS.length);
+  for (const r of RIFFS) {
+    assert.ok(riffOk(r), r.name);
+    const a = parseNotes(r.notes);
+    assert.equal(formatNotes(a), r.notes, r.name + ": in order");
+    for (const n of a) {
+      assert.ok(n[0] + n[3] <= stepsOf(r), r.name + ": past the end");
+      assert.ok(!a.some(m => m !== n && m[1] === n[1] && m[0] >= n[0] && m[0] < n[0] + n[3]), r.name + ": two notes on one string at " + n[0]);
+    }
+  }
+});
+test("which riffs fit", () => {
+  assert.deepEqual(riffMeter({ bar: 2 }), { count: 4, unit: 4 });
+  assert.equal(riffMeter({ bar: 2, triplets: "all" }), null);
+  for (const m of [{ bar: 4 }, { bar: 3 }, { bar: 6, unit: 8 }]) for (const ins of ["bass", "guitar"]) assert.ok(RIFFS.some(r => r.ins === ins && riffFits(r, riffMeter(m))), JSON.stringify(m) + ins);
+  assert.equal(riffFits(RIFFS[0], null), false);
+});
+test("beat by beat, and it repeats", () => {
+  const r = { name: "x", ins: "bass", bars: 1, count: 4, unit: 4, notes: "0.3.0.4 6.2.2.2" };
+  assert.deepEqual(notesAt(r, 0), [{ at: 0, midi: 28, len: 1 }]);
+  assert.deepEqual(notesAt(r, 5), [{ at: .5, midi: 35, len: .5 }]);
+  assert.deepEqual(notesAt(r, 4), notesAt(r, 0));
+  assert.equal(riffOk({ ...r, notes: "16.3.0.4" }), false);
+  assert.equal(riffOk({ ...r, notes: "" }), false);
+});
+test("writing: one line, chords, and what gives way", () => {
+  let a = putNote([], [0, 3, 0, 4]);
+  a = putNote(a, [2, 2, 2, 2]);
+  assert.equal(formatNotes(a), "0.3.0.2 2.2.2.2");            // one note at a time: the first ends when the second starts
+  a = putNote(a, [2, 1, 2, 2], true);
+  assert.equal(formatNotes(a), "0.3.0.2 2.1.2.2 2.2.2.2");    // a chord
+  assert.equal(formatNotes(putNote(a, [2, 3, 5, 2])), "0.3.0.2 2.3.5.2");
+});
+test("tab: a line per string, equally long", () => {
+  for (const r of RIFFS) for (const block of riffTab(r).split("\n\n")) {
+    const l = block.split("\n");
+    assert.equal(l.length, STRINGS[r.ins].names.length);
+    assert.equal(new Set(l.map(x => x.length)).size, 1, r.name);
+  }
+});
+test("a recording keeps its sound in half a byte per sample", () => {
+  const x = sine(110, 2), u = encode(x), y = decode(u);
+  assert.equal(y.length, x.length);
+  assert.ok(u.length <= x.length / 2 + 5);
+  let err = 0, sig = 0; for (let i = 0; i < x.length; i++) { err += (x[i] - y[i]) ** 2; sig += x[i] ** 2; }
+  assert.ok(10 * Math.log10(sig / err) > 25, "noise " + 10 * Math.log10(sig / err));
+});
+test("another tempo: exactly as long, same pitch, notes in the right place", () => {
+  for (const hz of [41.2, 110, 440]) for (const k of [.8, 1.25]) {
+    const y = stretch(sine(hz, 2), k);
+    assert.equal(y.length, Math.round(2 * RATE * k));
+    assert.ok(Math.abs(pitch(y.subarray(4000, y.length - 4000)) - hz) < hz * .012, hz + " × " + k + " → " + pitch(y));
+  }
+  const x = new Float32Array(RATE * 3);                       // plucks every half second
+  for (let n = 1; n < 6; n++) for (let i = 0; i < 6000; i++) x[n * RATE / 2 + i] = Math.sin(i * .05) * Math.exp(-i / 1500);
+  onsets(stretch(x, 1.2)).forEach((t, i) => assert.ok(Math.abs(t - (i + 1) * .6) < .03, "note " + i + " at " + t));
+});
+test("from the microphone's rate, and laid on the beat", () => {
+  const y = resample(sine(220, 1, 48000), 48000);
+  assert.equal(y.length, RATE); assert.ok(Math.abs(pitch(y) - 220) < 1);
+  let p = 0; resample(sine(15000, .5, 48000), 48000).slice(100, -100).forEach(v => { p = Math.max(p, Math.abs(v)); });
+  assert.ok(p < .03, "too high for the new rate is gone: " + p);
+  const x = new Float32Array(RATE * 3), late = .03;           // first beat at .25 s, eighths at 90 bpm, 30 ms late
+  for (let n = 0; n < 8; n++) for (let i = 0; i < 4000; i++) x[Math.round((.25 + late + n / 3) * RATE) + i] += Math.sin(i * .06) * Math.exp(-i / 900);
+  assert.ok(Math.abs(lateBy(x, .25, 1 / 6) - late) < .008, String(lateBy(x, .25, 1 / 6)));
+  assert.equal(lateBy(new Float32Array(RATE), .25, 1 / 6), 0);
+  const c = cut(x, .25 + late, 2);
+  assert.equal(c.length, Math.round((2 + 2 * PRE) * RATE));
+  assert.ok(Math.abs(onsets(c)[0] - PRE) < .008);
+  assert.ok(Math.abs(Math.max(...c) - .9) < .02);
+});

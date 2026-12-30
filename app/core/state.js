@@ -107,6 +107,7 @@ async function deleteItem(s) {
   if (!(await ask("‘" + s.title + "’ verwijderen? Ook je vinkjes en bestanden hierbij zijn dan weg.", { yes: "Verwijderen", danger: true }))) return false;
   try {
     for (const x of s.files || []) await store.deleteFile(x.id).catch(e => console.warn(e));
+    await import("../screens/riffs.js").then(m => m.dropRiffFiles(Object.values(s.sections || {}).flatMap(x => (x && x.riffs) || []), s.id));
     await store.deleteSong(s.id);
     if (location.hash.startsWith("#/oefen/")) location.hash = "#/";
     await reload(); toast("Verwijderd");
