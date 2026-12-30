@@ -92,7 +92,7 @@ describe("existing collections keep working", () => {
 describe("library: sharing", () => {
   test("a written riff (kind riff) is an item; its author changes it", async () => {
     const riff = Object.assign(ITEM("ann"), { kind: "riff", instrument: "bass", item: { kind: "riff", ins: "bass", bars: 2, count: 4, unit: 4, notes: "0.3.0.2 2.3.3.2", tuning: "basdropd" } });
-    await assertSucceeds(share(ann, "riff1", "ann", riff));
+    await assertSucceeds(share(ann, "ann", "riff1", riff));
     await assertSucceeds(updateDoc(doc(ann, "library", "riff1"), { item: Object.assign({}, riff.item, { notes: "0.3.5.2" }), updated: 2 }));
     await assertFails(updateDoc(doc(bob, "library", "riff1"), { title: "Mine now" }));
   });
@@ -157,7 +157,7 @@ describe("library: sharing", () => {
     const i18n = { en: { title: "Paradiddle with accents", desc: "Slow first." } };
     await assertFails(updateDoc(doc(ann, "library", "a"), { i18n }));
     await assertFails(updateDoc(doc(tea, "library", "a"), { i18n }));
-    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n: { xx: { title: "?" } } }));
+    await assertFails(updateDoc(doc(owner, "library", "a"), { i18n: Object.fromEntries(Array.from({ length: 61 }, (_, i) => ["x" + i, { title: "?" }])) }));
     await assertFails(updateDoc(doc(owner, "library", "a"), { i18n, helped: 9 }));
     await assertSucceeds(updateDoc(doc(owner, "library", "a"), { i18n }));
   });
