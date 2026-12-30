@@ -2832,6 +2832,14 @@ const IT = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "La scala parte da {#} bpm e arriva a {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Hai inserito i tuoi tempi in Altre opzioni: il tuo allievo riceve quelli.",
   "Dit wordt ook het tempo van de groove.": "Questo diventa anche il tempo del groove.",
+  "Riff beschikbaar": "Riff disponibile",
+  "Lukt het op een ander tempo?": "Ti riesce a un altro tempo?",
+  "Past niet": "Non combacia",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Questo riff non coincide con le battute che suoni ora. Scegli altre battute per attivarlo.",
+  "Mag toch samen spelen": "Può suonare insieme comunque",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff non coincide con le battute. Senza questa spunta il tuo allievo non può attivarlo.",
+  "Vorige beat": "Beat precedente",
+  "Volgende beat": "Beat successivo",
 };
 
 const IT_RULES = [

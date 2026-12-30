@@ -11,7 +11,7 @@ import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
-import { barsOf, groupsOf } from "../modules/bars.js";
+import { barsOf, comesOut, groupsOf } from "../modules/bars.js";
 import { MODULES, drillTitle, instrumentsOf, jamOn, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay, popMenu } from "./forms.js";
@@ -541,8 +541,15 @@ function exerciseForm(ex, onDone, e, fresh) {
   // exercises in seconds (ear training, notes on the neck) and the timing check: nothing plays along there
   // a groove of several bars: how the (first) riff lies over it
   const fit = riffFit(() => { const d = form && choose.value.startsWith("groove|") && form.read(); return d && d.groove ? (bars => ({ apart: !!d.apart && bars.length === 1, bars }))(groupsOf(barsOf(d.groove), d.apart)[0]) : null; });
-  if (riffBox) riffBox.append(fit.box);
-  const drawFit = () => fit.draw(riffBox && riffs[0]);
+  // a riff that doesn't come out with the bars (all of them, or one of the groups): your student can't switch it on then, unless you say so
+  const anyway = el("input", { type: "checkbox", checked: !!(ex && ex.riffAnyway) });
+  const anyRow = el("div", { hidden: true }, el("label", { class: "check riff-show" }, anyway, el("span", null, "Mag toch samen spelen")),
+    el("p", { class: "hint" }, "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten."));
+  const uneven = () => { const d = form && choose.value.startsWith("groove|") && form.read(); if (!d || !d.groove) return false;
+    const n = barsOf(d.groove), sizes = [n].concat(d.apart ? groupsOf(n, d.apart).map(g => g.length) : []);
+    return riffs.some(r => sizes.some(k => !comesOut({ bars: Array(k) }, r.bars))); };
+  if (riffBox) riffBox.append(fit.box, anyRow);
+  const drawFit = () => { fit.draw(riffBox && riffs[0]); anyRow.hidden = !uneven(); };
   body.addEventListener("groove-bars", () => setTimeout(drawFit));
   const riffKind = () => { const m = moduleOf(choose.value.split("|")[0]); if (riffBox) riffBox.hidden = !!m && (m.unit === "s" || m.kind === "timing") && !riffs.length; };
   choose.addEventListener("change", riffKind); riffKind();
@@ -560,6 +567,7 @@ function exerciseForm(ex, onDone, e, fresh) {
       const st = stageOf(item), ok = st ? riffs.filter(r => riffFits(r, st.meter)) : [];
       if (ok.length < riffs.length) toast("Een riff die niet in deze maat past, gaat niet mee.", 5000);
       if (ok.length) item.riffs = ok;
+      if (ok.length && anyway.checked && uneven()) item.riffAnyway = true;
     }
     return item;
   };
@@ -591,7 +599,7 @@ function exerciseForm(ex, onDone, e, fresh) {
 function givenBefore() {
   const by = new Map();
   for (const s of students || []) for (const h of s.homework || []) (h.exercises || []).forEach(x => {
-    const { goal, focus, tempos, verdict, carried, video, files, riffs, ...core } = x;
+    const { goal, focus, tempos, verdict, carried, video, files, riffs, riffAnyway, ...core } = x;
     const key = moduleOf(x.kind) ? JSON.stringify(Object.keys(core).sort().map(k => [k, core[k]])) : "free|" + (x.title || "") + "|" + (x.text || "");
     const at = h.date || h.id || "", was = by.get(key);
     if (!was) by.set(key, { x, at, who: s.name, n: 1 });

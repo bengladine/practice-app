@@ -2831,6 +2831,14 @@ const UK = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Драбинка починається з {#} bpm і доходить до {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "У розділі «Більше параметрів» вказано власні темпи: учень отримає саме їх.",
   "Dit wordt ook het tempo van de groove.": "Це стане й темпом груву.",
+  "Riff beschikbaar": "Є риф",
+  "Lukt het op een ander tempo?": "Виходить в іншому темпі?",
+  "Past niet": "Не підходить",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Цей риф не збігається з тактами, які ти граєш. Вибери інші такти, щоб увімкнути його.",
+  "Mag toch samen spelen": "Усе одно можна грати разом",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Риф не збігається з тактами. Без позначки учень не зможе його ввімкнути.",
+  "Vorige beat": "Попередній біт",
+  "Volgende beat": "Наступний біт",
 };
 
 const UK_RULES = [

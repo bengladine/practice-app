@@ -2831,6 +2831,14 @@ const FI = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Portaat alkavat {#} bpm:stä ja nousevat {#} bpm:ään.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Täytit omat tempot kohdassa Lisää vaihtoehtoja: oppilaasi saa ne.",
   "Dit wordt ook het tempo van de groove.": "Tästä tulee myös grooven tempo.",
+  "Riff beschikbaar": "Riffi saatavilla",
+  "Lukt het op een ander tempo?": "Onnistuuko toisessa tempossa?",
+  "Past niet": "Ei sovi",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Tämä riffi ei mene tasan nyt soittamiesi tahtien kanssa. Valitse muut tahdit, niin voit laittaa sen päälle.",
+  "Mag toch samen spelen": "Saa silti soida yhdessä",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riffi ei mene tasan tahtien kanssa. Ilman rastia oppilaasi ei voi laittaa sitä päälle.",
+  "Vorige beat": "Edellinen komppi",
+  "Volgende beat": "Seuraava komppi",
 };
 
 const FI_RULES = [

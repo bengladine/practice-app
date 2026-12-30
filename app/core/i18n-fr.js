@@ -1807,6 +1807,14 @@ const FR = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "La progression commence à {#} bpm et monte jusqu’à {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Tu as indiqué tes propres tempos dans Plus d’options : ton élève reçoit ceux-là.",
   "Dit wordt ook het tempo van de groove.": "Ce sera aussi le tempo du groove.",
+  "Riff beschikbaar": "Riff disponible",
+  "Lukt het op een ander tempo?": "Tu y arrives à un autre tempo ?",
+  "Past niet": "Ne va pas",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Ce riff ne tombe pas juste avec les mesures que tu joues. Choisis d’autres mesures pour l’activer.",
+  "Mag toch samen spelen": "Peut quand même jouer ensemble",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff ne tombe pas juste avec les mesures. Sans cette coche, ton élève ne peut alors pas l’activer.",
+  "Vorige beat": "Beat précédent",
+  "Volgende beat": "Beat suivant",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

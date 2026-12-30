@@ -2831,6 +2831,14 @@ const ES = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "La escalera empieza en {#} bpm y sube hasta {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Has puesto tus propios tempos en Más opciones: tu alumno recibe esos.",
   "Dit wordt ook het tempo van de groove.": "Este será también el tempo del groove.",
+  "Riff beschikbaar": "Riff disponible",
+  "Lukt het op een ander tempo?": "¿Te sale a otro tempo?",
+  "Past niet": "No encaja",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Este riff no cuadra con los compases que tocas ahora. Elige otros compases para activarlo.",
+  "Mag toch samen spelen": "Puede sonar junto igualmente",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff no cuadra con los compases. Sin esta marca, tu alumno no puede activarlo.",
+  "Vorige beat": "Beat anterior",
+  "Volgende beat": "Beat siguiente",
 };
 
 const ES_RULES = [

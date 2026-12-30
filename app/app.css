@@ -1740,8 +1740,7 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .beats button { min-height: 50px; padding: 0; justify-content: center; gap: 3px; font-size: 1.1rem; font-weight: 700; }
 .beats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .beats[hidden], .beat-ok[hidden], .bars-choice[hidden], .riff-fit[hidden] { display: none; }
-.bars-mode ~ .label { margin-top: 12px; }
-.beat-ok { width: 100%; min-height: 48px; justify-content: center; margin-top: 10px; }
+.beat-ok { margin-inline-start: 4px !important; }
 .beat-ok[aria-pressed="true"] { background: var(--ok-soft); border-color: var(--ok); }
 .riff-fit { padding: 4px 0 10px; }
 .riff-fit .hint { margin: 8px 0 0; }
@@ -1782,3 +1781,18 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
   .sheet:has(.riff-write), .sheet:has(.ds-editor) { max-width: min(1140px, 94vw); }
   .riff-grid.long { max-height: min(52vh, 560px); }
 }
+.own-step[hidden] { display: none; }
+.ladder .tempo-box { margin: 8px 0; }
+.ladder .tempo-num { width: 4.4em; min-height: 44px; margin: 0; text-align: center; font-weight: 700; font-size: 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); appearance: textfield; -moz-appearance: textfield; }
+/* several bars: one line on screen, the rest under it (modules/groove.js) */
+.groove-now:empty { display: none; }
+.beat-bar { display: flex; align-items: center; gap: 4px; }
+.beat-bar ~ .label { margin-top: 10px; }
+.beat-bar + .beat-panel + .label[hidden] { display: none; }
+.beat-bar > button { flex: none; width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; border-color: var(--line); }
+.beat-bar > button[hidden] { display: none; }
+.beat-bar > .beat-mid { flex: 1; width: auto; min-width: 0; gap: 8px; border: 0; background: var(--soft); box-shadow: none; color: var(--ink); }
+.beat-mid .hint { display: inline-flex; align-items: center; gap: 2px; margin: 0; font-weight: 400; }
+.beat-mid[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.beat-panel { padding: 10px 0 4px; }
+.beat-bar ~ div { margin-top: 10px; }

@@ -2831,6 +2831,14 @@ const KO = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "{#} bpm에서 시작해 {#} bpm까지 올라갑니다.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "‘옵션 더 보기’에 직접 입력한 템포가 학생에게 전달됩니다.",
   "Dit wordt ook het tempo van de groove.": "이 템포가 그루브의 템포도 됩니다.",
+  "Riff beschikbaar": "리프 있음",
+  "Lukt het op een ander tempo?": "다른 템포로도 되나요?",
+  "Past niet": "맞지 않음",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "이 리프는 지금 연주하는 마디와 길이가 맞지 않습니다. 켜려면 다른 마디를 고르세요.",
+  "Mag toch samen spelen": "그래도 함께 연주 허용",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "리프 길이가 마디와 맞지 않습니다. 체크하지 않으면 학생이 켤 수 없습니다.",
+  "Vorige beat": "이전 비트",
+  "Volgende beat": "다음 비트",
 };
 
 const KO_RULES = [

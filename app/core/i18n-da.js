@@ -2831,6 +2831,14 @@ const DA = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Trappen starter på {#} bpm og går op til {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du har udfyldt egne tempi under Flere muligheder: din elev får dem.",
   "Dit wordt ook het tempo van de groove.": "Det bliver også groovets tempo.",
+  "Riff beschikbaar": "Riff findes",
+  "Lukt het op een ander tempo?": "Kan du det i et andet tempo?",
+  "Past niet": "Passer ikke",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Riffet går ikke op med de takter, du spiller nu. Vælg andre takter for at slå det til.",
+  "Mag toch samen spelen": "Må gerne spille sammen alligevel",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Et riff går ikke op med takterne. Uden flueben kan din elev så ikke slå det til.",
+  "Vorige beat": "Forrige beat",
+  "Volgende beat": "Næste beat",
 };
 
 const DA_RULES = [

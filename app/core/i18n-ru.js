@@ -2833,6 +2833,14 @@ const RU = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Лестница начинается с {#} bpm и доходит до {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "В разделе «Ещё параметры» указаны свои темпы: ученик получит их.",
   "Dit wordt ook het tempo van de groove.": "Это станет и темпом грува.",
+  "Riff beschikbaar": "Есть рифф",
+  "Lukt het op een ander tempo?": "Получается в другом темпе?",
+  "Past niet": "Не подходит",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Этот рифф не совпадает с тактами, которые ты играешь. Выбери другие такты, чтобы включить его.",
+  "Mag toch samen spelen": "Всё равно можно играть вместе",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Рифф не совпадает с тактами. Без галочки ученик не сможет его включить.",
+  "Vorige beat": "Предыдущий бит",
+  "Volgende beat": "Следующий бит",
 };
 
 const RU_RULES = [

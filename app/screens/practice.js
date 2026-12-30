@@ -10,7 +10,7 @@ import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill, jamOn } from "../modules/index.js";
 import { goBack, route } from "../router.js";
-import { partSettings, popMenu, songForm } from "./forms.js";
+import { partSettings, popMenu, songForm, tempoBox } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
@@ -110,14 +110,16 @@ function practiceScreen(song, sec, opts = {}) {
   // listens to your timing
   let along = null;
   let pick = null;                     // the step you tapped to work on (this visit only)
+  let own = null;                      // a tempo of your own, between or beyond the steps (this visit only)
   const ticked = () => secState(song, sec.key).ticks || [];
   // (and for everyone with homework that has a riff from the teacher: to play it, not to add one)
   const given = (song.riffs || []).filter(riffOk);
   if (((jamOn() && !opts.view) || given.length) && !(opts.hw && song.noTempos) && alongFits(drill)) {
     const { bar } = meterOf(maatOf(song, sec.key));
     // the step you work on now: the first one not done yet, or the one you tapped
-    const bpm = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
-    along = playAlong(song, sec.key, Object.assign({ tempos, bpm, given, add: jamOn() && !opts.view }, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } }));
+    const bpm = () => own != null ? own : pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
+    along = playAlong(song, sec.key, Object.assign({ tempos, bpm, given, anyway: !!song.riffAnyway, add: jamOn() && !opts.view }, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } }));
+    if (drill && drill.playsHere) drill.playsHere();
     if (drill) [].concat(drill.cards || []).forEach(c => c && c.querySelectorAll && c.querySelectorAll("[data-tick]").forEach(b => { b.hidden = true; }));
   }
   const pickOnly = tempoOnly && !along;   // the tempo buttons only choose
@@ -133,8 +135,29 @@ function practiceScreen(song, sec, opts = {}) {
   // an end date: the card at the top, and the day each step is due (core/due.js)
   const dated = !!song.due && !opts.hw && !opts.view && !st.done;
   const rows = el("div", { class: "ladder-rows" });
+  let bigPlay = null;                  // the main button at the bottom (below)
   steps.append(rows);
   if (along) rows.before(along.box);
+  // the tempo you play at: starts at the step you're on, any other one with − and + (the main button plays it). Its ▶ is a step
+  // like the others, only shown when there is no main button
+  const ownStep = el("div", { class: "step own-step", hidden: true }), stepNow = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
+  let ownSoon = 0;
+  const tempoIn = pickOnly || (drill && (drill.unit === "s" || drill.free)) || opts.view ? null : tempoBox(stepNow(), v => {
+    const was = steps.querySelector(".lad-play.on"), playing = !!was && !!metro;
+    own = tempos.includes(v) ? null : v;
+    if (own == null) pick = v;
+    if (!playing) drawRows();
+    // while it plays: on at the new tempo, once you stop tapping
+    clearTimeout(ownSoon);
+    if (playing) ownSoon = setTimeout(() => {
+      if (!steps.isConnected) return;
+      const on = !!metro;
+      if (on) stopMetronome();
+      drawRows();
+      if (on) (own != null ? ownStep : rows.querySelector('.step[data-t="' + v + '"]')).querySelector(".lad-play").click();
+    }, 400);
+  });
+  if (tempoIn) rows.before(tempoIn, ownStep);
   function tick(t, on) {
     const cur = ticked().filter(x => x !== t);
     if (on) cur.push(t);
@@ -150,6 +173,7 @@ function practiceScreen(song, sec, opts = {}) {
     const btn = el("button", { class: "lad-play", onclick: () => {
       started();
       if (metro && metro.bpm === t) return stopMetronome();
+      if (own != null && t !== own) { own = null; drawOwn(); }   // a step of the ladder again
       if (along) along.warn(t);
       // a drum exercise: the notation goes to this tempo too (and stops, if it was playing by its own ▶)
       if (along && tempoOnly) {
@@ -167,6 +191,13 @@ function practiceScreen(song, sec, opts = {}) {
     pressed(); new MutationObserver(pressed).observe(btn, { attributes: true, attributeFilter: ["class"] });
     return btn;
   }
+  function drawOwn() {
+    if (!tempoIn) return;
+    ownStep.textContent = "";
+    if (own != null) { ownStep.dataset.t = own; ownStep.append(playBtn(own)); }
+    ownStep.hidden = own == null || !!bigPlay;
+    tempoIn.set(own != null ? own : stepNow());
+  }
   function drawRows() {
     const done = ticked();
     const cur = pick != null ? pick : tempos.find(t => !done.includes(t));
@@ -182,11 +213,12 @@ function practiceScreen(song, sec, opts = {}) {
       else if (isCur) right = el("span", { class: "lad-cur" },
         el("button", { class: "small clean-btn ok", title: "Gelukt", "aria-label": "Gelukt", onclick: () => tick(t, !ok) }, icon(ok ? "x" : "check", 16)));
       else right = el("button", { type: "button", class: "lad-state" + (ok ? " ok" : ""), disabled: !!opts.view,
-        title: opts.view ? null : "Hieraan werken", onclick: () => { pick = t; drawRows(); } },
+        title: opts.view ? null : "Hieraan werken", onclick: () => { pick = t; own = null; drawRows(); } },
         el("span", { class: "lad-txt" }, ok ? (tickTxt ? tickTxt : "Gehaald") : "Nog niet"), el("span", { class: "lad-dot" }, ok ? icon("check", 14) : null));
       rows.append(el("div", { class: "step" + (isCur ? " cur" : "") + (ok ? " ok" : ""), "data-t": t }, playBtn(t),
         dated && !ok ? stepDate(song, i, tempos.length) : null, right, hook));
     });
+    drawOwn();
   }
   // "3× foutloos": the tempo ticks itself after three clean runs in a row; a mistake starts the count over
   // (practising correctly predicts next-day playing better than time or repetitions: docs/practice-research.md)
@@ -219,7 +251,7 @@ function practiceScreen(song, sec, opts = {}) {
     const best = secState(song, sec.key).reached;
     const row = reachedRow(); row.hidden = true;
     const open = el("button", { type: "button", class: "linkish lad-other", onclick: () => { row.hidden = false; open.hidden = true; row.querySelector("input").focus(); } },
-      "Ander tempo…", best ? el("span", { class: "hint" }, " · beste " + best.bpm + " bpm") : null);
+      "Lukt het op een ander tempo?", best ? el("span", { class: "hint" }, " · beste " + best.bpm + " bpm") : null);
     steps.append(open, row);
   }
   function reachedRow() {
@@ -251,17 +283,16 @@ function practiceScreen(song, sec, opts = {}) {
   const ladder = opts.hw && song.noTempos ? null : steps;   // homework without tempos: only ✓ Kan ik
   // one main button at the bottom: play the step you're working on (the ladder's own ▶ for it). Not for a groove in
   // the Drumsheet player (its ▶ is inside the player) or the read-only look
-  let bigPlay = null;
   // also not when the exercise has its own start button (ear training, the half hour of sight-reading) or a time ladder
   const ownStart = drill && (drill.unit === "s" || [].concat(drill.cards || []).some(c => c && c.querySelector && c.querySelector("button.primary")));
   if (ladder && !pickOnly && !ownStart && !opts.view) {
-    const curBtn = () => rows.querySelector(".step.cur .lad-play") || rows.querySelector(".lad-play");
+    const curBtn = () => (own != null && ownStep.querySelector(".lad-play")) || rows.querySelector(".step.cur .lad-play") || rows.querySelector(".lad-play");
     // drill.free: the exercise has its own tempo slider (jamming): play at that tempo instead of the ladder's step
     const free = drill && drill.free;
     const label = () => { const b = curBtn(), t = free ? free.bpm() : b && b.closest(".step").dataset.t, on = free ? free.on() : b && b.classList.contains("on");
       bigPlay.textContent = ""; bigPlay.append(icon(on ? "stop" : "play", 18), on ? " Stop" : " Speel op " + t + (drill && drill.unit ? " " + drill.unit : " bpm")); };
     bigPlay = el("button", { class: "primary big-play", onclick: () => { const b = curBtn(); if (free) { started(); free.toggle(); } else if (b) b.click(); setTimeout(label, 50); } });
-    new MutationObserver(label).observe(rows, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+    new MutationObserver(label).observe(steps, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
     if (free) free.changed = label;
     label();
   }

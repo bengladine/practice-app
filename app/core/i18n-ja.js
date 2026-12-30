@@ -2831,6 +2831,14 @@ const JA = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "{#} bpmから始まり、{#} bpmまで上がります。",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "「その他のオプション」で入力したテンポが生徒に届きます。",
   "Dit wordt ook het tempo van de groove.": "これはグルーヴのテンポにもなります。",
+  "Riff beschikbaar": "リフあり",
+  "Lukt het op een ander tempo?": "別のテンポでできましたか？",
+  "Past niet": "合いません",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "このリフは今弾いている小節と長さが合いません。オンにするには別の小節を選んでください。",
+  "Mag toch samen spelen": "それでも一緒に鳴らせるようにする",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "リフの長さが小節と合いません。チェックを入れないと、生徒はオンにできません。",
+  "Vorige beat": "前のビート",
+  "Volgende beat": "次のビート",
 };
 
 const JA_RULES = [

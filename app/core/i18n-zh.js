@@ -2831,6 +2831,14 @@ const ZH = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "阶梯从 {#} bpm 开始，升到 {#} bpm。",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "你在“更多选项”中填写了自己的速度：学生会收到那些速度。",
   "Dit wordt ook het tempo van de groove.": "这也会成为律动的速度。",
+  "Riff beschikbaar": "有可用的 riff",
+  "Lukt het op een ander tempo?": "能用其他速度弹好了吗？",
+  "Past niet": "不合拍",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "这个 riff 与你正在演奏的小节对不齐。选择其他小节即可打开它。",
+  "Mag toch samen spelen": "仍允许一起演奏",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "有 riff 与小节对不齐。不勾选的话，学生就无法打开它。",
+  "Vorige beat": "上一个节奏",
+  "Volgende beat": "下一个节奏",
 };
 
 const ZH_RULES = [

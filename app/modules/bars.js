@@ -39,4 +39,7 @@ function fitOf({ apart, bars, riff, at = -1 }) {
   return { drums, riff: parts, again };
 }
 
-export { apartOf, barsOf, fitOf, flipJoin, groupName, groupOk, groupsOf, isApart };
+// do they come out together: one bar that repeats always does, else one is a whole number of times the other
+const comesOut = ({ apart, bars }, riff) => apart || bars.length % riff === 0 || riff % bars.length === 0;
+
+export { apartOf, barsOf, comesOut, fitOf, flipJoin, groupName, groupOk, groupsOf, isApart };

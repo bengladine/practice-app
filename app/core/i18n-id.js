@@ -2831,6 +2831,14 @@ const ID = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Tangga mulai dari {#} bpm dan naik sampai {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Kamu mengisi tempo sendiri di Opsi lainnya: muridmu mendapat yang itu.",
   "Dit wordt ook het tempo van de groove.": "Ini juga menjadi tempo groove.",
+  "Riff beschikbaar": "Ada riff",
+  "Lukt het op een ander tempo?": "Sudah bisa di tempo lain?",
+  "Past niet": "Tidak pas",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Riff ini tidak pas dengan birama yang kamu mainkan sekarang. Pilih birama lain untuk menyalakannya.",
+  "Mag toch samen spelen": "Tetap boleh dimainkan bersama",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ada riff yang tidak pas dengan biramanya. Tanpa centang ini, muridmu tidak bisa menyalakannya.",
+  "Vorige beat": "Beat sebelumnya",
+  "Volgende beat": "Beat berikutnya",
 };
 
 const ID_RULES = [

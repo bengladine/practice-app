@@ -2831,6 +2831,14 @@ const DE = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Die Leiter beginnt bei {#} bpm und geht bis {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du hast unter Mehr Optionen eigene Tempi eingetragen: Die bekommt dein Schüler.",
   "Dit wordt ook het tempo van de groove.": "Das wird auch das Tempo des Grooves.",
+  "Riff beschikbaar": "Riff verfügbar",
+  "Lukt het op een ander tempo?": "Klappt es in einem anderen Tempo?",
+  "Past niet": "Passt nicht",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Dieser Riff geht mit den Takten, die du gerade spielst, nicht auf. Wähle andere Takte, um ihn einzuschalten.",
+  "Mag toch samen spelen": "Darf trotzdem zusammen spielen",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ein Riff geht mit den Takten nicht auf. Ohne Häkchen kann dein Schüler ihn dann nicht einschalten.",
+  "Vorige beat": "Vorheriger Beat",
+  "Volgende beat": "Nächster Beat",
 };
 
 const DE_RULES = [

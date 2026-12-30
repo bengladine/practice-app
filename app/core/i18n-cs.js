@@ -2831,6 +2831,14 @@ const CS = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Žebřík začíná na {#} bpm a jde až na {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "V části Další možnosti jsou vlastní tempa: žák dostane ta.",
   "Dit wordt ook het tempo van de groove.": "Tohle bude i tempo groovu.",
+  "Riff beschikbaar": "Riff k dispozici",
+  "Lukt het op een ander tempo?": "Jde ti to v jiném tempu?",
+  "Past niet": "Nesedí",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Tenhle riff nevychází s takty, které teď hraješ. Vyber jiné takty a můžeš ho zapnout.",
+  "Mag toch samen spelen": "Může přesto hrát dohromady",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riff nevychází s takty. Bez zaškrtnutí ho žák nemůže zapnout.",
+  "Vorige beat": "Předchozí beat",
+  "Volgende beat": "Další beat",
 };
 
 const CS_RULES = [

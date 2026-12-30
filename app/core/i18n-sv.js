@@ -2831,6 +2831,14 @@ const SV = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Trappan börjar på {#} bpm och går upp till {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du har fyllt i egna tempon under Fler alternativ: din elev får dem.",
   "Dit wordt ook het tempo van de groove.": "Det här blir också groovets tempo.",
+  "Riff beschikbaar": "Riff finns",
+  "Lukt het op een ander tempo?": "Går det i ett annat tempo?",
+  "Past niet": "Passar inte",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Riffet går inte jämnt ut med takterna du spelar nu. Välj andra takter för att slå på det.",
+  "Mag toch samen spelen": "Får spela ihop ändå",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ett riff går inte jämnt ut med takterna. Utan bock kan din elev inte slå på det då.",
+  "Vorige beat": "Föregående beat",
+  "Volgende beat": "Nästa beat",
 };
 
 const SV_RULES = [

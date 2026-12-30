@@ -2833,6 +2833,14 @@ const AR = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "يبدأ السلّم من {#} bpm ويصل إلى {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "أدخلت سرعاتك الخاصة في خيارات أخرى: سيحصل عليها تلميذك.",
   "Dit wordt ook het tempo van de groove.": "ستصبح هذه أيضًا سرعة الغروف.",
+  "Riff beschikbaar": "ريف متاح",
+  "Lukt het op een ander tempo?": "هل تتقنه بسرعة أخرى؟",
+  "Past niet": "لا يناسب",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "لا يتوافق هذا الريف مع الموازير التي تعزفها الآن. اختر موازير أخرى لتشغيله.",
+  "Mag toch samen spelen": "يمكن العزف معًا رغم ذلك",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "لا يتوافق أحد الريفات مع الموازير. من دون هذه العلامة لا يستطيع تلميذك تشغيله.",
+  "Vorige beat": "الإيقاع السابق",
+  "Volgende beat": "الإيقاع التالي",
 };
 
 const AR_RULES = [

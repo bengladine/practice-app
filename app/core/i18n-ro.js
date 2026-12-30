@@ -2831,6 +2831,14 @@ const RO = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Scara începe la {#} bpm și urcă până la {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Ai completat propriile tempouri la Mai multe opțiuni: elevul tău le primește pe acelea.",
   "Dit wordt ook het tempo van de groove.": "Acesta devine și tempoul groove-ului.",
+  "Riff beschikbaar": "Riff disponibil",
+  "Lukt het op een ander tempo?": "Îți iese la alt tempo?",
+  "Past niet": "Nu se potrivește",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Riff-ul nu se potrivește cu măsurile pe care le cânți acum. Alege alte măsuri ca să-l pornești.",
+  "Mag toch samen spelen": "Poate cânta totuși împreună",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff nu se potrivește cu măsurile. Fără bifă, elevul tău nu îl poate porni.",
+  "Vorige beat": "Beatul anterior",
+  "Volgende beat": "Beatul următor",
 };
 
 const RO_RULES = [

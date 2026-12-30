@@ -2833,6 +2833,14 @@ const PL = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Drabinka zaczyna się od {#} bpm i dochodzi do {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Wpisano własne tempa w Więcej opcji: uczeń dostanie właśnie te.",
   "Dit wordt ook het tempo van de groove.": "To będzie też tempo groove’u.",
+  "Riff beschikbaar": "Riff dostępny",
+  "Lukt het op een ander tempo?": "Wychodzi w innym tempie?",
+  "Past niet": "Nie pasuje",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Ten riff nie zgrywa się z taktami, które teraz grasz. Wybierz inne takty, aby go włączyć.",
+  "Mag toch samen spelen": "Może mimo to grać razem",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riff nie zgrywa się z taktami. Bez zaznaczenia uczeń nie może go wtedy włączyć.",
+  "Vorige beat": "Poprzedni beat",
+  "Volgende beat": "Następny beat",
 };
 
 const PL_RULES = [

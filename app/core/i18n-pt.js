@@ -2832,6 +2832,14 @@ const PT = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "A escada começa em {#} bpm e vai até {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Indicaste os teus próprios tempos em Mais opções: o teu aluno recebe esses.",
   "Dit wordt ook het tempo van de groove.": "Este passa a ser também o tempo do groove.",
+  "Riff beschikbaar": "Riff disponível",
+  "Lukt het op een ander tempo?": "Já consegues noutro tempo?",
+  "Past niet": "Não encaixa",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Este riff não acerta com os compassos que estás a tocar. Escolhe outros compassos para o ligar.",
+  "Mag toch samen spelen": "Pode tocar em conjunto na mesma",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Um riff não acerta com os compassos. Sem este visto, o teu aluno não o pode ligar.",
+  "Vorige beat": "Beat anterior",
+  "Volgende beat": "Beat seguinte",
 };
 
 const PT_RULES = [

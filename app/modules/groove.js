@@ -192,16 +192,17 @@ const grooveModule = {
     // their progress, so the teacher's 👀 view shows the same sheet)
     const hidden = () => (st().hide || []).filter(k => k >= 1 && k <= total);
     const dsLink = el("span");
+    let quiet = false;                   // the app plays it: the tempo is with the main button, not here too
     const show = t => {
       grooveTempo[item.id] = t;
       dsLink.textContent = ""; dsLink.append(drumsheetLink(item.groove, t));
-      now.dataset.text = now.textContent = "Tempo " + t + " bpm · speel met ▶ in de groove.";
+      now.dataset.text = now.textContent = quiet ? "" : "Tempo " + t + " bpm · speel met ▶ in de groove.";
       box.textContent = ""; box.append(apart() ? grooveFrame(only(beat()), t, item.title) : grooveFrame(item.groove, t, item.title, item.id, hidden()));
     };
     const only = ks => pickMeasures("?" + item.groove, ks).slice(1);
     show(bpm);
     const label = el("p", { class: "label" });
-    const drawLabel = () => { const h = apart() ? 0 : hidden().length; label.textContent = "Groove · " + grooveInfo(item.groove) + (h ? " · " + h + " verborgen" : ""); };
+    const drawLabel = () => { const h = apart() ? 0 : hidden().length; label.textContent = "Groove · " + grooveInfo(item.groove) + (h ? " · " + h + " verborgen" : ""); label.hidden = !h && item.title === label.textContent; };   // the title already says it
     drawLabel();
     const bars = total > 1 ? barsLine(item.id) : null;
     const status = el("div", { class: "row hide-bars", style: "margin:8px 0 0;align-items:center;gap:6px" });
@@ -242,12 +243,21 @@ const grooveModule = {
       if (!picker.hidden) picker.append(groupPicker(total, () => apartOf(item, st()), v => choose({ apart: v, beatNow: beat()[0] })));
     } }, "Maten samennemen");
     let groupsWas = item.apart || true;   // your groups, for when you come back from "together"
+    // on screen it is one line: ‹ beat 3 › and ✓. Together or apart, all the numbers and the groups open under it
+    const go = d => { const gs = groups(), i = gs.findIndex(g => g.includes(beat()[0])); choose({ beatNow: gs[(i + d + gs.length) % gs.length][0] }); };
+    const prev = el("button", { type: "button", "aria-label": "Vorige beat", onclick: () => go(-1) }, icon("left", 20)), next = el("button", { type: "button", "aria-label": "Volgende beat", onclick: () => go(1) }, icon("right", 20));
+    const panel = el("div", { class: "beat-panel", hidden: true }, modes, beats, together, picker);
+    const mid = el("button", { type: "button", class: "beat-mid", "aria-expanded": "false", onclick: () => { panel.hidden = !panel.hidden; mid.setAttribute("aria-expanded", String(!panel.hidden)); } });
+    const bar = el("div", { class: "beat-bar" }, prev, mid, next, works);
     const drawBeats = () => {
       if (apart()) groupsWas = apartOf(item, st());
       const a = apart(), done = st().beatsOk || [], now = beat(), ok = groupOk(now, done), k = groupName(now);
       modes.textContent = ""; beats.textContent = ""; works.textContent = "";
       [["Samen", false], ["Apart", true]].forEach(([name, on]) => modes.append(el("button", { type: "button", "aria-pressed": String(a === on), onclick: () => a !== on && choose({ apart: on && groupsWas }) }, name)));
-      beats.hidden = works.hidden = together.hidden = !a;
+      beats.hidden = works.hidden = together.hidden = prev.hidden = next.hidden = !a;
+      mid.textContent = "";
+      const gs = groups();
+      mid.append(el("b", null, a ? "Beat " + k : "Samen"), el("span", { class: "hint" }, a ? [el("span", { "data-notr": "" }, gs.filter(g => groupOk(g, done)).length + "/" + gs.length), icon("check", 14)] : total + " maten"), icon("down", 16));
       if (!a) picker.hidden = true;
       if (bars) bars.hidden = a;
       if (!a) return;
@@ -255,18 +265,22 @@ const grooveModule = {
         beats.append(el("button", { type: "button", "aria-pressed": String(name === k), "aria-label": (good ? "✓ " : "") + "Beat " + name, onclick: () => name !== k && choose({ beatNow: g[0] }) },
           el("span", { "data-notr": "" }, name), good ? icon("check", 16) : null)); });
       works.setAttribute("aria-pressed", String(ok));
-      works.append(icon("check", 18), el("span", null, ok ? "Beat " + k + " lukt" : "Beat " + k + " lukt? Vink af"));
+      works.append(icon("check", 20));
+      const say = ok ? "Beat " + k + " lukt" : "Beat " + k + " lukt? Vink af";
+      works.setAttribute("aria-label", say); works.title = say;
     };
     // another beat: what plays in the app goes on with it at the next bar (groove() below), the notation shows it now
     const choose = patch => {
       setSec(item, sec.key, patch, true);
       const at = beats.contains(document.activeElement) ? ".beats" : modes.contains(document.activeElement) ? ".bars-mode" : "";
+      const nav = [prev, next].find(b => b === document.activeElement);
       drawBeats(); changed(); show(grooveTempo[item.id] || bpm);
+      if (nav) nav.focus();
       if (at) (at === ".beats" ? beats : modes).querySelector('[aria-pressed="true"]')?.focus();
     };
     drawBeats();
     const cards = [el("section", { class: "card" },
-      total > 1 ? [modes, beats, together, picker] : null, label, now, box, total > 1 ? works : null, status, bars,
+      total > 1 ? [bar, panel] : null, label, now, box, status, bars,
       el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), dsLink))];
     // the bars the player has now: without the hidden ones, or only the ones you tapped (for "Wat speelt mee", which plays them in the app)
     const playing = () => {
@@ -283,7 +297,8 @@ const grooveModule = {
     };
     return { cards, play, playLabel: "", hint: "Kies een tempo en speel met ▶ in de groove", tempoOnly: true, current: () => grooveTempo[item.id], groove: chosen,
       // for the riffs: the whole groove (its meter), which bars play now, and to hear when that changes
-      whole: () => item.groove, bars: () => { const bars = playing(); return { apart: apart() && bars.length === 1, bars }; }, watch: fn => watchers.push(fn) };
+      whole: () => item.groove, bars: () => { const bars = playing(); return { apart: apart() && bars.length === 1, bars }; }, watch: fn => watchers.push(fn),
+      playsHere: () => { quiet = true; now.dataset.text = now.textContent = ""; } };
   },
   preview: item => el("div", null,
     el("p", { class: "hint", style: "margin:0 0 6px" }, grooveInfo(item.groove) + (item.bpm ? " · " + item.bpm + " bpm" : "")),

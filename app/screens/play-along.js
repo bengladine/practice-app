@@ -9,7 +9,7 @@ import { hushRiff, loadRiff, riffAt, riffBeat, riffVolume } from "../core/riff-a
 import { defaultTempos, secState, setSec } from "../core/state.js";
 import { click } from "../guitar/sound.js";
 import { beatOf, fits, groovesFor, mainMeter, readBeat } from "../modules/beat-data.js";
-import { fitOf } from "../modules/bars.js";
+import { comesOut, fitOf } from "../modules/bars.js";
 import { moduleOf } from "../modules/index.js";
 import { pickBeat } from "../modules/jam.js";
 import { RIFFS, riffFits, riffMeter, riffOk } from "../modules/riff-data.js";
@@ -77,11 +77,12 @@ function riffStage(item) {
   return { meter: rm, k, bpm: tempos[Math.floor((tempos.length - 1) / 2)], beat: beat && readBeat(beat).length ? beat : null };
 }
 
-// given: riffs the teacher sent with it (always there, not to change). add: you may add your own
-function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, whole = groove, bars: barsNow = null, watch = null, clickOn = true, tempos = [80], bpm = () => tempos[0], given = [], add: mayAdd = true }) {
+// given: riffs the teacher sent with it (always there, not to change); one that doesn't come out with the bars that play can't be
+// switched on, unless the teacher says so (anyway). add: you may add your own
+function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, whole = groove, bars: barsNow = null, watch = null, clickOn = true, tempos = [80], bpm = () => tempos[0], given = [], anyway = false, add: mayAdd = true }) {
   const box = el("div", { class: "along" });
   const saved = secState(item, key), old = saved.groove || {};      // .groove: the Groove switch this replaced
-  const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, riff: given.length > 0, beat: old.beat || "", name: old.name || "" }, saved.along);
+  const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, riff: false, beat: old.beat || "", name: old.name || "" }, saved.along);
   // the grooves to choose from (not in a drum exercise: that is the groove)
   const list = groove ? [] : groovesFor(meter), last = prefs.grooveLast || {};
   const ok = b => typeof b === "string" && b && fits(b, meter);
@@ -91,6 +92,8 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   const { bar, rm, k, same } = riffRoom({ meter, own, groove, whole });
   let riffs = (saved.riffs || []).filter(riffOk);
   const usable = () => given.concat(riffs).filter(r => riffFits(r, rm)), riff = () => usable().find(r => r.id === s.pick) || usable()[0] || null;
+  const blocked = r => !!r && !anyway && !!barsNow && given.includes(r) && !comesOut(barsNow(), r.bars);
+  const riffOn = () => { const r = s.riff && riff(); return r && !blocked(r) ? r : null; };
   const nameOf = () => (beatOf(s.beat) || { name: s.name || "Groove" }).name;
   const mine = [];                      // from the library: not in the list
 
@@ -108,27 +111,32 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   const riffVol = el("input", { type: "range", min: 0, max: 1, step: .05, value: riffVolume(), class: "mtr-slider", "aria-label": "Volume",
     oninput: () => { prefs.riffVol = +riffVol.value; }, onchange: savePrefs });
   const riffSet = el("div", { class: "along-drums" }, riffChips, riffBox, el("label", { class: "groove-vol" }, icon("volume", 18), riffVol));
-  const more = el("div", { class: "along-more", hidden: true }, row, drumSet, riffSet,
+  const lies = riffFit(barsNow), why = el("p", { class: "hint", hidden: true });
+  const more = el("div", { class: "along-more", hidden: true }, row, drumSet, riffSet, lies.box, why,
     el("button", { type: "button", class: "small ghost along-opts", onclick: metroForm }, icon("settings", 18), "Metronoomopties"));
-  const lies = riffFit(barsNow);
-  box.append(head, lies.box, more);
-  if (watch) watch(() => lies.draw(s.riff && riff()));
+  box.append(head, more);
+  if (watch) watch(() => { if (blocked(riff())) hushRiff(); show(); });
 
   const show = () => {
     sum.textContent = "";
-    const now = riff();
+    const now = riff(), no = blocked(now), isOn = k => k === "riff" ? !!riffOn() : !!s[k];
     if (!now) s.riff = false;
-    const on = tiles.filter(([k]) => s[k]);
+    const on = tiles.filter(([k]) => isOn(k));
     if (!on.length) sum.append(el("span", null, "Niets"));
     on.forEach(([k, name], i) => sum.append(i ? ", " : "", k === "riff" ? el("span", { "data-notr": "" }, now.name) : el("span", null, name)));
+    // a riff starts switched off: say that there is one
+    if (now && !s.riff && !no) sum.append(" · ", el("span", null, "Riff beschikbaar"));
     row.textContent = "";
-    tiles.forEach(([k, name, ic]) => row.append(el("button", { type: "button", class: "along-tile", "aria-pressed": String(!!s[k]), onclick: () => { if (k === "riff" && !now) return add(); s[k] = !s[k]; if (k === "drums" && !s.drums) hush(); if (k === "riff" && !s.riff) hushRiff(); changed(); row.querySelector('[data-k="' + k + '"]').focus(); }, "data-k": k },
-      icon(ic, 24), el("b", null, name), el("small", null, s[k] ? "Aan" : k === "own" ? "Jij speelt" : k === "riff" && !now ? "Toevoegen" : "Uit"))));
+    tiles.forEach(([k, name, ic]) => row.append(el("button", { type: "button", class: "along-tile", "aria-pressed": String(isOn(k)), onclick: () => { if (k === "riff" && !now) return add(); if (k === "riff" && no) return toast(why.textContent, 4000); s[k] = !s[k]; if (k === "drums" && !s.drums) hush(); if (k === "riff" && !s.riff) hushRiff(); changed(); row.querySelector('[data-k="' + k + '"]').focus(); }, "data-k": k },
+      icon(ic, 24), el("b", null, name), el("small", null, isOn(k) ? "Aan" : k === "riff" && no ? "Past niet" : k === "own" ? "Jij speelt" : k === "riff" && !now ? "Toevoegen" : "Uit"))));
     row.classList.toggle("four", tiles.length > 3);
     drumSet.hidden = !s.drums;
-    riffSet.hidden = !s.riff;
-    if (s.riff) drawRiffs(now);
-    lies.draw(s.riff && now);
+    why.hidden = !no;
+    why.textContent = no ? "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten." : "";
+    // another riff may fit: those stay to choose from. Your own can be changed while they're off
+    riffSet.hidden = !now || !(mayAdd || (no ? usable().length > 1 : s.riff));
+    if (!riffSet.hidden) drawRiffs(now);
+    lies.draw(riffOn());
     setBacking(box, { click: s.click, own: own ? s.own : true, drums: s.drums && !groove ? s.beat : null, riff: s.riff && !groove ? now : null, bar });
     if (s.drums) loadDrums();
   };
@@ -142,7 +150,7 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   const ctx = () => ({ meter: rm, bpm: bpm(), k, beat: groove ? (canDrum && same ? groove() : null) : list.length ? s.beat : null, add: r => {
     // the same one again (or changed in the editor): in its place
     setRiffs(riffs.some(x => x.id === r.id) ? riffs.map(x => x.id === r.id ? r : x) : riffs.concat(r));
-    s.riff = true; s.pick = r.id; changed();
+    s.pick = r.id; changed();
   } });
   const add = () => addRiff(ctx());
   function drawRiffs(now) {
@@ -179,7 +187,7 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   function play(t, btn, done) {
     let q = "", bars = [], from = 0, r = null, cur = t;
     const o0 = metroOpts();
-    const started = startBand({ bpm: t, countIn: o0.countIn, onStop: () => { band = false; hush(); hushRiff(); lies.draw(s.riff && riff()); btn.classList.remove("on"); done && done(); }, nextBar: i => {
+    const started = startBand({ bpm: t, countIn: o0.countIn, onStop: () => { band = false; hush(); hushRiff(); lies.draw(riffOn()); btn.classList.remove("on"); done && done(); }, nextBar: i => {
       const g = groove();
       if (g !== q) { q = g; bars = readBeat(q); from = i; }
       // nothing to read (it can't play the drums): clicks in its meter
@@ -191,14 +199,14 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
       }
       const quiet = o.gap && i % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on);
       // the riff goes bar by bar: a shorter bar cuts it off, a longer one leaves it silent. Other bars: it starts over with them
-      const now = riff(), n = i - from, base = n * rm.count, fit = (b.unit === 8) === (rm.unit === 8);
+      const now = riffOn(), n = i - from, base = n * rm.count, fit = (b.unit === 8) === (rm.unit === 8);
       const thirds = b.unit === 8 && b.count % 3 === 0 && b.count > 3;
       const events = quiet ? [] : Array.from({ length: b.count }, (_, k) => ({ at: k * beat, play: (x, quarter) => {
         if (s.click) click(x, k === 0 || (thirds && k % 3 === 0));
-        if (s.riff && now && fit && k < rm.count && riff() === now) riffBeat(now, x, quarter * beat, base + k);
+        if (now && fit && k < rm.count && riffOn() === now) riffBeat(now, x, quarter * beat, base + k);
       } }))
         .concat(b.hits.map(h => ({ at: h.at, play: (x, quarter) => s.drums && drum(x, h.v, h.dur && h.dur * quarter, drumsOut()) })));
-      if (barsNow) events.push({ at: 0, play: (x, quarter, later) => later(x, () => { if (band && r === started) lies.draw(s.riff && riff(), n); }) });
+      if (barsNow) events.push({ at: 0, play: (x, quarter, later) => later(x, () => { if (band && r === started) lies.draw(riffOn(), n); }) });
       return { len: b.len, count: b.count, unit: b.unit, events };
     } });
     r = started; band = true;
@@ -206,7 +214,7 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
     window.dispatchEvent(new CustomEvent("groove-play", { detail: { playing: true, app: true } }));   // a routine's timer starts
   }
   // you press a tempo that a recorded riff can't follow: say why it stays silent
-  const warn = t => { const r = s.riff && riff(); if (r && r.fid && !riffAt(r, t * k)) toast("Opgenomen op " + r.shown + " bpm: te ver van dit tempo om mee te spelen.", 4000); };
+  const warn = t => { const r = riffOn(); if (r && r.fid) loadRiff(r, t * k).catch(() => {}); if (r && r.fid && !riffAt(r, t * k)) toast("Opgenomen op " + r.shown + " bpm: te ver van dit tempo om mee te spelen.", 4000); };
   return { box, play, warn };
 }
 

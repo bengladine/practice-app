@@ -2831,6 +2831,14 @@ const NO = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Trappen starter på {#} bpm og går opp til {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du har fylt inn egne tempoer under Flere valg: eleven din får dem.",
   "Dit wordt ook het tempo van de groove.": "Dette blir også tempoet i grooven.",
+  "Riff beschikbaar": "Riff finnes",
+  "Lukt het op een ander tempo?": "Klarer du det i et annet tempo?",
+  "Past niet": "Passer ikke",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Riffet går ikke opp med taktene du spiller nå. Velg andre takter for å slå det på.",
+  "Mag toch samen spelen": "Kan spille sammen likevel",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Et riff går ikke opp med taktene. Uten hake kan ikke eleven din slå det på da.",
+  "Vorige beat": "Forrige beat",
+  "Volgende beat": "Neste beat",
 };
 
 const NO_RULES = [

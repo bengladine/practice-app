@@ -2831,6 +2831,14 @@ const HU = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "A létra {#} bpm-nél kezdődik, és {#} bpm-ig megy.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Saját tempókat adtál meg a További lehetőségeknél: a tanítványod azokat kapja.",
   "Dit wordt ook het tempo van de groove.": "Ez lesz a groove tempója is.",
+  "Riff beschikbaar": "Van riff",
+  "Lukt het op een ander tempo?": "Megy már más tempóban?",
+  "Past niet": "Nem illik",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Ez a riff nem jön ki a most játszott ütemekkel. Válassz más ütemeket a bekapcsolásához.",
+  "Mag toch samen spelen": "Mégis szólhat együtt",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Egy riff nem jön ki az ütemekkel. Pipa nélkül a tanítványod nem tudja bekapcsolni.",
+  "Vorige beat": "Előző beat",
+  "Volgende beat": "Következő beat",
 };
 
 const HU_RULES = [

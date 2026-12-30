@@ -2831,6 +2831,14 @@ const EL = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Η σκάλα ξεκινά στα {#} bpm και φτάνει στα {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Συμπλήρωσες δικά σου τέμπο στις Περισσότερες επιλογές: ο μαθητής σου παίρνει αυτά.",
   "Dit wordt ook het tempo van de groove.": "Αυτό γίνεται και το τέμπο του groove.",
+  "Riff beschikbaar": "Υπάρχει ριφ",
+  "Lukt het op een ander tempo?": "Σου βγαίνει σε άλλο τέμπο;",
+  "Past niet": "Δεν ταιριάζει",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Αυτό το ριφ δεν συμπίπτει με τα μέτρα που παίζεις τώρα. Διάλεξε άλλα μέτρα για να το ανοίξεις.",
+  "Mag toch samen spelen": "Μπορεί να παίξει μαζί έτσι κι αλλιώς",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ένα ριφ δεν συμπίπτει με τα μέτρα. Χωρίς το τικ, ο μαθητής σου δεν μπορεί να το ανοίξει.",
+  "Vorige beat": "Προηγούμενο beat",
+  "Volgende beat": "Επόμενο beat",
 };
 
 const EL_RULES = [

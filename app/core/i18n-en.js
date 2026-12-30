@@ -1844,6 +1844,14 @@ const EN = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "The ladder starts at {#} bpm and goes up to {#} bpm.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "You filled in your own tempos under More options: your student gets those.",
   "Dit wordt ook het tempo van de groove.": "This also becomes the tempo of the groove.",
+  "Riff beschikbaar": "Riff available",
+  "Lukt het op een ander tempo?": "Got it at another tempo?",
+  "Past niet": "Doesn’t fit",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "This riff doesn’t line up with the bars you’re playing now. Choose other bars to switch it on.",
+  "Mag toch samen spelen": "May play together anyway",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "A riff doesn’t line up with the bars. Without this tick your student can’t switch it on then.",
+  "Vorige beat": "Previous beat",
+  "Volgende beat": "Next beat",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

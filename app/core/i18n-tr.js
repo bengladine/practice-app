@@ -2831,6 +2831,14 @@ const TR = {
   "De trap begint op {#} bpm en gaat naar {#} bpm.": "Merdiven {#} bpm ile başlar ve {#} bpm’e çıkar.",
   "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Diğer seçenekler bölümüne kendi tempolarını yazdın: öğrencin onları alır.",
   "Dit wordt ook het tempo van de groove.": "Bu, groove’un da temposu olur.",
+  "Riff beschikbaar": "Riff var",
+  "Lukt het op een ander tempo?": "Başka bir tempoda oluyor mu?",
+  "Past niet": "Uymuyor",
+  "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten.": "Bu riff şu an çaldığın ölçülerle denk gelmiyor. Açmak için başka ölçüler seç.",
+  "Mag toch samen spelen": "Yine de birlikte çalabilir",
+  "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Bir riff ölçülerle denk gelmiyor. İşaretlemezsen öğrencin onu açamaz.",
+  "Vorige beat": "Önceki beat",
+  "Volgende beat": "Sonraki beat",
 };
 
 const TR_RULES = [
