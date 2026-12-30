@@ -1782,8 +1782,6 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
   .riff-grid.long { max-height: min(52vh, 560px); }
 }
 .own-step[hidden] { display: none; }
-.ladder .tempo-box { margin: 8px 0; }
-.ladder .tempo-num { width: 4.4em; min-height: 44px; margin: 0; text-align: center; font-weight: 700; font-size: 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); appearance: textfield; -moz-appearance: textfield; }
 /* several bars: one line on screen, the rest under it (modules/groove.js) */
 .groove-now:empty { display: none; }
 .beat-bar { display: flex; align-items: center; gap: 4px; }

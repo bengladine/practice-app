@@ -1,5 +1,5 @@
 import { current } from "../router.js";
-import { overlay } from "../screens/forms.js";
+import { overlay, tempoBox } from "../screens/forms.js";
 import { el, prefs, savePrefs } from "./dom.js";
 import { icon } from "./icons.js";
 import { wheel } from "./wheel.js";
@@ -154,6 +154,9 @@ function vizStart() {
 
 // ⚙︎ the click's options (count-in, speed training, gaps); they apply from the next bar. The same look as the
 // metronome screen (screens/metronome.js): switches that fold their settings open, scroll wheels, chips.
+// the exercise on screen (screens/practice.js): { here(), get() → bpm, set(bpm) }, so its tempo is one of the options
+let tempoHook = null;
+export function setTempoHook(v) { tempoHook = v; }
 function metroForm() {
   const o = metroOpts();
   const save = () => {
@@ -184,6 +187,7 @@ function metroForm() {
     return el("div", { class: "mtr-opt" }, el("label", { class: "mtr-optrow" }, el("span", { class: "grow" }, el("b", null, label), info, help), sw), more);
   };
   const ov = overlay("Metronoom",
+    tempoHook && tempoHook.here() ? tempoBox(tempoHook.get(), v => tempoHook.set(v)) : null,
     option("countIn", "Eén maat aftellen", "Eerst een maat hogere tikken, dan begin je samen met de klik."),
     option("speed", "Sneller worden", "Begin op een tempo dat lukt; de klik gaat zelf omhoog.",
       el("div", { class: "wh-row" }, num("step", range(1, 20), "+ bpm"), num("every", range(1, 32), "Elke … maten")),

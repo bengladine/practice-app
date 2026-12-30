@@ -4,13 +4,13 @@ import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
-import { keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
+import { keepAwake, maatOf, meterOf, metro, setTempoHook, startMetronome, stopMetronome } from "../core/metronome.js";
 import { markPractised, deleteItem, kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
 import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill, jamOn } from "../modules/index.js";
 import { goBack, route } from "../router.js";
-import { partSettings, popMenu, songForm, tempoBox } from "./forms.js";
+import { partSettings, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
@@ -138,11 +138,11 @@ function practiceScreen(song, sec, opts = {}) {
   let bigPlay = null;                  // the main button at the bottom (below)
   steps.append(rows);
   if (along) rows.before(along.box);
-  // the tempo you play at: starts at the step you're on, any other one with − and + (the main button plays it). Its ▶ is a step
+  // any tempo, not only the steps: in the metronome's options (core/metronome.js). The main button plays it then; its ▶ is a step
   // like the others, only shown when there is no main button
   const ownStep = el("div", { class: "step own-step", hidden: true }), stepNow = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
   let ownSoon = 0;
-  const tempoIn = pickOnly || (drill && (drill.unit === "s" || drill.free)) || opts.view ? null : tempoBox(stepNow(), v => {
+  const setTempo = pickOnly || (drill && (drill.unit === "s" || drill.free)) || opts.view ? null : v => {
     const was = steps.querySelector(".lad-play.on"), playing = !!was && !!metro;
     own = tempos.includes(v) ? null : v;
     if (own == null) pick = v;
@@ -156,8 +156,12 @@ function practiceScreen(song, sec, opts = {}) {
       drawRows();
       if (on) (own != null ? ownStep : rows.querySelector('.step[data-t="' + v + '"]')).querySelector(".lad-play").click();
     }, 400);
-  });
-  if (tempoIn) rows.before(tempoIn, ownStep);
+  };
+  if (setTempo) rows.before(ownStep);
+  setTempoHook(setTempo && { here: () => steps.isConnected, set: setTempo, get: () => {
+    const on = steps.querySelector(".lad-play.on");
+    return on ? +on.closest("[data-t]").dataset.t : own != null ? own : stepNow();
+  } });
   function tick(t, on) {
     const cur = ticked().filter(x => x !== t);
     if (on) cur.push(t);
@@ -192,11 +196,10 @@ function practiceScreen(song, sec, opts = {}) {
     return btn;
   }
   function drawOwn() {
-    if (!tempoIn) return;
+    if (!setTempo) return;
     ownStep.textContent = "";
     if (own != null) { ownStep.dataset.t = own; ownStep.append(playBtn(own)); }
     ownStep.hidden = own == null || !!bigPlay;
-    tempoIn.set(own != null ? own : stepNow());
   }
   function drawRows() {
     const done = ticked();
