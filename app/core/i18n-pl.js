@@ -2800,6 +2800,7 @@ const PL = {
   "Riff · gitaar": "Riff · gitara",
   "Ook delen in de bibliotheek": "Udostępnij też w bibliotece",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Aby go użyć, otwórz ćwiczenie: Co gra z tobą → Riff → Wybierz riff.",
+  "Opnieuw opnemen": "Nagraj ponownie",
 };
 
 const PL_RULES = [

@@ -2799,6 +2799,7 @@ const IT = {
   "Riff · gitaar": "Riff · chitarra",
   "Ook delen in de bibliotheek": "Condividi anche nella libreria",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Per usarlo, apri un esercizio: Cosa suona con te → Riff → Scegli un riff.",
+  "Opnieuw opnemen": "Registra di nuovo",
 };
 
 const IT_RULES = [

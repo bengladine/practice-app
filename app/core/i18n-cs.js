@@ -2798,6 +2798,7 @@ const CS = {
   "Riff · gitaar": "Riff · kytara",
   "Ook delen in de bibliotheek": "Sdílet i v knihovně",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Pro použití otevři cvičení: Co hraje s tebou → Riff → Vybrat riff.",
+  "Opnieuw opnemen": "Nahrát znovu",
 };
 
 const CS_RULES = [

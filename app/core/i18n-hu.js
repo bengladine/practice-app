@@ -2798,6 +2798,7 @@ const HU = {
   "Riff · gitaar": "Riff · gitár",
   "Ook delen in de bibliotheek": "Megosztás a könyvtárban is",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "A használatához nyiss meg egy gyakorlatot: Mi szóljon veled → Riff → Riff választása.",
+  "Opnieuw opnemen": "Felvétel újra",
 };
 
 const HU_RULES = [

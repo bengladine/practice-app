@@ -1684,6 +1684,7 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .riff-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
 .riff-row .riff-row { margin: 0; }
 .riff-row > .label { margin: 0 4px 0 6px; }
+.sheet button.riff-again { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 8px; background: var(--card); border: 1.5px solid var(--line); color: var(--ink); }
 .riff-bar-foot { align-items: stretch; }
 .riff-bar-foot button { margin: 0; }
 .riff-sw { min-height: 44px; min-width: 44px; padding: 6px 12px; justify-content: center; border-color: var(--line); font-weight: 600; }

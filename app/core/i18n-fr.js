@@ -1774,6 +1774,7 @@ const FR = {
   "Riff · gitaar": "Riff · guitare",
   "Ook delen in de bibliotheek": "Partager aussi dans la bibliothèque",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Pour l'utiliser, ouvre un exercice: Ce qui joue avec toi → Riff → Choisir un riff.",
+  "Opnieuw opnemen": "Réenregistrer",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

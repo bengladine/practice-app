@@ -2798,6 +2798,7 @@ const UK = {
   "Riff · gitaar": "Риф · гітара",
   "Ook delen in de bibliotheek": "Також поділитися в бібліотеці",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Щоб використати, відкрий вправу: Що грає з тобою → Риф → Вибрати риф.",
+  "Opnieuw opnemen": "Записати знову",
 };
 
 const UK_RULES = [

@@ -2798,6 +2798,7 @@ const JA = {
   "Riff · gitaar": "リフ · ギター",
   "Ook delen in de bibliotheek": "ライブラリにも共有する",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "使うには練習を開いて: 一緒に鳴らす音 → リフ → リフを選ぶ。",
+  "Opnieuw opnemen": "録り直す",
 };
 
 const JA_RULES = [

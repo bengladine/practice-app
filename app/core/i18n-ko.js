@@ -2798,6 +2798,7 @@ const KO = {
   "Riff · gitaar": "리프 · 기타",
   "Ook delen in de bibliotheek": "라이브러리에도 공유",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "사용하려면 연습을 여세요: 함께 나오는 소리 → 리프 → 리프 고르기.",
+  "Opnieuw opnemen": "다시 녹음",
 };
 
 const KO_RULES = [

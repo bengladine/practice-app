@@ -2798,6 +2798,7 @@ const SV = {
   "Riff · gitaar": "Riff · gitarr",
   "Ook delen in de bibliotheek": "Dela även i biblioteket",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Öppna en övning för att använda det: Det som spelar med → Riff → Välj ett riff.",
+  "Opnieuw opnemen": "Spela in igen",
 };
 
 const SV_RULES = [

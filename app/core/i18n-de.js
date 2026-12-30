@@ -2798,6 +2798,7 @@ const DE = {
   "Riff · gitaar": "Riff · Gitarre",
   "Ook delen in de bibliotheek": "Auch in der Bibliothek teilen",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Zum Benutzen öffne eine Übung: Was mitspielt → Riff → Riff auswählen.",
+  "Opnieuw opnemen": "Neu aufnehmen",
 };
 
 const DE_RULES = [

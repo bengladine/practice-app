@@ -1,4 +1,4 @@
-import { drumsOut } from "../core/backing.js";
+import { drumsOut, hush } from "../core/backing.js";
 import { ask } from "../core/ask.js";
 import { startBand } from "../core/band.js";
 import { el, prefs, rid, savePrefs, toast } from "../core/dom.js";
@@ -44,17 +44,19 @@ async function dropRiffFiles(list, except) {
 }
 
 // ---- hear a riff on its own, or with the click or drums ----
-function hear(r, { bpm, k, click: tick, beat, onStop, onStep }) {
+// click, drums: true / false, or a function asked on every beat (switched while it plays)
+function hear(r, { bpm, k, click: tick, beat, drums = true, onStop, onStep }) {
+  const on = v => typeof v === "function" ? v() : v;
   const bars = beat ? readBeat(beat) : [];
   if (bars.length) loadDrums();
   const q = bpm * k * 4 / r.unit, one = 4 / r.unit;      // quarter notes a minute; a beat in quarter notes
   return startBand({ bpm: q, countIn: false, onStop: () => { hushRiff(); onStop && onStop(); }, nextBar: i => {
     const b = bars.length ? bars[i % bars.length] : null;
     const events = Array.from({ length: r.count }, (_, n) => ({ at: n * one, play: (t, quarter, later) => {
-      if (tick) click(t, n === 0);
+      if (on(tick)) click(t, n === 0);
       riffBeat(r, t, quarter * one, i * r.count + n);
       if (onStep) for (let s = 0; s < perBeat(r); s++) later(t + s * quarter * one / perBeat(r), () => onStep(((i * r.count + n) * perBeat(r) + s) % stepsOf(r)));
-    } })).concat(b ? b.hits.map(h => ({ at: h.at, play: (t, quarter) => drum(t, h.v, h.dur && h.dur * quarter, drumsOut()) })) : []);
+    } })).concat(b ? b.hits.map(h => ({ at: h.at, play: (t, quarter) => { if (on(drums)) drum(t, h.v, h.dur && h.dur * quarter, drumsOut()); } })) : []);
     return { len: r.count * one, count: r.count, unit: r.unit, events };
   } });
 }
@@ -282,7 +284,8 @@ function writeRiff(ctx, old) {
 function recordRiff(ctx) {
   if (!ctx.save && new Set(allRiffs().map(r => r.fid).filter(Boolean)).size >= MAX_REC) return toast("Je hebt al " + MAX_REC + " opgenomen riffs. Verwijder er eerst een.", 4000);
   const { count, unit } = ctx.meter, secsOf = (n, t) => n * count * 60 / (t * ctx.k);
-  let bars = 2, bpm = ctx.bpm, tick = !ctx.beat, drums = !!ctx.beat, mic = null, busy = false, closed = false;
+  let { bars, tick, drums } = ctx.take || { bars: 2, tick: !ctx.beat, drums: !!ctx.beat };
+  let bpm = ctx.bpm, mic = null, busy = false, closed = false;
   const tempo = el("b", { class: "jam-bpm", "data-notr": "" }), big = el("div", { class: "riff-count", "aria-live": "polite" }), what = el("p", { class: "hint" });
   const recBtn = el("button", { type: "button", class: "primary sheet-close" });
   const barsBox = el("div");
@@ -366,7 +369,7 @@ function recordRiff(ctx) {
 function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
   const { count, unit } = ctx.meter, beats = bars * count, beatLen = 60 / (bpm * ctx.k), secs = beats * beatLen, RATE = 24000, LEAD = .3;
   let top = 0; for (let i = 0; i < x.length; i++) top = Math.max(top, Math.abs(x[i]));
-  if (top < .0008) { toast("Ik hoorde niets. Staat je microfoon aan?", 4000); before.remove(); return recordRiff(Object.assign({}, ctx, { bpm })); }
+  if (top < .0008) { toast("Ik hoorde niets. Staat je microfoon aan?", 4000); before.remove(); return recordRiff(Object.assign({}, ctx, { bpm, take: { bars, tick, drums } })); }
   before.remove();
   const auto = lateBy(x, LEAD, beatLen / perBeat({ unit }));
   let shift = auto, playing = false, saving = false;
@@ -382,12 +385,13 @@ function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
   const ready = () => { const y = cut(x, LEAD + shift, secs); keepRec(r.fid, y); return y; };
   const hearBtn = el("button", { type: "button", class: "form-hear" });
   const drawHear = on => { playing = on; hearBtn.textContent = ""; hearBtn.append(icon(on ? "stop" : "play", 18), el("span", null, on ? "Stop" : "Beluister")); };
-  const listen = () => { if (playing) return stopMetronome(); hear(r, { bpm, k: ctx.k, click: tick, beat: drums ? ctx.beat : null, onStop: () => drawHear(false) }); drawHear(true); };
+  const listen = () => { if (playing) return stopMetronome(); hear(r, { bpm, k: ctx.k, click: () => tick, beat: ctx.beat, drums: () => drums, onStop: () => drawHear(false) }); drawHear(true); };
   hearBtn.onclick = listen;
-  const again = () => { if (playing) { stopMetronome(); listen(); } };
+  // the same bars, tempo and switches again
+  const retake = () => { ov.remove(); recordRiff(Object.assign({}, ctx, { bpm, take: { bars, tick, drums } })); };
   const slide = el("input", { type: "range", min: -150, max: 150, step: 5, value: 0, class: "mtr-slider", "aria-label": "Past het niet precies op de tel?" });
   slide.oninput = () => { shift = auto - slide.value / 1000; draw(); };
-  slide.onchange = () => { ready(); again(); };
+  slide.onchange = ready;
   const used = allRiffs().map(q => q.name), free = () => { let i = 1; while (used.includes("Riff " + i)) i++; return "Riff " + i; };
   const name = el("input", { type: "text", "data-notr": "", maxlength: 40, placeholder: free() });
   const save = el("button", { type: "button", class: "primary sheet-close" }, "Riff gebruiken");
@@ -401,10 +405,11 @@ function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
   };
   const ov = sheet("Controleer je opname", [cv,
     el("p", { class: "hint" }, "De lijnen zijn de tellen. De app herhaalt precies dit stuk."),
+    el("button", { type: "button", class: "riff-again sheet-close", onclick: retake }, icon("mic", 18), "Opnieuw opnemen"),
     el("p", { class: "label" }, "Past het niet precies op de tel?"), slide,
     el("div", { class: "riff-ends" }, el("small", null, "Vroeger"), el("small", null, "Later")),
     el("p", { class: "label" }, "Je hoort"),
-    el("div", { class: "riff-row" }, swatch("Metronoom", tick, v => { tick = v; again(); }), ctx.beat ? swatch("Drums", drums, v => { drums = v; again(); }) : null),
+    el("div", { class: "riff-row" }, swatch("Metronoom", tick, v => { tick = v; }), ctx.beat ? swatch("Drums", drums, v => { drums = v; if (!v) hush(); }) : null),
     el("label", { class: "field" }, "Naam", name),
     el("p", { class: "hint" }, ctx.save ? "Je leerling krijgt deze opname mee met het huiswerk." : "Bewaard op je account, dus ook op je andere toestellen."),
     el("div", { class: "form-bar riff-bar-foot" }, save, hearBtn)]);

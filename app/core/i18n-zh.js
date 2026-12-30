@@ -2798,6 +2798,7 @@ const ZH = {
   "Riff · gitaar": "Riff · 吉他",
   "Ook delen in de bibliotheek": "同时分享到资料库",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "要使用它，请打开一个练习: 伴奏内容 → Riff → 选择 riff。",
+  "Opnieuw opnemen": "重新录制",
 };
 
 const ZH_RULES = [

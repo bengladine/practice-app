@@ -2800,6 +2800,7 @@ const RU = {
   "Riff · gitaar": "Рифф · гитара",
   "Ook delen in de bibliotheek": "Также поделиться в библиотеке",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Чтобы использовать, открой упражнение: Что играет с тобой → Рифф → Выбрать рифф.",
+  "Opnieuw opnemen": "Записать заново",
 };
 
 const RU_RULES = [

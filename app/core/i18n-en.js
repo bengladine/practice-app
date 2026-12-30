@@ -1811,6 +1811,7 @@ const EN = {
   "Riff · gitaar": "Riff · guitar",
   "Ook delen in de bibliotheek": "Also share to the library",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "To use it, open an exercise: What plays along → Riff → Choose a riff.",
+  "Opnieuw opnemen": "Record again",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

@@ -2798,6 +2798,7 @@ const RO = {
   "Riff · gitaar": "Riff · chitară",
   "Ook delen in de bibliotheek": "Distribuie și în bibliotecă",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Ca să-l folosești, deschide un exercițiu: Ce cântă cu tine → Riff → Alege un riff.",
+  "Opnieuw opnemen": "Înregistrează din nou",
 };
 
 const RO_RULES = [

@@ -2798,6 +2798,7 @@ const FI = {
   "Riff · gitaar": "Riffi · kitara",
   "Ook delen in de bibliotheek": "Jaa myös kirjastoon",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Käytä avaamalla harjoitus: Mikä soi mukana → Riffi → Valitse riffi.",
+  "Opnieuw opnemen": "Äänitä uudelleen",
 };
 
 const FI_RULES = [

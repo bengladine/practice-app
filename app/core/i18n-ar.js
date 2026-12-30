@@ -2800,6 +2800,7 @@ const AR = {
   "Riff · gitaar": "ريف · جيتار",
   "Ook delen in de bibliotheek": "شارك أيضًا في المكتبة",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "لاستخدامه افتح تمرينًا: ما يعزف معك → ريف → اختر ريفًا.",
+  "Opnieuw opnemen": "سجّل من جديد",
 };
 
 const AR_RULES = [

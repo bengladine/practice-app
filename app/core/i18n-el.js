@@ -2798,6 +2798,7 @@ const EL = {
   "Riff · gitaar": "Riff · κιθάρα",
   "Ook delen in de bibliotheek": "Κοινοποίηση και στη βιβλιοθήκη",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Για να το χρησιμοποιήσεις, άνοιξε μια άσκηση: Τι παίζει μαζί σου → Riff → Διάλεξε riff.",
+  "Opnieuw opnemen": "Ηχογράφηση ξανά",
 };
 
 const EL_RULES = [

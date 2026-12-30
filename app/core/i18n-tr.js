@@ -2798,6 +2798,7 @@ const TR = {
   "Riff · gitaar": "Riff · gitar",
   "Ook delen in de bibliotheek": "Kütüphanede de paylaş",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Kullanmak için bir alıştırma aç: Seninle ne çalıyor → Riff → Riff seç.",
+  "Opnieuw opnemen": "Yeniden kaydet",
 };
 
 const TR_RULES = [

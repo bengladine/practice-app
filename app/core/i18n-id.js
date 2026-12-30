@@ -2798,6 +2798,7 @@ const ID = {
   "Riff · gitaar": "Riff · gitar",
   "Ook delen in de bibliotheek": "Bagikan juga ke perpustakaan",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Untuk memakainya, buka latihan: Yang ikut bermain → Riff → Pilih riff.",
+  "Opnieuw opnemen": "Rekam ulang",
 };
 
 const ID_RULES = [

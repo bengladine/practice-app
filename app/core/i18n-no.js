@@ -2798,6 +2798,7 @@ const NO = {
   "Riff · gitaar": "Riff · gitar",
   "Ook delen in de bibliotheek": "Del også i biblioteket",
   "Kies hem bij een oefening: Wat speelt mee → Riff → Riff kiezen.": "Åpne en øvelse for å bruke det: Det som spiller med → Riff → Velg et riff.",
+  "Opnieuw opnemen": "Ta opp igjen",
 };
 
 const NO_RULES = [
