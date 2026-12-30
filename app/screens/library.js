@@ -652,7 +652,7 @@ function libraryItemScreen(id) {
 // what it is: the module's own preview, a routine's steps, or the theory text with its notation
 function riffCard(x) {
   const r = riffOf(x);
-  return r && el("section", { class: "card" }, el("div", { class: "riff-item" }, playBtn(r, () => null), el("div", { class: "grow" }, aboutLine(r))), el("pre", { class: "tab", "data-notr": "" }, riffTab(r, innerWidth > 700 ? 2 : 1)));
+  return r && el("section", { class: "card" }, el("div", { class: "riff-item" }, playBtn(r, () => null), el("div", { class: "grow" }, aboutLine(r))), el("pre", { class: "tab" + (r.bars > 8 ? " long" : ""), "data-notr": "" }, riffTab(r, innerWidth > 700 ? 2 : 1)));
 }
 function body(x) {
   if (isRiff(x) && jamOn() && riffOf(x)) return riffCard(x);
@@ -964,7 +964,7 @@ function shareForm(x, opts = {}) {
     }
     if (grooveEdit) {
       const g = grooveEdit.read();
-      if (g && (g.groove !== x.item.groove || g.bpm !== x.item.bpm || !!g.apart !== !!x.item.apart)) {
+      if (g && (g.groove !== x.item.groove || g.bpm !== x.item.bpm || (g.apart || false) !== (x.item.apart || false))) {
         const item = Object.assign({}, x.item, { groove: g.groove, bpm: g.bpm }, "apart" in g ? { apart: g.apart } : {});
         if (!configOk(item)) return toast("Deze groove kan niet in de bibliotheek (hoogstens 32 maten)");
         rec.item = item;

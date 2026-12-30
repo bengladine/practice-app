@@ -2818,6 +2818,16 @@ const NO = {
   "De riff en de drums komen precies samen uit.": "Riffet og trommene går akkurat opp.",
   "{#} maten apart, in {#} oefening": "{#} takter hver for seg, i {#} øvelse",
   "{#}/{#} beats": "{#}/{#} beats",
+  "Beat {#}–{#}": "Beat {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Beat {#}–{#}",
+  "Beat {#}–{#} lukt": "Beat {#}–{#} sitter",
+  "Beat {#}–{#} lukt? Vink af": "Sitter beat {#}–{#}? Kryss av",
+  "Maten samennemen": "Slå sammen takter",
+  "Welke maten horen samen?": "Hvilke takter hører sammen?",
+  "Maat {#} en {#} samen": "Takt {#} og {#} samlet",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Trykk mellom to takter for å slå dem sammen eller skille dem igjen.",
+  "Eén maat minder": "Én takt mindre",
+  "Eén maat meer": "Én takt til",
 };
 
 const NO_RULES = [

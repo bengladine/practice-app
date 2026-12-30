@@ -2818,6 +2818,16 @@ const KO = {
   "De riff en de drums komen precies samen uit.": "리프와 드럼이 딱 맞아떨어집니다.",
   "{#} maten apart, in {#} oefening": "{#}마디 따로, 연습 {#}개로",
   "{#}/{#} beats": "비트 {#}/{#}",
+  "Beat {#}–{#}": "비트 {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ 비트 {#}–{#}",
+  "Beat {#}–{#} lukt": "비트 {#}–{#} 성공",
+  "Beat {#}–{#} lukt? Vink af": "비트 {#}–{#} 되나요? 체크하세요",
+  "Maten samennemen": "마디 묶기",
+  "Welke maten horen samen?": "어떤 마디를 묶을까요?",
+  "Maat {#} en {#} samen": "{#}마디와 {#}마디 함께",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "두 마디 사이를 눌러 묶거나 다시 나누세요.",
+  "Eén maat minder": "한 마디 줄이기",
+  "Eén maat meer": "한 마디 늘리기",
 };
 
 const KO_RULES = [

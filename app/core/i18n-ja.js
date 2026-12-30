@@ -2818,6 +2818,16 @@ const JA = {
   "De riff en de drums komen precies samen uit.": "リフとドラムの長さがぴったり合います。",
   "{#} maten apart, in {#} oefening": "{#}小節を別々に、{#}つの練習で",
   "{#}/{#} beats": "ビート {#}/{#}",
+  "Beat {#}–{#}": "ビート{#}–{#}",
+  "✓ Beat {#}–{#}": "✓ ビート{#}–{#}",
+  "Beat {#}–{#} lukt": "ビート{#}–{#}ができた",
+  "Beat {#}–{#} lukt? Vink af": "ビート{#}–{#}ができたらチェック",
+  "Maten samennemen": "小節をまとめる",
+  "Welke maten horen samen?": "どの小節をまとめますか？",
+  "Maat {#} en {#} samen": "{#}小節目と{#}小節目をまとめる",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "小節と小節の間をタップすると、まとめたり、また分けたりできます。",
+  "Eén maat minder": "1小節減らす",
+  "Eén maat meer": "1小節増やす",
 };
 
 const JA_RULES = [

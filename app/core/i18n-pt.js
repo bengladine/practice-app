@@ -2819,6 +2819,16 @@ const PT = {
   "De riff en de drums komen precies samen uit.": "O riff e a bateria encaixam na perfeição.",
   "{#} maten apart, in {#} oefening": "{#} compassos separados, em {#} exercício",
   "{#}/{#} beats": "{#}/{#} ritmos",
+  "Beat {#}–{#}": "Ritmo {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ritmo {#}–{#}",
+  "Beat {#}–{#} lukt": "O ritmo {#}–{#} já sai",
+  "Beat {#}–{#} lukt? Vink af": "O ritmo {#}–{#} já sai? Assinala",
+  "Maten samennemen": "Agrupar compassos",
+  "Welke maten horen samen?": "Que compassos ficam juntos?",
+  "Maat {#} en {#} samen": "Compassos {#} e {#} juntos",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Toca entre dois compassos para os juntar ou voltar a separar.",
+  "Eén maat minder": "Menos um compasso",
+  "Eén maat meer": "Mais um compasso",
 };
 
 const PT_RULES = [

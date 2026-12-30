@@ -1693,6 +1693,9 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .riff-sw[hidden] { display: none; }
 .riff-grid { display: grid; gap: 12px 20px; background: var(--card); border-radius: 14px; padding: 12px; margin: 0 0 12px; direction: ltr; }
 @media (min-width: 700px) { .riff-grid { grid-template-columns: 1fr 1fr; } }
+.riff-grid.long { max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+.riff-bars { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 1rem; width: 4em !important; min-height: 44px; margin: 0; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
+.riff-bars::-webkit-inner-spin-button, .riff-bars::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .riff-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .riff-bar { display: grid; grid-template-columns: 1.9em 1fr; }
 .riff-bar > small { grid-column: 2; color: var(--muted); font-size: .78rem; }
@@ -1755,3 +1758,15 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .bars-opts [aria-checked="true"] { border-color: var(--accent-ink); background: var(--accent-soft); }
 .bars-opts [aria-checked="true"] i { border: 7px solid var(--accent-ink); }
 .bars-opts [aria-checked="true"] small { color: var(--ink); }
+.bars-mode ~ .small { margin: 8px 0 0; }
+.bars-mode ~ .small[hidden] { display: none; }
+.bar-groups-box { margin: 10px 0 0; }
+.bar-groups { display: flex; flex-wrap: wrap; gap: 6px 0; direction: ltr; }
+.bar-groups span, .bar-groups button { min-height: 44px; display: grid; place-items: center; margin: 0; font-weight: 700; }
+.bar-groups span { width: 32px; border-radius: 10px; background: var(--soft); }
+.bar-groups span.in { background: var(--ink); color: var(--bg); border-radius: 0; }
+.bar-groups span.in:first-child, .bar-groups button[aria-pressed="false"] + span.in { border-radius: 10px 0 0 10px; }
+.bar-groups span.in:last-child, .bar-groups span.in:has(+ button[aria-pressed="false"]) { border-radius: 0 10px 10px 0; }
+.bar-groups button { min-width: 0; width: 32px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent-ink); }
+.bar-groups button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+pre.tab.long { max-height: 60vh; overflow: auto; }

@@ -2818,6 +2818,16 @@ const FI = {
   "De riff en de drums komen precies samen uit.": "Riffi ja rummut osuvat täsmälleen yhteen.",
   "{#} maten apart, in {#} oefening": "{#} tahtia erikseen, {#} harjoituksessa",
   "{#}/{#} beats": "{#}/{#} biittiä",
+  "Beat {#}–{#}": "Biitti {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Biitti {#}–{#}",
+  "Beat {#}–{#} lukt": "Biitti {#}–{#} sujuu",
+  "Beat {#}–{#} lukt? Vink af": "Sujuuko biitti {#}–{#}? Merkitse",
+  "Maten samennemen": "Yhdistä tahteja",
+  "Welke maten horen samen?": "Mitkä tahdit kuuluvat yhteen?",
+  "Maat {#} en {#} samen": "Tahdit {#} ja {#} yhdessä",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Napauta kahden tahdin väliä yhdistääksesi tai erottaaksesi ne taas.",
+  "Eén maat minder": "Yksi tahti vähemmän",
+  "Eén maat meer": "Yksi tahti lisää",
 };
 
 const FI_RULES = [

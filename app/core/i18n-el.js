@@ -2818,6 +2818,16 @@ const EL = {
   "De riff en de drums komen precies samen uit.": "Το riff και τα ντραμς ταιριάζουν ακριβώς.",
   "{#} maten apart, in {#} oefening": "{#} μέτρα χωριστά, σε {#} άσκηση",
   "{#}/{#} beats": "{#}/{#} ρυθμοί",
+  "Beat {#}–{#}": "Ρυθμός {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ρυθμός {#}–{#}",
+  "Beat {#}–{#} lukt": "Ο ρυθμός {#}–{#} βγαίνει",
+  "Beat {#}–{#} lukt? Vink af": "Βγαίνει ο ρυθμός {#}–{#}; Τσέκαρέ τον",
+  "Maten samennemen": "Ομαδοποίηση μέτρων",
+  "Welke maten horen samen?": "Ποια μέτρα πάνε μαζί;",
+  "Maat {#} en {#} samen": "Μέτρα {#} και {#} μαζί",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Πάτησε ανάμεσα σε δύο μέτρα για να τα ενώσεις ή να τα ξαναχωρίσεις.",
+  "Eén maat minder": "Ένα μέτρο λιγότερο",
+  "Eén maat meer": "Ένα μέτρο περισσότερο",
 };
 
 const EL_RULES = [

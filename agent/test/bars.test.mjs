@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barsOf, beatsOk, fitOf, isApart } from "../../app/modules/bars.js";
+import { barsOf, fitOf, flipJoin, groupName, groupOk, groupsOf, isApart } from "../../app/modules/bars.js";
 
 const five = { groove: "TimeSig=4/4&Measures=5&H=|" };
 test("bars together or one by one: the teacher's choice, unless the student switched", () => {
@@ -10,7 +10,6 @@ test("bars together or one by one: the teacher's choice, unless the student swit
   assert.equal(isApart({ ...five, apart: true }, { apart: false }), false);
   assert.equal(isApart({ ...five, apart: true }, { apart: null }), true);
   assert.equal(isApart({ groove: "Measures=1", apart: true }, { apart: true }), false);
-  assert.deepEqual(beatsOk(five, { beatsOk: [1, 5, 6] }), [1, 5]);
 });
 test("one beat repeats under whole riffs", () => {
   const f = fitOf({ apart: true, bars: [3], riff: 2, at: 6 });
@@ -25,4 +24,17 @@ test("five bars and a riff of two: the second round starts halfway the riff", ()
   assert.equal(fitOf({ bars, riff: 2 }).again, 10);
   assert.ok(fitOf({ bars: [1, 2, 3, 4], riff: 2 }).riff.every(r => r.whole));
   assert.deepEqual(fitOf({ bars: [1, 2], riff: 4, at: 2 }).drums.map(d => d.n + (d.on ? "*" : "")), ["1", "2", "1*", "2"]);
+});
+test("bars in groups: 1 to 3 together, 4 and 5 on their own", () => {
+  assert.deepEqual(groupsOf(5, true), [[1], [2], [3], [4], [5]]);
+  assert.deepEqual(groupsOf(5, "1,4,5"), [[1, 2, 3], [4], [5]]);
+  assert.deepEqual(groupsOf(3, false), [[1, 2, 3]]);
+  let v = flipJoin(5, true, 2);
+  assert.equal(v, "1,3,4,5");
+  v = flipJoin(5, v, 3);
+  assert.deepEqual(groupsOf(5, v).map(groupName), ["1–3", "4", "5"]);
+  assert.equal(flipJoin(5, flipJoin(5, v, 2), 3), true);
+  assert.ok(isApart({ groove: "Measures=5", apart: v }, {}));
+  assert.equal(groupOk([1, 2, 3], [1, 2]), false);
+  assert.equal(groupOk([1, 2, 3], [3, 1, 2]), true);
 });

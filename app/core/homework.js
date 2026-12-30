@@ -1,4 +1,4 @@
-import { barsOf, beatsOk, isApart } from "../modules/bars.js";
+import { apartOf, barsOf, groupOk, groupsOf, isApart } from "../modules/bars.js";
 import { addDays, el, today, todayKey, toast, ymd } from "./dom.js";
 import { lang, locale } from "./i18n.js";
 import { meta } from "./state.js";
@@ -450,7 +450,7 @@ function exerciseProgress(entry, hw, i) {
   const ticks = (p.ticks || []).filter(t => tempos.includes(t));
   return { done: !!p.done, ticks: ticks.length, of: tempos.length, verdict: ex.verdict || null,
     // a groove whose bars are practised one by one: how many work
-    beats: ex.groove && isApart(ex, p) ? { ok: beatsOk(ex, p).length, of: barsOf(ex.groove) } : null };
+    beats: ex.groove && isApart(ex, p) ? (g => ({ ok: g.filter(x => groupOk(x, p.beatsOk)).length, of: g.length }))(groupsOf(barsOf(ex.groove), apartOf(ex, p))) : null };
 }
 
 export { putHwFile };

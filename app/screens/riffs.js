@@ -16,7 +16,7 @@ import { click, ensureAudio, loadStrings, pluck } from "../guitar/sound.js";
 import { readBeat } from "../modules/beat-data.js";
 import { TUNINGS, defaultTuning, tuningsFor } from "../guitar/theory.js";
 import { chooseMic, micList, micProblem } from "../core/mic-in.js";
-import { MAX_FRET, RIFFS, formatNotes, parseNotes, perBeat, putNote, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf } from "../modules/riff-data.js";
+import { MAX_BARS, MAX_FRET, RIFFS, formatNotes, parseNotes, perBeat, putNote, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf } from "../modules/riff-data.js";
 import { byBest, isHidden, libraryVisible } from "../core/library.js";
 import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
 import { overlay } from "./forms.js";
@@ -28,7 +28,7 @@ import { overlay } from "./forms.js";
 //   to choose from besides your own; beat: a groove (Drumsheet query) that fits, for the drums; add(riff)
 // A riff is kept with the exercise (sections.<part>.riffs); "Mijn riffs" are those of all your exercises. A recording's sound is a
 // file in your own account (store.putFile), so you have it on every device; at most MAX_REC of them.
-const MAX_REC = 30, MAX_SECS = 32;
+const MAX_REC = 30, MAX_SECS = 100;   // 32 bars of 4/4 at 80 bpm
 
 function allRiffs(except) {
   const secs = songs.filter(s => s.id !== except).flatMap(s => Object.values(s.sections || {}))
@@ -74,6 +74,25 @@ const pickOne = (list, cur, go, label) => {
   const box = el("div", { class: "riff-row", role: "group", "aria-label": label });
   const draw = () => { box.textContent = ""; list.forEach(([v, t, off]) => box.append(el("button", { type: "button", class: "riff-sw", disabled: off ? true : null, "aria-pressed": String(v === cur), onclick: () => { cur = v; draw(); go(v); } }, t))); };
   draw(); box.set = v => { cur = v; draw(); };
+  return box;
+};
+// how many bars: any number up to max (a function: a recording's limit follows the tempo), with the usual ones as buttons
+const pickBars = (cur, go, max = () => MAX_BARS) => {
+  const input = el("input", { type: "number", inputmode: "numeric", min: 1, class: "riff-bars", "aria-label": "Maten", "data-notr": "" });
+  const set = v => { v = Math.max(1, Math.min(max(), Math.round(+v) || cur)); const was = cur; cur = v; draw(); if (v !== was) go(v); };
+  const step = (d, label, ic) => el("button", { type: "button", class: "riff-sw", "aria-label": label, onclick: () => set(cur + d) }, icon(ic, 18));
+  const less = step(-1, "Eén maat minder", "minus"), more = step(1, "Eén maat meer", "plus");
+  const quick = [2, 4, 8, 16, 32].map(n => el("button", { type: "button", class: "riff-sw", onclick: () => set(n) }, String(n)));
+  const draw = () => {
+    input.value = cur; input.max = max(); less.disabled = cur <= 1; more.disabled = cur >= max();
+    quick.forEach(b => { b.setAttribute("aria-pressed", String(+b.textContent === cur)); b.disabled = +b.textContent > max(); });
+  };
+  input.onchange = () => set(input.value);
+  input.onfocus = () => input.select();
+  input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); set(input.value); } };
+  draw();
+  const box = el("div", { class: "riff-row", role: "group", "aria-label": "Maten" }, less, input, more, quick);
+  box.fit = () => set(cur);
   return box;
 };
 const barsText = n => n === 1 ? "1 maat" : n + " maten";
@@ -143,7 +162,7 @@ function writeRiff(ctx, old) {
   loadStrings("bass"); loadStrings("guitar");
   const { count, unit } = ctx.meter;
   const r = Object.assign({ ins: "bass", bars: 2, count, unit, notes: "", name: "" }, old || {});
-  let notes = parseNotes(r.notes), step = 0, str = riffStrings(r).open.length - 1, len = 2, dot = false, chord = false, pos = 1, now = -1, undo = [], playing = false, typed = "", typedAt = 0, drums = !!ctx.beat;
+  let notes = parseNotes(r.notes), step = 0, str = riffStrings(r).open.length - 1, len = 2, dot = false, chord = false, pos = 1, now = -1, undo = [], playing = false, typed = "", typedAt = 0, drums = !!ctx.beat, rest0 = [], shown = -1;   // rest0: notes in bars you took away: back when you add them again
   const S = () => riffStrings(r), end = () => stepsOf(r), per = () => r.count * perBeat(r), wide = innerWidth >= 700, frets = wide ? 9 : 5;
   const grid = el("div", { class: "riff-grid", tabindex: 0, role: "group", "aria-label": "Tab", "data-notr": "" });
   const neck = el("div", { class: "riff-neck", "data-notr": "" }), posTxt = el("span", { class: "hint" }), tip = el("p", { class: "hint" });
@@ -167,6 +186,7 @@ function writeRiff(ctx, old) {
   const back = () => { const u = undo.pop(); if (u) { [notes, step] = u; step = Math.min(step, end() - 1); draw(); } };
   const cells = [];
   function draw() {
+    const top = grid.scrollTop;
     grid.textContent = ""; cells.length = 0;
     const n = S().names.length;
     for (let b = 0; b < r.bars; b++) {
@@ -186,6 +206,11 @@ function writeRiff(ctx, old) {
       if (Math.floor(step / per()) === b) box.append(el("i", { class: "riff-spot", style: "--i:" + step % per() + ";--s:" + str }));
       grid.append(el("div", { class: "riff-bar" }, el("small", null, String(b + 1)), el("div", { class: "riff-names" }, S().names.map(x => el("span", null, note(x)))), box));
     }
+    // a long riff scrolls in its own box, so the neck stays in reach: it goes along with the orange spot
+    grid.classList.toggle("long", r.bars > 4);
+    grid.scrollTop = top;
+    const bar = Math.floor(step / per());
+    if (bar !== shown) { shown = bar; seeBar(bar); }
     neck.textContent = "";
     const fr = [0, ...Array.from({ length: frets }, (_, i) => pos + i)], names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
     S().open.forEach((o, s) => fr.forEach(f => {
@@ -202,7 +227,13 @@ function writeRiff(ctx, old) {
     // changed while it plays: heard at once
     r.notes = formatNotes(notes);
   }
-  const lit = i => { if (cells[now]) cells[now].classList.remove("now"); now = i; if (cells[i]) cells[i].classList.add("now"); };
+  function seeBar(b) {
+    const x = grid.children[b];
+    if (!x || r.bars <= 4) return;
+    const g = grid.getBoundingClientRect(), h = x.getBoundingClientRect();
+    if (h.top < g.top) grid.scrollTop -= g.top - h.top + 10; else if (h.bottom > g.bottom) grid.scrollTop += h.bottom - g.bottom + 10;
+  }
+  const lit = i => { if (i >= 0 && i % per() === 0) seeBar(i / per()); if (cells[now]) cells[now].classList.remove("now"); now = i; if (cells[i]) cells[i].classList.add("now"); };
   const btn = (text, go, more) => el("button", Object.assign({ type: "button", class: "riff-sw", onclick: go }, more), text);
   const nextBtn = btn("Volgende", () => { step = (step + len) % end(); draw(); }), restBtn = btn("Rust", rest);
   const chordBtn = swatch("Akkoord", false, on => { chord = on; draw(); });
@@ -211,7 +242,7 @@ function writeRiff(ctx, old) {
   // tuning: the frets stay, the notes follow; a string that isn't there anymore takes its notes along
   const tune = el("select", { onchange: () => {
     if (tune.value === defaultTuning(r.ins)) delete r.tuning; else r.tuning = tune.value;
-    undo = []; notes = notes.filter(n => n[1] < S().open.length); str = Math.min(str, S().open.length - 1); draw();
+    undo = []; [notes, rest0] = [notes, rest0].map(a => a.filter(n => n[1] < S().open.length)); str = Math.min(str, S().open.length - 1); draw();
   } });
   const drawTune = () => { tune.textContent = ""; tuningsFor(r.ins).forEach(([k, t]) => tune.append(el("option", { value: k, selected: k === (r.tuning || defaultTuning(r.ins)) }, t.name))); };
   drawTune();
@@ -237,7 +268,7 @@ function writeRiff(ctx, old) {
     ov.remove(); ctx.add(out);
     if (share && share.checked) shareRiff(out, id => ctx.add(Object.assign(out, { libId: id })));
   };
-  const setBars = n => { r.bars = n; notes = notes.filter(x => x[0] < end()).map(x => [x[0], x[1], x[2], Math.min(x[3], end() - x[0])]); undo = []; step = Math.min(step, end() - 1); draw(); };
+  const setBars = n => { r.bars = n; const all = notes.concat(rest0); rest0 = all.filter(x => x[0] >= end()); notes = all.filter(x => x[0] < end()).map(x => [x[0], x[1], x[2], Math.min(x[3], end() - x[0])]); undo = []; step = Math.min(step, end() - 1); draw(); };
   grid.onkeydown = e => {
     const n = S().names.length, k = e.key;
     if (e.ctrlKey || e.metaKey ? k !== "z" : e.altKey) return;
@@ -262,9 +293,9 @@ function writeRiff(ctx, old) {
   };
   const body = el("div", { class: "riff-write" },
     el("div", { class: "riff-row" },
-      pickOne([["bass", "Bas"], ["guitar", "Gitaar"]], r.ins, v => { r.ins = v; delete r.tuning; drawTune(); notes = []; undo = []; step = 0; str = S().open.length - 1; draw(); }, "Instrument"),
-      el("div", { class: "riff-row" }, el("span", { class: "label" }, "Maten"), pickOne([1, 2, 4].map(n => [n, String(n)]), r.bars, setBars, "Maten")),
+      pickOne([["bass", "Bas"], ["guitar", "Gitaar"]], r.ins, v => { r.ins = v; delete r.tuning; drawTune(); notes = []; rest0 = []; undo = []; step = 0; str = S().open.length - 1; draw(); }, "Instrument"),
       ctx.beat ? swatch("Drums", drums, on => { drums = on; if (playing) { stopMetronome(); listen(); } }) : null),
+    el("div", { class: "riff-row" }, el("span", { class: "label" }, "Maten"), pickBars(r.bars, setBars)),
     el("label", { class: "field riff-tune" }, "Stemming", tune),
     grid,
     el("div", { class: "riff-row" }, lenBox, dotBtn),
@@ -288,10 +319,8 @@ function recordRiff(ctx) {
   let bpm = ctx.bpm, mic = null, busy = false, closed = false;
   const tempo = el("b", { class: "jam-bpm", "data-notr": "" }), big = el("div", { class: "riff-count", "aria-live": "polite" }), what = el("p", { class: "hint" });
   const recBtn = el("button", { type: "button", class: "primary sheet-close" });
-  const barsBox = el("div");
-  const drawBars = () => { while (bars > 1 && secsOf(bars, bpm) > MAX_SECS) bars /= 2;
-    barsBox.textContent = ""; barsBox.append(pickOne([1, 2, 4, 8].map(n => [n, String(n), secsOf(n, bpm) > MAX_SECS]), bars, v => { bars = v; }, "Maten")); };
-  const setBpm = v => { bpm = Math.max(40, Math.min(240, v)); tempo.textContent = bpm + " bpm"; drawBars(); };
+  const barsBox = pickBars(bars, v => { bars = v; }, () => Math.max(1, Math.min(MAX_BARS, Math.floor(MAX_SECS / secsOf(1, bpm)))));
+  const setBpm = v => { bpm = Math.max(40, Math.min(240, v)); tempo.textContent = bpm + " bpm"; barsBox.fit(); };
   const idle = () => { big.textContent = ""; big.classList.remove("on"); big.append(icon("mic", 40)); what.textContent = "Eén maat aftellen, dan spelen"; recBtn.textContent = ""; recBtn.append(icon("mic", 18), " Opnemen"); set.inert = false; };
   const closeMic = () => { if (mic) mic.stop(); mic = null; };
   // the microphone is open from the start, so you see that it hears you before you play
@@ -420,7 +449,7 @@ function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
 
 // the tab, for who wants to see it (a drummer usually doesn't): a tick box, remembered on this device
 function tabBox(r) {
-  const pre = el("pre", { class: "tab", "data-notr": "", hidden: !prefs.riffTab }, riffTab(r, innerWidth > 700 ? 2 : 1));
+  const pre = el("pre", { class: "tab" + (r.bars > 8 ? " long" : ""), "data-notr": "", hidden: !prefs.riffTab }, riffTab(r, innerWidth > 700 ? 2 : 1));
   const box = el("input", { type: "checkbox", checked: !!prefs.riffTab, onchange: () => { prefs.riffTab = box.checked; savePrefs(); pre.hidden = !box.checked; } });
   return el("div", null, el("label", { class: "check riff-show" }, box, el("span", null, "Toon de tab")), pre);
 }

@@ -11,7 +11,7 @@ import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
-import { barsOf } from "../modules/bars.js";
+import { barsOf, groupsOf } from "../modules/bars.js";
 import { MODULES, drillTitle, instrumentsOf, jamOn, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay, popMenu } from "./forms.js";
@@ -534,7 +534,7 @@ function exerciseForm(ex, onDone, e, fresh) {
     r => { riffed = true; if (r && !moduleOf(choose.value.split("|")[0]) && !numbers(tempos.value).length) tempos.value = String(r.shown || 80); drawFit(); })) : null;
   // exercises in seconds (ear training, notes on the neck) and the timing check: nothing plays along there
   // a groove of several bars: how the (first) riff lies over it
-  const fit = riffFit(() => { const d = form && choose.value.startsWith("groove|") && form.read(); return d && d.groove ? { apart: !!d.apart, bars: d.apart ? [1] : Array.from({ length: barsOf(d.groove) }, (_, i) => i + 1) } : null; });
+  const fit = riffFit(() => { const d = form && choose.value.startsWith("groove|") && form.read(); return d && d.groove ? (bars => ({ apart: !!d.apart && bars.length === 1, bars }))(groupsOf(barsOf(d.groove), d.apart)[0]) : null; });
   if (riffBox) riffBox.append(fit.box);
   const drawFit = () => fit.draw(riffBox && riffs[0]);
   body.addEventListener("groove-bars", () => setTimeout(drawFit));

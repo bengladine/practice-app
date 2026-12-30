@@ -1831,6 +1831,16 @@ const EN = {
   "De riff en de drums komen precies samen uit.": "The riff and the drums line up exactly.",
   "{#} maten apart, in {#} oefening": "{#} bars separately, in {#} exercise",
   "{#}/{#} beats": "{#}/{#} beats",
+  "Beat {#}–{#}": "Beat {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Beat {#}–{#}",
+  "Beat {#}–{#} lukt": "Beat {#}–{#} works",
+  "Beat {#}–{#} lukt? Vink af": "Got beat {#}–{#}? Tick it off",
+  "Maten samennemen": "Group bars",
+  "Welke maten horen samen?": "Which bars belong together?",
+  "Maat {#} en {#} samen": "Bars {#} and {#} together",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tap between two bars to join them or to separate them again.",
+  "Eén maat minder": "One bar less",
+  "Eén maat meer": "One bar more",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

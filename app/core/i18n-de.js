@@ -2818,6 +2818,16 @@ const DE = {
   "De riff en de drums komen precies samen uit.": "Riff und Schlagzeug gehen genau auf.",
   "{#} maten apart, in {#} oefening": "{#} Takte einzeln, in {#} Übung",
   "{#}/{#} beats": "{#}/{#} Beats",
+  "Beat {#}–{#}": "Beat {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Beat {#}–{#}",
+  "Beat {#}–{#} lukt": "Beat {#}–{#} klappt",
+  "Beat {#}–{#} lukt? Vink af": "Klappt Beat {#}–{#}? Abhaken",
+  "Maten samennemen": "Takte zusammenfassen",
+  "Welke maten horen samen?": "Welche Takte gehören zusammen?",
+  "Maat {#} en {#} samen": "Takt {#} und {#} zusammen",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tippe zwischen zwei Takte, um sie zu verbinden oder wieder zu trennen.",
+  "Eén maat minder": "Ein Takt weniger",
+  "Eén maat meer": "Ein Takt mehr",
 };
 
 const DE_RULES = [

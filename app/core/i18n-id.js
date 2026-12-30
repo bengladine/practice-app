@@ -2818,6 +2818,16 @@ const ID = {
   "De riff en de drums komen precies samen uit.": "Riff dan drum pas bersamaan.",
   "{#} maten apart, in {#} oefening": "{#} birama terpisah, dalam {#} latihan",
   "{#}/{#} beats": "{#}/{#} ketukan",
+  "Beat {#}–{#}": "Ketukan {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ketukan {#}–{#}",
+  "Beat {#}–{#} lukt": "Ketukan {#}–{#} berhasil",
+  "Beat {#}–{#} lukt? Vink af": "Ketukan {#}–{#} berhasil? Centang",
+  "Maten samennemen": "Gabungkan birama",
+  "Welke maten horen samen?": "Birama mana yang digabung?",
+  "Maat {#} en {#} samen": "Birama {#} dan {#} bersama",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Ketuk di antara dua birama untuk menggabungkan atau memisahkannya lagi.",
+  "Eén maat minder": "Kurangi satu birama",
+  "Eén maat meer": "Tambah satu birama",
 };
 
 const ID_RULES = [

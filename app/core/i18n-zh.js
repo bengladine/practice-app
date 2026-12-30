@@ -2818,6 +2818,16 @@ const ZH = {
   "De riff en de drums komen precies samen uit.": "riff 与鼓正好对齐。",
   "{#} maten apart, in {#} oefening": "{#} 小节分开，放在 {#} 个练习中",
   "{#}/{#} beats": "节奏 {#}/{#}",
+  "Beat {#}–{#}": "节奏 {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ 节奏 {#}–{#}",
+  "Beat {#}–{#} lukt": "节奏 {#}–{#} 会了",
+  "Beat {#}–{#} lukt? Vink af": "节奏 {#}–{#} 会了吗？打勾",
+  "Maten samennemen": "合并小节",
+  "Welke maten horen samen?": "哪些小节在一起？",
+  "Maat {#} en {#} samen": "第 {#} 和第 {#} 小节一起",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "点按两个小节之间，可合并或重新分开。",
+  "Eén maat minder": "减少一小节",
+  "Eén maat meer": "增加一小节",
 };
 
 const ZH_RULES = [

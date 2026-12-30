@@ -2820,6 +2820,16 @@ const PL = {
   "De riff en de drums komen precies samen uit.": "Riff i perkusja dokładnie się zgrywają.",
   "{#} maten apart, in {#} oefening": "Takty osobno ({#}), w {#} ćwiczeniu",
   "{#}/{#} beats": "rytmy {#}/{#}",
+  "Beat {#}–{#}": "Rytm {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Rytm {#}–{#}",
+  "Beat {#}–{#} lukt": "Rytm {#}–{#} wychodzi",
+  "Beat {#}–{#} lukt? Vink af": "Rytm {#}–{#} wychodzi? Odhacz",
+  "Maten samennemen": "Połącz takty",
+  "Welke maten horen samen?": "Które takty są razem?",
+  "Maat {#} en {#} samen": "Takty {#} i {#} razem",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Dotknij między dwoma taktami, aby je połączyć lub znów rozdzielić.",
+  "Eén maat minder": "O jeden takt mniej",
+  "Eén maat meer": "O jeden takt więcej",
 };
 
 const PL_RULES = [

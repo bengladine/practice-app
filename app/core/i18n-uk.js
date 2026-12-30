@@ -2818,6 +2818,16 @@ const UK = {
   "De riff en de drums komen precies samen uit.": "Риф і ударні точно збігаються.",
   "{#} maten apart, in {#} oefening": "Такти окремо ({#}), в {#} вправі",
   "{#}/{#} beats": "ритми {#}/{#}",
+  "Beat {#}–{#}": "Ритм {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ритм {#}–{#}",
+  "Beat {#}–{#} lukt": "Ритм {#}–{#} виходить",
+  "Beat {#}–{#} lukt? Vink af": "Ритм {#}–{#} виходить? Познач",
+  "Maten samennemen": "Об’єднати такти",
+  "Welke maten horen samen?": "Які такти разом?",
+  "Maat {#} en {#} samen": "Такти {#} і {#} разом",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Торкнись між двома тактами, щоб об’єднати їх або знову розділити.",
+  "Eén maat minder": "На один такт менше",
+  "Eén maat meer": "На один такт більше",
 };
 
 const UK_RULES = [

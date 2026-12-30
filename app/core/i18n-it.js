@@ -2819,6 +2819,16 @@ const IT = {
   "De riff en de drums komen precies samen uit.": "Il riff e la batteria combaciano perfettamente.",
   "{#} maten apart, in {#} oefening": "{#} battute separate, in {#} esercizio",
   "{#}/{#} beats": "{#}/{#} ritmi",
+  "Beat {#}–{#}": "Ritmo {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ritmo {#}–{#}",
+  "Beat {#}–{#} lukt": "Il ritmo {#}–{#} riesce",
+  "Beat {#}–{#} lukt? Vink af": "Il ritmo {#}–{#} riesce? Spuntalo",
+  "Maten samennemen": "Raggruppa battute",
+  "Welke maten horen samen?": "Quali battute vanno insieme?",
+  "Maat {#} en {#} samen": "Battute {#} e {#} insieme",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tocca tra due battute per unirle o separarle di nuovo.",
+  "Eén maat minder": "Una battuta in meno",
+  "Eén maat meer": "Una battuta in più",
 };
 
 const IT_RULES = [

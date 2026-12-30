@@ -2818,6 +2818,16 @@ const SV = {
   "De riff en de drums komen precies samen uit.": "Riffet och trummorna går jämnt upp.",
   "{#} maten apart, in {#} oefening": "{#} takter var för sig, i {#} övning",
   "{#}/{#} beats": "{#}/{#} beats",
+  "Beat {#}–{#}": "Beat {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Beat {#}–{#}",
+  "Beat {#}–{#} lukt": "Beat {#}–{#} sitter",
+  "Beat {#}–{#} lukt? Vink af": "Sitter beat {#}–{#}? Bocka av",
+  "Maten samennemen": "Gruppera takter",
+  "Welke maten horen samen?": "Vilka takter hör ihop?",
+  "Maat {#} en {#} samen": "Takt {#} och {#} ihop",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tryck mellan två takter för att slå ihop eller dela dem igen.",
+  "Eén maat minder": "En takt mindre",
+  "Eén maat meer": "En takt till",
 };
 
 const SV_RULES = [

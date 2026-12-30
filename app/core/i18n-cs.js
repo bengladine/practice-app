@@ -2818,6 +2818,16 @@ const CS = {
   "De riff en de drums komen precies samen uit.": "Riff a bicí přesně vycházejí.",
   "{#} maten apart, in {#} oefening": "Takty zvlášť ({#}), v {#} cvičení",
   "{#}/{#} beats": "rytmy {#}/{#}",
+  "Beat {#}–{#}": "Rytmus {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Rytmus {#}–{#}",
+  "Beat {#}–{#} lukt": "Rytmus {#}–{#} jde",
+  "Beat {#}–{#} lukt? Vink af": "Jde rytmus {#}–{#}? Odškrtni",
+  "Maten samennemen": "Spojit takty",
+  "Welke maten horen samen?": "Které takty patří k sobě?",
+  "Maat {#} en {#} samen": "Takty {#} a {#} dohromady",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Klepni mezi dva takty a spoj je, nebo znovu rozděl.",
+  "Eén maat minder": "O takt méně",
+  "Eén maat meer": "O takt více",
 };
 
 const CS_RULES = [

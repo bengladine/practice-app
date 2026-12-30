@@ -105,3 +105,10 @@ test("a late microphone: the recording still starts on the first beat, so the lo
       assert.ok(Math.abs(got - late) < .01, name + " " + bpm + " bpm, late " + late + ": " + got);
     }
 });
+test("a riff is 1 to 32 bars long", () => {
+  const r = { id: "x", name: "Long", ins: "bass", bars: 32, count: 4, unit: 4, notes: "0.3.0.2 511.3.3.1" };
+  assert.ok(riffOk(r));
+  assert.ok(!riffOk({ ...r, bars: 33 }));
+  assert.equal(notesAt(r, 127).length, 1);
+  assert.equal(notesAt(r, 128)[0].at, 0);
+});

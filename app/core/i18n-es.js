@@ -2818,6 +2818,16 @@ const ES = {
   "De riff en de drums komen precies samen uit.": "El riff y la batería encajan exactamente.",
   "{#} maten apart, in {#} oefening": "{#} compases por separado, en {#} ejercicio",
   "{#}/{#} beats": "{#}/{#} ritmos",
+  "Beat {#}–{#}": "Ritmo {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ritmo {#}–{#}",
+  "Beat {#}–{#} lukt": "El ritmo {#}–{#} me sale",
+  "Beat {#}–{#} lukt? Vink af": "¿Te sale el ritmo {#}–{#}? Márcalo",
+  "Maten samennemen": "Agrupar compases",
+  "Welke maten horen samen?": "¿Qué compases van juntos?",
+  "Maat {#} en {#} samen": "Compases {#} y {#} juntos",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Toca entre dos compases para unirlos o volver a separarlos.",
+  "Eén maat minder": "Un compás menos",
+  "Eén maat meer": "Un compás más",
 };
 
 const ES_RULES = [

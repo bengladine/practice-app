@@ -2820,6 +2820,16 @@ const AR = {
   "De riff en de drums komen precies samen uit.": "الريف والدرامز متطابقان تمامًا.",
   "{#} maten apart, in {#} oefening": "الموازير منفصلة ({#})، في تمرين واحد ({#})",
   "{#}/{#} beats": "الإيقاعات {#}/{#}",
+  "Beat {#}–{#}": "الإيقاع {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ الإيقاع {#}–{#}",
+  "Beat {#}–{#} lukt": "الإيقاع {#}–{#} متقن",
+  "Beat {#}–{#} lukt? Vink af": "أتقنت الإيقاع {#}–{#}؟ ضع علامة",
+  "Maten samennemen": "تجميع الموازير",
+  "Welke maten horen samen?": "أي الموازير معًا؟",
+  "Maat {#} en {#} samen": "المازورتان {#} و{#} معًا",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "اضغط بين مازورتين لجمعهما أو فصلهما من جديد.",
+  "Eén maat minder": "مازورة أقل",
+  "Eén maat meer": "مازورة إضافية",
 };
 
 const AR_RULES = [

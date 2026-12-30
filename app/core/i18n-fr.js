@@ -1794,6 +1794,16 @@ const FR = {
   "De riff en de drums komen precies samen uit.": "Le riff et la batterie tombent juste ensemble.",
   "{#} maten apart, in {#} oefening": "{#} mesures séparées, dans {#} exercice",
   "{#}/{#} beats": "{#}/{#} rythmes",
+  "Beat {#}–{#}": "Rythme {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Rythme {#}–{#}",
+  "Beat {#}–{#} lukt": "Rythme {#}–{#} réussi",
+  "Beat {#}–{#} lukt? Vink af": "Rythme {#}–{#} réussi ? Coche-le",
+  "Maten samennemen": "Regrouper des mesures",
+  "Welke maten horen samen?": "Quelles mesures vont ensemble ?",
+  "Maat {#} en {#} samen": "Mesures {#} et {#} ensemble",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Touche entre deux mesures pour les réunir ou les séparer à nouveau.",
+  "Eén maat minder": "Une mesure de moins",
+  "Eén maat meer": "Une mesure de plus",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

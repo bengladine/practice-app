@@ -2818,6 +2818,16 @@ const DA = {
   "De riff en de drums komen precies samen uit.": "Riffet og trommerne går lige op.",
   "{#} maten apart, in {#} oefening": "{#} takter hver for sig, i {#} øvelse",
   "{#}/{#} beats": "{#}/{#} beats",
+  "Beat {#}–{#}": "Beat {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Beat {#}–{#}",
+  "Beat {#}–{#} lukt": "Beat {#}–{#} sidder",
+  "Beat {#}–{#} lukt? Vink af": "Sidder beat {#}–{#}? Kryds af",
+  "Maten samennemen": "Saml takter",
+  "Welke maten horen samen?": "Hvilke takter hører sammen?",
+  "Maat {#} en {#} samen": "Takt {#} og {#} samlet",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tryk mellem to takter for at samle dem eller skille dem igen.",
+  "Eén maat minder": "En takt mindre",
+  "Eén maat meer": "En takt mere",
 };
 
 const DA_RULES = [

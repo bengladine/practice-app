@@ -2818,6 +2818,16 @@ const RO = {
   "De riff en de drums komen precies samen uit.": "Riff-ul și tobele se potrivesc exact.",
   "{#} maten apart, in {#} oefening": "{#} măsuri separat, într-un exercițiu ({#})",
   "{#}/{#} beats": "ritmuri {#}/{#}",
+  "Beat {#}–{#}": "Ritmul {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ritmul {#}–{#}",
+  "Beat {#}–{#} lukt": "Ritmul {#}–{#} îmi iese",
+  "Beat {#}–{#} lukt? Vink af": "Îți iese ritmul {#}–{#}? Bifează",
+  "Maten samennemen": "Grupează măsuri",
+  "Welke maten horen samen?": "Ce măsuri merg împreună?",
+  "Maat {#} en {#} samen": "Măsurile {#} și {#} împreună",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Atinge între două măsuri ca să le unești sau să le separi din nou.",
+  "Eén maat minder": "O măsură mai puțin",
+  "Eén maat meer": "O măsură în plus",
 };
 
 const RO_RULES = [

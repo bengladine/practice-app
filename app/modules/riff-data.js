@@ -11,7 +11,7 @@ const STRINGS = { bass: { open: [43, 38, 33, 28], names: ["G", "D", "A", "E"] },
 // the strings of a riff, highest first: standard, or its own tuning (a key of TUNINGS in guitar/theory.js)
 const tuningFits = r => !r.tuning || tuningsFor(r.ins).some(([k]) => k === r.tuning);
 const riffStrings = r => r.tuning && tuningFits(r) ? { open: TUNINGS[r.tuning].open.slice().reverse(), names: TUNINGS[r.tuning].names.slice().reverse() } : STRINGS[r.ins];
-const MAX_BARS = 8, MAX_FRET = 24;
+const MAX_BARS = 32, MAX_FRET = 24;
 const perBeat = r => r.unit === 8 ? 2 : 4;                  // steps in a beat
 const stepsOf = r => r.bars * r.count * perBeat(r);
 const parseNotes = s => String(s || "").split(" ").filter(Boolean).map(x => x.split(".").map(Number));

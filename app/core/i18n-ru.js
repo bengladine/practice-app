@@ -2820,6 +2820,16 @@ const RU = {
   "De riff en de drums komen precies samen uit.": "Рифф и ударные точно совпадают.",
   "{#} maten apart, in {#} oefening": "Такты по отдельности ({#}), в {#} упражнении",
   "{#}/{#} beats": "ритмы {#}/{#}",
+  "Beat {#}–{#}": "Ритм {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ритм {#}–{#}",
+  "Beat {#}–{#} lukt": "Ритм {#}–{#} получается",
+  "Beat {#}–{#} lukt? Vink af": "Ритм {#}–{#} получается? Отметь",
+  "Maten samennemen": "Объединить такты",
+  "Welke maten horen samen?": "Какие такты вместе?",
+  "Maat {#} en {#} samen": "Такты {#} и {#} вместе",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Нажми между двумя тактами, чтобы объединить их или снова разделить.",
+  "Eén maat minder": "На один такт меньше",
+  "Eén maat meer": "На один такт больше",
 };
 
 const RU_RULES = [

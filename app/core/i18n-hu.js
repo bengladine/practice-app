@@ -2818,6 +2818,16 @@ const HU = {
   "De riff en de drums komen precies samen uit.": "A riff és a dob pontosan összeillik.",
   "{#} maten apart, in {#} oefening": "{#} ütem külön, {#} gyakorlatban",
   "{#}/{#} beats": "{#}/{#} ritmus",
+  "Beat {#}–{#}": "{#}–{#}. ritmus",
+  "✓ Beat {#}–{#}": "✓ {#}–{#}. ritmus",
+  "Beat {#}–{#} lukt": "A(z) {#}–{#}. ritmus megy",
+  "Beat {#}–{#} lukt? Vink af": "Megy a(z) {#}–{#}. ritmus? Pipáld ki",
+  "Maten samennemen": "Ütemek összevonása",
+  "Welke maten horen samen?": "Mely ütemek tartoznak össze?",
+  "Maat {#} en {#} samen": "A(z) {#}. és {#}. ütem együtt",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Koppints két ütem közé, hogy összevond vagy újra szétválaszd őket.",
+  "Eén maat minder": "Eggyel kevesebb ütem",
+  "Eén maat meer": "Eggyel több ütem",
 };
 
 const HU_RULES = [

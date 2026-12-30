@@ -2818,6 +2818,16 @@ const TR = {
   "De riff en de drums komen precies samen uit.": "Riff ve davul tam olarak denk geliyor.",
   "{#} maten apart, in {#} oefening": "{#} ölçü ayrı ayrı, {#} alıştırmada",
   "{#}/{#} beats": "{#}/{#} ritim",
+  "Beat {#}–{#}": "Ritim {#}–{#}",
+  "✓ Beat {#}–{#}": "✓ Ritim {#}–{#}",
+  "Beat {#}–{#} lukt": "Ritim {#}–{#} oluyor",
+  "Beat {#}–{#} lukt? Vink af": "Ritim {#}–{#} oluyor mu? İşaretle",
+  "Maten samennemen": "Ölçüleri birleştir",
+  "Welke maten horen samen?": "Hangi ölçüler birlikte?",
+  "Maat {#} en {#} samen": "{#} ve {#}. ölçü birlikte",
+  "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Birleştirmek ya da yeniden ayırmak için iki ölçünün arasına dokun.",
+  "Eén maat minder": "Bir ölçü eksilt",
+  "Eén maat meer": "Bir ölçü ekle",
 };
 
 const TR_RULES = [
