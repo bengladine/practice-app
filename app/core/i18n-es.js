@@ -2781,6 +2781,10 @@ const ES = {
   "Eén maat aftellen, dan spelen": "Un compás de cuenta y después toca",
   "Opname loopt": "Grabando",
   "Fret {#} tot {#}": "Trastes {#} a {#}",
+  "Riff · optioneel": "Riff · opcional",
+  "Bij deze oefening kan geen riff meespelen.": "Ningún riff puede acompañar este ejercicio.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Un riff que no encaja en este compás no se incluye.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Tu alumno recibe esta grabación con los deberes.",
 };
 
 const ES_RULES = [

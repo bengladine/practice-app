@@ -2781,6 +2781,10 @@ const RO = {
   "Eén maat aftellen, dan spelen": "O măsură de numărare, apoi cântă",
   "Opname loopt": "Se înregistrează",
   "Fret {#} tot {#}": "Tastele {#}–{#}",
+  "Riff · optioneel": "Riff · opțional",
+  "Bij deze oefening kan geen riff meespelen.": "Niciun riff nu poate însoți acest exercițiu.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Un riff care nu se potrivește cu această măsură nu e inclus.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Elevul tău primește înregistrarea odată cu tema.",
 };
 
 const RO_RULES = [

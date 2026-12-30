@@ -2783,6 +2783,10 @@ const RU = {
   "Eén maat aftellen, dan spelen": "Такт отсчёта, затем играй",
   "Opname loopt": "Идёт запись",
   "Fret {#} tot {#}": "Лады {#}–{#}",
+  "Riff · optioneel": "Рифф · необязательно",
+  "Bij deze oefening kan geen riff meespelen.": "К этому упражнению нельзя добавить рифф.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Рифф, который не подходит к этому размеру, не добавляется.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Ученик получит эту запись вместе с заданием.",
 };
 
 const RU_RULES = [

@@ -2782,6 +2782,10 @@ const IT = {
   "Eén maat aftellen, dan spelen": "Una battuta di conteggio, poi suona",
   "Opname loopt": "Registrazione in corso",
   "Fret {#} tot {#}": "Tasti da {#} a {#}",
+  "Riff · optioneel": "Riff · facoltativo",
+  "Bij deze oefening kan geen riff meespelen.": "Nessun riff può accompagnare questo esercizio.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Un riff che non va con questo tempo viene escluso.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Il tuo allievo riceve questa registrazione con i compiti.",
 };
 
 const IT_RULES = [

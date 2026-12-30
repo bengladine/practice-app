@@ -1757,6 +1757,10 @@ const FR = {
   "Eén maat aftellen, dan spelen": "Une mesure de décompte, puis joue",
   "Opname loopt": "Enregistrement en cours",
   "Fret {#} tot {#}": "Cases {#} à {#}",
+  "Riff · optioneel": "Riff · facultatif",
+  "Bij deze oefening kan geen riff meespelen.": "Aucun riff ne peut accompagner cet exercice.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Un riff qui ne correspond pas à cette mesure n'est pas inclus.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Ton élève reçoit cet enregistrement avec les devoirs.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

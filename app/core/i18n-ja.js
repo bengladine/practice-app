@@ -2781,6 +2781,10 @@ const JA = {
   "Eén maat aftellen, dan spelen": "1小節カウントしてから弾く",
   "Opname loopt": "録音中",
   "Fret {#} tot {#}": "{#}〜{#}フレット",
+  "Riff · optioneel": "リフ · 任意",
+  "Bij deze oefening kan geen riff meespelen.": "この練習にはリフを付けられません。",
+  "Een riff die niet in deze maat past, gaat niet mee.": "この拍子に合わないリフは含まれません。",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "この録音は宿題と一緒に生徒に届きます。",
 };
 
 const JA_RULES = [

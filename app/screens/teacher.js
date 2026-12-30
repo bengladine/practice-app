@@ -11,12 +11,16 @@ import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
-import { MODULES, drillTitle, instrumentsOf, moduleOf } from "../modules/index.js";
+import { MODULES, drillTitle, instrumentsOf, jamOn, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay, popMenu } from "./forms.js";
 import { icon } from "../core/icons.js";
 import { messageCard } from "./messages.js";
 import { previewExercise, routineRow } from "./preview.js";
+import { riffStage } from "./play-along.js";
+import { riffRows } from "./riffs.js";
+import { riffFits } from "../modules/riff-data.js";
+import { stopMetronome } from "../core/metronome.js";
 import { goalCards, goalForm } from "./teacher-goals.js";
 import { writeScreen } from "./write.js";
 import * as cal from "../core/calendar.js";
@@ -517,6 +521,16 @@ function exerciseForm(ex, onDone, e, fresh) {
     }
   };
   const changing = ex && !fresh;
+  // riffs that play along (only the owner for now, like "Wat speelt mee"); others keep the ones that are in it
+  const riffs = ((ex && ex.riffs) || []).slice();
+  const stageOf = item => { try { return riffStage(item); } catch (err) { console.warn("riff:", err); return null; } };
+  const stage = () => { const item = read(); if (!item) return undefined; const tl = numbers(tempos.value); if (tl.length) item.tempos = tl; return stageOf(item); };
+  const riffBox = jamOn() && e ? el("div", { class: "hw-riffs" }, el("p", { class: "label" }, "Riff · optioneel"), riffRows(riffs, stage, {
+    more: (students || []).flatMap(s => s.homework || []).flatMap(h => h.exercises || []).flatMap(x => x.riffs || []),
+    save: async (data, r) => (await putHwFile(e.id, r.name, "audio/x-practime-riff", data)).id },
+    // a free exercise only gets a tempo ladder, and so something to play the riff with, when it has tempos
+    r => { riffed = true; if (r && !moduleOf(choose.value.split("|")[0]) && !numbers(tempos.value).length) tempos.value = String(r.shown || 80); })) : null;
+  let riffed = false;
   const collect = () => {
     const item = read();
     if (!item) return null;
@@ -524,6 +538,12 @@ function exerciseForm(ex, onDone, e, fresh) {
     const fl = noteLines(focus.value); if (fl.length) item.focus = fl;
     const tl = numbers(tempos.value); if (tl.length) item.tempos = tl;
     if (video.value.trim()) item.video = video.value.trim();
+    if (riffs.length) {
+      // a riff in 4/4 with an exercise you changed to 3/4 can't play along
+      const st = stageOf(item), ok = st ? riffs.filter(r => riffFits(r, st.meter)) : [];
+      if (ok.length < riffs.length) toast("Een riff die niet in deze maat past, gaat niet mee.", 5000);
+      if (ok.length) item.riffs = ok;
+    }
     return item;
   };
   choose.addEventListener("change", build);
@@ -537,13 +557,15 @@ function exerciseForm(ex, onDone, e, fresh) {
     if (again === true) exerciseForm(null, onDone, e);   // "＋ Nog een": the next exercise right away
   };
   const filled = focus.value || tempos.value || video.value || (ex && !moduleOf(ex.kind) && ex.type);
-  const ov = overlay(changing ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body,
+  const ov = overlay(changing ? "Oefening bewerken" : "Oefening toevoegen", field("Soort oefening", choose), body, riffBox,
     fold("Meer opties", moreSub, filled,
       field("Let op", focus), field("Tempo's", tempos, "De stappen van de tempo-trap. Leeg: de standaard van deze oefening."),
       field("Video", video), typeSlot, shareSlot),
     el("div", { class: "sheet-foot" },
       el("button", { class: "primary", onclick: () => save() }, changing ? "Klaar" : "Toevoegen"),
       changing ? null : el("button", { onclick: () => save(true) }, "＋ Nog een")));
+  ov.canClose = () => !(ov.isDirty() || riffed) || askDiscard();
+  if (riffBox) { const gone = ov.remove.bind(ov); ov.remove = () => { stopMetronome(); gone(); }; }
   closeButton(ov, "left", "Terug");
 }
 
@@ -552,7 +574,7 @@ function exerciseForm(ex, onDone, e, fresh) {
 function givenBefore() {
   const by = new Map();
   for (const s of students || []) for (const h of s.homework || []) (h.exercises || []).forEach(x => {
-    const { goal, focus, tempos, verdict, carried, video, files, ...core } = x;
+    const { goal, focus, tempos, verdict, carried, video, files, riffs, ...core } = x;
     const key = moduleOf(x.kind) ? JSON.stringify(Object.keys(core).sort().map(k => [k, core[k]])) : "free|" + (x.title || "") + "|" + (x.text || "");
     const at = h.date || h.id || "", was = by.get(key);
     if (!was) by.set(key, { x, at, who: s.name, n: 1 });
@@ -570,6 +592,17 @@ async function copyFiles(x, e) {
     if (d) out.push(await putHwFile(e.id, d.name || f.name, d.mime || f.mime, d.data));
   }
   return out;
+}
+// the recorded riffs with an exercise: the student needs them in their own entry (yours, or another student's, they can't read)
+async function copyRiffs(x, e) {
+  if (!(x.riffs || []).some(r => r.fid && !r.fid.startsWith("hw~" + e.id + "~"))) return x;
+  const riffs = [];
+  for (const r of x.riffs) {
+    if (!r.fid || r.fid.startsWith("hw~" + e.id + "~")) { riffs.push(r); continue; }
+    const d = await store.getFile(r.fid);
+    if (d) riffs.push(Object.assign({}, r, { fid: (await putHwFile(e.id, r.name, d.mime, d.data)).id }));
+  }
+  return Object.assign({}, x, { riffs });
 }
 function pickGiven(e, onPick) {
   const all = givenBefore().filter(({ x }) => { const m = moduleOf(x.kind); return !m || !e.instrument || !m.instruments || instrumentsOf(m).includes(e.instrument) && (!x.instrument || x.instrument === e.instrument); });
@@ -794,7 +827,8 @@ function homeworkForm(e, hw, start) {
         el("button", { class: "grow hw-ex", title: "Bewerken", onclick: () => exerciseForm(x, item => replace(x, item), e) },
           el("div", { class: "kicker" }, m ? m.icon + " " + m.kicker(x) : "📝 " + (x.type || "Oefening")),
           el("div", { class: "t", "data-notr": "" }, x.title),
-          x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null),
+          x.goal ? el("div", { class: "p", "data-notr": "" }, "🎯 " + x.goal) : null,
+          (x.riffs || []).length ? el("div", { class: "p" }, el("span", null, "Riff"), ": ", el("span", { "data-notr": "" }, x.riffs.map(r => r.name).join(", "))) : null),
         i > 0 ? el("button", { class: "ghost icon-btn", "aria-label": "Hoger", title: "Hoger", onclick: () => { exercises.splice(i - 1, 0, exercises.splice(i, 1)[0]); change(); } }, "↑") : null,
         el("button", { class: "ghost icon-btn", "aria-label": "Weg", title: "Weg", onclick: () => { exercises.splice(i, 1); change(); } }, icon("x", 18))));
     });
@@ -833,6 +867,10 @@ function homeworkForm(e, hw, start) {
       .map(s => s.ref ? { ex: exercises.indexOf(s.ref), min: +s.min || 5 } : { label: s.label.trim(), min: +s.min || 5 });
     if (routine.length) data.routine = { steps: routine };
     try {
+      for (let k = 0; k < exercises.length; k++) {
+        const x = exercises[k], y = await copyRiffs(x, e);
+        if (y !== x) { exercises[k] = y; rsteps.forEach(st => { if (st.ref === x) st.ref = y; }); carry.forEach((c, src) => { if (c === x) carry.set(src, y); }); }
+      }
       await saveHomework(e.id, hid, data);
       // the same homework for the students ticked under "Ook aan andere leerlingen geven" (their PDFs copied to them)
       for (const o of alsoTo) {
@@ -840,7 +878,7 @@ function homeworkForm(e, hw, start) {
         const used = new Set((o.homework || []).map(h => h.id));
         for (let n = 2; used.has(oid); n++) oid = d + "-" + n;
         const ex2 = [];
-        for (const x of exercises) { const { verdict, carried, ...c } = x; if ((c.files || []).length) c.files = await copyFiles(c, o); ex2.push(c); }
+        for (const x of exercises) { const { verdict, carried, ...c } = x; if ((c.files || []).length) c.files = await copyFiles(c, o); ex2.push(await copyRiffs(c, o)); }
         await saveHomework(o.id, oid, Object.assign({}, data, { exercises: ex2, title: title.value.trim() || hwWord(o.lang) + dateLabel(d, o.lang) }));
       }
       const taken = [...carry].filter(([, c]) => exercises.includes(c)).map(([src]) => src);

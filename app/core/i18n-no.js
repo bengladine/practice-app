@@ -2781,6 +2781,10 @@ const NO = {
   "Eén maat aftellen, dan spelen": "Én takt opptelling, så spill",
   "Opname loopt": "Tar opp",
   "Fret {#} tot {#}": "Bånd {#} til {#}",
+  "Riff · optioneel": "Riff · valgfritt",
+  "Bij deze oefening kan geen riff meespelen.": "Et riff kan ikke spille med i denne øvelsen.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Et riff som ikke passer til taktarten, blir ikke med.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Eleven din får opptaket med leksen.",
 };
 
 const NO_RULES = [

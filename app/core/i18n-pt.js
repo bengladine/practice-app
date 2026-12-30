@@ -2782,6 +2782,10 @@ const PT = {
   "Eén maat aftellen, dan spelen": "Um compasso de contagem, depois toque",
   "Opname loopt": "Gravando",
   "Fret {#} tot {#}": "Casas {#} a {#}",
+  "Riff · optioneel": "Riff · opcional",
+  "Bij deze oefening kan geen riff meespelen.": "Nenhum riff pode acompanhar este exercício.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Um riff que não cabe neste compasso fica de fora.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Seu aluno recebe esta gravação com a lição de casa.",
 };
 
 const PT_RULES = [

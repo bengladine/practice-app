@@ -2783,6 +2783,10 @@ const PL = {
   "Eén maat aftellen, dan spelen": "Takt odliczania, potem graj",
   "Opname loopt": "Nagrywanie",
   "Fret {#} tot {#}": "Progi {#}–{#}",
+  "Riff · optioneel": "Riff · opcjonalnie",
+  "Bij deze oefening kan geen riff meespelen.": "Do tego ćwiczenia nie można dodać riffu.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Riff niepasujący do tego metrum zostanie pominięty.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Uczeń dostanie to nagranie razem z zadaniem.",
 };
 
 const PL_RULES = [

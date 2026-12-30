@@ -2781,6 +2781,10 @@ const KO = {
   "Eén maat aftellen, dan spelen": "한 마디 센 뒤 연주",
   "Opname loopt": "녹음 중",
   "Fret {#} tot {#}": "프렛 {#}~{#}",
+  "Riff · optioneel": "리프 · 선택 사항",
+  "Bij deze oefening kan geen riff meespelen.": "이 연습에는 리프를 넣을 수 없어요.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "이 박자에 맞지 않는 리프는 빠져요.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "학생이 숙제와 함께 이 녹음을 받아요.",
 };
 
 const KO_RULES = [

@@ -123,7 +123,8 @@ level (easy / intermediate / hard).
   slider and drums / bass / chords on or off.
   Metronome, drums and the exercise's own notes, each on or off, in every exercise that clicks and in the drum exercises
   ("Wat speelt mee", 2026-12-30). Riffs for bass or guitar in it (2026-12-30): written on a neck
-  or typed, recorded over the click, or ready-made; only for the owner still. Later: a riff with homework, written riffs in
+  or typed, recorded over the click, or ready-made; only for the owner still. Also with homework: the student
+  gets it, and can switch it on or off (screens/teacher.js, copyRiffs). Later: written riffs in
   the shared library, also in Gewoon spelen, the notation
   that moves along when the app plays the groove.
 - Guitar (2026-12-26): arpeggios in one position, improvising on the neck, scales in thirds / groups / triplets /

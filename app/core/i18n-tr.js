@@ -2781,6 +2781,10 @@ const TR = {
   "Eén maat aftellen, dan spelen": "Bir ölçü sayım, sonra çal",
   "Opname loopt": "Kaydediliyor",
   "Fret {#} tot {#}": "Perde {#}–{#}",
+  "Riff · optioneel": "Riff · isteğe bağlı",
+  "Bij deze oefening kan geen riff meespelen.": "Bu alıştırmaya riff eşlik edemez.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Bu ölçüye uymayan riff eklenmez.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Öğrencin bu kaydı ödevle birlikte alır.",
 };
 
 const TR_RULES = [

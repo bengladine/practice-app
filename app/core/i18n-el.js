@@ -2781,6 +2781,10 @@ const EL = {
   "Eén maat aftellen, dan spelen": "Ένα μέτρο μέτρημα και μετά παίξε",
   "Opname loopt": "Ηχογράφηση",
   "Fret {#} tot {#}": "Τάστα {#} έως {#}",
+  "Riff · optioneel": "Riff · προαιρετικά",
+  "Bij deze oefening kan geen riff meespelen.": "Σε αυτή την άσκηση δεν μπορεί να παίξει riff.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Ένα riff που δεν ταιριάζει σε αυτό το μέτρο δεν περιλαμβάνεται.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Ο μαθητής σου παίρνει αυτή την ηχογράφηση μαζί με την εργασία.",
 };
 
 const EL_RULES = [

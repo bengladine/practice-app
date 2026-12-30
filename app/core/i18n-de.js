@@ -2781,6 +2781,10 @@ const DE = {
   "Eén maat aftellen, dan spelen": "Ein Takt Einzählen, dann spielen",
   "Opname loopt": "Aufnahme läuft",
   "Fret {#} tot {#}": "Bund {#} bis {#}",
+  "Riff · optioneel": "Riff · optional",
+  "Bij deze oefening kan geen riff meespelen.": "Bei dieser Übung kann kein Riff mitspielen.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Ein Riff, der nicht zu dieser Taktart passt, wird weggelassen.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Dein Schüler bekommt diese Aufnahme mit der Hausaufgabe.",
 };
 
 const DE_RULES = [

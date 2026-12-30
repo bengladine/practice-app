@@ -2781,6 +2781,10 @@ const ID = {
   "Eén maat aftellen, dan spelen": "Satu birama hitungan, lalu main",
   "Opname loopt": "Sedang merekam",
   "Fret {#} tot {#}": "Fret {#} sampai {#}",
+  "Riff · optioneel": "Riff · opsional",
+  "Bij deze oefening kan geen riff meespelen.": "Riff tidak bisa mengiringi latihan ini.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Riff yang tidak cocok dengan birama ini tidak disertakan.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Muridmu menerima rekaman ini bersama PR.",
 };
 
 const ID_RULES = [

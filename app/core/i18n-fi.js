@@ -2781,6 +2781,10 @@ const FI = {
   "Eén maat aftellen, dan spelen": "Tahdin sisäänlasku, sitten soita",
   "Opname loopt": "Äänitys käynnissä",
   "Fret {#} tot {#}": "Nauhat {#}–{#}",
+  "Riff · optioneel": "Riffi · valinnainen",
+  "Bij deze oefening kan geen riff meespelen.": "Tähän harjoitukseen ei voi lisätä riffiä.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Riffi, joka ei sovi tähän tahtilajiin, jää pois.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Oppilaasi saa tämän äänitteen läksyn mukana.",
 };
 
 const FI_RULES = [

@@ -22,7 +22,7 @@ import { streakInfo } from "./streak.js";
 // The teacher's "read up to" time for a student's messages is teacherSeen on the entry.
 // The teacher writes the entry and the homework, the student writes progress; each can read both (firestore.rules).
 // An exercise is a Practime item: a module item ({kind: "groove", groove, …}) or a free one ({kind: "oefening", text,
-// video}), plus the teacher's {goal, focus: [...], tempos: [...]} and, after the lesson, the teacher's verdict
+// video}), plus the teacher's {goal, focus: [...], tempos: [...], riffs: [...]} and, after the lesson, the teacher's verdict
 // {verdict: "ok" | "again"} (set from an exercise opened on the student's page, screens/preview.js) and {carried: <hid>} once an "again" one is taken along
 // into newer homework (the teacher chooses, screens/teacher.js homeworkForm). The student never sees the verdict; an
 // "ok" one just leaves their 📌 list.

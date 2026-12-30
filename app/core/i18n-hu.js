@@ -2781,6 +2781,10 @@ const HU = {
   "Eén maat aftellen, dan spelen": "Egy ütem beszámolás, aztán játssz",
   "Opname loopt": "Felvétel folyik",
   "Fret {#} tot {#}": "{#}–{#}. bund",
+  "Riff · optioneel": "Riff · nem kötelező",
+  "Bij deze oefening kan geen riff meespelen.": "Ehhez a gyakorlathoz nem szólhat riff.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Az ütemhez nem illő riff kimarad.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "A tanítványod a házi feladattal kapja meg ezt a felvételt.",
 };
 
 const HU_RULES = [

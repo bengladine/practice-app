@@ -2781,6 +2781,10 @@ const CS = {
   "Eén maat aftellen, dan spelen": "Takt odpočítání, pak hraj",
   "Opname loopt": "Nahrává se",
   "Fret {#} tot {#}": "Pražce {#}–{#}",
+  "Riff · optioneel": "Riff · nepovinné",
+  "Bij deze oefening kan geen riff meespelen.": "K tomuto cvičení nemůže hrát riff.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Riff, který nesedí do tohoto taktu, se nepřidá.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Tvůj žák dostane tuto nahrávku s domácím úkolem.",
 };
 
 const CS_RULES = [

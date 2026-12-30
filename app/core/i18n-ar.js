@@ -2783,6 +2783,10 @@ const AR = {
   "Eén maat aftellen, dan spelen": "مازورة عدّ ثم اعزف",
   "Opname loopt": "جارٍ التسجيل",
   "Fret {#} tot {#}": "الدساتين {#} إلى {#}",
+  "Riff · optioneel": "ريف · اختياري",
+  "Bij deze oefening kan geen riff meespelen.": "لا يمكن لريف أن يرافق هذا التمرين.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "الريف الذي لا يناسب هذا الميزان لا يُضاف.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "يحصل طالبك على هذا التسجيل مع الواجب.",
 };
 
 const AR_RULES = [

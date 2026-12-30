@@ -2781,6 +2781,10 @@ const ZH = {
   "Eén maat aftellen, dan spelen": "先数一小节，再弹",
   "Opname loopt": "正在录音",
   "Fret {#} tot {#}": "第 {#} 到 {#} 品",
+  "Riff · optioneel": "Riff · 可选",
+  "Bij deze oefening kan geen riff meespelen.": "这个练习不能加入 riff 伴奏。",
+  "Een riff die niet in deze maat past, gaat niet mee.": "不适合这个拍号的 riff 不会加入。",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "学生会随作业收到这段录音。",
 };
 
 const ZH_RULES = [

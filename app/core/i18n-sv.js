@@ -2781,6 +2781,10 @@ const SV = {
   "Eén maat aftellen, dan spelen": "En takts inräkning, spela sedan",
   "Opname loopt": "Spelar in",
   "Fret {#} tot {#}": "Band {#} till {#}",
+  "Riff · optioneel": "Riff · valfritt",
+  "Bij deze oefening kan geen riff meespelen.": "Ett riff kan inte spela med i den här övningen.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Ett riff som inte passar taktarten följer inte med.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Din elev får inspelningen med läxan.",
 };
 
 const SV_RULES = [

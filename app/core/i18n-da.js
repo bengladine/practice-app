@@ -2781,6 +2781,10 @@ const DA = {
   "Eén maat aftellen, dan spelen": "En takts optælling, så spil",
   "Opname loopt": "Optager",
   "Fret {#} tot {#}": "Bånd {#} til {#}",
+  "Riff · optioneel": "Riff · valgfrit",
+  "Bij deze oefening kan geen riff meespelen.": "Et riff kan ikke spille med i denne øvelse.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Et riff, der ikke passer til taktarten, kommer ikke med.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Din elev får optagelsen med lektien.",
 };
 
 const DA_RULES = [

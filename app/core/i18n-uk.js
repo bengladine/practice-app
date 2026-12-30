@@ -2781,6 +2781,10 @@ const UK = {
   "Eén maat aftellen, dan spelen": "Такт відліку, потім грай",
   "Opname loopt": "Триває запис",
   "Fret {#} tot {#}": "Лади {#}–{#}",
+  "Riff · optioneel": "Риф · необов'язково",
+  "Bij deze oefening kan geen riff meespelen.": "До цієї вправи не можна додати риф.",
+  "Een riff die niet in deze maat past, gaat niet mee.": "Риф, що не підходить до цього розміру, не додається.",
+  "Je leerling krijgt deze opname mee met het huiswerk.": "Учень отримає цей запис разом із завданням.",
 };
 
 const UK_RULES = [

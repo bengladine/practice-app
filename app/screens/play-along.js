@@ -5,11 +5,12 @@ import { drum, loadDrums } from "../core/drums.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { libraryVisible } from "../core/library.js";
-import { metro, metroForm, metroOpts, stopMetronome } from "../core/metronome.js";
+import { maatOf, meterOf, metro, metroForm, metroOpts, stopMetronome } from "../core/metronome.js";
 import { hushRiff, loadRiff, riffAt, riffBeat, riffVolume } from "../core/riff-audio.js";
-import { secState, setSec } from "../core/state.js";
+import { defaultTempos, secState, setSec } from "../core/state.js";
 import { click } from "../guitar/sound.js";
 import { beatOf, fits, groovesFor, readBeat } from "../modules/beat-data.js";
+import { moduleOf } from "../modules/index.js";
 import { pickBeat } from "../modules/jam.js";
 import { riffFits, riffMeter, riffOk } from "../modules/riff-data.js";
 import { ask } from "../core/ask.js";
@@ -27,30 +28,49 @@ import { addRiff, dropRiffFiles, riffInfo, writeRiff } from "./riffs.js";
 let band = false;             // a drum exercise plays here now
 window.addEventListener("groove-play", e => { if (band && e.detail.playing && !e.detail.app) stopMetronome(); });
 
-function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, clickOn = true, tempos = [80], bpm = () => tempos[0] }) {
+// can something play along with this exercise? Not with jamming, the games on time, or an exercise that listens to your timing
+const alongFits = drill => !drill || !(drill.free || drill.noGroove || drill.unit === "s" || (drill.tempoOnly && !drill.groove));
+// the meter riffs must have to fit here (null: none do), and k: how many of their beats go in one beat of the ladder (a 6/8
+// groove counts quarter notes). bar: chords that change every 1, 2 or 8 beats are still in bars of 4
+function riffRoom({ meter = {}, own = false, groove = null }) {
+  const bar = own && !meter.triplets && [1, 2, 8].includes(meter.bar) ? 4 : meter.bar || 4;
+  const gb = groove ? readBeat(groove()) : [];
+  const rm = groove ? (gb.length && gb.every(b => b.count === gb[0].count && b.unit === gb[0].unit) ? { count: gb[0].count, unit: gb[0].unit === 8 ? 8 : 4 } : null)
+    : riffMeter({ bar, unit: meter.unit, triplets: meter.triplets });
+  return { bar, rm, k: groove && rm ? rm.unit / 4 : 1 };
+}
+// what the riff screens need to add one to an exercise that isn't open here (homework, screens/teacher.js), or null
+function riffStage(item) {
+  const it = Object.assign({}, item, { id: "riff-stage", viewOnly: true, sections: {} }), m = moduleOf(it.kind);
+  const drill = m ? m.practice(it, { key: "main" }) : null;
+  if (!alongFits(drill)) return null;
+  const meter = maatOf(it, "main"), o = drill || { meter: { bar: meterOf(meter).bar, unit: /\/8$/.test(meter) ? 8 : 4 } };
+  const { rm, k } = riffRoom(o);
+  if (!rm) return null;
+  const tempos = item.tempos && item.tempos.length ? item.tempos : m ? defaultTempos(it) : [80];
+  const beat = o.groove ? o.groove() : (groovesFor(o.meter || {})[0] || {}).groove || null;
+  return { meter: rm, k, bpm: tempos[Math.floor((tempos.length - 1) / 2)], beat: beat && readBeat(beat).length ? beat : null };
+}
+
+// given: riffs the teacher sent with it (always there, not to change). add: you may add your own
+function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, clickOn = true, tempos = [80], bpm = () => tempos[0], given = [], add: mayAdd = true }) {
   const box = el("div", { class: "along" });
   const saved = secState(item, key), old = saved.groove || {};      // .groove: the Groove switch this replaced
-  const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, beat: old.beat || "", name: old.name || "" }, saved.along);
+  const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, riff: given.length > 0, beat: old.beat || "", name: old.name || "" }, saved.along);
   // the grooves to choose from (not in a drum exercise: that is the groove)
   const list = groove ? [] : groovesFor(meter), last = prefs.grooveLast || {};
   const ok = b => typeof b === "string" && b && fits(b, meter);
   if (list.length && !ok(s.beat)) Object.assign(s, ok(last.beat) && !meter.triplets ? { beat: last.beat, name: last.name || "" } : { beat: list[0].groove, name: "" });
   const canDrum = groove ? readBeat(groove()).length > 0 : list.length > 0;
   if (!canDrum) s.drums = false;
-  // chords that change every 1, 2 or 8 beats: still bars of 4 for the count-in and the metronome's options
-  const bar = own && !meter.triplets && [1, 2, 8].includes(meter.bar) ? 4 : meter.bar || 4;
-  // riffs: only those in this meter. k: how many of their beats go in one beat of the ladder (a 6/8 groove counts quarter notes)
-  const gb = groove ? readBeat(groove()) : [];
-  const rm = groove ? (gb.length && gb.every(b => b.count === gb[0].count && b.unit === gb[0].unit) ? { count: gb[0].count, unit: gb[0].unit === 8 ? 8 : 4 } : null)
-    : riffMeter({ bar, unit: meter.unit, triplets: meter.triplets });
-  const k = groove && rm ? rm.unit / 4 : 1;
+  const { bar, rm, k } = riffRoom({ meter, own, groove });
   let riffs = (saved.riffs || []).filter(riffOk);
-  const usable = () => riffs.filter(r => riffFits(r, rm)), riff = () => usable().find(r => r.id === s.pick) || usable()[0] || null;
+  const usable = () => given.concat(riffs).filter(r => riffFits(r, rm)), riff = () => usable().find(r => r.id === s.pick) || usable()[0] || null;
   const nameOf = () => (beatOf(s.beat) || { name: s.name || "Groove" }).name;
   const mine = [];                      // from the library: not in the list
 
   const ins = INSTRUMENTS[instrumentOf(item)] || INSTRUMENTS.guitar;
-  const tiles = [["click", "Metronoom", "metronome"], canDrum ? ["drums", "Drums", "drum"] : null, own ? ["own", ins.name, ins.ic] : null, rm ? ["riff", "Riff", "i-bass"] : null].filter(Boolean);
+  const tiles = [["click", "Metronoom", "metronome"], canDrum ? ["drums", "Drums", "drum"] : null, own ? ["own", ins.name, ins.ic] : null, rm && (mayAdd || usable().length) ? ["riff", "Riff", "i-bass"] : null].filter(Boolean);
   const sum = el("span", { class: "along-sum" });
   const head = el("button", { type: "button", class: "along-head", "aria-expanded": "false", onclick: () => { more.hidden = !more.hidden; head.setAttribute("aria-expanded", String(!more.hidden)); } },
     el("b", null, "Wat speelt mee"), sum, icon("down", 18));
@@ -100,9 +120,9 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   function drawRiffs(now) {
     riffChips.textContent = "";
     usable().forEach(r => riffChips.append(el("button", { type: "button", "aria-pressed": String(r === now), "data-notr": "", onclick: () => { hushRiff(); s.pick = r.id; changed(); } }, r.name)));
-    riffChips.append(el("button", { type: "button", "aria-label": "Riff toevoegen", onclick: add }, icon("plus", 16), "Riff"));
+    if (mayAdd) riffChips.append(el("button", { type: "button", "aria-label": "Riff toevoegen", onclick: add }, icon("plus", 16), "Riff"));
     riffBox.textContent = "";
-    riffBox.append(riffInfo(now, bpm() * k), el("div", { class: "riff-row" },
+    riffBox.append(riffInfo(now, bpm() * k), given.includes(now) ? "" : el("div", { class: "riff-row" },
       now.fid ? null : el("button", { type: "button", class: "small ghost", onclick: () => { stopMetronome(); writeRiff(ctx(), now); } }, icon("edit", 16), "Bewerken"),
       el("button", { type: "button", class: "small ghost", onclick: async () => {
         if (!await ask("Deze riff verwijderen?", { yes: "Verwijderen", danger: true })) return;
@@ -158,4 +178,4 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   return { box, play, warn };
 }
 
-export { playAlong };
+export { alongFits, playAlong, riffRoom, riffStage };

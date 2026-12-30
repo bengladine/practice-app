@@ -20,7 +20,8 @@ import { overlay } from "./forms.js";
 // ================= adding a riff to an exercise: write it, record it or choose one =================
 // Opened from "Wat speelt mee" (screens/play-along.js) with ctx:
 //   meter { count, unit }; bpm: the tempo to hear it at, as the exercise says it; k: beats of the meter in one of those
-//   (a 6/8 groove counts quarter notes: 2); beat: a groove (Drumsheet query) that fits, for the drums; add(riff)
+//   (a 6/8 groove counts quarter notes: 2); save(data, riff) → fid: where a recording goes (homework: to the student), more: riffs
+//   to choose from besides your own; beat: a groove (Drumsheet query) that fits, for the drums; add(riff)
 // A riff is kept with the exercise (sections.<part>.riffs); "Mijn riffs" are those of all your exercises. A recording's sound is a
 // file in your own account (store.putFile), so you have it on every device; at most MAX_REC of them.
 const MAX_REC = 30, MAX_SECS = 32;
@@ -35,7 +36,7 @@ function allRiffs(except) {
 // these riffs were taken away: their recordings go too, unless another exercise (not `except`) still has them
 async function dropRiffFiles(list, except) {
   const used = allRiffs(except).map(r => r.fid);
-  for (const r of list) if (r.fid && !used.includes(r.fid)) await store.deleteFile(r.fid).catch(e => console.warn("riff:", e));
+  for (const r of list) if (r.fid && !r.fid.startsWith("hw~") && !used.includes(r.fid)) await store.deleteFile(r.fid).catch(e => console.warn("riff:", e));
 }
 
 // ---- hear a riff on its own, or with the click or drums ----
@@ -83,26 +84,34 @@ function addRiff(ctx) {
     row("mic", "Riff opnemen", "Speel over de klik, de app zet het op de tel", recordRiff)));
 }
 
+// ▶ / ■ of one riff in a list; getCtx: { bpm, k } to hear it at
+function playBtn(r, getCtx) {
+  let on = false;
+  const b = el("button", { type: "button", class: "riff-play sheet-close", "aria-label": "Beluister" }, icon("play", 20));
+  const draw = v => { on = v; b.textContent = ""; b.append(icon(v ? "stop" : "play", 20)); b.setAttribute("aria-label", v ? "Stop" : "Beluister"); };
+  b.onclick = async () => {
+    if (on) return stopMetronome();
+    ensureAudio();   // while it's a tap: a phone only lets sound start then
+    const ctx = getCtx() || { bpm: r.shown || 80, k: 1 };
+    // a recording at its own tempo when this one is too far away
+    const at = riffAt(r, ctx.bpm * ctx.k) ? ctx.bpm : r.bpm / ctx.k;
+    try { await loadRiff(r, at * ctx.k); } catch (e) { return toast("Afspelen lukt niet. Heb je internet?"); }
+    if (!b.isConnected) return;
+    hear(r, { bpm: at, k: ctx.k, click: true, onStop: () => draw(false) });
+    draw(true);
+  };
+  return b;
+}
+
 // ---- choose ----
 function chooseRiff(ctx) {
-  let playing = null;
   const list = el("div", { class: "riff-list" });
   const row = (r, copy) => {
-    const b = el("button", { type: "button", class: "riff-play sheet-close", "aria-label": "Beluister" }, icon("play", 20));
-    b.onclick = async () => {
-      if (playing === r) return stopMetronome();
-      ensureAudio();   // while it's a tap: a phone only lets sound start then
-      // a recording at its own tempo when this one is too far away
-      const at = riffAt(r, ctx.bpm * ctx.k) ? ctx.bpm : r.bpm / ctx.k;
-      try { await loadRiff(r, at * ctx.k); } catch (e) { return toast("Afspelen lukt niet. Heb je internet?"); }
-      if (!b.isConnected) return;
-      hear(r, { bpm: at, k: ctx.k, click: true, onStop: () => { playing = null; b.textContent = ""; b.append(icon("play", 20)); } });
-      playing = r; b.textContent = ""; b.append(icon("stop", 20));
-    };
+    const b = playBtn(r, () => ctx);
     return el("div", { class: "riff-item" }, b, el("div", { class: "grow" }, el("b", { "data-notr": "" }, r.name), aboutLine(r)),
       el("button", { type: "button", class: "small sheet-close", onclick: () => { ov.remove(); ctx.add(copy ? Object.assign({}, r) : r); } }, "Toevoegen"));
   };
-  const own = allRiffs().filter(r => riffFits(r, ctx.meter) && !RIFFS.some(x => x.id === r.id)), ready = RIFFS.filter(r => riffFits(r, ctx.meter));
+  const all = allRiffs(), own = all.concat((ctx.more || []).filter(r => !all.some(x => x.id === r.id))).filter(r => riffFits(r, ctx.meter) && !RIFFS.some(x => x.id === r.id)), ready = RIFFS.filter(r => riffFits(r, ctx.meter));
   if (own.length) list.append(el("p", { class: "label" }, "Mijn riffs"), ...own.map(r => row(r)));
   if (ready.length) list.append(el("p", { class: "label" }, "Kant-en-klaar"), ...ready.map(r => row(r, true)));
   if (!own.length && !ready.length) list.append(el("p", { class: "hint" }, "Nog geen riffs die bij deze maat passen."));
@@ -226,7 +235,7 @@ function writeRiff(ctx, old) {
 
 // ---- record ----
 function recordRiff(ctx) {
-  if (new Set(allRiffs().map(r => r.fid).filter(Boolean)).size >= MAX_REC) return toast("Je hebt al " + MAX_REC + " opgenomen riffs. Verwijder er eerst een.", 4000);
+  if (!ctx.save && new Set(allRiffs().map(r => r.fid).filter(Boolean)).size >= MAX_REC) return toast("Je hebt al " + MAX_REC + " opgenomen riffs. Verwijder er eerst een.", 4000);
   const { count, unit } = ctx.meter, secsOf = (n, t) => n * count * 60 / (t * ctx.k);
   let bars = 2, bpm = ctx.bpm, tick = !ctx.beat, drums = !!ctx.beat, mic = null, busy = false, closed = false;
   const tempo = el("b", { class: "jam-bpm", "data-notr": "" }), big = el("div", { class: "riff-count", "aria-live": "polite" }), what = el("p", { class: "hint" });
@@ -309,7 +318,7 @@ function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
     if (saving) return;
     saving = true; save.disabled = true; stopMetronome();
     r.name = name.value.trim() || free();
-    try { const data = await recB64(ready()); await store.putFile(r.fid, { name: r.name, mime: "audio/x-practime-riff", size: Math.round(data.length * 3 / 4) }, data); }
+    try { const data = await recB64(ready()); if (ctx.save) { r.fid = await ctx.save(data, r); keepRec(r.fid, ready()); } else await store.putFile(r.fid, { name: r.name, mime: "audio/x-practime-riff", size: Math.round(data.length * 3 / 4) }, data); }
     catch (e) { saving = false; save.disabled = false; return toast("Opslaan mislukt: " + (e.code || e.message)); }
     ov.remove(); ctx.add(r);
   };
@@ -320,7 +329,7 @@ function checkRiff(ctx, x, { bars, bpm, tick, drums }, before) {
     el("p", { class: "label" }, "Je hoort"),
     el("div", { class: "riff-row" }, swatch("Metronoom", tick, v => { tick = v; again(); }), ctx.beat ? swatch("Drums", drums, v => { drums = v; again(); }) : null),
     el("label", { class: "field" }, "Naam", name),
-    el("p", { class: "hint" }, "Bewaard op je account, dus ook op je andere toestellen."),
+    el("p", { class: "hint" }, ctx.save ? "Je leerling krijgt deze opname mee met het huiswerk." : "Bewaard op je account, dus ook op je andere toestellen."),
     el("div", { class: "form-bar riff-bar-foot" }, save, hearBtn)]);
   // closing without keeping it asks first: a take can't be got back
   ov.canClose = () => ask("Deze opname weggooien?", { yes: "Weggooien", danger: true });
@@ -332,4 +341,22 @@ const riffInfo = (r, bpm) => r.fid
   ? el("p", { class: "hint" }, riffAt(r, bpm) ? "Opgenomen op " + r.shown + " bpm" : "Opgenomen op " + r.shown + " bpm: te ver van dit tempo om mee te spelen.")
   : el("pre", { class: "tab", "data-notr": "" }, riffTab(r, innerWidth > 700 ? 2 : 1));
 
-export { addRiff, dropRiffFiles, riffInfo, writeRiff };
+// the riffs that go with a homework exercise (screens/teacher.js): hear, change, take away, add. list is changed in place;
+// stage() → { meter, k, bpm, beat }, null (nothing can play along with this exercise) or undefined (the form isn't filled in yet)
+function riffRows(list, stage, ctx, changed) {
+  const box = el("div", { class: "riff-list" });
+  const at = () => Object.assign({}, ctx, stage(), { add: r => { const i = list.findIndex(x => x.id === r.id); if (i < 0) list.push(r); else list[i] = r; draw(); changed(r); } });
+  const open = go => { const st = stage(); if (st) go(Object.assign(at(), st)); else if (st === null) toast("Bij deze oefening kan geen riff meespelen.", 4000); };
+  const draw = () => {
+    box.textContent = "";
+    list.forEach(r => box.append(el("div", { class: "riff-item" }, playBtn(r, () => stage() ? at() : null),
+      el("div", { class: "grow" }, el("b", { "data-notr": "" }, r.name), aboutLine(r)),
+      r.fid ? "" : el("button", { type: "button", class: "ghost icon-btn", "aria-label": "Bewerken", title: "Bewerken", onclick: () => open(c => { stopMetronome(); writeRiff(c, r); }) }, icon("edit", 18)),
+      el("button", { type: "button", class: "ghost icon-btn", "aria-label": "Weg", title: "Weg", onclick: () => { stopMetronome(); list.splice(list.indexOf(r), 1); draw(); changed(); } }, icon("x", 18)))));
+    box.append(el("button", { type: "button", class: "hw-add", onclick: () => open(addRiff) }, icon("plus", 20), "Riff toevoegen"));
+  };
+  draw();
+  return box;
+}
+
+export { addRiff, dropRiffFiles, riffRows, riffInfo, writeRiff };

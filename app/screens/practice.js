@@ -16,7 +16,8 @@ import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
 import { shareMenu } from "./library.js";
 import { sheet } from "../piano/abc.js";
-import { playAlong } from "./play-along.js";
+import { alongFits, playAlong } from "./play-along.js";
+import { riffOk } from "../modules/riff-data.js";
 import { PLAY_MIN, playLine, trackPlaying } from "../core/playtime.js";
 
 // ================= practice screen (one part) =================
@@ -110,11 +111,13 @@ function practiceScreen(song, sec, opts = {}) {
   let along = null;
   let pick = null;                     // the step you tapped to work on (this visit only)
   const ticked = () => secState(song, sec.key).ticks || [];
-  if (jamOn() && !opts.view && !(opts.hw && song.noTempos) && !(drill && (drill.free || drill.noGroove || drill.unit === "s" || (tempoOnly && !drill.groove)))) {
+  // (and for everyone with homework that has a riff from the teacher: to play it, not to add one)
+  const given = (song.riffs || []).filter(riffOk);
+  if (((jamOn() && !opts.view) || given.length) && !(opts.hw && song.noTempos) && alongFits(drill)) {
     const { bar } = meterOf(maatOf(song, sec.key));
     // the step you work on now: the first one not done yet, or the one you tapped
     const bpm = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
-    along = playAlong(song, sec.key, Object.assign({ tempos, bpm }, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } }));
+    along = playAlong(song, sec.key, Object.assign({ tempos, bpm, given, add: jamOn() && !opts.view }, drill ? drill : { meter: { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 } }));
     if (drill) [].concat(drill.cards || []).forEach(c => c && c.querySelectorAll && c.querySelectorAll("[data-tick]").forEach(b => { b.hidden = true; }));
   }
   const pickOnly = tempoOnly && !along;   // the tempo buttons only choose
