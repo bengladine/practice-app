@@ -2739,6 +2739,7 @@ const TR = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Ritmin üzerine canın ne isterse çal: bir riff, bir gam ya da bir solo.",
   "Akkoorden toevoegen": "Akor ekle",
   "Geen drums": "Davul yok",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Bağlantı, kütüphanedeki bir alıştırmayı açar. Önce orada paylaş, sonra bağlantıyı hemen gönderebilirsin.",
 };
 
 const TR_RULES = [

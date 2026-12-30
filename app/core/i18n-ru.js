@@ -2741,6 +2741,7 @@ const RU = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Играй что хочешь под этот ритм: рифф, гамму или соло.",
   "Akkoorden toevoegen": "Добавить аккорды",
   "Geen drums": "Без ударных",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Ссылка открывает упражнение из библиотеки. Сначала поделись им там, и сразу сможешь отправить ссылку.",
 };
 
 const RU_RULES = [

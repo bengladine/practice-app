@@ -1715,6 +1715,7 @@ const FR = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Joue ce que tu veux sur le rythme : un riff, une gamme ou un solo.",
   "Akkoorden toevoegen": "Ajouter des accords",
   "Geen drums": "Sans batterie",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un lien ouvre un exercice de la bibliothèque. Partage-le d'abord là, puis tu pourras envoyer le lien aussitôt.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

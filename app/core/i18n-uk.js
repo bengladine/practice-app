@@ -2739,6 +2739,7 @@ const UK = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Грай що завгодно під цей ритм: риф, гаму чи соло.",
   "Akkoorden toevoegen": "Додати акорди",
   "Geen drums": "Без ударних",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Посилання відкриває вправу з бібліотеки. Спершу опублікуй її там, і одразу зможеш надіслати посилання.",
 };
 
 const UK_RULES = [

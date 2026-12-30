@@ -2739,6 +2739,7 @@ const ZH = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "跟着节拍随意演奏：一段 riff、一个音阶或一段独奏。",
   "Akkoorden toevoegen": "添加和弦",
   "Geen drums": "无鼓",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "链接会打开资料库中的练习。先分享到资料库，就可以马上发送链接。",
 };
 
 const ZH_RULES = [

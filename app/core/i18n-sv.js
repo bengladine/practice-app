@@ -2739,6 +2739,7 @@ const SV = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Spela vad du vill över beatet: ett riff, en skala eller ett solo.",
   "Akkoorden toevoegen": "Lägg till ackord",
   "Geen drums": "Inga trummor",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "En länk öppnar en övning från biblioteket. Dela den där först, sedan kan du skicka länken direkt.",
 };
 
 const SV_RULES = [

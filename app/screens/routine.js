@@ -333,7 +333,7 @@ function routineForm(r) {
       el("button", { type: "button", class: "small", onclick: addPinned }, "+ Alles uit ‘Nu oefenen’"), freeBtn),
     el("div", { class: "row" },
       el("button", { class: "primary", onclick: save }, r ? "Opslaan" : "Routine maken"),
-      r && !r.fromLib && libraryVisible() ? el("button", { onclick: () => { ov.remove(); shareRoutine(r); } }, "📤 Delen") : null,
+      r && !r.fromLib && libraryVisible() ? el("button", { onclick: () => { ov.remove(); shareRoutine(r); } }, "📤 Delen in de bibliotheek") : null,
       r ? el("button", { class: "ghost", style: "margin-inline-start:auto;color:#b3261e", onclick: del }, "🗑 Verwijderen") : null));
 }
 

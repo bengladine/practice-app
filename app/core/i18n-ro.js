@@ -2739,6 +2739,7 @@ const RO = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Cântă ce vrei peste ritm: un riff, o gamă sau un solo.",
   "Akkoorden toevoegen": "Adaugă acorduri",
   "Geen drums": "Fără tobe",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Un link deschide un exercițiu din bibliotecă. Partajează-l mai întâi acolo, apoi poți trimite linkul imediat.",
 };
 
 const RO_RULES = [

@@ -2741,6 +2741,7 @@ const AR = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "اعزف ما تشاء فوق الإيقاع: ريف أو سلّمًا أو سولو.",
   "Akkoorden toevoegen": "أضف كوردات",
   "Geen drums": "بلا درامز",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "يفتح الرابط تمرينًا من المكتبة. شاركه هناك أولًا، ثم يمكنك إرسال الرابط فورًا.",
 };
 
 const AR_RULES = [

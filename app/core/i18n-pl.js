@@ -2741,6 +2741,7 @@ const PL = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "Graj, co chcesz, do tego rytmu: riff, skalę albo solo.",
   "Akkoorden toevoegen": "Dodaj akordy",
   "Geen drums": "Bez perkusji",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "Link otwiera ćwiczenie z biblioteki. Najpierw udostępnij je tam, a potem od razu możesz wysłać link.",
 };
 
 const PL_RULES = [

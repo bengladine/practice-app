@@ -2739,6 +2739,7 @@ const KO = {
   "Speel wat je wil over de beat: een riff, een toonladder of een solo.": "비트 위에서 마음껏 연주하세요: 리프, 스케일, 솔로.",
   "Akkoorden toevoegen": "코드 추가",
   "Geen drums": "드럼 없음",
+  "Een link opent een oefening uit de bibliotheek. Deel ze daar eerst, dan kan je de link meteen sturen.": "링크는 라이브러리에 있는 연습을 엽니다. 먼저 라이브러리에 공유하면 바로 링크를 보낼 수 있어요.",
 };
 
 const KO_RULES = [
