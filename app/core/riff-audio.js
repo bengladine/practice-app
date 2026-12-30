@@ -82,8 +82,10 @@ async function openMic() {
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
     await audio.audioWorklet.addModule(url); loadedFor = audio;
   }
-  const stream = await micStream();
-  const src = audio.createMediaStreamSource(stream), node = new AudioWorkletNode(audio, "practime-capture"), mute = audio.createGain(), parts = [];
+  const stream = await micStream(true);
+  let src;
+  try { src = audio.createMediaStreamSource(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); throw e; }
+  const node = new AudioWorkletNode(audio, "practime-capture"), mute = audio.createGain(), parts = [];
   mute.gain.value = 0;
   let keep = false, peak = 0;
   node.port.onmessage = e => { if (keep) parts.push(e.data); for (const v of e.data.x) if (v > peak || -v > peak) peak = Math.abs(v); };

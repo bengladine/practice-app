@@ -294,17 +294,23 @@ function recordRiff(ctx) {
   // the microphone is open from the start, so you see that it hears you before you play
   const lvl = el("div", { class: "riff-lvl", role: "img", "aria-label": "Microfoon" }, el("i")), micTxt = el("p", { class: "hint" }), micSel = el("select", { class: "riff-mic", "aria-label": "Microfoon" });
   let heard = 0, since = 0, opening = null;
+  const drawMics = async id => {
+    const list = await micList();
+    micSel.textContent = ""; list.forEach(d => micSel.append(el("option", { value: d.id, selected: d.id === id, "data-notr": "" }, d.name)));
+    micSel.hidden = list.length < 2;
+  };
   const open = () => opening = opening || (async () => {
     closeMic(); heard = 0; since = Date.now();
     try {
       const m = await openMic();
       if (closed) { m.stop(); return false; }
       mic = m; since = Date.now();
-      const list = await micList();
-      micSel.textContent = ""; list.forEach(d => micSel.append(el("option", { value: d.id, selected: d.id === m.id, "data-notr": "" }, d.name)));
-      micSel.hidden = list.length < 2;
+      await drawMics(m.id);
       return true;
-    } catch (e) { console.warn("microfoon:", e); micTxt.textContent = micProblem(e); return false; }
+    } catch (e) {
+      // the one you chose stays chosen, with why it doesn't open; you can pick another
+      console.warn("microfoon:", e); micTxt.textContent = micProblem(e); await drawMics(prefs.mic); return false;
+    }
   })().finally(() => { opening = null; });
   micSel.hidden = true;
   micSel.onchange = async () => { chooseMic(micSel.value); if (opening) await opening; open(); };
