@@ -6,7 +6,9 @@
 
 const barsOf = groove => { const m = String(groove || "").match(/(?:^|&)Measures=(\d+)/i); return m ? Math.max(1, +m[1]) : 1; };
 // st: the section's state. Only with more than one bar
-const apartOf = (item, st) => (st || {}).apart ?? item.apart;
+// An exercise from before this choice existed has no .apart: it stays one groove, without the switch (new ones get true, groups or false)
+const hasChoice = item => item.apart != null && barsOf(item.groove) > 1;
+const apartOf = (item, st) => hasChoice(item) ? (st || {}).apart ?? item.apart : false;
 const isApart = (item, st) => barsOf(item.groove) > 1 && !!apartOf(item, st);
 // the groups of n bars: [[1, 2, 3], [4], [5]]; v: as in item.apart
 function groupsOf(n, v) {
@@ -42,4 +44,4 @@ function fitOf({ apart, bars, riff, at = -1 }) {
 // do they come out together: one bar that repeats always does, else one is a whole number of times the other
 const comesOut = ({ apart, bars }, riff) => apart || bars.length % riff === 0 || riff % bars.length === 0;
 
-export { apartOf, barsOf, comesOut, fitOf, flipJoin, groupName, groupOk, groupsOf, isApart };
+export { apartOf, barsOf, comesOut, fitOf, flipJoin, groupName, groupOk, groupsOf, hasChoice, isApart };

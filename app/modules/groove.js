@@ -4,7 +4,7 @@ import { icon } from "../core/icons.js";
 import { isIOS } from "../core/install.js";
 import { secState, setSec, temposOf } from "../core/state.js";
 import { field, tempoBox } from "../screens/forms.js";
-import { apartOf, barsOf, flipJoin, groupName, groupOk, groupsOf, isApart } from "./bars.js";
+import { apartOf, barsOf, flipJoin, groupName, groupOk, groupsOf, hasChoice, isApart } from "./bars.js";
 import { GROOVES } from "./groove-presets.js";
 
 // ================= module: groove (drums, played and written in Drumsheet) =================
@@ -280,7 +280,7 @@ const grooveModule = {
     };
     drawBeats();
     const cards = [el("section", { class: "card" },
-      total > 1 ? [bar, panel] : null, label, now, box, status, bars,
+      hasChoice(item) ? [bar, panel] : null, label, now, box, status, bars,
       el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), dsLink))];
     // the bars the player has now: without the hidden ones, or only the ones you tapped (for "Wat speelt mee", which plays them in the app)
     const playing = () => {
@@ -451,7 +451,7 @@ const grooveModule = {
       el("p", { class: "hint" }, "Schrijf de groove in Drumsheet: hij komt vanzelf hierheen. Of plak een link uit Drumsheet of Groove Scribe. " +
         "Het tempo van de groove wordt het hoogste tempo van de trap (60% → 80% → 100%).")
     ];
-    const read = () => q ? { name: name.value.trim(), groove: q, bpm: +grooveParam(q, "Tempo") || 80, ...(barsOf(q) > 1 && apart ? { apart } : s.apart ? { apart: false } : {}) } : null;
+    const read = () => q ? { name: name.value.trim(), groove: q, bpm: +grooveParam(q, "Tempo") || 80, ...(barsOf(q) > 1 && (apart || !s.groove || s.apart != null) ? { apart } : s.apart ? { apart: false } : {}) } : null;
     return { content, read, bpm: bpmNow, setBpm: setTempo };
   },
   // a new groove (other tempo) starts its ladder over

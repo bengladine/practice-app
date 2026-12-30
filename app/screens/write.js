@@ -1,3 +1,4 @@
+import { barsOf } from "../modules/bars.js";
 import { app, el, rid, slug, todayKey, toast } from "../core/dom.js";
 import { dateLabel, hwWord, saveHomework } from "../core/homework.js";
 import { lang, tr } from "../core/i18n.js";
@@ -47,7 +48,7 @@ const query = url => { const i = url.indexOf("?"); return (i >= 0 ? url.slice(i 
 // a groove (one part of the sheet) as an exercise in your own list, pinned, with the tempo steps you chose
 async function saveForMe(url, name, steps, apart) {
   const now = Date.now(), groove = query(url);
-  const data = { kind: "groove", name, groove, bpm: +((groove.match(/(?:^|&)Tempo=(\d+)/) || [])[1]) || 80, ...(apart ? { apart: true } : {}), created: now, updated: now,
+  const data = { kind: "groove", name, groove, bpm: +((groove.match(/(?:^|&)Tempo=(\d+)/) || [])[1]) || 80, ...(barsOf(groove) > 1 ? { apart: !!apart } : {}), created: now, updated: now,
     sections: { main: Object.assign({ pin: true }, steps.length ? { tempos: steps } : {}) } };
   data.title = grooveModule.title(data);
   const id = slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
@@ -150,7 +151,7 @@ function writeScreen(students, sid, homeworkForm, teacher) {
     const parts = pick === "all" || pick === "apart" ? [{ url: latest.url, t: base }]
       : pick === "range" ? [{ url: pickMeasures(latest.url, ks), t: title.value.trim() ? base : base + word + barList(ks) }]
       : Array.from({ length: n }, (_, i) => ({ url: pickMeasures(latest.url, [i + 1]), t: base + word + (i + 1) }));
-    const exs = parts.map(p => Object.assign({ kind: "groove", groove: query(p.url), title: p.t }, pick === "apart" ? { apart: true } : {}, steps.length ? { tempos: steps } : {}));
+    const exs = parts.map(p => Object.assign({ kind: "groove", groove: query(p.url), title: p.t }, barsOf(query(p.url)) > 1 ? { apart: pick === "apart" } : {}, steps.length ? { tempos: steps } : {}));
     add.disabled = true;
     if (me) {
       try {

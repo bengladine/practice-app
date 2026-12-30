@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barsOf, comesOut, fitOf, flipJoin, groupName, groupOk, groupsOf, isApart } from "../../app/modules/bars.js";
+import { barsOf, comesOut, fitOf, flipJoin, groupName, groupOk, groupsOf, hasChoice, isApart } from "../../app/modules/bars.js";
 
 const five = { groove: "TimeSig=4/4&Measures=5&H=|" };
 test("bars together or one by one: the teacher's choice, unless the student switched", () => {
@@ -43,4 +43,11 @@ test("a riff comes out with the bars, or not", () => {
   assert.ok(comesOut(n(4), 2) && comesOut(n(4), 8) && comesOut(n(1), 3));
   assert.ok(!comesOut(n(5), 2) && !comesOut(n(3), 4));
   assert.ok(comesOut({ apart: true, bars: [4] }, 3));
+});
+test("an exercise from before the choice stays one groove", () => {
+  const old = { groove: "Measures=5" };
+  assert.equal(hasChoice(old), false);
+  assert.equal(isApart(old, { apart: true }), false);
+  assert.ok(hasChoice({ ...old, apart: false }));
+  assert.ok(isApart({ ...old, apart: false }, { apart: true }));
 });
