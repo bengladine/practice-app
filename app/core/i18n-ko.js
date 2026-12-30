@@ -2828,6 +2828,9 @@ const KO = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "두 마디 사이를 눌러 묶거나 다시 나누세요.",
   "Eén maat minder": "한 마디 줄이기",
   "Eén maat meer": "한 마디 늘리기",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "{#} bpm에서 시작해 {#} bpm까지 올라갑니다.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "‘옵션 더 보기’에 직접 입력한 템포가 학생에게 전달됩니다.",
+  "Dit wordt ook het tempo van de groove.": "이 템포가 그루브의 템포도 됩니다.",
 };
 
 const KO_RULES = [

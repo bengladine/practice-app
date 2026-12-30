@@ -2828,6 +2828,9 @@ const JA = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "小節と小節の間をタップすると、まとめたり、また分けたりできます。",
   "Eén maat minder": "1小節減らす",
   "Eén maat meer": "1小節増やす",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "{#} bpmから始まり、{#} bpmまで上がります。",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "「その他のオプション」で入力したテンポが生徒に届きます。",
+  "Dit wordt ook het tempo van de groove.": "これはグルーヴのテンポにもなります。",
 };
 
 const JA_RULES = [

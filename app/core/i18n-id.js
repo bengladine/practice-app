@@ -2828,6 +2828,9 @@ const ID = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Ketuk di antara dua birama untuk menggabungkan atau memisahkannya lagi.",
   "Eén maat minder": "Kurangi satu birama",
   "Eén maat meer": "Tambah satu birama",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Tangga mulai dari {#} bpm dan naik sampai {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Kamu mengisi tempo sendiri di Opsi lainnya: muridmu mendapat yang itu.",
+  "Dit wordt ook het tempo van de groove.": "Ini juga menjadi tempo groove.",
 };
 
 const ID_RULES = [

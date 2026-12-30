@@ -2830,6 +2830,9 @@ const PL = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Dotknij między dwoma taktami, aby je połączyć lub znów rozdzielić.",
   "Eén maat minder": "O jeden takt mniej",
   "Eén maat meer": "O jeden takt więcej",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Drabinka zaczyna się od {#} bpm i dochodzi do {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Wpisano własne tempa w Więcej opcji: uczeń dostanie właśnie te.",
+  "Dit wordt ook het tempo van de groove.": "To będzie też tempo groove’u.",
 };
 
 const PL_RULES = [

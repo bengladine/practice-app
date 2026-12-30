@@ -123,6 +123,19 @@ document.addEventListener("keydown", e => {
   const all = document.querySelectorAll("body > .overlay"), top = all[all.length - 1];
   if (top && top.dismiss) { e.preventDefault(); top.dismiss(); }
 });
+// a tempo: − and + (5 bpm), or type it. go(bpm) after a change; box.set(bpm) shows another one
+function tempoBox(cur, go) {
+  const clamp = v => Math.max(30, Math.min(300, v));
+  const input = el("input", { type: "number", inputmode: "numeric", min: 30, max: 300, class: "tempo-num", "aria-label": "Tempo", "data-notr": "", value: cur });
+  const to = v => { v = clamp(Math.round(+v) || cur); input.value = v; if (v === cur) return; cur = v; go(v); };
+  const step = (d, label, ic) => el("button", { type: "button", class: "fp-step", "aria-label": label, onclick: () => to(cur + d) }, icon(ic, 18));
+  input.onchange = () => to(input.value);
+  input.onfocus = () => input.select();
+  input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); to(input.value); } };
+  const box = el("div", { class: "row jam-tempo tempo-box" }, el("span", { class: "label grow", style: "margin:0" }, "Tempo"), step(-5, "Langzamer", "minus"), input, el("span", { "data-notr": "" }, "bpm"), step(5, "Sneller", "plus"));
+  box.set = v => { cur = v; input.value = v; };
+  return box;
+}
 const field = (label, input, hint) => el("label", { class: "field" }, label, input, hint ? el("p", { class: "hint" }, hint) : null);
 
 // prefill (a new song only): { artist } from the library's search, so the artist's songs are suggested right away
@@ -450,4 +463,4 @@ function partSettings(song, sec) {
       el("button", { onclick: () => ov.remove() }, "Annuleren")));
 }
 
-export { field, overlay, partSettings, popMenu, songForm };
+export { field, overlay, partSettings, popMenu, songForm, tempoBox };

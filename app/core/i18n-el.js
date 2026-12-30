@@ -2828,6 +2828,9 @@ const EL = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Πάτησε ανάμεσα σε δύο μέτρα για να τα ενώσεις ή να τα ξαναχωρίσεις.",
   "Eén maat minder": "Ένα μέτρο λιγότερο",
   "Eén maat meer": "Ένα μέτρο περισσότερο",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Η σκάλα ξεκινά στα {#} bpm και φτάνει στα {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Συμπλήρωσες δικά σου τέμπο στις Περισσότερες επιλογές: ο μαθητής σου παίρνει αυτά.",
+  "Dit wordt ook het tempo van de groove.": "Αυτό γίνεται και το τέμπο του groove.",
 };
 
 const EL_RULES = [

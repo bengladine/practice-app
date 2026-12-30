@@ -2830,6 +2830,9 @@ const RU = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Нажми между двумя тактами, чтобы объединить их или снова разделить.",
   "Eén maat minder": "На один такт меньше",
   "Eén maat meer": "На один такт больше",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Лестница начинается с {#} bpm и доходит до {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "В разделе «Ещё параметры» указаны свои темпы: ученик получит их.",
+  "Dit wordt ook het tempo van de groove.": "Это станет и темпом грува.",
 };
 
 const RU_RULES = [

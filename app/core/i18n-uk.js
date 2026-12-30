@@ -2828,6 +2828,9 @@ const UK = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Торкнись між двома тактами, щоб об’єднати їх або знову розділити.",
   "Eén maat minder": "На один такт менше",
   "Eén maat meer": "На один такт більше",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Драбинка починається з {#} bpm і доходить до {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "У розділі «Більше параметрів» вказано власні темпи: учень отримає саме їх.",
+  "Dit wordt ook het tempo van de groove.": "Це стане й темпом груву.",
 };
 
 const UK_RULES = [

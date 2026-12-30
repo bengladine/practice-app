@@ -2829,6 +2829,9 @@ const PT = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Toca entre dois compassos para os juntar ou voltar a separar.",
   "Eén maat minder": "Menos um compasso",
   "Eén maat meer": "Mais um compasso",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "A escada começa em {#} bpm e vai até {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Indicaste os teus próprios tempos em Mais opções: o teu aluno recebe esses.",
+  "Dit wordt ook het tempo van de groove.": "Este passa a ser também o tempo do groove.",
 };
 
 const PT_RULES = [

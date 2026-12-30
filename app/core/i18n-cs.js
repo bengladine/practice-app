@@ -2828,6 +2828,9 @@ const CS = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Klepni mezi dva takty a spoj je, nebo znovu rozděl.",
   "Eén maat minder": "O takt méně",
   "Eén maat meer": "O takt více",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Žebřík začíná na {#} bpm a jde až na {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "V části Další možnosti jsou vlastní tempa: žák dostane ta.",
+  "Dit wordt ook het tempo van de groove.": "Tohle bude i tempo groovu.",
 };
 
 const CS_RULES = [

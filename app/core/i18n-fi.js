@@ -2828,6 +2828,9 @@ const FI = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Napauta kahden tahdin väliä yhdistääksesi tai erottaaksesi ne taas.",
   "Eén maat minder": "Yksi tahti vähemmän",
   "Eén maat meer": "Yksi tahti lisää",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Portaat alkavat {#} bpm:stä ja nousevat {#} bpm:ään.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Täytit omat tempot kohdassa Lisää vaihtoehtoja: oppilaasi saa ne.",
+  "Dit wordt ook het tempo van de groove.": "Tästä tulee myös grooven tempo.",
 };
 
 const FI_RULES = [

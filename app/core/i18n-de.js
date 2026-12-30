@@ -2828,6 +2828,9 @@ const DE = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tippe zwischen zwei Takte, um sie zu verbinden oder wieder zu trennen.",
   "Eén maat minder": "Ein Takt weniger",
   "Eén maat meer": "Ein Takt mehr",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Die Leiter beginnt bei {#} bpm und geht bis {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du hast unter Mehr Optionen eigene Tempi eingetragen: Die bekommt dein Schüler.",
+  "Dit wordt ook het tempo van de groove.": "Das wird auch das Tempo des Grooves.",
 };
 
 const DE_RULES = [

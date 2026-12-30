@@ -2830,6 +2830,9 @@ const AR = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "اضغط بين مازورتين لجمعهما أو فصلهما من جديد.",
   "Eén maat minder": "مازورة أقل",
   "Eén maat meer": "مازورة إضافية",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "يبدأ السلّم من {#} bpm ويصل إلى {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "أدخلت سرعاتك الخاصة في خيارات أخرى: سيحصل عليها تلميذك.",
+  "Dit wordt ook het tempo van de groove.": "ستصبح هذه أيضًا سرعة الغروف.",
 };
 
 const AR_RULES = [

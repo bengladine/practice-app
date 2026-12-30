@@ -1804,6 +1804,9 @@ const FR = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Touche entre deux mesures pour les réunir ou les séparer à nouveau.",
   "Eén maat minder": "Une mesure de moins",
   "Eén maat meer": "Une mesure de plus",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "La progression commence à {#} bpm et monte jusqu’à {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Tu as indiqué tes propres tempos dans Plus d’options : ton élève reçoit ceux-là.",
+  "Dit wordt ook het tempo van de groove.": "Ce sera aussi le tempo du groove.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

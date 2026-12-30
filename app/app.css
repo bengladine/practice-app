@@ -1770,3 +1770,15 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .bar-groups button { min-width: 0; width: 32px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent-ink); }
 .bar-groups button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 pre.tab.long { max-height: 60vh; overflow: auto; }
+/* a tempo with − and + (screens/forms.js tempoBox) */
+.tempo-box { margin: 0 0 6px; align-items: center; gap: 8px; }
+.sheet .tempo-num { width: 4.4em; min-height: 44px; margin: 0; text-align: center; font-weight: 700; font-size: 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); appearance: textfield; -moz-appearance: textfield; }
+.tempo-num::-webkit-inner-spin-button, .tempo-num::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.groove-tempo { margin: 0 0 14px; }
+.groove-tempo[hidden], .own-tempos, .has-tempos .tempo-steps { display: none; }
+.has-tempos .own-tempos { display: block; }
+/* on a computer: more room to write a riff or a groove (Drumsheet shows its full editor from 720px) */
+@media (min-width: 900px) {
+  .sheet:has(.riff-write), .sheet:has(.ds-editor) { max-width: min(1140px, 94vw); }
+  .riff-grid.long { max-height: min(52vh, 560px); }
+}

@@ -2828,6 +2828,9 @@ const RO = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Atinge între două măsuri ca să le unești sau să le separi din nou.",
   "Eén maat minder": "O măsură mai puțin",
   "Eén maat meer": "O măsură în plus",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Scara începe la {#} bpm și urcă până la {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Ai completat propriile tempouri la Mai multe opțiuni: elevul tău le primește pe acelea.",
+  "Dit wordt ook het tempo van de groove.": "Acesta devine și tempoul groove-ului.",
 };
 
 const RO_RULES = [

@@ -2828,6 +2828,9 @@ const HU = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Koppints két ütem közé, hogy összevond vagy újra szétválaszd őket.",
   "Eén maat minder": "Eggyel kevesebb ütem",
   "Eén maat meer": "Eggyel több ütem",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "A létra {#} bpm-nél kezdődik, és {#} bpm-ig megy.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Saját tempókat adtál meg a További lehetőségeknél: a tanítványod azokat kapja.",
+  "Dit wordt ook het tempo van de groove.": "Ez lesz a groove tempója is.",
 };
 
 const HU_RULES = [

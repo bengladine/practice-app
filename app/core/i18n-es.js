@@ -2828,6 +2828,9 @@ const ES = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Toca entre dos compases para unirlos o volver a separarlos.",
   "Eén maat minder": "Un compás menos",
   "Eén maat meer": "Un compás más",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "La escalera empieza en {#} bpm y sube hasta {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Has puesto tus propios tempos en Más opciones: tu alumno recibe esos.",
+  "Dit wordt ook het tempo van de groove.": "Este será también el tempo del groove.",
 };
 
 const ES_RULES = [

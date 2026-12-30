@@ -2828,6 +2828,9 @@ const TR = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Birleştirmek ya da yeniden ayırmak için iki ölçünün arasına dokun.",
   "Eén maat minder": "Bir ölçü eksilt",
   "Eén maat meer": "Bir ölçü ekle",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Merdiven {#} bpm ile başlar ve {#} bpm’e çıkar.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Diğer seçenekler bölümüne kendi tempolarını yazdın: öğrencin onları alır.",
+  "Dit wordt ook het tempo van de groove.": "Bu, groove’un da temposu olur.",
 };
 
 const TR_RULES = [

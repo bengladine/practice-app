@@ -526,7 +526,13 @@ function exerciseForm(ex, onDone, e, fresh) {
   // riffs that play along (only the owner for now, like "Wat speelt mee"); others keep the ones that are in it
   const riffs = ((ex && ex.riffs) || []).slice();
   const stageOf = item => { try { return riffStage(item); } catch (err) { console.warn("riff:", err); return null; } };
-  const stage = () => { const item = read(); if (!item) return undefined; const tl = numbers(tempos.value); if (tl.length) item.tempos = tl; return stageOf(item); };
+  const ownTempos = () => numbers(tempos.value).length > 0;
+  // tempo: a groove's own, which the riff editor can change too (not when you filled in the steps yourself)
+  const stage = () => { const item = read(); if (!item) return undefined; const tl = numbers(tempos.value); if (tl.length) item.tempos = tl; const st = stageOf(item);
+    return st && Object.assign(st, { tempo: form && form.setBpm && !tl.length ? { bpm: form.bpm(), set: form.setBpm } : null }); };
+  const temposHint = el("p", { class: "hint own-tempos" }, "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.");
+  const drawOwn = () => { body.classList.toggle("has-tempos", ownTempos()); const g = body.querySelector(".groove-tempo"); if (g) g.append(temposHint); };
+  tempos.addEventListener("input", drawOwn); choose.addEventListener("change", () => setTimeout(drawOwn)); setTimeout(drawOwn);
   const riffBox = jamOn() && e ? el("div", { class: "hw-riffs" }, el("p", { class: "label" }, "Riff · optioneel"), riffRows(riffs, stage, {
     more: (students || []).flatMap(s => s.homework || []).flatMap(h => h.exercises || []).flatMap(x => x.riffs || []),
     save: async (data, r) => (await putHwFile(e.id, r.name, "audio/x-practime-riff", data)).id },

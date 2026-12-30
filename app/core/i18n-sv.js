@@ -2828,6 +2828,9 @@ const SV = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tryck mellan två takter för att slå ihop eller dela dem igen.",
   "Eén maat minder": "En takt mindre",
   "Eén maat meer": "En takt till",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Trappan börjar på {#} bpm och går upp till {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du har fyllt i egna tempon under Fler alternativ: din elev får dem.",
+  "Dit wordt ook het tempo van de groove.": "Det här blir också groovets tempo.",
 };
 
 const SV_RULES = [

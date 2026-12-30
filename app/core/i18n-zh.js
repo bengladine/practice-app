@@ -2828,6 +2828,9 @@ const ZH = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "点按两个小节之间，可合并或重新分开。",
   "Eén maat minder": "减少一小节",
   "Eén maat meer": "增加一小节",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "阶梯从 {#} bpm 开始，升到 {#} bpm。",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "你在“更多选项”中填写了自己的速度：学生会收到那些速度。",
+  "Dit wordt ook het tempo van de groove.": "这也会成为律动的速度。",
 };
 
 const ZH_RULES = [

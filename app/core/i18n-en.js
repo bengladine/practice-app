@@ -1841,6 +1841,9 @@ const EN = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tap between two bars to join them or to separate them again.",
   "Eén maat minder": "One bar less",
   "Eén maat meer": "One bar more",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "The ladder starts at {#} bpm and goes up to {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "You filled in your own tempos under More options: your student gets those.",
+  "Dit wordt ook het tempo van de groove.": "This also becomes the tempo of the groove.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

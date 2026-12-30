@@ -19,7 +19,7 @@ import { chooseMic, micList, micProblem } from "../core/mic-in.js";
 import { MAX_BARS, MAX_FRET, RIFFS, formatNotes, parseNotes, perBeat, putNote, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf } from "../modules/riff-data.js";
 import { byBest, isHidden, libraryVisible } from "../core/library.js";
 import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
-import { overlay } from "./forms.js";
+import { overlay, tempoBox } from "./forms.js";
 
 // ================= adding a riff to an exercise: write it, record it or choose one =================
 // Opened from "Wat speelt mee" (screens/play-along.js) with ctx:
@@ -162,8 +162,8 @@ function writeRiff(ctx, old) {
   loadStrings("bass"); loadStrings("guitar");
   const { count, unit } = ctx.meter;
   const r = Object.assign({ ins: "bass", bars: 2, count, unit, notes: "", name: "" }, old || {});
-  let notes = parseNotes(r.notes), step = 0, str = riffStrings(r).open.length - 1, len = 2, dot = false, chord = false, pos = 1, now = -1, undo = [], playing = false, typed = "", typedAt = 0, drums = !!ctx.beat, rest0 = [], shown = -1;   // rest0: notes in bars you took away: back when you add them again
-  const S = () => riffStrings(r), end = () => stepsOf(r), per = () => r.count * perBeat(r), wide = innerWidth >= 700, frets = wide ? 9 : 5;
+  let notes = parseNotes(r.notes), step = 0, str = riffStrings(r).open.length - 1, len = 2, dot = false, chord = false, pos = 1, now = -1, undo = [], playing = false, typed = "", typedAt = 0, bpm = ctx.tempo ? ctx.tempo.bpm : ctx.bpm, drums = !!ctx.beat, rest0 = [], shown = -1;   // rest0: notes in bars you took away: back when you add them again
+  const S = () => riffStrings(r), end = () => stepsOf(r), per = () => r.count * perBeat(r), wide = innerWidth >= 700, frets = innerWidth >= 1000 ? 12 : wide ? 9 : 5;
   const grid = el("div", { class: "riff-grid", tabindex: 0, role: "group", "aria-label": "Tab", "data-notr": "" });
   const neck = el("div", { class: "riff-neck", "data-notr": "" }), posTxt = el("span", { class: "hint" }), tip = el("p", { class: "hint" });
   const change = (list, to) => { undo.push([notes, step]); if (undo.length > 60) undo.shift(); notes = list; if (to != null) step = to; draw(); };
@@ -252,7 +252,7 @@ function writeRiff(ctx, old) {
   const listen = () => {
     if (playing) return stopMetronome();
     // r itself: what you change is heard right away
-    hear(r, { bpm: ctx.bpm, k: ctx.k, click: !drums, beat: drums ? ctx.beat : null, onStep: lit, onStop: () => { drawHear(false); lit(-1); } });
+    hear(r, { bpm, k: ctx.k, click: !drums, beat: drums ? ctx.beat : null, onStep: lit, onStop: () => { drawHear(false); lit(-1); } });
     drawHear(true);
   };
   hearBtn.onclick = listen;
@@ -265,7 +265,9 @@ function writeRiff(ctx, old) {
     const out = { id: old && !old.id.startsWith("lib-") && !RIFFS.some(x => x.id === old.id) ? old.id : rid(), name: name.value.trim() || free(), ins: r.ins, bars: r.bars, count, unit, notes: formatNotes(notes) };
     if (r.tuning) out.tuning = r.tuning;
     ["fromLib", "libId"].forEach(k => { if (old && old[k]) out[k] = old[k]; });
-    ov.remove(); ctx.add(out);
+    ov.remove();
+    if (ctx.tempo && bpm !== ctx.tempo.bpm) ctx.tempo.set(bpm);
+    ctx.add(out);
     if (share && share.checked) shareRiff(out, id => ctx.add(Object.assign(out, { libId: id })));
   };
   const setBars = n => { r.bars = n; const all = notes.concat(rest0); rest0 = all.filter(x => x[0] >= end()); notes = all.filter(x => x[0] < end()).map(x => [x[0], x[1], x[2], Math.min(x[3], end() - x[0])]); undo = []; step = Math.min(step, end() - 1); draw(); };
@@ -296,6 +298,9 @@ function writeRiff(ctx, old) {
       pickOne([["bass", "Bas"], ["guitar", "Gitaar"]], r.ins, v => { r.ins = v; delete r.tuning; drawTune(); notes = []; rest0 = []; undo = []; step = 0; str = S().open.length - 1; draw(); }, "Instrument"),
       ctx.beat ? swatch("Drums", drums, on => { drums = on; if (playing) { stopMetronome(); listen(); } }) : null),
     el("div", { class: "riff-row" }, el("span", { class: "label" }, "Maten"), pickBars(r.bars, setBars)),
+    // with a groove in homework: the groove's own tempo, kept with the riff; else only to hear it at
+    tempoBox(bpm, v => { bpm = v; if (playing) { stopMetronome(); listen(); } }),
+    ctx.tempo ? el("p", { class: "hint riff-tempo-hint" }, "Dit wordt ook het tempo van de groove.") : null,
     el("label", { class: "field riff-tune" }, "Stemming", tune),
     grid,
     el("div", { class: "riff-row" }, lenBox, dotBtn),

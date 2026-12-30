@@ -2829,6 +2829,9 @@ const IT = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tocca tra due battute per unirle o separarle di nuovo.",
   "Eén maat minder": "Una battuta in meno",
   "Eén maat meer": "Una battuta in più",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "La scala parte da {#} bpm e arriva a {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Hai inserito i tuoi tempi in Altre opzioni: il tuo allievo riceve quelli.",
+  "Dit wordt ook het tempo van de groove.": "Questo diventa anche il tempo del groove.",
 };
 
 const IT_RULES = [

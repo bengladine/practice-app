@@ -3,7 +3,7 @@ import { confetti, pop } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { isIOS } from "../core/install.js";
 import { secState, setSec, temposOf } from "../core/state.js";
-import { field } from "../screens/forms.js";
+import { field, tempoBox } from "../screens/forms.js";
 import { apartOf, barsOf, flipJoin, groupName, groupOk, groupsOf, isApart } from "./bars.js";
 import { GROOVES } from "./groove-presets.js";
 
@@ -294,6 +294,21 @@ const grooveModule = {
     const link = el("input", { value: q ? DRUMSHEET + "/?" + q : "", placeholder: "https://drumsheet.app/?…" });
     const status = el("p", { class: "hint", style: "margin:4px 0 8px" });
     const editorBox = el("div", { class: "ds-editor" });
+    // the tempo, without opening Drumsheet again: it is in the link, and the ladder follows it
+    const bpmNow = () => +grooveParam(q, "Tempo") || 80;
+    let drawSoon = 0;
+    const setTempo = v => {
+      if (!q) return;
+      q = withTempo(q, v); link.value = DRUMSHEET + "/?" + q; drawTempo();
+      status.textContent = "✓ " + grooveInfo(q) + " · " + v + " bpm";
+      clearTimeout(drawSoon); drawSoon = setTimeout(() => { if (!open && preview.isConnected) drawPreview(); }, 500);   // the player loads again: once
+    };
+    const tempoIn = tempoBox(bpmNow(), setTempo), steps = el("p", { class: "hint tempo-steps" }), tempoRow = el("div", { class: "groove-tempo" }, tempoIn, steps);
+    const drawTempo = () => {
+      tempoRow.hidden = !q; tempoIn.set(bpmNow());
+      const l = grooveModule.defaultTempos({ bpm: bpmNow() });
+      steps.textContent = "De trap begint op " + l[0] + " bpm en gaat naar " + l[l.length - 1] + " bpm.";
+    };
     // several bars: one groove, or beats to practise one by one (modules/bars.js)
     let apart = s.apart || false, last = s.apart || true;   // last: the groups, kept when you look at "together"
     const barsHead = el("p", { class: "label" }), barsOpts = el("div", { class: "bars-opts", role: "radiogroup" }), partsBox = el("div"), barsBox = el("div", { class: "bars-choice" }, barsHead, barsOpts, partsBox);
@@ -319,7 +334,7 @@ const grooveModule = {
     const take = (url, from) => {
       const nq = grooveQuery(url);
       if (!nq) { status.textContent = "Dat is geen Drumsheet- of Groove Scribe-link."; return; }
-      q = nq; link.value = DRUMSHEET + "/?" + q; drawBars();
+      q = nq; link.value = DRUMSHEET + "/?" + q; drawBars(); drawTempo();
       status.textContent = (from === "drumsheet" ? "✓ Overgenomen uit Drumsheet · " : "✓ ") + grooveInfo(q) + (grooveParam(q, "Tempo") ? " · " + grooveParam(q, "Tempo") + " bpm" : "");
       // while the editor is open the preview is hidden; a link that comes after it closed is drawn right away
       if (from !== "drumsheet" || !open) drawPreview();
@@ -332,8 +347,8 @@ const grooveModule = {
       if (heard) heard();
     };
     let open = false, asking = false;
-    // Big: the editor fills the window. This form is at most 680px wide and Drumsheet shows its phone editor up to 720px
-    // (or 520px high), so on a computer the full editor only fits this way. The same frame is enlarged (never moved,
+    // Big: the editor fills the window. Drumsheet shows its phone editor up to 720px wide
+    // (or 520px high); on a computer this form is wide enough for the full one (app.css), and this gives it all the room. The same frame is enlarged (never moved,
     // that would reload it), so the groove stays. On a phone there is nothing to gain: no button there.
     const roomy = () => innerWidth > 720 && innerHeight > 600;
     const esc = e => {
@@ -411,25 +426,25 @@ const grooveModule = {
       if (!name.value.trim() || GROOVES.some(x => x.name === name.value.trim())) name.value = g.name;
       take(DRUMSHEET + "/?" + g.groove, "link");
     };
-    if (q) take(link.value, "link"); else { drawBars(); drawPreview(); }
+    if (q) take(link.value, "link"); else { drawBars(); drawTempo(); drawPreview(); }
     const content = [
       field("Naam", name),
       ...(q ? [] : [field("Kant-en-klare groove", ready), readyHint]),
       el("div", { class: "row", style: "margin:4px 0 8px" }, editBtn, bigBtn, paste),
       editorBox,
-      field("Drumsheet-link", link), status, preview, barsBox,
+      field("Drumsheet-link", link), status, preview, tempoRow, barsBox,
       el("p", { class: "hint" }, "Schrijf de groove in Drumsheet: hij komt vanzelf hierheen. Of plak een link uit Drumsheet of Groove Scribe. " +
         "Het tempo van de groove wordt het hoogste tempo van de trap (60% → 80% → 100%).")
     ];
     const read = () => q ? { name: name.value.trim(), groove: q, bpm: +grooveParam(q, "Tempo") || 80, ...(barsOf(q) > 1 && apart ? { apart } : s.apart ? { apart: false } : {}) } : null;
-    return { content, read };
+    return { content, read, bpm: bpmNow, setBpm: setTempo };
   },
   // a new groove (other tempo) starts its ladder over
   onEdit(old, data) {
     const patch = {};
     if (old.bpm !== data.bpm) Object.assign(patch, { tempos: null, ticks: [] });
     // other notes: which beats work starts over; together or one by one as you chose it here
-    if (old.groove !== data.groove) Object.assign(patch, { beatsOk: [], beatNow: null });
+    if (withTempo(old.groove || "", 80) !== withTempo(data.groove || "", 80)) Object.assign(patch, { beatsOk: [], beatNow: null });
     if ((old.apart || false) !== (data.apart || false)) patch.apart = null;
     if (Object.keys(patch).length) data.sections = { main: Object.assign({}, secState(old, "main"), patch) };
   }

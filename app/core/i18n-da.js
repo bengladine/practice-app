@@ -2828,6 +2828,9 @@ const DA = {
   "Tik tussen twee maten om ze samen te nemen of weer los te maken.": "Tryk mellem to takter for at samle dem eller skille dem igen.",
   "Eén maat minder": "En takt mindre",
   "Eén maat meer": "En takt mere",
+  "De trap begint op {#} bpm en gaat naar {#} bpm.": "Trappen starter på {#} bpm og går op til {#} bpm.",
+  "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.": "Du har udfyldt egne tempi under Flere muligheder: din elev får dem.",
+  "Dit wordt ook het tempo van de groove.": "Det bliver også groovets tempo.",
 };
 
 const DA_RULES = [
