@@ -1796,3 +1796,4 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .beat-mid[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .beat-panel { padding: 10px 0 4px; }
 .beat-bar ~ div { margin-top: 10px; }
+.ladder .own-step { border-top-color: transparent; }

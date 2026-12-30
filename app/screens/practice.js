@@ -136,11 +136,9 @@ function practiceScreen(song, sec, opts = {}) {
   // an end date: the card at the top, and the day each step is due (core/due.js)
   const dated = !!song.due && !opts.hw && !opts.view && !st.done;
   const rows = el("div", { class: "ladder-rows" });
-  let bigPlay = null;                  // the main button at the bottom (below)
   steps.append(rows);
   if (along) rows.before(along.box);
-  // any tempo, not only the steps: in the metronome's options (core/metronome.js). The main button plays it then; its ▶ is a step
-  // like the others, only shown when there is no main button
+  // any tempo, not only the steps: in the metronome's options (core/metronome.js). It gets a ▶ of its own above the steps
   const ownStep = el("div", { class: "step own-step", hidden: true }), stepNow = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
   let ownSoon = 0;
   const setTempo = pickOnly || (drill && (drill.unit === "s" || drill.free)) || opts.view ? null : v => {
@@ -200,7 +198,7 @@ function practiceScreen(song, sec, opts = {}) {
     if (!setTempo) return;
     ownStep.textContent = "";
     if (own != null) { ownStep.dataset.t = own; ownStep.append(playBtn(own)); }
-    ownStep.hidden = own == null || !!bigPlay;
+    ownStep.hidden = own == null;
   }
   function drawRows() {
     const done = ticked();
@@ -285,19 +283,15 @@ function practiceScreen(song, sec, opts = {}) {
     idx < pins.length - 1 ? el("a", { class: "btn small", href: practiceHref(...pins[idx + 1]), onclick: replaceNav }, "Volgend stuk: " + pins[idx + 1][1].title + " →") : el("span")) : null;
 
   const ladder = opts.hw && song.noTempos ? null : steps;   // homework without tempos: only ✓ Kan ik
-  // one main button at the bottom: play the step you're working on (the ladder's own ▶ for it). Not for a groove in
-  // the Drumsheet player (its ▶ is inside the player) or the read-only look
-  // also not when the exercise has its own start button (ear training, the half hour of sight-reading) or a time ladder
-  const ownStart = drill && (drill.unit === "s" || [].concat(drill.cards || []).some(c => c && c.querySelector && c.querySelector("button.primary")));
-  if (ladder && !pickOnly && !ownStart && !opts.view) {
-    const curBtn = () => (own != null && ownStep.querySelector(".lad-play")) || rows.querySelector(".step.cur .lad-play") || rows.querySelector(".lad-play");
-    // drill.free: the exercise has its own tempo slider (jamming): play at that tempo instead of the ladder's step
-    const free = drill && drill.free;
-    const label = () => { const b = curBtn(), t = free ? free.bpm() : b && b.closest(".step").dataset.t, on = free ? free.on() : b && b.classList.contains("on");
-      bigPlay.textContent = ""; bigPlay.append(icon(on ? "stop" : "play", 18), on ? " Stop" : " Speel op " + t + (drill && drill.unit ? " " + drill.unit : " bpm")); };
-    bigPlay = el("button", { class: "primary big-play", onclick: () => { const b = curBtn(); if (free) { started(); free.toggle(); } else if (b) b.click(); setTimeout(label, 50); } });
+  // jamming (drill.free) has its own tempo slider instead of the ladder's ▶: one main button at the bottom plays at that tempo.
+  // Every other exercise starts with the ▶ of a step
+  let bigPlay = null;
+  const free = drill && drill.free;
+  if (ladder && free && !opts.view) {
+    const label = () => { const on = free.on(); bigPlay.textContent = ""; bigPlay.append(icon(on ? "stop" : "play", 18), on ? " Stop" : " Speel op " + free.bpm() + " " + (drill.unit || "bpm")); };
+    bigPlay = el("button", { class: "primary big-play", onclick: () => { started(); free.toggle(); setTimeout(label, 50); } });
     new MutationObserver(label).observe(steps, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
-    if (free) free.changed = label;
+    free.changed = label;
     label();
   }
   // record yourself and listen back (not for the games that time you in seconds)
