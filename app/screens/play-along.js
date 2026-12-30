@@ -82,7 +82,7 @@ function riffStage(item) {
 function playAlong(item, key, { meter = {}, own = false, ownStart = false, groove = null, whole = groove, bars: barsNow = null, watch = null, clickOn = true, tempos = [80], bpm = () => tempos[0], given = [], anyway = false, add: mayAdd = true }) {
   const box = el("div", { class: "along" });
   const saved = secState(item, key), old = saved.groove || {};      // .groove: the Groove switch this replaced
-  const s = Object.assign({ click: !old.on && clickOn, drums: !!old.on, own: ownStart, riff: false, beat: old.beat || "", name: old.name || "" }, saved.along);
+  const s = Object.assign({ click: !!groove || (!old.on && clickOn), drums: !!groove || !!old.on, own: ownStart, riff: false, beat: old.beat || "", name: old.name || "" }, saved.along);
   // the grooves to choose from (not in a drum exercise: that is the groove)
   const list = groove ? [] : groovesFor(meter), last = prefs.grooveLast || {};
   const ok = b => typeof b === "string" && b && fits(b, meter);

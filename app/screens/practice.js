@@ -301,9 +301,9 @@ function practiceScreen(song, sec, opts = {}) {
   if (drill) [].concat(drill.cards || []).forEach(c => c && c.addEventListener && c.addEventListener("click", e => { if (e.target.closest("button")) started(); }));
   const foot = bigPlay ? el("div", { class: "play-foot" }, line, bigPlay) : line;
   const when = dated ? dueCard(song, st, tempos) : null;
-  if (drill) put(app, head, when, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], recCard, doneCard(), nav, foot);
+  if (drill) put(app, head, when, introCard, drill.cards, (song.files || []).length ? filesBlock(song, st.pages) : null, ladder, drill.after || [], recCard, nav, foot, doneCard());
   else put(app, head, when, introCard, drumSong && sec.key === "geheel" && !opts.hw && !opts.view ? partsCard(song) : null, tabCard, filesBlock(song, st.pages), ladder, recCard, videoCard,
-    song.lyrics ? lyricsCard(song) : null, doneCard(), nav, foot);
+    song.lyrics ? lyricsCard(song) : null, nav, foot, doneCard());
   if (!opts.view) keepAwake(true);
 }
 // prev/next replaces the current history entry, so "back" still goes straight to the list
