@@ -1,7 +1,7 @@
 // Riffs (app/modules/riff-data.js) and the sound of a recorded one (app/core/riff-dsp.js). No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RIFFS, STRINGS, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, stepsOf } from "../../app/modules/riff-data.js";
+import { RIFFS, STRINGS, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
 import { PRE, RATE, cut, decode, encode, lateBy, onsets, resample, stretch } from "../../app/core/riff-dsp.js";
 
 const sine = (hz, secs, rate = RATE) => Float32Array.from({ length: Math.round(secs * rate) }, (_, i) => .5 * Math.sin(2 * Math.PI * hz * i / rate));
@@ -79,4 +79,20 @@ test("from the microphone's rate, and laid on the beat", () => {
   assert.equal(c.length, Math.round((2 + 2 * PRE) * RATE));
   assert.ok(Math.abs(onsets(c)[0] - PRE) < .008);
   assert.ok(Math.abs(Math.max(...c) - .9) < .02);
+});
+
+test("a riff in another tuning sounds and reads that way; one that isn't for the instrument is refused", () => {
+  const r = { id: "a", name: "x", ins: "bass", bars: 1, count: 4, unit: 4, notes: "0.3.0.4" };
+  assert.equal(notesAt(r, 0)[0].midi, 28);
+  assert.equal(notesAt(Object.assign({}, r, { tuning: "basdropd" }), 0)[0].midi, 26);
+  const five = Object.assign({}, r, { tuning: "bas5", notes: "0.4.0.4" });
+  assert.ok(riffOk(five)); assert.equal(notesAt(five, 0)[0].midi, 23); assert.equal(riffTab(five).split("\n").length, 5);
+  assert.ok(!riffOk(Object.assign({}, r, { notes: "0.4.0.4" })));
+  assert.ok(!riffOk(Object.assign({}, r, { tuning: "dadgad" })));
+});
+test("the length of a written note changes, up to the next note on its string or the end", () => {
+  const a = parseNotes("0.3.0.2 0.2.2.2 4.3.3.2 14.3.0.1");
+  assert.equal(formatNotes(setLength(a, 0, 8, 16)), "0.2.2.8 0.3.0.4 4.3.3.2 14.3.0.1");
+  assert.equal(formatNotes(setLength(a, 14, 8, 16)), "0.2.2.2 0.3.0.2 4.3.3.2 14.3.0.2");
+  assert.equal(formatNotes(setLength(a, 4, 1, 16)), "0.2.2.2 0.3.0.2 4.3.3.1 14.3.0.1");
 });

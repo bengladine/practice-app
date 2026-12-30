@@ -2785,6 +2785,14 @@ const SV = {
   "Bij deze oefening kan geen riff meespelen.": "Ett riff kan inte spela med i den här övningen.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Ett riff som inte passar taktarten följer inte med.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Din elev får inspelningen med läxan.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Spela något: stapeln ska röra sig.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Jag hör ingenting. Välj en annan mikrofon eller kolla att den är på i datorns inställningar.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Ingen mikrofon hittades. Anslut en och försök igen.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonen används redan. Stäng andra appar som använder den och försök igen.",
+  "Toon de tab": "Visa tabben",
+  "Met punt (anderhalve keer zo lang)": "Punkterad (en och en halv gång så lång)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Tryck på en ton i tabben för att ändra längden.",
 };
 
 const SV_RULES = [

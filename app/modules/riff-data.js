@@ -1,3 +1,5 @@
+import { TUNINGS, tuningsFor } from "../guitar/theory.js";
+
 // ================= riffs: a bass or guitar line that plays along with an exercise =================
 // No browser needed (agent/test/riff.test.mjs). A riff:
 //   { id, name, ins: "bass" | "guitar", bars, count, unit, notes }  written: follows every tempo
@@ -6,6 +8,9 @@
 // count / unit: the meter (4/4, 6/8). notes: "step.string.fret.length ..." in text, because Firestore has no lists in lists.
 // Steps are sixteenths from the start; string 0 is the top line of the tab (the highest string); standard tuning.
 const STRINGS = { bass: { open: [43, 38, 33, 28], names: ["G", "D", "A", "E"] }, guitar: { open: [64, 59, 55, 50, 45, 40], names: ["e", "B", "G", "D", "A", "E"] } };
+// the strings of a riff, highest first: standard, or its own tuning (a key of TUNINGS in guitar/theory.js)
+const tuningFits = r => !r.tuning || tuningsFor(r.ins).some(([k]) => k === r.tuning);
+const riffStrings = r => r.tuning && tuningFits(r) ? { open: TUNINGS[r.tuning].open.slice().reverse(), names: TUNINGS[r.tuning].names.slice().reverse() } : STRINGS[r.ins];
 const MAX_BARS = 8, MAX_FRET = 24;
 const perBeat = r => r.unit === 8 ? 2 : 4;                  // steps in a beat
 const stepsOf = r => r.bars * r.count * perBeat(r);
@@ -15,8 +20,9 @@ const formatNotes = a => a.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]).ma
 function riffOk(r) {
   if (!r || typeof r.name !== "string" || !(r.bars >= 1 && r.bars <= MAX_BARS) || !(r.count >= 1 && r.count <= 16) || ![4, 8].includes(r.unit)) return false;
   if (r.fid) return typeof r.fid === "string" && r.bpm >= 20 && r.bpm <= 700;
-  const S = STRINGS[r.ins], end = S && stepsOf(r), a = parseNotes(r.notes);
-  return !!S && a.length > 0 && a.every(n => n.length === 4 && n.every(Number.isInteger) && n[0] >= 0 && n[0] < end && n[1] >= 0 && n[1] < S.open.length && n[2] >= 0 && n[2] <= MAX_FRET && n[3] >= 1);
+  if (!STRINGS[r.ins] || !tuningFits(r)) return false;
+  const S = riffStrings(r), end = stepsOf(r), a = parseNotes(r.notes);
+  return a.length > 0 && a.every(n => n.length === 4 && n.every(Number.isInteger) && n[0] >= 0 && n[0] < end && n[1] >= 0 && n[1] < S.open.length && n[2] >= 0 && n[2] <= MAX_FRET && n[3] >= 1);
 }
 // the meter riffs have on a screen with this meter (modules/index.js `meter`): chords per 1, 2 or 8 beats are still 4/4;
 // null: none (6/8 counted in two big beats)
@@ -28,9 +34,17 @@ const riffFits = (r, m) => !!m && r.count === m.count && r.unit === m.unit;
 // the notes that start in beat n (counting on: it repeats): [{ at (part of the beat), midi, len (beats) }]
 function notesAt(r, n) {
   const p = perBeat(r), b = n % (r.bars * r.count);
-  return parseNotes(r.notes).filter(x => Math.floor(x[0] / p) === b).map(x => ({ at: x[0] % p / p, midi: STRINGS[r.ins].open[x[1]] + x[2], len: x[3] / p }));
+  return parseNotes(r.notes).filter(x => Math.floor(x[0] / p) === b).map(x => ({ at: x[0] % p / p, midi: riffStrings(r).open[x[1]] + x[2], len: x[3] / p }));
 }
 // ---- writing ----
+// another length for the notes that start at a step; at most until the next note on the same string, or the end
+function setLength(list, step, len, end) {
+  return list.map(n => {
+    if (n[0] !== step) return n;
+    const next = Math.min(end, ...list.filter(x => x[1] === n[1] && x[0] > step).map(x => x[0]));
+    return [n[0], n[1], n[2], Math.max(1, Math.min(len, next - step))];
+  });
+}
 // a note at a step: what was on that string gives way. chord: other strings keep theirs; else it is the only note there
 function putNote(list, note, chord) {
   const [step, str, , len] = note, out = [];
@@ -45,7 +59,7 @@ function putNote(list, note, chord) {
 }
 // ---- on screen: tab ----
 function riffTab(r, barsPerLine = 1) {
-  const S = STRINGS[r.ins], per = r.count * perBeat(r), notes = parseNotes(r.notes), out = [];
+  const S = riffStrings(r), per = r.count * perBeat(r), notes = parseNotes(r.notes), out = [];
   for (let b = 0; b < r.bars; b += barsPerLine) {
     out.push(S.names.map((name, s) => name + "|" + Array.from({ length: Math.min(barsPerLine, r.bars - b) }, (_, k) => {
       let line = "";
@@ -76,4 +90,4 @@ const RIFFS = [
   R("six-eight-arpeggio", "Six-eight arpeggio", "guitar", 2, "0.4.0.2 2.2.2.2 4.1.1.2 6.0.0.2 8.1.1.2 10.2.2.2 12.5.3.2 14.2.0.2 16.1.0.2 18.0.3.2 20.1.0.2 22.2.0.2", 6, 8)
 ];
 
-export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, formatNotes, notesAt, parseNotes, perBeat, putNote, riffFits, riffMeter, riffOk, riffTab, stepsOf };
+export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, formatNotes, notesAt, parseNotes, perBeat, putNote, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf };

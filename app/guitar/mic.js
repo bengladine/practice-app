@@ -1,3 +1,4 @@
+import { micStream } from "../core/mic-in.js";
 import { audio } from "../core/metronome.js";
 import { ensureAudio } from "./sound.js";
 import { mod12 } from "./theory.js";
@@ -43,9 +44,7 @@ async function startMic(onNote, onLevel, onRaw, opts = {}) {
   stopMic();
   try {
     ensureAudio();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    // the permission prompt can leave the context suspended (desktop Chrome/Edge): nothing would reach the analyser
-    if (audio.state !== "running") await audio.resume().catch(() => {});
+    const stream = await micStream();
     const srcN = audio.createMediaStreamSource(stream), an = audio.createAnalyser();
     an.fftSize = 4096; srcN.connect(an);
     const buf = new Float32Array(3072);

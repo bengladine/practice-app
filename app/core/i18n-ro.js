@@ -2785,6 +2785,14 @@ const RO = {
   "Bij deze oefening kan geen riff meespelen.": "Niciun riff nu poate însoți acest exercițiu.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Un riff care nu se potrivește cu această măsură nu e inclus.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Elevul tău primește înregistrarea odată cu tema.",
+  "Microfoon": "Microfon",
+  "Speel iets: de balk moet bewegen.": "Cântă ceva: bara trebuie să se miște.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Nu aud nimic. Alege alt microfon sau verifică dacă e pornit în setările calculatorului.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Nu s-a găsit niciun microfon. Conectează unul și încearcă din nou.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Microfonul e ocupat. Închide celelalte aplicații care îl folosesc și încearcă din nou.",
+  "Toon de tab": "Arată tabulatura",
+  "Met punt (anderhalve keer zo lang)": "Cu punct (de o dată și jumătate mai lungă)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Atinge o notă din tabulatură ca să-i schimbi durata.",
 };
 
 const RO_RULES = [

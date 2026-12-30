@@ -1,3 +1,4 @@
+import { micProblem, micStream } from "../core/mic-in.js";
 import { el, rid, toast } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { metro } from "../core/metronome.js";
@@ -46,8 +47,8 @@ function recordCard(song, sec) {
     const mime = pickMime();
     if (mime == null || !navigator.mediaDevices) return toast("Opnemen lukt niet in deze browser.");
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-    catch (e) { return toast("Geen toegang tot de microfoon. Sta het toe in de instellingen van je browser of gsm.", 5000); }
+    try { stream = await micStream(); }
+    catch (e) { return toast(micProblem(e), 5000); }
     const mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 64000 }, mime ? { mimeType: mime } : {}));
     const r = rec = { mr, chunks: [], t0: Date.now(), bpm: metro && metro.bpm ? metro.bpm : null, mime: mr.mimeType || mime || "audio/webm" };
     mr.ondataavailable = ev => { if (ev.data && ev.data.size) r.chunks.push(ev.data); };

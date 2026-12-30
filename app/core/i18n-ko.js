@@ -2785,6 +2785,14 @@ const KO = {
   "Bij deze oefening kan geen riff meespelen.": "이 연습에는 리프를 넣을 수 없어요.",
   "Een riff die niet in deze maat past, gaat niet mee.": "이 박자에 맞지 않는 리프는 빠져요.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "학생이 숙제와 함께 이 녹음을 받아요.",
+  "Microfoon": "마이크",
+  "Speel iets: de balk moet bewegen.": "아무거나 연주해 보세요. 막대가 움직여야 해요.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "아무 소리도 안 들려요. 다른 마이크를 고르거나 컴퓨터 설정에서 켜져 있는지 확인하세요.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "마이크를 찾을 수 없어요. 연결한 뒤 다시 시도하세요.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "마이크가 사용 중이에요. 마이크를 쓰는 다른 앱을 닫고 다시 시도하세요.",
+  "Toon de tab": "타브 보기",
+  "Met punt (anderhalve keer zo lang)": "점음표 (1.5배 길이)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "타브에서 음을 탭하면 길이를 바꿀 수 있어요.",
 };
 
 const KO_RULES = [

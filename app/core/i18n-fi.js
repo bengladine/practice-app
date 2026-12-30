@@ -2785,6 +2785,14 @@ const FI = {
   "Bij deze oefening kan geen riff meespelen.": "Tähän harjoitukseen ei voi lisätä riffiä.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Riffi, joka ei sovi tähän tahtilajiin, jää pois.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Oppilaasi saa tämän äänitteen läksyn mukana.",
+  "Microfoon": "Mikrofoni",
+  "Speel iets: de balk moet bewegen.": "Soita jotain: palkin pitää liikkua.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "En kuule mitään. Valitse toinen mikrofoni tai tarkista tietokoneen asetuksista, että se on päällä.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Mikrofonia ei löytynyt. Kytke sellainen ja yritä uudelleen.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonisi on varattu. Sulje muut sitä käyttävät sovellukset ja yritä uudelleen.",
+  "Toon de tab": "Näytä tabulatuuri",
+  "Met punt (anderhalve keer zo lang)": "Pisteellinen (puolitoista kertaa pidempi)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Muuta sävelen pituutta napauttamalla sitä tabulatuurissa.",
 };
 
 const FI_RULES = [

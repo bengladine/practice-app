@@ -1,3 +1,4 @@
+import { micStream } from "./mic-in.js";
 import { ensureAudio } from "../guitar/sound.js";
 import { prefs, savePrefs } from "./dom.js";
 import { audio, setMetro, stopMetronome, vizStart } from "./metronome.js";
@@ -28,8 +29,14 @@ class Onsets extends AudioWorkletProcessor {
   start(i, a) { this.cap = { t: (currentFrame + i) / sampleRate, n: 0, tot: 0, lo: 0, hi: 0, peak: a, first: a, hiFirst: 0 }; this.since = 0; }
   emit() { const c = this.cap; this.cap = null; this.port.postMessage({ t: c.t, peak: c.peak, lo: c.lo / (c.tot || 1), hi: c.hi / (c.tot || 1) }); }
   process(inputs) {
-    const x = inputs[0] && inputs[0][0];
+    const all = inputs[0] || [];
+    let x = all[0];
     if (!x) return true;
+    // an audio interface: the instrument can be on the second input only. Listen to the louder one
+    if (all.length > 1) {
+      this.e = this.e || [];
+      all.forEach((c, k) => { let e = 0; for (let i = 0; i < c.length; i++) e += c[i] * c[i]; this.e[k] = (this.e[k] || 0) * .998 + e; if (this.e[k] > this.e[all.indexOf(x)] * 2) x = c; });
+    }
     for (let i = 0; i < x.length; i++) {
       const v = x[i] - this.px + 0.997 * this.py; this.px = x[i]; this.py = v;     // no DC / rumble
       const a = Math.abs(v), lo = run(this.lp, v), hi = run(this.hp, v);
@@ -68,7 +75,7 @@ async function startListening(onHit, floor) {
     await audio.audioWorklet.addModule(url); loadedFor = audio;
   }
   if (!det) {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const stream = await micStream();
     const src = audio.createMediaStreamSource(stream), node = new AudioWorkletNode(audio, "practime-onsets"), mute = audio.createGain();
     mute.gain.value = 0;
     src.connect(node).connect(mute).connect(audio.destination);   // pulled by the graph, but silent

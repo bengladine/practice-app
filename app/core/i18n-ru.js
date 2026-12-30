@@ -2787,6 +2787,14 @@ const RU = {
   "Bij deze oefening kan geen riff meespelen.": "К этому упражнению нельзя добавить рифф.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Рифф, который не подходит к этому размеру, не добавляется.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Ученик получит эту запись вместе с заданием.",
+  "Microfoon": "Микрофон",
+  "Speel iets: de balk moet bewegen.": "Сыграй что-нибудь: полоска должна двигаться.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Ничего не слышно. Выбери другой микрофон или проверь, включён ли он в настройках компьютера.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Микрофон не найден. Подключи его и попробуй снова.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Микрофон занят. Закрой другие приложения, которые его используют, и попробуй снова.",
+  "Toon de tab": "Показать табулатуру",
+  "Met punt (anderhalve keer zo lang)": "С точкой (в полтора раза длиннее)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Нажми ноту в табулатуре, чтобы изменить её длительность.",
 };
 
 const RU_RULES = [

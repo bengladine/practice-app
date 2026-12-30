@@ -2785,6 +2785,14 @@ const JA = {
   "Bij deze oefening kan geen riff meespelen.": "この練習にはリフを付けられません。",
   "Een riff die niet in deze maat past, gaat niet mee.": "この拍子に合わないリフは含まれません。",
   "Je leerling krijgt deze opname mee met het huiswerk.": "この録音は宿題と一緒に生徒に届きます。",
+  "Microfoon": "マイク",
+  "Speel iets: de balk moet bewegen.": "何か弾いてください。バーが動けばOKです。",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "何も聞こえません。別のマイクを選ぶか、パソコンの設定でオンか確認してください。",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "マイクが見つかりません。接続してもう一度試してください。",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "マイクが使用中です。使っている他のアプリを閉じてもう一度試してください。",
+  "Toon de tab": "タブ譜を表示",
+  "Met punt (anderhalve keer zo lang)": "付点（1.5倍の長さ）",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "タブ譜の音をタップすると長さを変えられます。",
 };
 
 const JA_RULES = [

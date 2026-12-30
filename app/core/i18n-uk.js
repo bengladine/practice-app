@@ -2785,6 +2785,14 @@ const UK = {
   "Bij deze oefening kan geen riff meespelen.": "До цієї вправи не можна додати риф.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Риф, що не підходить до цього розміру, не додається.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Учень отримає цей запис разом із завданням.",
+  "Microfoon": "Мікрофон",
+  "Speel iets: de balk moet bewegen.": "Зіграй щось: смужка має рухатися.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Нічого не чути. Вибери інший мікрофон або перевір, чи він увімкнений у налаштуваннях комп'ютера.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Мікрофон не знайдено. Під'єднай його і спробуй ще раз.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Мікрофон зайнятий. Закрий інші застосунки, що його використовують, і спробуй ще раз.",
+  "Toon de tab": "Показати табулатуру",
+  "Met punt (anderhalve keer zo lang)": "З крапкою (у півтора раза довша)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Торкнись ноти в табулатурі, щоб змінити її тривалість.",
 };
 
 const UK_RULES = [

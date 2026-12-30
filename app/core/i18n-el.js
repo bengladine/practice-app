@@ -2785,6 +2785,14 @@ const EL = {
   "Bij deze oefening kan geen riff meespelen.": "Σε αυτή την άσκηση δεν μπορεί να παίξει riff.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Ένα riff που δεν ταιριάζει σε αυτό το μέτρο δεν περιλαμβάνεται.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Ο μαθητής σου παίρνει αυτή την ηχογράφηση μαζί με την εργασία.",
+  "Microfoon": "Μικρόφωνο",
+  "Speel iets: de balk moet bewegen.": "Παίξε κάτι: η μπάρα πρέπει να κινείται.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Δεν ακούω τίποτα. Διάλεξε άλλο μικρόφωνο ή δες αν είναι ενεργό στις ρυθμίσεις του υπολογιστή.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Δεν βρέθηκε μικρόφωνο. Σύνδεσε ένα και δοκίμασε ξανά.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Το μικρόφωνο χρησιμοποιείται. Κλείσε άλλες εφαρμογές που το χρησιμοποιούν και δοκίμασε ξανά.",
+  "Toon de tab": "Εμφάνιση ταμπλατούρας",
+  "Met punt (anderhalve keer zo lang)": "Παρεστιγμένη (μιάμιση φορά μεγαλύτερη)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Πάτα μια νότα στην ταμπλατούρα για να αλλάξεις τη διάρκειά της.",
 };
 
 const EL_RULES = [

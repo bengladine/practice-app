@@ -2785,6 +2785,14 @@ const NO = {
   "Bij deze oefening kan geen riff meespelen.": "Et riff kan ikke spille med i denne øvelsen.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Et riff som ikke passer til taktarten, blir ikke med.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Eleven din får opptaket med leksen.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Spill noe: søylen skal bevege seg.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Jeg hører ingenting. Velg en annen mikrofon, eller sjekk at den er på i innstillingene på datamaskinen.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Fant ingen mikrofon. Koble til en og prøv igjen.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonen er i bruk. Lukk andre apper som bruker den, og prøv igjen.",
+  "Toon de tab": "Vis tab",
+  "Met punt (anderhalve keer zo lang)": "Punktert (halvannen gang så lang)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Trykk på en tone i taben for å endre lengden.",
 };
 
 const NO_RULES = [

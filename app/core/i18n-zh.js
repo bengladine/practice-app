@@ -2785,6 +2785,14 @@ const ZH = {
   "Bij deze oefening kan geen riff meespelen.": "这个练习不能加入 riff 伴奏。",
   "Een riff die niet in deze maat past, gaat niet mee.": "不适合这个拍号的 riff 不会加入。",
   "Je leerling krijgt deze opname mee met het huiswerk.": "学生会随作业收到这段录音。",
+  "Microfoon": "麦克风",
+  "Speel iets: de balk moet bewegen.": "弹点什么：指示条应该会动。",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "听不到声音。请选择其他麦克风，或在电脑设置中检查它是否已开启。",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "未找到麦克风。请连接后重试。",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "麦克风正被占用。请关闭正在使用它的其他应用后重试。",
+  "Toon de tab": "显示六线谱",
+  "Met punt (anderhalve keer zo lang)": "附点（1.5 倍时长）",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "点击谱上的音可更改其时长。",
 };
 
 const ZH_RULES = [

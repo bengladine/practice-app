@@ -2785,6 +2785,14 @@ const ES = {
   "Bij deze oefening kan geen riff meespelen.": "Ningún riff puede acompañar este ejercicio.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Un riff que no encaja en este compás no se incluye.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Tu alumno recibe esta grabación con los deberes.",
+  "Microfoon": "Micrófono",
+  "Speel iets: de balk moet bewegen.": "Toca algo: la barra debe moverse.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "No oigo nada. Elige otro micrófono o comprueba que esté activado en los ajustes de tu ordenador.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "No se encontró ningún micrófono. Conecta uno e inténtalo de nuevo.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Tu micrófono está ocupado. Cierra otras apps que lo usen e inténtalo de nuevo.",
+  "Toon de tab": "Mostrar la tablatura",
+  "Met punt (anderhalve keer zo lang)": "Con puntillo (una vez y media más larga)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Toca una nota en la tablatura para cambiar su duración.",
 };
 
 const ES_RULES = [

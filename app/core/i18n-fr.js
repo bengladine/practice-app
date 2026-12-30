@@ -1761,6 +1761,14 @@ const FR = {
   "Bij deze oefening kan geen riff meespelen.": "Aucun riff ne peut accompagner cet exercice.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Un riff qui ne correspond pas à cette mesure n'est pas inclus.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Ton élève reçoit cet enregistrement avec les devoirs.",
+  "Microfoon": "Micro",
+  "Speel iets: de balk moet bewegen.": "Joue quelque chose : la barre doit bouger.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Je n'entends rien. Choisis un autre micro, ou vérifie qu'il est activé dans les réglages de ton ordinateur.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Aucun micro trouvé. Branches-en un et réessaie.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Ton micro est occupé. Ferme les autres applis qui l'utilisent et réessaie.",
+  "Toon de tab": "Afficher la tablature",
+  "Met punt (anderhalve keer zo lang)": "Pointée (une fois et demie plus longue)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Tape une note dans la tablature pour changer sa durée.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

@@ -2785,6 +2785,14 @@ const HU = {
   "Bij deze oefening kan geen riff meespelen.": "Ehhez a gyakorlathoz nem szólhat riff.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Az ütemhez nem illő riff kimarad.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "A tanítványod a házi feladattal kapja meg ezt a felvételt.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Játssz valamit: a sávnak mozognia kell.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Nem hallok semmit. Válassz másik mikrofont, vagy nézd meg a számítógép beállításaiban, hogy be van-e kapcsolva.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Nem található mikrofon. Csatlakoztass egyet, és próbáld újra.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "A mikrofonod foglalt. Zárd be a többi appot, ami használja, és próbáld újra.",
+  "Toon de tab": "Tab megjelenítése",
+  "Met punt (anderhalve keer zo lang)": "Pontozott (másfélszer olyan hosszú)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Koppints egy hangra a tabban a hossza módosításához.",
 };
 
 const HU_RULES = [

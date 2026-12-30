@@ -2785,6 +2785,14 @@ const ID = {
   "Bij deze oefening kan geen riff meespelen.": "Riff tidak bisa mengiringi latihan ini.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Riff yang tidak cocok dengan birama ini tidak disertakan.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Muridmu menerima rekaman ini bersama PR.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Mainkan sesuatu: batangnya harus bergerak.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Tidak terdengar apa-apa. Pilih mikrofon lain, atau periksa apakah menyala di pengaturan komputermu.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Mikrofon tidak ditemukan. Sambungkan lalu coba lagi.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonmu sedang dipakai. Tutup aplikasi lain yang memakainya lalu coba lagi.",
+  "Toon de tab": "Tampilkan tab",
+  "Met punt (anderhalve keer zo lang)": "Bertitik (satu setengah kali lebih panjang)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Ketuk nada di tab untuk mengubah panjangnya.",
 };
 
 const ID_RULES = [

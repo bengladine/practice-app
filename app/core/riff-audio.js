@@ -2,6 +2,7 @@ import { ensureAudio, loadStrings, master, pluck } from "../guitar/sound.js";
 import { notesAt } from "../modules/riff-data.js";
 import { prefs } from "./dom.js";
 import { audio } from "./metronome.js";
+import { micOf, micStream } from "./mic-in.js";
 import { PRE, RATE, cut, decode, encode, resample, stretch } from "./riff-dsp.js";
 import { fileBytes, readB64 } from "./store.js";
 
@@ -59,18 +60,21 @@ function riffBeat(r, t, len, n) {
 
 // ---- recording: the microphone's samples with the audio clock's time, so they can be laid on the beat ----
 const WORKLET = `registerProcessor("practime-capture", class extends AudioWorkletProcessor {
-  constructor() { super(); this.b = new Float32Array(4096); this.n = 0; }
+  constructor() { super(); this.b = new Float32Array(2048); this.n = 0; }
   process(inputs) {
-    const x = inputs[0] && inputs[0][0];
-    if (!x) return true;
+    const all = inputs[0] || [];
+    if (!all.length) return true;
     if (!this.n) this.t = currentTime;
-    this.b.set(x, this.n); this.n += x.length;
-    if (this.n >= 4096) { this.port.postMessage({ t: this.t, x: this.b.slice() }); this.n = 0; }
+    // every channel: on an audio interface the bass can be on the second input only
+    const len = all[0].length;
+    for (let i = 0; i < len; i++) { let v = 0; for (let c = 0; c < all.length; c++) v += all[c][i]; this.b[this.n + i] = v; }
+    this.n += len;
+    if (this.n >= 2048) { this.port.postMessage({ t: this.t, x: this.b.slice() }); this.n = 0; }
     return true;
   }
 });`;
 let loadedFor = null;
-// → { stop(), take(from, to) → samples at RATE between two times of the audio clock }
+// → { id, level(), start(), stop(), take(from, to) → samples at RATE between two times of the audio clock }
 async function openMic() {
   ensureAudio();
   if (!audio.audioWorklet || !navigator.mediaDevices) throw new Error("no-worklet");
@@ -78,12 +82,16 @@ async function openMic() {
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
     await audio.audioWorklet.addModule(url); loadedFor = audio;
   }
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const stream = await micStream();
   const src = audio.createMediaStreamSource(stream), node = new AudioWorkletNode(audio, "practime-capture"), mute = audio.createGain(), parts = [];
   mute.gain.value = 0;
-  node.port.onmessage = e => parts.push(e.data);
+  let keep = false, peak = 0;
+  node.port.onmessage = e => { if (keep) parts.push(e.data); for (const v of e.data.x) if (v > peak || -v > peak) peak = Math.abs(v); };
   src.connect(node).connect(mute).connect(audio.destination);
   return {
+    id: micOf(stream),
+    level() { const p = peak; peak = 0; return p; },      // the loudest since the last time you asked, 0–1
+    start() { parts.length = 0; keep = true; },
     stop() { try { src.disconnect(); node.disconnect(); mute.disconnect(); } catch (e) {} stream.getTracks().forEach(t => t.stop()); },
     take(from, to) {
       const sr = audio.sampleRate, x = new Float32Array(Math.round((to - from) * sr));

@@ -2786,6 +2786,14 @@ const IT = {
   "Bij deze oefening kan geen riff meespelen.": "Nessun riff può accompagnare questo esercizio.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Un riff che non va con questo tempo viene escluso.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Il tuo allievo riceve questa registrazione con i compiti.",
+  "Microfoon": "Microfono",
+  "Speel iets: de balk moet bewegen.": "Suona qualcosa: la barra deve muoversi.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Non sento nulla. Scegli un altro microfono o controlla che sia attivo nelle impostazioni del computer.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Nessun microfono trovato. Collegane uno e riprova.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Il microfono è occupato. Chiudi le altre app che lo usano e riprova.",
+  "Toon de tab": "Mostra la tablatura",
+  "Met punt (anderhalve keer zo lang)": "Puntata (una volta e mezza più lunga)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Tocca una nota nella tablatura per cambiarne la durata.",
 };
 
 const IT_RULES = [

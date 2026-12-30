@@ -2785,6 +2785,14 @@ const DA = {
   "Bij deze oefening kan geen riff meespelen.": "Et riff kan ikke spille med i denne øvelse.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Et riff, der ikke passer til taktarten, kommer ikke med.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Din elev får optagelsen med lektien.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Spil noget: bjælken skal bevæge sig.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Jeg hører ikke noget. Vælg en anden mikrofon, eller tjek, at den er tændt i computerens indstillinger.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Ingen mikrofon fundet. Tilslut en, og prøv igen.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Din mikrofon er optaget. Luk andre apps, der bruger den, og prøv igen.",
+  "Toon de tab": "Vis tab",
+  "Met punt (anderhalve keer zo lang)": "Punkteret (halvanden gang så lang)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Tryk på en tone i tabben for at ændre længden.",
 };
 
 const DA_RULES = [

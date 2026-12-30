@@ -2785,6 +2785,14 @@ const TR = {
   "Bij deze oefening kan geen riff meespelen.": "Bu alıştırmaya riff eşlik edemez.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Bu ölçüye uymayan riff eklenmez.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Öğrencin bu kaydı ödevle birlikte alır.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Bir şey çal: çubuk hareket etmeli.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Hiçbir şey duymuyorum. Başka bir mikrofon seç ya da bilgisayar ayarlarında açık mı bak.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Mikrofon bulunamadı. Bir tane bağla ve tekrar dene.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonun kullanımda. Onu kullanan diğer uygulamaları kapat ve tekrar dene.",
+  "Toon de tab": "Tabı göster",
+  "Met punt (anderhalve keer zo lang)": "Noktalı (bir buçuk kat uzun)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Uzunluğunu değiştirmek için tabdaki bir notaya dokun.",
 };
 
 const TR_RULES = [

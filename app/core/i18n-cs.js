@@ -2785,6 +2785,14 @@ const CS = {
   "Bij deze oefening kan geen riff meespelen.": "K tomuto cvičení nemůže hrát riff.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Riff, který nesedí do tohoto taktu, se nepřidá.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Tvůj žák dostane tuto nahrávku s domácím úkolem.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Něco zahraj: proužek se má hýbat.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Nic neslyším. Vyber jiný mikrofon nebo zkontroluj v nastavení počítače, že je zapnutý.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Mikrofon nenalezen. Připoj ho a zkus to znovu.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofon je obsazený. Zavři ostatní aplikace, které ho používají, a zkus to znovu.",
+  "Toon de tab": "Zobrazit tabulaturu",
+  "Met punt (anderhalve keer zo lang)": "S tečkou (jedenapůlkrát delší)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Ťukni na tón v tabulatuře a změň jeho délku.",
 };
 
 const CS_RULES = [

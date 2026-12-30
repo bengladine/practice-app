@@ -1798,6 +1798,14 @@ const EN = {
   "Bij deze oefening kan geen riff meespelen.": "A riff can't play along with this exercise.",
   "Een riff die niet in deze maat past, gaat niet mee.": "A riff that doesn't fit this time signature is left out.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Your student gets this recording with the homework.",
+  "Microfoon": "Microphone",
+  "Speel iets: de balk moet bewegen.": "Play something: the bar should move.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "I can't hear anything. Choose another microphone, or check that it's on in your computer's settings.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "No microphone found. Connect one and try again.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Your microphone is in use. Close other apps that use it and try again.",
+  "Toon de tab": "Show the tab",
+  "Met punt (anderhalve keer zo lang)": "Dotted (one and a half times as long)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Tap a note in the tab to change its length.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

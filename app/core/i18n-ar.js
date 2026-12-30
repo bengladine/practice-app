@@ -2787,6 +2787,14 @@ const AR = {
   "Bij deze oefening kan geen riff meespelen.": "لا يمكن لريف أن يرافق هذا التمرين.",
   "Een riff die niet in deze maat past, gaat niet mee.": "الريف الذي لا يناسب هذا الميزان لا يُضاف.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "يحصل طالبك على هذا التسجيل مع الواجب.",
+  "Microfoon": "الميكروفون",
+  "Speel iets: de balk moet bewegen.": "اعزف شيئًا: يجب أن يتحرّك الشريط.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "لا أسمع شيئًا. اختر ميكروفونًا آخر، أو تأكّد من تشغيله في إعدادات حاسوبك.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "لم يُعثر على ميكروفون. صِل واحدًا وحاول مجددًا.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "الميكروفون مشغول. أغلق التطبيقات الأخرى التي تستخدمه وحاول مجددًا.",
+  "Toon de tab": "أظهر التاب",
+  "Met punt (anderhalve keer zo lang)": "منقوطة (أطول مرة ونصف)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "انقر نغمة في التاب لتغيير طولها.",
 };
 
 const AR_RULES = [

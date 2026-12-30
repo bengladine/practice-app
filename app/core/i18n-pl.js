@@ -2787,6 +2787,14 @@ const PL = {
   "Bij deze oefening kan geen riff meespelen.": "Do tego ćwiczenia nie można dodać riffu.",
   "Een riff die niet in deze maat past, gaat niet mee.": "Riff niepasujący do tego metrum zostanie pominięty.",
   "Je leerling krijgt deze opname mee met het huiswerk.": "Uczeń dostanie to nagranie razem z zadaniem.",
+  "Microfoon": "Mikrofon",
+  "Speel iets: de balk moet bewegen.": "Zagraj coś: pasek powinien się ruszać.",
+  "Ik hoor niets. Kies een andere microfoon, of kijk of hij aanstaat in de instellingen van je computer.": "Nic nie słyszę. Wybierz inny mikrofon albo sprawdź, czy jest włączony w ustawieniach komputera.",
+  "Geen microfoon gevonden. Sluit er een aan en probeer opnieuw.": "Nie znaleziono mikrofonu. Podłącz go i spróbuj ponownie.",
+  "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofon jest zajęty. Zamknij inne aplikacje, które go używają, i spróbuj ponownie.",
+  "Toon de tab": "Pokaż tabulaturę",
+  "Met punt (anderhalve keer zo lang)": "Z kropką (półtora raza dłuższa)",
+  "Tik op een noot in de tab om haar lengte te veranderen.": "Stuknij nutę w tabulaturze, aby zmienić jej długość.",
 };
 
 const PL_RULES = [

@@ -89,7 +89,7 @@ function cut(x, from, secs, rate = RATE) {
   const n = Math.round((secs + 2 * PRE) * rate), a = Math.round((from - PRE) * rate), out = new Float32Array(n);
   let peak = 0;
   for (let i = 0; i < n; i++) { const v = x[a + i] || 0; out[i] = v; peak = Math.max(peak, Math.abs(v)); }
-  const g = peak > .004 ? Math.min(12, .9 / peak) : 1;
+  const g = peak > .0008 ? Math.min(80, .9 / peak) : 1;   // a PC's microphone can be very soft
   for (let i = 0; i < n; i++) out[i] *= g;
   return out;
 }
