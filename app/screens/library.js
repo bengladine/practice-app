@@ -964,8 +964,8 @@ function shareForm(x, opts = {}) {
     }
     if (grooveEdit) {
       const g = grooveEdit.read();
-      if (g && (g.groove !== x.item.groove || g.bpm !== x.item.bpm)) {
-        const item = Object.assign({}, x.item, { groove: g.groove, bpm: g.bpm });
+      if (g && (g.groove !== x.item.groove || g.bpm !== x.item.bpm || !!g.apart !== !!x.item.apart)) {
+        const item = Object.assign({}, x.item, { groove: g.groove, bpm: g.bpm }, "apart" in g ? { apart: g.apart } : {});
         if (!configOk(item)) return toast("Deze groove kan niet in de bibliotheek (hoogstens 32 maten)");
         rec.item = item;
       }

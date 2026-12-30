@@ -45,9 +45,9 @@ const tempoSteps = url => { const t = +((url.match(/[?&]Tempo=(\d+)/) || [])[1])
 const query = url => { const i = url.indexOf("?"); return (i >= 0 ? url.slice(i + 1) : url).replace(/#.*$/, ""); };
 
 // a groove (one part of the sheet) as an exercise in your own list, pinned, with the tempo steps you chose
-async function saveForMe(url, name, steps) {
+async function saveForMe(url, name, steps, apart) {
   const now = Date.now(), groove = query(url);
-  const data = { kind: "groove", name, groove, bpm: +((groove.match(/(?:^|&)Tempo=(\d+)/) || [])[1]) || 80, created: now, updated: now,
+  const data = { kind: "groove", name, groove, bpm: +((groove.match(/(?:^|&)Tempo=(\d+)/) || [])[1]) || 80, ...(apart ? { apart: true } : {}), created: now, updated: now,
     sections: { main: Object.assign({ pin: true }, steps.length ? { tempos: steps } : {}) } };
   data.title = grooveModule.title(data);
   const id = slug(data.title).slice(0, 40) + "-" + rid().slice(0, 4);
@@ -103,7 +103,7 @@ function writeScreen(students, sid, homeworkForm, teacher) {
     const n = latest ? measureCount(latest.url) : 1, keep = bars.value;
     bars.textContent = ""; bars.hidden = n < 2;
     if (n >= 2) {
-      bars.append(el("option", { value: "all" }, "alle " + n + " maten samen"), el("option", { value: "each" }, "elke maat apart (" + n + " oef.)"), el("option", { value: "range" }, "maat … t/m …"));
+      bars.append(el("option", { value: "all" }, "alle " + n + " maten samen"), el("option", { value: "apart" }, n + " maten apart, in 1 oefening"), el("option", { value: "each" }, "elke maat apart (" + n + " oef.)"), el("option", { value: "range" }, "maat … t/m …"));
       bars.value = [...bars.options].some(o => o.value === keep) ? keep : "all";
     }
     range.hidden = bars.hidden || bars.value !== "range";
@@ -147,15 +147,15 @@ function writeScreen(students, sid, homeworkForm, teacher) {
     const pick = bars.hidden ? "all" : bars.value, word = { en: " – bar ", fr: " – mesure ", es: " – compás ", de: " – Takt ", pt: " – compasso ", it: " – battuta ", pl: " – takt ", ru: " – такт ", ar: " – مازورة ",
       tr: " – ölçü ", id: " – birama ", uk: " – такт ", ja: " – 小節 ", ko: " – 마디 ", zh: " – 小节 ", sv: " – takt ", da: " – takt ", no: " – takt ", fi: " – tahti ", cs: " – takt ", ro: " – măsura ", hu: " – ütem: ", el: " – μέτρο " }[l] || " – maat ";
     const ks = pick === "range" ? Array.from({ length: +toBar.value - +fromBar.value + 1 }, (_, i) => +fromBar.value + i) : [];
-    const parts = pick === "all" ? [{ url: latest.url, t: base }]
+    const parts = pick === "all" || pick === "apart" ? [{ url: latest.url, t: base }]
       : pick === "range" ? [{ url: pickMeasures(latest.url, ks), t: title.value.trim() ? base : base + word + barList(ks) }]
       : Array.from({ length: n }, (_, i) => ({ url: pickMeasures(latest.url, [i + 1]), t: base + word + (i + 1) }));
-    const exs = parts.map(p => Object.assign({ kind: "groove", groove: query(p.url), title: p.t }, steps.length ? { tempos: steps } : {}));
+    const exs = parts.map(p => Object.assign({ kind: "groove", groove: query(p.url), title: p.t }, pick === "apart" ? { apart: true } : {}, steps.length ? { tempos: steps } : {}));
     add.disabled = true;
     if (me) {
       try {
         // a name you typed stays; the whole sheet without one gets the module's own title ("Groove · 2 maten 4/4")
-        for (const p of parts) await saveForMe(p.url, pick === "all" && !title.value.trim() ? "" : p.t, steps);
+        for (const p of parts) await saveForMe(p.url, (pick === "all" || pick === "apart") && !title.value.trim() ? "" : p.t, steps, pick === "apart");
         count("practime-ds-add-me");
         toast(parts.length > 1 ? "✓ " + parts.length + " oefeningen toegevoegd aan ‘Nu oefenen’" : "✓ Toegevoegd aan ‘Nu oefenen’", 3500);
         title.value = ""; titleTouched = false; temposTouched = false;

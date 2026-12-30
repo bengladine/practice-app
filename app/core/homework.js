@@ -1,3 +1,4 @@
+import { barsOf, beatsOk, isApart } from "../modules/bars.js";
 import { addDays, el, today, todayKey, toast, ymd } from "./dom.js";
 import { lang, locale } from "./i18n.js";
 import { meta } from "./state.js";
@@ -166,7 +167,7 @@ async function saveProgress(id, key, sec) {
   const clean = Object.fromEntries(Object.entries(sec).filter(([, v]) => v !== undefined));
   await store.F.setDoc(ref("students", sid, "progress", hid), { sections: { [i]: clean }, updated: Date.now() }, { merge: true });
   // working on homework counts as practising today (ticking a tempo or "Kan ik", not just pinning it)
-  const practised = JSON.stringify(prev.ticks || []) !== JSON.stringify(sec.ticks || []) || !!prev.done !== !!sec.done;
+  const practised = JSON.stringify(prev.ticks || []) !== JSON.stringify(sec.ticks || []) || (sec.beatsOk || []).length > (prev.beatsOk || []).length || !!prev.done !== !!sec.done;
   if (practised && !(meta.days || []).includes(todayKey)) {
     meta.days = (meta.days || []).concat(todayKey);
     store.saveMeta({ days: meta.days }).catch(() => {});   // → copyDays → pilotWeeks
@@ -447,7 +448,9 @@ function exerciseProgress(entry, hw, i) {
   const ex = hw.exercises[i], p = ((entry.progress[hw.id] || {}).sections || {})[i] || {};
   const tempos = ex.kind === "oefening" && !(ex.tempos && ex.tempos.length) ? [] : (p.tempos && p.tempos.length ? p.tempos : ex.tempos) || [];
   const ticks = (p.ticks || []).filter(t => tempos.includes(t));
-  return { done: !!p.done, ticks: ticks.length, of: tempos.length, verdict: ex.verdict || null };
+  return { done: !!p.done, ticks: ticks.length, of: tempos.length, verdict: ex.verdict || null,
+    // a groove whose bars are practised one by one: how many work
+    beats: ex.groove && isApart(ex, p) ? { ok: beatsOk(ex, p).length, of: barsOf(ex.groove) } : null };
 }
 
 export { putHwFile };

@@ -1728,3 +1728,30 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .riff-lvl i { display: block; height: 100%; width: 0; background: #2f7d4f; border-radius: 6px; }
 .riff-mic { width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; }
 .riff-mic[hidden] { display: none; }
+
+/* a drum groove of several bars (modules/groove.js): together or one by one, which beat, how the riff lies over it */
+.bars-mode { display: grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 14px; padding: 3px; }
+.bars-mode button { min-height: 44px; justify-content: center; border: 0; border-radius: 11px; background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
+.bars-mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.beats { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; margin: 10px 0 0; }
+.beats button { min-height: 50px; padding: 0; justify-content: center; gap: 3px; font-size: 1.1rem; font-weight: 700; }
+.beats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.beats[hidden], .beat-ok[hidden], .bars-choice[hidden], .riff-fit[hidden] { display: none; }
+.bars-mode ~ .label { margin-top: 12px; }
+.beat-ok { width: 100%; min-height: 48px; justify-content: center; margin-top: 10px; }
+.beat-ok[aria-pressed="true"] { background: var(--ok-soft); border-color: var(--ok); }
+.riff-fit { padding: 4px 0 10px; }
+.riff-fit .hint { margin: 8px 0 0; }
+.riff-fit-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; font-size: .85rem; }
+.riff-fit-rows div { display: flex; gap: 4px; }
+.riff-fit-rows span { min-width: 0; min-height: 32px; display: grid; place-items: center; padding: 4px 2px; border-radius: 8px; background: var(--soft); font-weight: 700; text-align: center; overflow: hidden; }
+.riff-fit-rows span.on { background: var(--accent-ink); color: var(--bg); }
+.bars-choice { margin: 14px 0; }
+.bars-opts { display: grid; gap: 8px; margin-top: 8px; }
+.bars-opts button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: none; text-align: start; color: var(--ink); white-space: normal; }
+.bars-opts .grow { flex: 1; min-width: 0; }
+.bars-opts small { display: block; font-weight: 400; color: var(--muted); }
+.bars-opts i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); }
+.bars-opts [aria-checked="true"] { border-color: var(--accent-ink); background: var(--accent-soft); }
+.bars-opts [aria-checked="true"] i { border: 7px solid var(--accent-ink); }
+.bars-opts [aria-checked="true"] small { color: var(--ink); }

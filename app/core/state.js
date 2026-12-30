@@ -57,7 +57,7 @@ async function setSec(song, key, patch, quiet) {
   // real practice marks today (and queues "Goed geoefend!"): a tempo ticked, a clean run, "Kan ik", 1-minute changes,
   // a check-up answered (not pinning, settings or notes)
   const more = (a, b) => (a || []).length > (b || []).length;
-  if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || patch.checked || patch.reached ||
+  if (more(patch.ticks, prev.ticks) || (patch.done === true && !prev.done) || more(patch.runs, prev.runs) || more(patch.beatsOk, prev.beatsOk) || patch.checked || patch.reached ||
       (patch.clean && Object.keys(patch.clean).some(k => (patch.clean[k] || 0) > ((prev.clean || {})[k] || 0)))) {
     import("../screens/celebrate.js").then(m => m.practised());
     // when each part was practised (core/due.js); homework is kept with the teacher's entry, not here

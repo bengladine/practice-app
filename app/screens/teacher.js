@@ -11,13 +11,14 @@ import { meta } from "../core/state.js";
 import { addStudent, dateLabel, deleteHomework, deleteStudent, exerciseProgress, inviteLink, loadTeaching, markSeen, saveHomework,
   streakOf, teacherOk, unread, updateStudent } from "../core/homework.js";
 import { INSTRUMENTS, myInstruments } from "../core/instruments.js";
+import { barsOf } from "../modules/bars.js";
 import { MODULES, drillTitle, instrumentsOf, jamOn, moduleOf } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { field, overlay, popMenu } from "./forms.js";
 import { icon } from "../core/icons.js";
 import { messageCard } from "./messages.js";
 import { previewExercise, routineRow } from "./preview.js";
-import { riffStage } from "./play-along.js";
+import { riffFit, riffStage } from "./play-along.js";
 import { riffRows } from "./riffs.js";
 import { riffFits } from "../modules/riff-data.js";
 import { stopMetronome } from "../core/metronome.js";
@@ -463,15 +464,16 @@ function exerciseForm(ex, onDone, e, fresh) {
   const video = el("input", { value: (ex && ex.video) || "", type: "url", placeholder: "YouTube-link (optioneel)" });
   const goalField = field("Doel", goal);
   const typeSlot = el("div"), shareSlot = el("div"), moreSub = el("span");   // in "Meer opties", depending on the kind
-  let read = null, files = [];
+  let read = null, form = null, files = [];
   const build = () => {
     body.textContent = ""; typeSlot.textContent = ""; shareSlot.textContent = "";
     const [kind, insKey] = choose.value.split("|");
     const m = moduleOf(kind);
+    form = null;
     const same = ex && (moduleOf(ex.kind) || {}).kind === (m || {}).kind;
     if (m) {
       const preview = el("div", { class: "fb-wrap", style: "margin:4px 0 12px" });
-      const f = m.form(same ? ex : {}, preview);
+      const f = form = m.form(same ? ex : {}, preview);
       put(body, f.content, goalField);
       moreSub.textContent = "Let op, tempo's, video";
       if (changing && libraryVisible()) shareSlot.append(el("button", { class: "small", onclick: () => { const item = collect(); if (item) shareExercise(item); } }, "📤 Delen in de bibliotheek"));
@@ -529,10 +531,16 @@ function exerciseForm(ex, onDone, e, fresh) {
     more: (students || []).flatMap(s => s.homework || []).flatMap(h => h.exercises || []).flatMap(x => x.riffs || []),
     save: async (data, r) => (await putHwFile(e.id, r.name, "audio/x-practime-riff", data)).id },
     // a free exercise only gets a tempo ladder, and so something to play the riff with, when it has tempos
-    r => { riffed = true; if (r && !moduleOf(choose.value.split("|")[0]) && !numbers(tempos.value).length) tempos.value = String(r.shown || 80); })) : null;
+    r => { riffed = true; if (r && !moduleOf(choose.value.split("|")[0]) && !numbers(tempos.value).length) tempos.value = String(r.shown || 80); drawFit(); })) : null;
   // exercises in seconds (ear training, notes on the neck) and the timing check: nothing plays along there
+  // a groove of several bars: how the (first) riff lies over it
+  const fit = riffFit(() => { const d = form && choose.value.startsWith("groove|") && form.read(); return d && d.groove ? { apart: !!d.apart, bars: d.apart ? [1] : Array.from({ length: barsOf(d.groove) }, (_, i) => i + 1) } : null; });
+  if (riffBox) riffBox.append(fit.box);
+  const drawFit = () => fit.draw(riffBox && riffs[0]);
+  body.addEventListener("groove-bars", () => setTimeout(drawFit));
   const riffKind = () => { const m = moduleOf(choose.value.split("|")[0]); if (riffBox) riffBox.hidden = !!m && (m.unit === "s" || m.kind === "timing") && !riffs.length; };
   choose.addEventListener("change", riffKind); riffKind();
+  choose.addEventListener("change", () => setTimeout(drawFit)); setTimeout(drawFit);
   let riffed = false;
   const collect = () => {
     const item = read();
@@ -1124,6 +1132,7 @@ function hwBody(e, hw, folded) {
       return [el("div", { class: "hw-exprog" },
         el("a", { class: "grow", href: view(i), title: "Bekijken zoals je leerling het ziet", "data-notr": "" }, (m ? m.icon : "📝") + " " + x.title),
         el("span", { class: "chip" }, p.done ? "✓ kan het" : p.of ? p.ticks + "/" + p.of + " tempo's" : "–"),
+        p.beats ? el("span", { class: "chip" }, p.beats.ok + "/" + p.beats.of + " beats") : null,
         p.verdict ? el("span", { class: "chip", title: "Jouw oordeel in de les" }, p.verdict === "ok" ? "Jij: kan het" : "Jij: nog niet") : null,
         el("button", { class: "small" + (fresh ? " pin-on" : ""), title: "Gesprek", onclick: toggle }, "💬" + (thread.length ? " " + thread.length : ""))),
         openThreads.has(k) ? messageCard(e, hw, i, "teacher", () => route(), { student: e.name }) : null];
