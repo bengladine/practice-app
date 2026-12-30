@@ -1787,6 +1787,8 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 /* several bars: one line on screen, the rest under it (modules/groove.js) */
 .groove-now:empty { display: none; }
 .beat-bar { display: flex; align-items: center; gap: 4px; }
+.bars-mode + .beat-bar { margin-top: 8px; }
+.beat-bar[hidden] { display: none; }
 .beat-bar ~ .label { margin-top: 10px; }
 .beat-bar + .beat-panel + .label[hidden] { display: none; }
 .beat-bar > button { flex: none; width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center; border-color: var(--line); }

@@ -243,10 +243,10 @@ const grooveModule = {
       if (!picker.hidden) picker.append(groupPicker(total, () => apartOf(item, st()), v => choose({ apart: v, beatNow: beat()[0] })));
     } }, "Maten samennemen");
     let groupsWas = item.apart || true;   // your groups, for when you come back from "together"
-    // on screen it is one line: ‹ beat 3 › and ✓. Together or apart, all the numbers and the groups open under it
+    // apart: one line under the switch, ‹ beat 3 › and ✓; all the numbers and the groups open under it
     const go = d => { const gs = groups(), i = gs.findIndex(g => g.includes(beat()[0])); choose({ beatNow: gs[(i + d + gs.length) % gs.length][0] }); };
     const prev = el("button", { type: "button", "aria-label": "Vorige beat", onclick: () => go(-1) }, icon("left", 20)), next = el("button", { type: "button", "aria-label": "Volgende beat", onclick: () => go(1) }, icon("right", 20));
-    const panel = el("div", { class: "beat-panel", hidden: true }, modes, beats, together, picker);
+    const panel = el("div", { class: "beat-panel", hidden: true }, beats, together, picker);
     const mid = el("button", { type: "button", class: "beat-mid", "aria-expanded": "false", onclick: () => { panel.hidden = !panel.hidden; mid.setAttribute("aria-expanded", String(!panel.hidden)); } });
     const bar = el("div", { class: "beat-bar" }, prev, mid, next, works);
     const drawBeats = () => {
@@ -254,10 +254,11 @@ const grooveModule = {
       const a = apart(), done = st().beatsOk || [], now = beat(), ok = groupOk(now, done), k = groupName(now);
       modes.textContent = ""; beats.textContent = ""; works.textContent = "";
       [["Samen", false], ["Apart", true]].forEach(([name, on]) => modes.append(el("button", { type: "button", "aria-pressed": String(a === on), onclick: () => a !== on && choose({ apart: on && groupsWas }) }, name)));
-      beats.hidden = works.hidden = together.hidden = prev.hidden = next.hidden = !a;
+      bar.hidden = !a;
+      if (!a) { panel.hidden = true; mid.setAttribute("aria-expanded", "false"); }
       mid.textContent = "";
       const gs = groups();
-      mid.append(el("b", null, a ? "Beat " + k : "Samen"), el("span", { class: "hint" }, a ? [el("span", { "data-notr": "" }, gs.filter(g => groupOk(g, done)).length + "/" + gs.length), icon("check", 14)] : total + " maten"), icon("down", 16));
+      mid.append(el("b", null, "Beat " + k), el("span", { class: "hint" }, el("span", { "data-notr": "" }, gs.filter(g => groupOk(g, done)).length + "/" + gs.length), icon("check", 14)), icon("down", 16));
       if (!a) picker.hidden = true;
       if (bars) bars.hidden = a;
       if (!a) return;
@@ -280,7 +281,7 @@ const grooveModule = {
     };
     drawBeats();
     const cards = [el("section", { class: "card" },
-      hasChoice(item) ? [bar, panel] : null, label, now, box, status, bars,
+      hasChoice(item) ? [modes, bar, panel] : null, label, now, box, status, bars,
       el("div", { class: "row", style: "margin:6px 0 0;align-items:center" }, bigButton(box), dsLink))];
     // the bars the player has now: without the hidden ones, or only the ones you tapped (for "Wat speelt mee", which plays them in the app)
     const playing = () => {
