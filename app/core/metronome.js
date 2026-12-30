@@ -7,6 +7,8 @@ import { secState } from "./state.js";
 
 // ================= metronome =================
 let audio = null, metro = null;
+// a drum groove instead of the click (core/backing.js): { start(), stop(), beat(time, seconds, bar) → true = it played }
+let beatHook = null;
 // time signature → beats per bar + where the groups of three start (6/8: 1 2 3 4 5 6 → accents on 1 and 4)
 const MAATSOORTEN = ["4/4", "3/4", "2/4", "6/8", "12/8", "9/8", "5/4", "7/8"];
 function meterOf(maat) {
@@ -27,6 +29,7 @@ function startMetronome(bpm, onStop, maat) {
   stopMetronome();
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
+  beatHook && beatHook.start();
   let next = audio.currentTime + 0.1, beat = 0, cur = bpm, silent = false;
   const counting = metroOpts().countIn;
   if (counting) for (let i = 0; i < bar; i++, next += 60 / bpm) {
@@ -52,12 +55,13 @@ function startMetronome(bpm, onStop, maat) {
         const gapNow = !!o.gap && n % (Math.max(1, o.on) + Math.max(1, o.off)) >= Math.max(1, o.on);
         if (gapNow !== silent || changed) { silent = gapNow; showAt(next, { t0: next, bpm: cur, gap: silent }); }
       }
-      if (!silent) {
+      if (!silent && !(beatHook && beatHook.beat(next, 60 / cur))) {
         const o = audio.createOscillator(), g = audio.createGain();
         o.frequency.value = b === 0 ? 1500 : groups.includes(b) ? 1250 : 1000;
         g.gain.setValueAtTime(0.5, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.05);
         o.connect(g).connect(audio.destination); o.start(next); o.stop(next + 0.06);
       }
+      else if (silent) beatHook && beatHook.skip();
       next += 60 / cur; beat++;
     }
   };
@@ -71,7 +75,7 @@ function startMetronome(bpm, onStop, maat) {
 function stopMetronome() {
   if (!metro) return;
   clearInterval(metro.timer);
-  const f = metro.onStop; metro = null; f && f();
+  const f = metro.onStop; metro = null; beatHook && beatHook.stop(); f && f();
 }
 // ---- visual metronome: a classic wooden metronome with a swinging pendulum + a light that flashes on every beat ----
 // Driven by the audio clock, so the swing reaches its end exactly on the click (like a real one).
@@ -203,6 +207,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 
 export function setAudio(v) { return (audio = v); }
+export function setBeatHook(v) { beatHook = v; }
 export function setMetro(v) { return (metro = v); }
 
-export { METRO_DEFAULTS, MAATSOORTEN, audio, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };
+export { METRO_DEFAULTS, MAATSOORTEN, audio, beatHook, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };

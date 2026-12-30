@@ -1,7 +1,7 @@
 // Jamming over a drum groove (app/modules/beat-data.js): the groove read from a Drumsheet link. No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BEATS, bassSpots, beatOf, readBeat } from "../../app/modules/beat-data.js";
+import { BEATS, bassSpots, beatOf, fits, groovesFor, readBeat } from "../../app/modules/beat-data.js";
 import { grooveOk, validateItem } from "../lib.mjs";
 
 const at = (bar, v) => bar.hits.filter(h => h.v === v).map(h => +h.at.toFixed(3));
@@ -53,4 +53,18 @@ test("the request agent can make a jam", () => {
   assert.deepEqual(validateItem(jam).item, { ...jam, ladder: "pent", pos: "1" });
   assert.equal(validateItem({ ...jam, beat: "" }).ok, false);
   assert.equal(validateItem({ ...jam, beat: "H=|x|" }).ok, false);
+});
+
+test("only grooves that fit the meter of the piece, and there is one for every meter of the metronome", () => {
+  for (const sig of ["4/4", "3/4", "2/4", "6/8", "12/8", "9/8", "5/4", "7/8"]) {
+    const [bar, d] = sig.split("/").map(Number), list = groovesFor({ bar, unit: d === 8 ? 8 : 4 });
+    assert.ok(list.length, sig);
+    if (sig !== "2/4") for (const b of list) assert.equal(readBeat(b.groove)[0].count + "/" + readBeat(b.groove)[0].unit, sig);
+  }
+  assert.equal(fits(BEATS[0].groove, { bar: 3 }), false);
+  assert.equal(fits("", {}), false);
+  // chords that change every beat, or every two bars, still go with 4/4
+  assert.ok(fits(BEATS[0].groove, { bar: 1 }) && fits(BEATS[0].groove, { bar: 8 }));
+  assert.equal(groovesFor({ bar: 2, triplets: "all" })[0].name, "Ballad 12/8");
+  assert.equal(readBeat(groovesFor({ bar: 2, triplets: true })[0].groove)[0].triplets, true);
 });

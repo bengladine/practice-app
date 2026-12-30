@@ -4,11 +4,11 @@ import { after, confetti, mark, pop, take } from "../core/fx.js";
 import { icon } from "../core/icons.js";
 import { instrumentOf } from "../core/instruments.js";
 import { filesBlock, videoBlock } from "../core/media.js";
-import { keepAwake, maatOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
+import { keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome } from "../core/metronome.js";
 import { markPractised, deleteItem, kicker, pinnedParts, practiceHref, secState, setSec, temposOf } from "../core/state.js";
 import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis } from "../guitar/sheets.js";
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
-import { drillCards, drillForm, isDrill } from "../modules/index.js";
+import { drillCards, drillForm, isDrill, jamOn } from "../modules/index.js";
 import { goBack, route } from "../router.js";
 import { partSettings, popMenu, songForm } from "./forms.js";
 import { partsCard } from "./drum-form.js";
@@ -16,6 +16,7 @@ import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
 import { shareMenu } from "./library.js";
 import { sheet } from "../piano/abc.js";
+import { grooveRow } from "./groove-row.js";
 import { PLAY_MIN, playLine, trackPlaying } from "../core/playtime.js";
 
 // ================= practice screen (one part) =================
@@ -116,6 +117,12 @@ function practiceScreen(song, sec, opts = {}) {
   const dated = !!song.due && !opts.hw && !opts.view && !st.done;
   const rows = el("div", { class: "ladder-rows" });
   steps.append(rows);
+  // a drum groove instead of the click (only the owner for now, like Jammen). Not for what has its own drums (Drumsheet,
+  // jamming), the games on time, or an exercise that listens to your timing
+  if (jamOn() && !opts.view && !(drill && (tempoOnly || drill.free || drill.noGroove || drill.unit === "s"))) {
+    const { bar } = meterOf(maatOf(song, sec.key));
+    rows.before(grooveRow(song, sec.key, drill ? drill.meter || {} : { bar, unit: /\/8$/.test(maatOf(song, sec.key)) ? 8 : 4 }));
+  }
   let pick = null;                     // the step you tapped to work on (this visit only)
   const ticked = () => secState(song, sec.key).ticks || [];
   function tick(t, on) {

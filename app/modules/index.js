@@ -48,7 +48,8 @@ import { warmupModule } from "./warmup.js";
 //   formName      shown in the form title ("Nieuw: toonladder")
 //   emptyMessage  shown when the form can't be saved yet
 //   title(config)          → the item's title
-//   practice(item, part)   → { cards, after?, play(bpm, button), playLabel, hint } for the practice screen
+//   practice(item, part)   → { cards, after?, play(bpm, button), playLabel, hint } for the practice screen; optional:
+//                          meter ({ bar: beats, triplets: true (swung) / "all" (6/8 counted in big beats) }: which drum grooves fit, else 4/4), noGroove (screens/groove-row.js)
 //   preview(item)          → element shown in the item's row on the list
 //   form(item, preview)    → { content: [elements], read() → config, or null if not valid yet }
 //   onEdit(old, config)    optional: adjust stored progress when an edit changes what it means

@@ -5,8 +5,8 @@ import { GROOVES } from "./groove-presets.js";
 // The groove exercise shows and plays it in Drumsheet, on another site; to jam, the drums have to stay exactly together
 // with the bass and the chords and follow the tempo slider, so the app reads the notes here and plays them itself
 // (core/drums.js, core/band.js).
-const q = (name, bpm, div, h, s, k) => ({ id: name.toLowerCase().replace(/\W+/g, "-"), name, bpm,
-  groove: "TimeSig=4/4&Div=" + div + "&Tempo=" + bpm + "&Measures=1&H=|" + h + "|&S=|" + s + "|&K=|" + k + "|" });
+const q = (name, bpm, div, h, s, k, sig = "4/4") => ({ id: name.toLowerCase().replace(/\W+/g, "-"), name, bpm,
+  groove: "TimeSig=" + sig + "&Div=" + div + "&Tempo=" + bpm + "&Measures=1&H=|" + h + "|&S=|" + s + "|&K=|" + k + "|" });
 const BEATS = [
   q("Rock", 100, 16, "x-x-x-x-x-x-x-x-", "----o-------o---", "o-------o-o-----"),
   q("Shuffle", 90, 12, "x-xx-xx-xx-x", "---o-----o--", "o-----o-o---"),
@@ -15,7 +15,15 @@ const BEATS = [
   q("Jazz", 120, 12, "r--r-rr--r-r", "------------", "---x-----x--"),
   q("Reggae", 75, 12, "x-xx-xx-xx-x", "------x-----", "------o-----"),
   q("Disco", 115, 16, "x-o-x-o-x-o-x-o-", "----o-------o---", "o---o---o---o---"),
-  q("Ballad 6/8", 60, 12, "xxxxxxxxxxxx", "---o-----o--", "o-----o----o"),
+  q("Ballad 12/8", 60, 12, "xxxxxxxxxxxx", "---o-----o--", "o-----o----o"),
+  // other meters: for a piece in that meter (groovesFor)
+  q("3/4", 100, 16, "x-x-x-x-x-x-", "----o---o---", "o-----------", "3/4"),
+  q("Jazz 3/4", 120, 12, "r--r-rr--", "---------", "---x-----", "3/4"),
+  q("6/8", 120, 16, "x-x-x-x-x-x-", "------o-----", "o---------o-", "6/8"),
+  q("12/8", 180, 16, "x-x-x-x-x-x-x-x-x-x-x-x-", "------o-----------o-----", "o---------o-o-----------", "12/8"),
+  q("9/8", 180, 16, "x-x-x-x-x-x-x-x-x-", "------o-----o-----", "o-----------------", "9/8"),
+  q("5/4", 110, 16, "x-x-x-x-x-x-x-x-x-x-", "----o-----------o---", "o-----o-----o-------", "5/4"),
+  q("7/8", 160, 16, "x-x-x-x-x-x-x-", "----o-------o-", "o-------o-----", "7/8"),
   ...GROOVES.map(g => ({ id: g.name.toLowerCase(), name: g.name, bpm: +g.groove.match(/Tempo=(\d+)/)[1], groove: g.groove }))
 ];
 const beatOf = groove => BEATS.find(b => b.groove === groove);
@@ -75,6 +83,18 @@ function readBeat(groove) {
   }));
   return out;
 }
+// does groove q fit a piece with bars of `bar` beats (unit: 8 = eighths, as in 6/8)? Bars of 1, 2 or 8 beats go with 4/4.
+function fits(groove, { bar = 4, unit = 4 } = {}) {
+  const n = unit === 4 && [1, 2, 8].includes(bar) ? 4 : bar, bars = readBeat(groove);
+  return !!bars.length && bars.every(b => b.count === n && (b.unit === 8) === (unit === 8));
+}
+// the ready-made ones that fit; a piece in triplets: those in triplets first
+const groovesFor = meter => {
+  const list = BEATS.filter(b => fits(b.groove, meter)), tri = b => readBeat(b.groove)[0].triplets;
+  if (!meter || !meter.triplets) return list;
+  const rank = b => meter.triplets === "all" && b.id === "ballad-12-8" ? 0 : tri(b) ? 1 : 2;
+  return list.slice().sort((a, b) => rank(a) - rank(b));
+};
 // where the bass plays along between two points of a bar: on the bass drum (at least an eighth apart), always on the first beat
 function bassSpots(bar, from, to) {
   const out = [0];
@@ -82,4 +102,4 @@ function bassSpots(bar, from, to) {
   return out;
 }
 
-export { BEATS, bassSpots, beatOf, readBeat };
+export { BEATS, bassSpots, beatOf, fits, groovesFor, readBeat };

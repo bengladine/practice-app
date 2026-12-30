@@ -1642,3 +1642,14 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .jam-bpm { font-family: var(--head); font-size: 1.35rem; min-width: 5.2em; text-align: center; white-space: nowrap; }
 .jam-notes.tones .chip { background: var(--ink); color: var(--bg); font-weight: 700; }
 .jam-notes.tones .chip:first-child { background: var(--pin); color: #fff; }
+
+/* the Groove switch in the tempo card (screens/groove-row.js) */
+.groove-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.groove-head > b { flex: 1; }
+.groove-cur { background: none; border: 0; box-shadow: none; min-height: 44px; padding: 6px 4px; color: var(--muted); font-weight: 600; min-width: 0; }
+.groove-cur span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.groove-cur[aria-expanded="true"] svg { transform: rotate(180deg); }
+.groove-cur[hidden] { display: none; }
+.groove-more { padding: 2px 0 10px; }
+.groove-vol { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--muted); }
+.groove-vol .mtr-slider { margin: 0; }

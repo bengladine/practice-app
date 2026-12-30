@@ -1,4 +1,4 @@
-import { audio, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
+import { audio, beatHook, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
 import { sampler } from "../core/sampler.js";
 import { OPEN } from "./theory.js";
 
@@ -139,7 +139,11 @@ function strum(frets, t, vol, dur, open) {
   const ins = strumIns(open);
   frets.forEach((f, s) => { if (f !== "x") pluck(t + (k++) * .028, (open || OPEN)[s] + f, vol || .3, dur || 2.2, ins); });
 }
-function click(t, accent) {
+// kind: "count" = counting in (always a click), "bar" = a bar of the piece starts here (after a pickup, or starting over).
+// In startSeq a drum groove can take its place (core/backing.js).
+let seqBeat = 0;            // while startSeq asks for its steps: how long a beat lasts
+function click(t, accent, kind) {
+  if (seqBeat && kind !== "count" && beatHook && beatHook.beat(t, seqBeat, kind === "bar")) return;
   const o = audio.createOscillator(), g = audio.createGain();
   o.frequency.value = accent ? 1500 : 1000;
   g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + .05);
@@ -149,11 +153,12 @@ function click(t, accent) {
 function startSeq(bpm, stepsPerBeat, onStep, onStop) {
   stopMetronome();
   ensureAudio();
+  beatHook && beatHook.start();
   let next = audio.currentTime + 0.12, i = 0;
   const t0 = next;
   const timers = [];
   const later = (t, fn) => timers.push(setTimeout(fn, Math.max(0, (t - audio.currentTime) * 1000)));
-  const tick = () => { while (next < audio.currentTime + 0.2) { onStep(i, next, later); next += 60 / bpm / stepsPerBeat; i++; } };
+  const tick = () => { while (next < audio.currentTime + 0.2) { seqBeat = 60 / bpm; try { onStep(i, next, later); } finally { seqBeat = 0; } next += 60 / bpm / stepsPerBeat; i++; } };
   tick();
   setMetro({ bpm, timer: setInterval(tick, 40), onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar: 4 } });
   vizStart();

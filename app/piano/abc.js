@@ -1,3 +1,4 @@
+import { backingOn } from "../core/backing.js";
 import { el, prefs, savePrefs } from "../core/dom.js";
 import { stopMetronome } from "../core/metronome.js";
 import { click, startSeq } from "../guitar/sound.js";
@@ -46,10 +47,10 @@ function playSheet({ notes, extra = [], bpm, beats = 4, bars = null, note, chord
   const starts = (bars || Array.from({ length: L / 4 / beats }, (_, i) => i * beats)).map(b => Math.round(b * 4));
   const pre = beats * 4;
   startSeq(bpm, 4, (i, time, later) => {
-    if (i < pre) { if (i % 4 === 0) click(time, i === 0); return; }   // count-in
+    if (i < pre) { if (i % 4 === 0) click(time, i === 0, "count"); return; }   // count-in
     const run = i - pre, j = loop ? run % L : run;
     if (!loop && j >= L) { if (j === L) later(time, () => { stopMetronome(); onStop && onStop(true); }); return; }
-    if (tick && j % 4 === 0) click(time, starts.includes(j));
+    if ((tick || backingOn()) && j % 4 === 0) click(time, starts.includes(j), starts.includes(j) ? "bar" : "");
     (steps[j] || []).forEach(x => x.kind === "n" ? note(time, x.midi, .42, 60 / bpm * x.d * .95) : chord(time, x.midis, .28, 60 / bpm * x.d * .95));
     const b = starts.indexOf(j);
     if (b >= 0 && onBar) later(time, () => onBar(b));

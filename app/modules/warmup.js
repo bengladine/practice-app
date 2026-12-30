@@ -1,3 +1,4 @@
+import { backingOn } from "../core/backing.js";
 import { note } from "../core/i18n.js";
 import { el } from "../core/dom.js";
 import { stopMetronome } from "../core/metronome.js";
@@ -67,7 +68,8 @@ const warmupModule = {
         const ev = tl[i];
         if (ev.kind === "cue") pianoChord(time, ev.notes, .35, 60 / t * 1.6);
         if (ev.kind === "note") piano(time, ev.notes[0], .32, 60 / t * .95);
-        if (ev.kind === "rest" && i + 1 < tl.length && tl[i + 1].kind !== "rest") click(time, false);
+        if (backingOn()) click(time, i % 4 === 0);
+        else if (ev.kind === "rest" && i + 1 < tl.length && tl[i + 1].kind !== "rest") click(time, false);
         later(time, () => {
           kb.light(ev.notes.length ? ev.notes : null);
           if (ev.kind === "note") target = ev.notes[0];

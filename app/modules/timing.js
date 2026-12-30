@@ -230,7 +230,7 @@ const timingModule = {
         toast(micError(e));
       }
     };
-    return { cards, play, playLabel: "📐", hint: "📐 = aftellen, meespelen, resultaat" };
+    return { cards, play, playLabel: "📐", hint: "📐 = aftellen, meespelen, resultaat", noGroove: true };
   },
   preview: item => patternView(defaults(item)),
   form(s, preview) {

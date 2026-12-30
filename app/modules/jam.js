@@ -143,8 +143,8 @@ const jamItem = (q, name, ins, bpm) => {
   return Object.assign(o, { title: jamModule.title(o) });
 };
 // a groove of the library: onPick(query, name, bpm)
-const pickBeat = onPick => import("../screens/library.js").then(l => l.pickFromLibrary("drums", x => onPick(grooveQuery(x.groove), x.title, +x.bpm || 0),
-  x => x.kind === "groove" && !!readable(grooveQuery(x.item.groove))));
+const pickBeat = (onPick, ok = () => true) => import("../screens/library.js").then(l => l.pickFromLibrary("drums", x => onPick(grooveQuery(x.groove), x.title, +x.bpm || 0),
+  x => x.kind === "groove" && !!readable(grooveQuery(x.item.groove)) && ok(grooveQuery(x.item.groove))));
 
 const jamModule = {
   id: "improvise", kind: "improviseren", instrument: "piano", instruments: ["piano", "organ", "guitar", "bass", "ukulele", "cello", "voice"], byInstrument: true,
@@ -305,4 +305,4 @@ const jamModule = {
   }
 };
 
-export { isJam, jamItem, jamModule };
+export { isJam, jamItem, jamModule, pickBeat };
