@@ -2839,6 +2839,11 @@ const TR = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Bir riff ölçülerle denk gelmiyor. İşaretlemezsen öğrencin onu açamaz.",
   "Vorige beat": "Önceki beat",
   "Volgende beat": "Sonraki beat",
+  "Eigen tempo": "Kendi tempon",
+  "Dit lukt": "Oldu",
+  "Neem jezelf op": "Kendini kaydet",
+  "Stuur je leraar een bericht": "Öğretmenine mesaj gönder",
+  "Afspelen": "Çal",
 };
 
 const TR_RULES = [

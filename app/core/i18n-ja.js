@@ -2839,6 +2839,11 @@ const JA = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "リフの長さが小節と合いません。チェックを入れないと、生徒はオンにできません。",
   "Vorige beat": "前のビート",
   "Volgende beat": "次のビート",
+  "Eigen tempo": "自分のテンポ",
+  "Dit lukt": "できた",
+  "Neem jezelf op": "自分の演奏を録音",
+  "Stuur je leraar een bericht": "先生にメッセージを送る",
+  "Afspelen": "再生",
 };
 
 const JA_RULES = [

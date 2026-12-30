@@ -1815,6 +1815,11 @@ const FR = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff ne tombe pas juste avec les mesures. Sans cette coche, ton élève ne peut alors pas l’activer.",
   "Vorige beat": "Beat précédent",
   "Volgende beat": "Beat suivant",
+  "Eigen tempo": "Tempo libre",
+  "Dit lukt": "C’est réussi",
+  "Neem jezelf op": "Enregistre-toi",
+  "Stuur je leraar een bericht": "Envoie un message à ton prof",
+  "Afspelen": "Jouer",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

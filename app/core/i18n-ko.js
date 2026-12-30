@@ -2839,6 +2839,11 @@ const KO = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "리프 길이가 마디와 맞지 않습니다. 체크하지 않으면 학생이 켤 수 없습니다.",
   "Vorige beat": "이전 비트",
   "Volgende beat": "다음 비트",
+  "Eigen tempo": "내 템포",
+  "Dit lukt": "됐어요",
+  "Neem jezelf op": "내 연주 녹음하기",
+  "Stuur je leraar een bericht": "선생님께 메시지 보내기",
+  "Afspelen": "재생",
 };
 
 const KO_RULES = [

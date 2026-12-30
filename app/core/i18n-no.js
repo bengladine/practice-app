@@ -2839,6 +2839,11 @@ const NO = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Et riff går ikke opp med taktene. Uten hake kan ikke eleven din slå det på da.",
   "Vorige beat": "Forrige beat",
   "Volgende beat": "Neste beat",
+  "Eigen tempo": "Eget tempo",
+  "Dit lukt": "Det går",
+  "Neem jezelf op": "Ta opp deg selv",
+  "Stuur je leraar een bericht": "Send en melding til læreren din",
+  "Afspelen": "Spill av",
 };
 
 const NO_RULES = [

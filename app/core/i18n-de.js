@@ -2839,6 +2839,11 @@ const DE = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ein Riff geht mit den Takten nicht auf. Ohne Häkchen kann dein Schüler ihn dann nicht einschalten.",
   "Vorige beat": "Vorheriger Beat",
   "Volgende beat": "Nächster Beat",
+  "Eigen tempo": "Eigenes Tempo",
+  "Dit lukt": "Das klappt",
+  "Neem jezelf op": "Nimm dich auf",
+  "Stuur je leraar een bericht": "Schreib deinem Lehrer eine Nachricht",
+  "Afspelen": "Abspielen",
 };
 
 const DE_RULES = [

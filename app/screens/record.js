@@ -21,10 +21,10 @@ const when = at => { const d = new Date(at), today = new Date().toDateString() =
 function recordCard(song, sec) {
   const key = song.id + "/" + sec.key;
   const list = el("div", { class: "takes" });
-  const btn = el("button", { class: "rec-btn", title: "Opnames blijven op dit toestel (de laatste " + KEEP + ")." });
+  const btn = el("button", { class: "rec-btn flat-row", title: "Opnames blijven op dit toestel (de laatste " + KEEP + ")." });
   const clock = el("span", { class: "rec-clock" });
   let rec = null;
-  const drawBtn = () => { btn.textContent = ""; btn.classList.toggle("on", !!rec); btn.append(icon(rec ? "stop" : "mic", 18), rec ? " Stop" : " Opnemen"); clock.textContent = rec ? "0:00" : ""; };
+  const drawBtn = () => { btn.textContent = ""; btn.classList.toggle("on", !!rec); btn.append(icon(rec ? "stop" : "mic", 20), rec ? "Stop" : "Neem jezelf op"); clock.textContent = rec ? "0:00" : ""; };
   const urls = [];
   const drawList = async () => {
     let takes = [];
@@ -38,8 +38,6 @@ function recordCard(song, sec) {
           el("button", { class: "small ghost", title: "Verwijderen", "aria-label": "Verwijderen", onclick: async () => { await deleteTake(t.id); drawList(); } }, icon("trash", 16))),
         el("audio", { controls: "", src: url, preload: "metadata" })));
     });
-    // no takes yet: one short line (the full explanation is the button's tooltip)
-    if (!takes.length) list.append(el("p", { class: "hint", style: "margin:4px 0 0" }, "Luister terug wat je tijdens het spelen mist."));
   };
   const stop = () => { if (rec && rec.mr.state === "recording") rec.mr.stop(); };
   btn.onclick = async () => {
@@ -69,10 +67,7 @@ function recordCard(song, sec) {
     }, 250);
   };
   drawBtn(); drawList();
-  return el("section", { class: "card" },
-    el("div", { class: "row", style: "margin:0;justify-content:space-between;align-items:center" }, el("span", { class: "label", style: "margin:0" }, "Opnames"),
-      el("span", { class: "row", style: "margin:0;gap:10px;align-items:center" }, clock, btn)),
-    list);
+  return el("section", { class: "card flat" }, el("div", { class: "rec-head" }, btn, clock), list);
 }
 
 export { recordCard };

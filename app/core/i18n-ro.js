@@ -2839,6 +2839,11 @@ const RO = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff nu se potrivește cu măsurile. Fără bifă, elevul tău nu îl poate porni.",
   "Vorige beat": "Beatul anterior",
   "Volgende beat": "Beatul următor",
+  "Eigen tempo": "Tempo propriu",
+  "Dit lukt": "Îmi reușește",
+  "Neem jezelf op": "Înregistrează-te",
+  "Stuur je leraar een bericht": "Trimite un mesaj profesorului",
+  "Afspelen": "Redă",
 };
 
 const RO_RULES = [

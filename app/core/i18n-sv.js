@@ -2839,6 +2839,11 @@ const SV = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ett riff går inte jämnt ut med takterna. Utan bock kan din elev inte slå på det då.",
   "Vorige beat": "Föregående beat",
   "Volgende beat": "Nästa beat",
+  "Eigen tempo": "Eget tempo",
+  "Dit lukt": "Det går",
+  "Neem jezelf op": "Spela in dig själv",
+  "Stuur je leraar een bericht": "Skicka ett meddelande till din lärare",
+  "Afspelen": "Spela upp",
 };
 
 const SV_RULES = [

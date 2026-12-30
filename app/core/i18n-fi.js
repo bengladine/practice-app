@@ -2839,6 +2839,11 @@ const FI = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riffi ei mene tasan tahtien kanssa. Ilman rastia oppilaasi ei voi laittaa sitä päälle.",
   "Vorige beat": "Edellinen komppi",
   "Volgende beat": "Seuraava komppi",
+  "Eigen tempo": "Oma tempo",
+  "Dit lukt": "Onnistuu",
+  "Neem jezelf op": "Äänitä itseäsi",
+  "Stuur je leraar een bericht": "Lähetä viesti opettajallesi",
+  "Afspelen": "Toista",
 };
 
 const FI_RULES = [

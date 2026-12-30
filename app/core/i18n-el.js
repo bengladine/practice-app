@@ -2839,6 +2839,11 @@ const EL = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ένα ριφ δεν συμπίπτει με τα μέτρα. Χωρίς το τικ, ο μαθητής σου δεν μπορεί να το ανοίξει.",
   "Vorige beat": "Προηγούμενο beat",
   "Volgende beat": "Επόμενο beat",
+  "Eigen tempo": "Δικό σου τέμπο",
+  "Dit lukt": "Τα κατάφερα",
+  "Neem jezelf op": "Ηχογράφησε τον εαυτό σου",
+  "Stuur je leraar een bericht": "Στείλε μήνυμα στον δάσκαλό σου",
+  "Afspelen": "Αναπαραγωγή",
 };
 
 const EL_RULES = [

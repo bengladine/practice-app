@@ -2839,6 +2839,11 @@ const CS = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riff nevychází s takty. Bez zaškrtnutí ho žák nemůže zapnout.",
   "Vorige beat": "Předchozí beat",
   "Volgende beat": "Další beat",
+  "Eigen tempo": "Vlastní tempo",
+  "Dit lukt": "Jde mi to",
+  "Neem jezelf op": "Nahraj se",
+  "Stuur je leraar een bericht": "Napiš učiteli zprávu",
+  "Afspelen": "Přehrát",
 };
 
 const CS_RULES = [

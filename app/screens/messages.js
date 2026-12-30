@@ -89,6 +89,12 @@ function messageCard(e, hw, i, role, redraw, names = {}) {
   const exTitle = ex.title || "";
   const done = msg => { delete drafts[k]; redraw(); toast(msg); };
 
+  // nothing said yet: one quiet line
+  if (role === "student" && !thread.length && drafts[k] == null) {
+    card.textContent = ""; card.classList.add("flat");
+    card.append(el("button", { type: "button", class: "flat-row", onclick: () => { drafts[k] = ""; redraw(); } }, icon("chat", 20), "Stuur je leraar een bericht"));
+    return card;
+  }
   // closed: one button to write a message (a recording can go with it), and "Opgelost" for the last round
   if (drafts[k] == null) {
     const last = current[current.length - 1];

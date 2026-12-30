@@ -2839,6 +2839,11 @@ const DA = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Et riff går ikke op med takterne. Uden flueben kan din elev så ikke slå det til.",
   "Vorige beat": "Forrige beat",
   "Volgende beat": "Næste beat",
+  "Eigen tempo": "Eget tempo",
+  "Dit lukt": "Det lykkes",
+  "Neem jezelf op": "Optag dig selv",
+  "Stuur je leraar een bericht": "Send en besked til din lærer",
+  "Afspelen": "Afspil",
 };
 
 const DA_RULES = [

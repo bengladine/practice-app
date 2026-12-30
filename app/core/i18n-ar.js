@@ -2841,6 +2841,11 @@ const AR = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "لا يتوافق أحد الريفات مع الموازير. من دون هذه العلامة لا يستطيع تلميذك تشغيله.",
   "Vorige beat": "الإيقاع السابق",
   "Volgende beat": "الإيقاع التالي",
+  "Eigen tempo": "سرعتك الخاصة",
+  "Dit lukt": "أتقنتها",
+  "Neem jezelf op": "سجّل عزفك",
+  "Stuur je leraar een bericht": "أرسل رسالة إلى معلمك",
+  "Afspelen": "تشغيل",
 };
 
 const AR_RULES = [

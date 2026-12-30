@@ -2839,6 +2839,11 @@ const ES = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff no cuadra con los compases. Sin esta marca, tu alumno no puede activarlo.",
   "Vorige beat": "Beat anterior",
   "Volgende beat": "Beat siguiente",
+  "Eigen tempo": "Tempo propio",
+  "Dit lukt": "Me sale",
+  "Neem jezelf op": "Grábate",
+  "Stuur je leraar een bericht": "Envía un mensaje a tu profe",
+  "Afspelen": "Reproducir",
 };
 
 const ES_RULES = [

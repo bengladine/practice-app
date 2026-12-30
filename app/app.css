@@ -1644,20 +1644,15 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .jam-notes.tones .chip:first-child { background: var(--pin); color: #fff; }
 
 /* "Wat speelt mee" in the tempo card (screens/play-along.js) */
-.along { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.along-head { width: 100%; min-height: 48px; border: 0; background: none; box-shadow: none; padding: 4px 0; gap: 10px; text-align: start; color: var(--ink); }
-.along-head b { flex: none; }
-.along-sum { flex: 1; min-width: 0; text-align: end; color: var(--muted); font-weight: 400; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.along-head[aria-expanded="true"] svg { transform: rotate(180deg); }
-.along-more { padding: 4px 0 8px; }
-.along-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.along-tile { flex-direction: column; justify-content: center; gap: 3px; min-height: 88px; padding: 10px 2px; border-radius: 14px; border-color: var(--line); }
-.along-tile b { font-size: clamp(.75rem, 3.3vw, .95rem); max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
-.along-tile small { font-weight: 400; font-size: .8rem; color: var(--muted); }
-.along-tile[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.along-tile[aria-pressed="true"] small { color: inherit; opacity: .8; }
-.along-tiles.four { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 600px) { .along-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.along { margin-bottom: 14px; }
+.along-bar { display: flex; align-items: flex-start; gap: 4px; }
+.along-tiles { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.along-tile { flex: 1 1 auto; justify-content: center; gap: 5px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 12px; box-shadow: none; background: var(--soft); color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.along-tile small { font-weight: 400; font-size: .8rem; }
+.along-tile[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.along-head { flex: none; width: 44px; min-width: 0; min-height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--ink); }
+.along-head[aria-expanded="true"] { background: var(--soft); }
+.along-more { padding: 4px 0 0; }
 .along-drums { margin-top: 10px; }
 .along-drums[hidden] { display: none; }
 .along-opts { color: var(--muted); min-height: 44px; margin-top: 4px; padding-inline: 4px !important; }
@@ -1781,7 +1776,18 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
   .sheet:has(.riff-write), .sheet:has(.ds-editor) { max-width: min(1140px, 94vw); }
   .riff-grid.long { max-height: min(52vh, 560px); }
 }
-.own-step[hidden] { display: none; }
+/* the practice screen: − 90 bpm + and ▶ above the ladder */
+.lad-tempo { margin: 0 0 14px; gap: 6px; }
+.lad-tempo .label { display: none; }
+.lad-tempo .tempo-num { flex: 1; width: 0; min-width: 0; min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: end; font-family: var(--head); font-size: 1.9rem; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
+.lad-tempo .tempo-num + span { flex: 1; color: var(--muted); font-size: .9rem; padding-top: 8px; }
+.lad-tempo .fp-step { flex: none; width: 48px; min-height: 48px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); box-shadow: none; }
+.lad-tempo .tempo-play { flex: none; width: 52px; min-width: 0; min-height: 52px; margin-inline-start: 6px; padding: 0; justify-content: center; border-radius: 50%; }
+.own-step { display: none !important; }
+.own-row { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.own-row[hidden], .lad-best:empty { display: none; }
+.own-row .grow { flex: 1; }
+.lad-best { margin: 8px 0 0; }
 /* several bars: one line on screen, the rest under it (modules/groove.js) */
 .groove-now:empty { display: none; }
 .beat-bar { display: flex; align-items: center; gap: 4px; }
@@ -1796,4 +1802,28 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .beat-mid[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .beat-panel { padding: 10px 0 4px; }
 .beat-bar ~ div { margin-top: 10px; }
-.ladder .own-step { border-top-color: transparent; }
+/* rows that line up, whatever their state */
+.ladder .step > .lad-play { min-width: 88px; min-height: 44px; border-color: var(--line); box-shadow: none; }
+.ladder .step.cur > .lad-play { border-color: var(--accent); }
+.lad-dot { width: 24px; height: 24px; border-width: 1.5px; }
+.lad-state.ok .lad-dot { background: none; border-color: transparent; color: var(--ok); }
+.lad-dot svg { width: 20px; height: 20px; }
+/* under the ladder: quiet lines instead of cards */
+.card.flat { background: none; box-shadow: none; border-radius: 0; padding: 4px; margin: 0; }
+.card.flat:not(.done-card) { border-bottom: 1px solid var(--line); }
+.flat-row { width: 100%; min-height: 48px; justify-content: flex-start; gap: 12px; padding: 4px; border: 0; background: none; box-shadow: none; color: var(--ink); font-weight: 600; text-align: start; }
+.rec-head { display: flex; align-items: center; gap: 12px; }
+.rec-head .rec-btn { flex: 1; }
+.rec-btn.flat-row.on { padding-inline: 14px; background: #c0392b; color: #fff; }
+.done-card.flat { padding: 12px 0 0; }
+.done-row { border: 1.5px solid var(--line); border-radius: 14px; }
+.done-row:not(.is-done) { justify-content: center; }
+.done-row:not(.is-done) .grow { flex: none; }
+.play-line { text-align: center; margin-top: 14px; }
+/* under the notation: two quiet links on one line */
+.card .row:has(a.ext) { align-items: center; justify-content: space-between; }
+.card .row a.ext { color: var(--muted); font-weight: 600; font-size: .95rem; text-decoration: none; padding: 10px 0; }
+.card .row:has(a.ext) > .ghost { color: var(--muted); padding-inline: 0; font-size: .95rem; }
+.card .row:has(a.ext) > * { margin: 0; }
+.card .row a.ext { display: inline-block; vertical-align: middle; }
+.card .row:has(a.ext) > span { display: flex; align-items: center; }

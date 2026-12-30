@@ -1852,6 +1852,11 @@ const EN = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "A riff doesn’t line up with the bars. Without this tick your student can’t switch it on then.",
   "Vorige beat": "Previous beat",
   "Volgende beat": "Next beat",
+  "Eigen tempo": "Own tempo",
+  "Dit lukt": "Got it",
+  "Neem jezelf op": "Record yourself",
+  "Stuur je leraar een bericht": "Send your teacher a message",
+  "Afspelen": "Play",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

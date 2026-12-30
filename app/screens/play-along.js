@@ -19,8 +19,8 @@ import { libraryVisible } from "../core/library.js";
 import { shareRiff } from "./library.js";
 
 // ================= "Wat speelt mee" on the practice screen: metronome, drums and the exercise's own notes, each on or off =================
-// One line in the tempo card that says what is on; tap it and the switches fold open. By default only the metronome. They
-// work while it plays. Kept per exercise in secState .along { click, drums, own, beat, name }; how loud the drums are, and the
+// One row of switches in the tempo card; the ⚙ next to them opens what goes with it (which groove or riff, how loud, the
+// metronome's options). By default the metronome, and in a drum exercise the drums too. They work while it plays. Kept per exercise in secState .along { click, drums, own, beat, name }; how loud the drums are, and the
 // groove you used last (the first choice elsewhere), per device in prefs.
 // Riffs (screens/riffs.js, modules/riff-data.js): a list per exercise, secState .riffs; one of them plays (.along.riff on or
 // off, .along.pick its id). tempos: the ladder, bpm(): the step you work on.
@@ -99,9 +99,7 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
 
   const ins = INSTRUMENTS[instrumentOf(item)] || INSTRUMENTS.guitar;
   const tiles = [["click", "Metronoom", "metronome"], canDrum ? ["drums", "Drums", "drum"] : null, own ? ["own", ins.name, ins.ic] : null, rm && (mayAdd || usable().length) ? ["riff", "Riff", "i-bass"] : null].filter(Boolean);
-  const sum = el("span", { class: "along-sum" });
-  const head = el("button", { type: "button", class: "along-head", "aria-expanded": "false", onclick: () => { more.hidden = !more.hidden; head.setAttribute("aria-expanded", String(!more.hidden)); } },
-    el("b", null, "Wat speelt mee"), sum, icon("down", 18));
+  const head = el("button", { type: "button", class: "along-head", title: "Opties", "aria-label": "Opties", "aria-expanded": "false", onclick: () => { more.hidden = !more.hidden; head.setAttribute("aria-expanded", String(!more.hidden)); } }, icon("settings", 22));
   const row = el("div", { class: "along-tiles", role: "group", "aria-label": "Wat speelt mee" });
   const chips = el("div", { class: "jam-beats", role: "group", "aria-label": "Groove" });
   const vol = el("input", { type: "range", min: 0, max: 1, step: .05, value: volume(), class: "mtr-slider", "aria-label": "Volume",
@@ -112,24 +110,17 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
     oninput: () => { prefs.riffVol = +riffVol.value; }, onchange: savePrefs });
   const riffSet = el("div", { class: "along-drums" }, riffChips, riffBox, el("label", { class: "groove-vol" }, icon("volume", 18), riffVol));
   const lies = riffFit(barsNow), why = el("p", { class: "hint", hidden: true });
-  const more = el("div", { class: "along-more", hidden: true }, row, drumSet, riffSet, lies.box, why,
+  const more = el("div", { class: "along-more", hidden: true }, drumSet, riffSet, lies.box, why,
     el("button", { type: "button", class: "small ghost along-opts", onclick: metroForm }, icon("settings", 18), "Metronoomopties"));
-  box.append(head, more);
+  box.append(el("div", { class: "along-bar" }, row, head), more);
   if (watch) watch(() => { if (blocked(riff())) hushRiff(); show(); });
 
   const show = () => {
-    sum.textContent = "";
     const now = riff(), no = blocked(now), isOn = k => k === "riff" ? !!riffOn() : !!s[k];
     if (!now) s.riff = false;
-    const on = tiles.filter(([k]) => isOn(k));
-    if (!on.length) sum.append(el("span", null, "Niets"));
-    on.forEach(([k, name], i) => sum.append(i ? ", " : "", k === "riff" ? el("span", { "data-notr": "" }, now.name) : el("span", null, name)));
-    // a riff starts switched off: say that there is one
-    if (now && !s.riff && !no) sum.append(" · ", el("span", null, "Riff beschikbaar"));
     row.textContent = "";
     tiles.forEach(([k, name, ic]) => row.append(el("button", { type: "button", class: "along-tile", "aria-pressed": String(isOn(k)), onclick: () => { if (k === "riff" && !now) return add(); if (k === "riff" && no) return toast(why.textContent, 4000); s[k] = !s[k]; if (k === "drums" && !s.drums) hush(); if (k === "riff" && !s.riff) hushRiff(); changed(); row.querySelector('[data-k="' + k + '"]').focus(); }, "data-k": k },
-      icon(ic, 24), el("b", null, name), el("small", null, isOn(k) ? "Aan" : k === "riff" && no ? "Past niet" : k === "own" ? "Jij speelt" : k === "riff" && !now ? "Toevoegen" : "Uit"))));
-    row.classList.toggle("four", tiles.length > 3);
+      icon(k === "riff" && !now ? "plus" : ic, 16), el("b", null, name), k === "riff" && no ? el("small", null, "Past niet") : null)));
     drumSet.hidden = !s.drums;
     why.hidden = !no;
     why.textContent = no ? "Deze riff komt niet gelijk uit met de maten die je nu speelt. Kies andere maten om hem aan te zetten." : "";

@@ -2841,6 +2841,11 @@ const PL = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Riff nie zgrywa się z taktami. Bez zaznaczenia uczeń nie może go wtedy włączyć.",
   "Vorige beat": "Poprzedni beat",
   "Volgende beat": "Następny beat",
+  "Eigen tempo": "Własne tempo",
+  "Dit lukt": "Udaje się",
+  "Neem jezelf op": "Nagraj się",
+  "Stuur je leraar een bericht": "Wyślij wiadomość do nauczyciela",
+  "Afspelen": "Odtwórz",
 };
 
 const PL_RULES = [

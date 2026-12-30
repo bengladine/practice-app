@@ -2839,6 +2839,11 @@ const ID = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Ada riff yang tidak pas dengan biramanya. Tanpa centang ini, muridmu tidak bisa menyalakannya.",
   "Vorige beat": "Beat sebelumnya",
   "Volgende beat": "Beat berikutnya",
+  "Eigen tempo": "Tempo sendiri",
+  "Dit lukt": "Sudah bisa",
+  "Neem jezelf op": "Rekam dirimu",
+  "Stuur je leraar een bericht": "Kirim pesan ke gurumu",
+  "Afspelen": "Putar",
 };
 
 const ID_RULES = [

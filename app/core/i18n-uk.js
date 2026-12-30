@@ -2839,6 +2839,11 @@ const UK = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Риф не збігається з тактами. Без позначки учень не зможе його ввімкнути.",
   "Vorige beat": "Попередній біт",
   "Volgende beat": "Наступний біт",
+  "Eigen tempo": "Власний темп",
+  "Dit lukt": "Виходить",
+  "Neem jezelf op": "Запиши себе",
+  "Stuur je leraar een bericht": "Написати вчителю",
+  "Afspelen": "Відтворити",
 };
 
 const UK_RULES = [

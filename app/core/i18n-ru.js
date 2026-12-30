@@ -2841,6 +2841,11 @@ const RU = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Рифф не совпадает с тактами. Без галочки ученик не сможет его включить.",
   "Vorige beat": "Предыдущий бит",
   "Volgende beat": "Следующий бит",
+  "Eigen tempo": "Свой темп",
+  "Dit lukt": "Получается",
+  "Neem jezelf op": "Запиши себя",
+  "Stuur je leraar een bericht": "Написать учителю",
+  "Afspelen": "Воспроизвести",
 };
 
 const RU_RULES = [

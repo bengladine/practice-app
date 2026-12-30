@@ -2839,6 +2839,11 @@ const ZH = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "有 riff 与小节对不齐。不勾选的话，学生就无法打开它。",
   "Vorige beat": "上一个节奏",
   "Volgende beat": "下一个节奏",
+  "Eigen tempo": "自定速度",
+  "Dit lukt": "练成了",
+  "Neem jezelf op": "录下自己的演奏",
+  "Stuur je leraar een bericht": "给老师发消息",
+  "Afspelen": "播放",
 };
 
 const ZH_RULES = [

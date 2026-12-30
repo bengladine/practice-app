@@ -2839,6 +2839,11 @@ const HU = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Egy riff nem jön ki az ütemekkel. Pipa nélkül a tanítványod nem tudja bekapcsolni.",
   "Vorige beat": "Előző beat",
   "Volgende beat": "Következő beat",
+  "Eigen tempo": "Saját tempó",
+  "Dit lukt": "Megy",
+  "Neem jezelf op": "Vedd fel magad",
+  "Stuur je leraar een bericht": "Írj üzenetet a tanárodnak",
+  "Afspelen": "Lejátszás",
 };
 
 const HU_RULES = [

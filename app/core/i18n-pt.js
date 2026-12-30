@@ -2840,6 +2840,11 @@ const PT = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Um riff não acerta com os compassos. Sem este visto, o teu aluno não o pode ligar.",
   "Vorige beat": "Beat anterior",
   "Volgende beat": "Beat seguinte",
+  "Eigen tempo": "Tempo próprio",
+  "Dit lukt": "Consigo",
+  "Neem jezelf op": "Grava-te",
+  "Stuur je leraar een bericht": "Envia uma mensagem ao teu professor",
+  "Afspelen": "Reproduzir",
 };
 
 const PT_RULES = [

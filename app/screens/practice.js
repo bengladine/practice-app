@@ -10,7 +10,7 @@ import { hasInlineChords, keyLabel, lyricsCard, sheetText, sheetTools, songSemis
 import { tuningOf, tuningSuffix } from "../guitar/theory.js";
 import { drillCards, drillForm, isDrill, jamOn } from "../modules/index.js";
 import { goBack, route } from "../router.js";
-import { partSettings, popMenu, songForm } from "./forms.js";
+import { partSettings, popMenu, songForm, tempoBox } from "./forms.js";
 import { partsCard } from "./drum-form.js";
 import { dueCard, stepDate } from "./due.js";
 import { parseSections } from "../guitar/tab.js";
@@ -84,7 +84,7 @@ function practiceScreen(song, sec, opts = {}) {
           icon("check", 20), el("span", { class: "grow" }, "Kan ik"), el("span", { class: "hint" }, "Toch nog oefenen"))
       : el("button", { type: "button", class: "done-row", onclick: () => { mark("done:" + song.id + "/" + sec.key); setSec(song, sec.key, { done: true, pin: false }); } },
           icon("check", 20), el("span", { class: "grow" }, "Ik kan dit"));
-    return el("section", { class: "card done-card" }, b);
+    return el("section", { class: "card flat done-card" }, b);
   }
   const introCard = [...intro.childNodes].some(n => n) && intro.childNodes.length ? intro : null;   // nothing to say (e.g. the teacher's read-only look): no empty card
 
@@ -138,7 +138,8 @@ function practiceScreen(song, sec, opts = {}) {
   const rows = el("div", { class: "ladder-rows" });
   steps.append(rows);
   if (along) rows.before(along.box);
-  // any tempo, not only the steps: in the metronome's options (core/metronome.js). It gets a ▶ of its own above the steps
+  // any tempo, not only the steps: in the row above the ladder and in the metronome's options (core/metronome.js). Its ▶ (not shown) is a step
+  // like the others; the tempo row above the ladder plays it, or the step you work on
   const ownStep = el("div", { class: "step own-step", hidden: true }), stepNow = () => pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];
   let ownSoon = 0;
   const setTempo = pickOnly || (drill && (drill.unit === "s" || drill.free)) || opts.view ? null : v => {
@@ -156,11 +157,22 @@ function practiceScreen(song, sec, opts = {}) {
       if (on) (own != null ? ownStep : rows.querySelector('.step[data-t="' + v + '"]')).querySelector(".lad-play").click();
     }, 400);
   };
-  if (setTempo) rows.before(ownStep);
-  setTempoHook(setTempo && { here: () => steps.isConnected, set: setTempo, get: () => {
-    const on = steps.querySelector(".lad-play.on");
-    return on ? +on.closest("[data-t]").dataset.t : own != null ? own : stepNow();
-  } });
+  const nowPlaying = () => steps.querySelector(".lad-play.on");
+  const tempoNow = () => { const on = nowPlaying(); return on ? +on.closest("[data-t]").dataset.t : own != null ? own : stepNow(); };
+  setTempoHook(setTempo && { here: () => steps.isConnected, set: setTempo, get: tempoNow });
+  // the tempo row: − 90 bpm + and ▶; at a tempo of your own there is "Dit lukt" under it
+  const ownRow = el("div", { class: "own-row", hidden: true });
+  if (setTempo) {
+    const box = tempoBox(stepNow(), setTempo);
+    const go = el("button", { type: "button", class: "primary tempo-play", onclick: () => (nowPlaying() || (own != null ? ownStep : rows.querySelector('.step[data-t="' + stepNow() + '"]')).querySelector(".lad-play")).click() });
+    const sync = () => { const on = !!nowPlaying(); box.set(tempoNow()); go.textContent = ""; go.append(icon(on ? "stop" : "play", 22)); go.setAttribute("aria-label", on ? "Stop" : "Afspelen"); };
+    box.classList.add("lad-tempo");
+    box.append(go);
+    rows.before(box, ownRow, ownStep);
+    const see = new MutationObserver(sync);
+    [rows, ownStep].forEach(x => see.observe(x, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
+    sync();
+  }
   function tick(t, on) {
     const cur = ticked().filter(x => x !== t);
     if (on) cur.push(t);
@@ -176,6 +188,12 @@ function practiceScreen(song, sec, opts = {}) {
     const btn = el("button", { class: "lad-play", onclick: () => {
       started();
       if (metro && metro.bpm === t) return stopMetronome();
+      // the step you play is the one you work on
+      if (setTempo && tempos.includes(t) && t !== stepNow()) {
+        if (metro) stopMetronome();
+        pick = t; own = null; drawRows();
+        return rows.querySelector('.step[data-t="' + t + '"] .lad-play').click();
+      }
       if (own != null && t !== own) { own = null; drawOwn(); }   // a step of the ladder again
       if (along) along.warn(t);
       // a drum exercise: the notation goes to this tempo too (and stops, if it was playing by its own ▶)
@@ -198,7 +216,10 @@ function practiceScreen(song, sec, opts = {}) {
     if (!setTempo) return;
     ownStep.textContent = "";
     if (own != null) { ownStep.dataset.t = own; ownStep.append(playBtn(own)); }
-    ownStep.hidden = own == null;
+    ownRow.hidden = own == null;
+    ownRow.textContent = "";
+    if (own != null) ownRow.append(el("span", { class: "grow" }, el("span", null, "Eigen tempo"), el("b", { "data-notr": "" }, " " + own)),
+      el("button", { type: "button", class: "small", onclick: () => { if (reach(own)) drawRows(); } }, icon("check", 16), "Dit lukt"));
   }
   function drawRows() {
     const done = ticked();
@@ -246,31 +267,34 @@ function practiceScreen(song, sec, opts = {}) {
     return ok ? el("span", { class: "lad-cur" }, wrap, el("button", { type: "button", class: "linkish lad-undo", onclick: () => tick(t, false) }, "Nog niet gehaald")) : wrap;
   }
   drawRows();
+  const shown = el("p", { class: "hint lad-best" });
   // "Lukt al op …": a tempo between the steps (90 · 100 · 110 → 95). Saved as the best tempo (sections.<part>.reached,
   // and a log for later), counts as practising today, and ticks the steps at or below it.
   if (opts.view) { if (st.reached) steps.append(el("div", { class: "step reach" }, el("span", { class: "reach-lbl" }, "Lukt al op"), el("b", null, st.reached.bpm + " bpm"))); }
   else if (!(drill && drill.unit === "s")) {
     const best = secState(song, sec.key).reached;
+    if (setTempo) { shown.textContent = best ? "Beste: " + best.bpm + " bpm" : ""; steps.append(shown); } else {
     const row = reachedRow(); row.hidden = true;
     const open = el("button", { type: "button", class: "linkish lad-other", onclick: () => { row.hidden = false; open.hidden = true; row.querySelector("input").focus(); } },
       "Lukt het op een ander tempo?", best ? el("span", { class: "hint" }, " · beste " + best.bpm + " bpm") : null);
-    steps.append(open, row);
+    steps.append(open, row); }
+  }
+  function reach(bpm) {
+    if (!(bpm >= 20 && bpm <= 400)) return toast("Vul een tempo in, bv. " + (tempos[0] + 5));
+    const st = secState(song, sec.key), ticksNow = st.ticks || [];
+    const add = tempos.filter(x => x <= bpm && !ticksNow.includes(x));
+    const log = (st.tempoLog || []).concat([{ at: Date.now(), bpm }]).slice(-60);
+    setSec(song, sec.key, { reached: { bpm, at: Date.now() }, tempoLog: log, ticks: ticksNow.concat(add) }, !add.length || !!setTempo);
+    shown.textContent = "Beste: " + bpm + " bpm";
+    pop(shown, .7);
+    toast("✓ Lukt op " + bpm + " bpm" + (add.length ? " · " + add.join(", ") + " afgevinkt" : ""));
+    return true;
   }
   function reachedRow() {
-    const st0 = secState(song, sec.key), best = st0.reached || null;
+    const best = secState(song, sec.key).reached || null;
     const input = el("input", { type: "number", inputmode: "numeric", min: 20, max: 400, class: "reach-in", placeholder: String(tempos[0] + 5), value: best ? best.bpm : "" });
-    const shown = el("span", { class: "hint", style: "margin:0" }, best ? "Beste: " + best.bpm + " bpm" : "");
-    const save = () => {
-      const bpm = Math.round(+input.value);
-      if (!(bpm >= 20 && bpm <= 400)) return toast("Vul een tempo in, bv. " + (tempos[0] + 5));
-      const st = secState(song, sec.key), ticksNow = st.ticks || [];
-      const add = tempos.filter(x => x <= bpm && !ticksNow.includes(x));
-      const log = (st.tempoLog || []).concat([{ at: Date.now(), bpm }]).slice(-60);
-      setSec(song, sec.key, { reached: { bpm, at: Date.now() }, tempoLog: log, ticks: ticksNow.concat(add) }, !add.length);
-      shown.textContent = "Beste: " + bpm + " bpm";
-      pop(shown, .7);
-      toast("✓ Lukt op " + bpm + " bpm" + (add.length ? " · " + add.join(", ") + " afgevinkt" : ""));
-    };
+    shown.textContent = best ? "Beste: " + best.bpm + " bpm" : "";
+    const save = () => reach(Math.round(+input.value));
     input.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
     return el("div", { class: "step reach" }, el("span", { class: "reach-lbl" }, "Lukt al op"), input, el("span", null, "bpm"),
       el("button", { class: "small", onclick: save }, icon("check", 16), "Bewaar"), shown);

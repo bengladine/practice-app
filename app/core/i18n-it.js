@@ -2840,6 +2840,11 @@ const IT = {
   "Een riff komt niet gelijk uit met de maten. Zonder vinkje kan je leerling hem dan niet aanzetten.": "Un riff non coincide con le battute. Senza questa spunta il tuo allievo non può attivarlo.",
   "Vorige beat": "Beat precedente",
   "Volgende beat": "Beat successivo",
+  "Eigen tempo": "Tempo libero",
+  "Dit lukt": "Mi riesce",
+  "Neem jezelf op": "Registrati mentre suoni",
+  "Stuur je leraar een bericht": "Manda un messaggio al tuo insegnante",
+  "Afspelen": "Riproduci",
 };
 
 const IT_RULES = [
