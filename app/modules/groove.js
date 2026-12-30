@@ -24,7 +24,7 @@ function grooveQuery(link) {
   q = q.replace(/#.*$/, "").replace(/%7C/gi, "|");
   return /(^|&)(H|S|K|T\d|Measures|TimeSig)=/.test(q) ? q : null;
 }
-const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)")); return m ? decodeURIComponent(m[1]) : null; };
+const grooveParam = (q, k) => { const m = String(q || "").match(new RegExp("(?:^|&)" + k + "=([^&]*)", "i")); return m ? decodeURIComponent(m[1]) : null; };
 const withTempo = (q, bpm) => /(^|&)Tempo=\d+/.test(q) ? q.replace(/((?:^|&)Tempo=)\d+/, "$1" + bpm) : q + "&Tempo=" + bpm;
 // only bars ks (1-based, in order) of a Drumsheet link: notes are "|bar1|bar2|…|" per instrument, Meters and Grid per bar
 function pickMeasures(url, ks) {
@@ -37,7 +37,7 @@ function pickMeasures(url, ks) {
     if (key === "Measures") { out.push([key, String(ks.length)]); continue; }
     if (key === "Meters") { const all = decodeURIComponent(val).split(/[,|]/), m = ks.map(k => all[k - 1] || timeSig); if (m.some(x => x !== timeSig)) out.push([key, m.join(",")]); continue; }
     if (key === "Grid") { const all = val.split(","); if (ks.every(k => all[k - 1])) out.push([key, ks.map(k => all[k - 1]).join(",")]); continue; }
-    if (/^(H|S|K|T[1-4]|Stickings)$/.test(key)) { const bars = decodeURIComponent(val).split("|"); out.push([key, "|" + ks.map(k => bars[k] || "").join("|") + "|"]); continue; }
+    if (/^(H|S|K|K2|T[1-4]|Stickings)$/.test(key)) { const bars = decodeURIComponent(val).split("|"); out.push([key, "|" + ks.map(k => bars[k] || "").join("|") + "|"]); continue; }
     out.push([key, val]);
   }
   return url.slice(0, q) + "?" + out.map(([a, b]) => a + "=" + b).join("&");

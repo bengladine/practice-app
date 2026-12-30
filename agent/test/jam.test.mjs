@@ -80,3 +80,23 @@ test("the meter of a groove for a riff: long songs, a few other bars, nothing to
   assert.deepEqual(mainMeter("TimeSig=6/8&Measures=1&H=|------|"), { count: 6, unit: 8, same: true });
   assert.deepEqual(mainMeter(""), { count: 4, unit: 4, same: true });
 });
+
+test("a groove plays what Drumsheet writes: double bass, rimshots, two crashes, short bars", () => {
+  const one = q => readBeat("TimeSig=4/4&Div=16&Measures=1&" + q)[0];
+  // the left foot (K2) is a kick too: sixteenths between both feet
+  const metal = one("H=|C---------------|&S=|----r-------b---|&K=|o-o-o-o-o-o-o-o-|&K2=|-o-o-o-o-o-o-o-o|");
+  assert.deepEqual(at(metal, "kick").length, 16);
+  assert.deepEqual([at(metal, "crash2"), at(metal, "rimshot"), at(metal, "buzz")], [[0], [1], [3]]);
+  // T1 to T4 are four drums; a crash closes the open hi-hat
+  assert.deepEqual(["T1", "T2", "T3", "T4"].map(k => one("H=|----------------|&" + k + "=|o---------------|").hits[0].v), ["tom1", "tom2", "tom3", "floor"]);
+  assert.equal(one("H=|o---c-----------|").hits.find(h => h.v === "open").dur, 1);
+  // Drumsheet writes a bar of 2/4 as long as the others, the rest of it empty
+  const mixed = readBeat("TimeSig=4/4&Div=8&Measures=2&Meters=4/4,2/4&H=|x-x-x-x-|x-x-x-x-|&K=|o---o---|o-o-----|");
+  assert.deepEqual(mixed.map(b => at(b, "kick")), [[0, 2], [0, 1]]);
+  assert.deepEqual(at(mixed[1], "hat"), [0, 1]);
+  assert.equal(at(one("S=|----o-------o---|"), "hat").length, 16);      // no hi-hat line: Drumsheet adds one
+  // names in small letters (old Groove Scribe links); a fine grid with straight notes isn't triplets
+  assert.equal(readBeat("TimeSig=4/4&Div=8&measures=2&H=|xxxxxxxx|xxxxxxxx|").length, 2);
+  assert.equal(one("H=|" + "x-----".repeat(8) + "|").triplets, false);
+  assert.equal(one("H=|" + "x---".repeat(12) + "|").triplets, true);
+});
