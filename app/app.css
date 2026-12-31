@@ -1858,5 +1858,5 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .riff-pad-tap b { font-size: 1.6rem; color: var(--ink); }
 .riff-pad-tap.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .riff-pad-tap.on b { color: #fff; }
-.riff-cell.tap { background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.riff-cell.held { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.riff-hit { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 100% / var(--c)); width: calc(var(--w) * 100% / var(--c)); border-radius: 3px; border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; }
+.riff-hit.more { border-left: 0; }

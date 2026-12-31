@@ -1,7 +1,7 @@
 // Riffs (app/modules/riff-data.js) and the sound of a recorded one (app/core/riff-dsp.js). No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, putNote, readTaps, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
+import { RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, playedTaps, putNote, quantize, readTaps, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf, unquantize } from "../../app/modules/riff-data.js";
 import { PRE, RATE, cut, decode, encode, lateBy, onsets, resample, stretch } from "../../app/core/riff-dsp.js";
 
 const sine = (hz, secs, rate = RATE) => Float32Array.from({ length: Math.round(secs * rate) }, (_, i) => .5 * Math.sin(2 * Math.PI * hz * i / rate));
@@ -143,8 +143,8 @@ test("a tapped rhythm: short, held, a bit late, and two taps too close", () => {
   assert.equal(read(T([0, .5], [1, .5], [2, .5], [3, .5])), "0+1 1+1 2+1 3+2");                  // sixteenths
   for (const late of [-.28, .35]) assert.equal(read(T([late, .6], [3 + late, .6], [6 + late + .1, .6], [8 + late - .1, .6], [11 + late, .6])), "0+2 3+2 6+2 8+2 11+2", "late " + late);
   assert.equal(read(T([-.4, .5], [4, .5])), "0+2 4+2"); assert.equal(read(T([-3, .5], [4, .5], [16.2, .5])), "4+2");
-  assert.deepEqual(readTaps(T([0, .6], [8, 7.3]), 64, .15, 16), [{ at: 0, len: 2 }, { at: 8, len: 8 }]);   // the last one: up to the bar line
-  assert.equal(read(T([4, .1], [4.2, .5])), "4+2");                                              // a finger that bounced
+  assert.deepEqual(readTaps(T([0, .6], [8, 7.3]), 64, .15, 16), [{ at: 0, on: 0, len: 2 }, { at: 8, on: 8, len: 8 }]);   // the last one: up to the bar line
+  assert.deepEqual(playedTaps(T([4, .1], [4.2, .5]), 16, .15).map(x => x.at), [4]);                                              // a finger that bounced
   // just before the beat is the beat, also with one tap, and so is the 1 of the next bar; a real sixteenth stays one
   for (const d of [-.6, -.3, .3, .6]) assert.equal(read(T([4 + d, .5]), 32), "4+2", "off " + d);
   assert.equal(read(T([0, .6], [4.1, .6], [8, .6], [15.4, .6]), 32), "0+2 4+2 8+2 16+2");
@@ -160,4 +160,25 @@ test("a tapped rhythm goes to the notes that are there", () => {
   x = applyTaps(a, taps.slice(0, 1), 0, 16, [3, 0]); assert.equal(formatNotes(x.notes), "0.3.0.6 16.3.5.4"); assert.equal(x.lost, 2);
   x = applyTaps(a, taps, 16, 32, [3, 0]); assert.equal(formatNotes(x.notes.filter(n => n[0] >= 16)), "16.3.5.6 22.3.5.2 24.3.5.4");
   assert.equal(formatNotes(applyTaps([], taps, 0, 16, [2, 0]).notes), "0.2.0.6 6.2.0.2 8.2.0.4");
+});
+test("tapped notes stay as they were played; the quantizer is a choice, and can go back", () => {
+  const T = (...a) => a.map(([on, len]) => ({ on, off: on + len })), base = { ins: "bass", name: "x", bars: 1, count: 4, unit: 4 };
+  const got = playedTaps(T([-.4, 2.5], [3.2, .2], [4.313, 3], [15.7, 9]), 16, .15);
+  assert.deepEqual(got, [{ at: 0, len: 2.1 }, { at: 3.2, len: 1 }, { at: 4.31, len: 3 }, { at: 15.7, len: .3 }]);
+  const a = applyTaps([], got, 0, 16, [3, 0]).notes, text = formatNotes(a);
+  assert.equal(text, "0.3.0.2_1 3_2.3.0.1 4_31.3.0.3 15_7.3.0.0_3");
+  assert.deepEqual(parseNotes(text), a); assert.ok(riffOk({ ...base, notes: text }));
+  assert.equal(riffOk({ ...base, notes: "0.3_5.0.2" }), false); assert.equal(riffOk({ ...base, notes: "x.3.0.2" }), false); assert.equal(riffOk({ ...base, notes: "0.3.0.0" }), false);
+  assert.ok(Math.abs(notesAt({ ...base, notes: text }, 1)[0].at - .0775) < 1e-9);
+  const o = { total: 16, sec: .15, bar: 16, beat: 4 }, q = quantize(a, 1, o);
+  assert.deepEqual(q.notes.map(n => n[0]), [0, 3, 4, 15]); assert.ok(q.notes.every(n => Number.isInteger(n[3])));
+  assert.deepEqual(unquantize(q.notes, q.was), a);
+  // other frets and strings in the meantime: the timing still goes back
+  assert.deepEqual(unquantize(q.notes.map(n => [n[0], 2, 5, n[3]]), q.was).map(n => n[0]), a.map(n => n[0]));
+  // eighths, and never two notes on one spot
+  assert.deepEqual(quantize(parseNotes("0_3.3.0.1 2_7.3.0.1 5_2.3.0.1 6_4.3.0.1"), 2, o).notes.map(n => n[0]), [0, 2, 4, 6]);
+  assert.equal(new Set(quantize(parseNotes("0.3.0.1 1.3.0.1 2.3.0.1 3.3.0.1"), 2, o).notes.map(n => n[0])).size, 4);
+  // what is straight already stays, chords stay together, and the text tab has room for everything
+  for (const r of RIFFS) { const x = parseNotes(r.notes); assert.deepEqual(quantize(x, 1, { total: stepsOf(r), sec: .12, bar: r.count * (r.unit === 8 ? 2 : 4), beat: r.unit === 8 ? 2 : 4 }).notes, x, r.id); }
+  assert.equal(riffTab({ ...base, notes: "3_6.3.5.1 4_4.3.7.1 15_9.3.3.0_1" }).split("\n")[3].replace(/[^0-9]/g, ""), "573");
 });

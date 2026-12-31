@@ -8,7 +8,7 @@ import { TUNINGS, tuningsFor } from "../guitar/theory.js";
 // count / unit: the meter (4/4, 6/8). notes: "step.string.fret.length ..." in text, because Firestore has no lists in lists.
 // A note can have a fifth number: how it is played (TECH, added up), e.g. 0.3.7.4.136 = a full bend with vibrato.
 // sound (guitar): "clean" or "drive" is an electric one through an amplifier (core/amp.js); without it the acoustic one.
-// Steps are sixteenths from the start; string 0 is the top line of the tab (the highest string); standard tuning.
+// Steps are sixteenths from the start. A tapped note can lie in between, as it was played: 4_27.3.0.1_5 (to a hundredth). String 0 is the top line of the tab (the highest string); standard tuning.
 const STRINGS = { bass: { open: [43, 38, 33, 28], names: ["G", "D", "A", "E"] }, guitar: { open: [64, 59, 55, 50, 45, 40], names: ["e", "B", "G", "D", "A", "E"] } };
 // the strings of a riff, highest first: standard, or its own tuning (a key of TUNINGS in guitar/theory.js)
 const tuningFits = r => !r.tuning || tuningsFor(r.ins).some(([k]) => k === r.tuning);
@@ -31,8 +31,9 @@ function flipTech(fx, name) {
 const MAX_BARS = 32, MAX_FRET = 24;
 const perBeat = r => r.unit === 8 ? 2 : 4;                  // steps in a beat
 const stepsOf = r => r.bars * r.count * perBeat(r);
-const parseNotes = s => String(s || "").split(" ").filter(Boolean).map(x => x.split(".").map(Number));
-const formatNotes = a => a.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(n => (n[4] ? n : n.slice(0, 4)).join(".")).join(" ");
+const cent = x => Math.round(x * 100) / 100, near = (a, b) => Math.abs(a - b) < .015;
+const parseNotes = s => String(s || "").split(" ").filter(Boolean).map(x => x.split(".").map(v => Number(v.replace("_", "."))));
+const formatNotes = a => a.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(n => (n[4] ? n : n.slice(0, 4)).map(v => String(cent(v)).replace(".", "_")).join(".")).join(" ");
 // the same note, another length
 const withLen = (n, len) => [n[0], n[1], n[2], len, ...n.slice(4)];
 // is it a riff the app can play?
@@ -41,7 +42,7 @@ function riffOk(r) {
   if (r.fid) return typeof r.fid === "string" && r.bpm >= 20 && r.bpm <= 700;
   if (!STRINGS[r.ins] || !tuningFits(r) || (r.sound && !SOUNDS.includes(r.sound))) return false;
   const S = riffStrings(r), end = stepsOf(r), a = parseNotes(r.notes);
-  return a.length > 0 && a.every(n => (n.length === 4 || (n.length === 5 && n[4] >= 0 && n[4] <= TECH_ALL)) && n.every(Number.isInteger) && n[0] >= 0 && n[0] < end && n[1] >= 0 && n[1] < S.open.length && n[2] >= 0 && n[2] <= MAX_FRET && n[3] >= 1);
+  return a.length > 0 && a.every(n => (n.length === 4 || (n.length === 5 && n[4] >= 0 && n[4] <= TECH_ALL)) && n.every((v, i) => i === 0 || i === 3 ? Number.isFinite(v) : Number.isInteger(v)) && n[0] >= 0 && n[0] < end && n[1] >= 0 && n[1] < S.open.length && n[2] >= 0 && n[2] <= MAX_FRET && n[3] > 0);
 }
 // the meter riffs have on a screen with this meter (modules/index.js `meter`): chords per 1, 2 or 8 beats are still 4/4;
 // null: none (6/8 counted in two big beats)
@@ -59,10 +60,10 @@ function notesAt(r, n) {
     const o = { at: x[0] % p / p, midi: open[x[1]] + x[2], len: x[3] / p }, stop = x[0] + x[3];
     if (x[4]) { o.fx = x[4]; o.open = open[x[1]]; }
     if (joins(x) & TECH.slide) {
-      const next = all.find(y => y[1] === x[1] && y[0] === stop % end && !dead(y));
+      const next = all.find(y => y[1] === x[1] && near(y[0], stop >= end - .015 ? Math.max(0, stop - end) : stop) && !dead(y));
       o.to = next && next[2] !== x[2] ? next[2] - x[2] : -Math.min(5, x[2]);      // nothing to slide to: down and away
     }
-    if (!dead(x) && all.some(y => y !== x && y[1] === x[1] && joins(y) && y[2] !== x[2] && (y[0] + y[3] === x[0] || (x[0] === 0 && y[0] + y[3] === end && n > 0)))) o.soft = true;
+    if (!dead(x) && all.some(y => y !== x && y[1] === x[1] && joins(y) && y[2] !== x[2] && (near(y[0] + y[3], x[0]) || (x[0] === 0 && near(y[0] + y[3], end) && n > 0)))) o.soft = true;
     return o;
   });
 }
@@ -72,7 +73,7 @@ function setLength(list, step, len, end) {
   return list.map(n => {
     if (n[0] !== step) return n;
     const next = Math.min(end, ...list.filter(x => x[1] === n[1] && x[0] > step).map(x => x[0]));
-    return withLen(n, Math.max(1, Math.min(len, next - step)));
+    return withLen(n, Math.min(len, next - step));
   });
 }
 // a note at a step: what was on that string gives way. chord: other strings keep theirs; else it is the only note there
@@ -88,27 +89,51 @@ function putNote(list, note, chord) {
   return out.concat([note]);
 }
 // ---- tapping a rhythm ----
-// taps: [{ on, off }] in steps from the start (not rounded), sec: how long a step lasts → [{ at, len }] in whole steps, before `total`.
+// as it was played: nothing moved. Only a finger that bounced isn't a second note, and a very short tap can still be heard
+function playedTaps(taps, total, sec) {
+  const list = [];
+  taps.slice().sort((a, b) => a.on - b.on).forEach(t => { if (!list.length || (t.on - list[list.length - 1].on) * sec >= .05) list.push(t); });
+  return list.map(t => ({ at: cent(Math.max(0, t.on)), off: t.off })).filter((t, i, a) => t.at < total && (!i || t.at > a[i - 1].at))
+    .map((t, i, a) => ({ at: t.at, len: cent(Math.min((i + 1 < a.length ? a[i + 1].at : total) - t.at, Math.max(.15 / sec, t.off - t.at))) }));
+}
+// ---- the quantizer: every note on a sixteenth (grid 1) or an eighth (2) ----
+// → { notes, was: Map(new step → { at, lens: Map(new length → old length) }) }, to go back with (unquantize)
+function quantize(notes, grid, { total, sec, bar, beat }) {
+  const starts = [...new Set(notes.map(n => n[0]))].sort((a, b) => a - b), was = new Map(), to = new Map();
+  const taps = starts.map(on => ({ on, off: on + Math.max(...notes.filter(n => n[0] === on).map(n => n[3])) }));
+  readTaps(taps, total, sec, bar, beat, grid).forEach(t => to.set(t.on, t));
+  const list = notes.map(n => {
+    const t = to.get(n[0]);
+    if (!t) return n;
+    // a length that was exact already stays
+    const len = Number.isInteger(n[0]) && Number.isInteger(n[3]) && n[3] % grid === 0 ? Math.min(n[3], total - t.at) : t.len;
+    if (!was.has(t.at)) was.set(t.at, { at: n[0], lens: new Map() });
+    was.get(t.at).lens.set(len, n[3]);
+    return [t.at, n[1], n[2], len, ...n.slice(4)];
+  });
+  return { notes: list, was };
+}
+const unquantize = (notes, was) => notes.map(n => { const w = was.get(n[0]); return w ? [w.at, n[1], n[2], w.lens.get(n[3]) || n[3], ...n.slice(4)] : n; });
+// taps: [{ on, off }] in steps from the start (not rounded, in order), sec: how long a step lasts → [{ at, on, len }] in whole steps, before `total`.
 // Tapped shortly: an eighth at most. Held: as long as you held it, and up to the next one if you let go just before it
 // (the last one: up to the bar line; bar: steps in a bar)
 // Where a tap belongs: the nearest step, but a beat pulls harder than an eighth, and an eighth harder than a sixteenth: just before
 // the 1 is the 1, not the last sixteenth of the bar before. beat: steps in a beat
-const pull = (at, beat) => at % beat === 0 ? 0 : beat % 2 === 0 && at % (beat / 2) === 0 ? .15 : .3;
+// grid: 1 = sixteenths, 2 = eighths (then a sixteenth only if two notes would end up on the same spot)
+const pull = (at, beat, grid = 1) => at % grid ? 2 : at % beat === 0 ? 0 : beat % 2 === 0 && at % (beat / 2) === 0 ? .15 : .3;
 const early = sec => -Math.max(1, .15 / sec);          // this much before the start still counts as the first step
-function nearStep(x, beat) {
+function nearStep(x, beat, grid) {
   let best = 0, cost = Infinity;
-  for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.max(0, Math.floor(x) + 2); a++) { const c = Math.abs(x - a) + pull(a, beat); if (c < cost) { cost = c; best = a; } }
+  for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.max(0, Math.floor(x) + 2); a++) { const c = Math.abs(x - a) + pull(a, beat, grid); if (c < cost) { cost = c; best = a; } }
   return best;
 }
-function readTaps(taps, total, sec, bar = total, beat = 4) {
-  // a finger that bounced isn't a second note
-  const list = [];
-  taps.slice().sort((a, b) => a.on - b.on).forEach(t => { if (!list.length || t.on - list[list.length - 1].on >= Math.min(.5, Math.max(.3, .05 / sec))) list.push(t); });
+function readTaps(taps, total, sec, bar = total, beat = 4, grid = 1) {
+  const list = taps.filter(t => t.on < total);
   // someone who taps a bit early or late does so all the time (and a screen is a bit late too): take that out first
   let shift = 0, best = Infinity;
   const most = Math.min(.7, .1 / sec);
   if (list.length > 3) for (let k = -20; k <= 20; k++) {
-    const o = k / 20 * most, off = list.reduce((a, t) => { const x = t.on - o, n = nearStep(x, beat); return a + Math.abs(x - n) + pull(n, beat); }, 0) / list.length + Math.abs(o) * .15;
+    const o = k / 20 * most, off = list.reduce((a, t) => { const x = t.on - o, n = nearStep(x, beat, grid); return a + Math.abs(x - n) + pull(n, beat, grid); }, 0) / list.length + Math.abs(o) * .15;
     if (off < best) { best = off; shift = o; }
   }
   // every tap its own step, one after the other, with as little moving as possible all together
@@ -116,17 +141,17 @@ function readTaps(taps, total, sec, bar = total, beat = 4) {
   list.forEach(t => {
     const x = t.on - shift, next = [];
     if (x < early(sec)) return;
-    for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.max(0, Math.floor(x) + 2); a++) {
+    for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.min(total - 1, Math.max(0, Math.floor(x) + 2)); a++) {
       const from = rows.filter(r => r.at < a).sort((p, q) => p.cost - q.cost)[0];
-      if (from) next.push({ at: a, cost: from.cost + Math.abs(x - a) + pull(a, beat), prev: from, t });
+      if (from) next.push({ at: a, cost: from.cost + Math.abs(x - a) + pull(a, beat, grid), prev: from, t });
     }
     if (next.length) rows = next;
   });
   const out = [];
-  for (let r = rows.sort((p, q) => p.cost - q.cost)[0]; r.prev; r = r.prev) if (r.at < total) out.unshift({ at: r.at, dur: r.t.off - r.t.on });
+  for (let r = rows.sort((p, q) => p.cost - q.cost)[0]; r.prev; r = r.prev) out.unshift({ at: r.at, on: r.t.on, dur: r.t.off - r.t.on });
   return out.map((t, i) => {
-    const line = Math.min(total, Math.ceil((t.at + t.dur) / bar) * bar), gap = (i + 1 < out.length ? out[i + 1].at : total - line < bar || line - t.at - t.dur >= 1.25 ? total : line) - t.at, held = Math.max(1, Math.round(t.dur));
-    return { at: t.at, len: Math.min(gap, t.dur * sec < .2 ? 2 : gap - t.dur < 1.25 ? gap : held) };
+    const line = Math.min(total, Math.ceil((t.at + t.dur) / bar) * bar), gap = (i + 1 < out.length ? out[i + 1].at : total - line < bar || line - t.at - t.dur >= 1.25 ? total : line) - t.at, held = Math.max(grid, Math.round(t.dur / grid) * grid);
+    return { at: t.at, on: t.on, len: Math.min(gap, t.dur * sec < .2 ? 2 : gap - t.dur < 1.25 ? gap : held) };
   });
 }
 // the notes from step `from` on get the tapped rhythm, in their order (a chord is one); more taps than notes: the last one again, or
@@ -151,8 +176,18 @@ function noteText(n, all) {
   if (fx & TECH.slide) t += next() && next()[2] > n[2] ? "/" : "\\";
   return t + (fx & TECH.vib ? "~" : "") + (fx & TECH.trem ? "tr" : "") + (fx & TECH.accent ? "'" : "");
 }
+// a tab has a place for every sixteenth: a note in between goes to the nearest one that is free
+function tabNotes(r) {
+  const end = stepsOf(r), out = [];
+  parseNotes(r.notes).forEach(n => {
+    let at = Math.min(end - 1, Math.round(n[0]));
+    if (at !== n[0] && at + 1 < end && out.some(x => x[1] === n[1] && x[0] === at)) at++;
+    out.push([at, n[1], n[2], Math.max(1, Math.round(n[0] + n[3]) - at), ...n.slice(4)]);
+  });
+  return out;
+}
 function riffTab(r, barsPerLine = 1) {
-  const S = riffStrings(r), per = r.count * perBeat(r), notes = parseNotes(r.notes), out = [];
+  const S = riffStrings(r), per = r.count * perBeat(r), notes = tabNotes(r), out = [];
   for (let b = 0; b < r.bars; b += barsPerLine) {
     const some = Array.from({ length: Math.min(barsPerLine, r.bars - b) * per }, (_, i) => notes.filter(n => n[0] === b * per + i));
     const wide = i => Math.max(1, ...some[i].map(n => noteText(n, notes).length)), gap = i => i % 2 ? "-" : "";
@@ -192,4 +227,4 @@ const RIFFS = [
   R("six-eight-arpeggio", "Six-eight arpeggio", "guitar", 2, "0.4.0.2 2.2.2.2 4.1.1.2 6.0.0.2 8.1.1.2 10.2.2.2 12.5.3.2 14.2.0.2 16.1.0.2 18.0.3.2 20.1.0.2 22.2.0.2", 6, 8)
 ];
 
-export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, nearStep, putNote, readTaps, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen };
+export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, playedTaps, putNote, quantize, readTaps, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, unquantize, withLen };

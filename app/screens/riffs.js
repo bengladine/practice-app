@@ -16,7 +16,7 @@ import { click, ensureAudio } from "../guitar/sound.js";
 import { readBeat } from "../modules/beat-data.js";
 import { TUNINGS, defaultTuning, tuningsFor } from "../guitar/theory.js";
 import { chooseMic, micList, micProblem } from "../core/mic-in.js";
-import { MAX_BARS, MAX_FRET, RIFFS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, perBeat, nearStep, putNote, readTaps, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen } from "../modules/riff-data.js";
+import { MAX_BARS, MAX_FRET, RIFFS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, perBeat, playedTaps, putNote, quantize, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, unquantize, withLen } from "../modules/riff-data.js";
 import { byBest, isHidden, isOwnerUser, libraryVisible } from "../core/library.js";
 import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
 import { overlay, tempoBox } from "./forms.js";
@@ -170,11 +170,28 @@ function writeRiff(ctx, old) {
   const S = () => riffStrings(r), end = () => stepsOf(r), per = () => r.count * perBeat(r), wide = innerWidth >= 700, frets = innerWidth >= 1000 ? 12 : wide ? 9 : 5;
   const grid = el("div", { class: "riff-grid", tabindex: 0, role: "group", "aria-label": "Tab", "data-notr": "" });
   const neck = el("div", { class: "riff-neck", "data-notr": "" }), posTxt = el("span", { class: "hint" }), tip = el("p", { class: "hint" });
-  const change = (list, to) => { undo.push([notes, step]); if (undo.length > 60) undo.shift(); notes = list; if (to != null) step = to; draw(); };
+  const change = (list, to) => { undo.push([notes, step, quant, was]); if (undo.length > 60) undo.shift(); notes = list; if (to != null) step = to; draw(); };
+  // the quantizer: 0 = off (tapped notes stay as you played them), 1 = sixteenths, 2 = eighths. was: where they came from, to go back
+  let quant = 0, was = new Map();
+  const straighten = (list, q) => {
+    const raw = unquantize(list, was);
+    was = new Map();
+    if (!q) return raw;
+    const x = quantize(raw, q, { total: end(), sec: 60 / (bpm * ctx.k) / perBeat(r), bar: per(), beat: perBeat(r) });
+    was = x.was;
+    return x.notes;
+  };
+  const setQuant = q => {
+    const at = notes.findIndex(n => n[0] === step), old = [notes, step, quant, was], list = straighten(notes, q);
+    undo.push(old); quant = q; notes = list; step = at < 0 ? step : list[at][0];
+    draw(); grid.focus({ preventScroll: true });
+  };
+  // a place you go to that has no note: always a whole step
+  const whole = x => Math.round(x) % end();
   const here = () => notes.find(n => n[0] === step);
   // how long the next note is: as long as the one it replaces, else what you chose
   // the ways to play it: for the note(s) on the orange spot, else for the next one. Muted and dead stay on for the ones after it
-  let fx = 0, tapped = false;     // tapped: there is a rhythm to fill in
+  let fx = 0, tapped = false, fill = false;     // tapped: there is a rhythm; fill: it still needs its notes
   const spot = () => notes.filter(n => n[0] === step), marked = () => notes.find(n => n[0] === step && n[1] === str) || here();
   const setTech = k => {
     const m = marked();
@@ -199,22 +216,22 @@ function writeRiff(ctx, old) {
   // the length buttons: for the note on the orange spot, and for the next ones
   const setLen = (l, d) => { len = l; dot = d && l > 1; if (here()) change(setLength(notes, step, dot ? len * 1.5 : len, end())); else draw(); grid.focus({ preventScroll: true }); };
   // another note in place of one that was there: on to the next one that is there (you tapped the rhythm, now you choose the notes)
-  const after = at => { const next = notes.map(n => n[0]).filter(x => x > at); return next.length ? Math.min(...next) : (at + fitLen()) % end(); };
+  const after = at => { const next = notes.map(n => n[0]).filter(x => x > at); return next.length ? Math.min(...next) : whole(at + fitLen()); };
   const put = (s, f, stay) => {
-    const l = fitLen(), old = notes.find(n => n[0] === step && n[1] === s), how = old ? old[4] || 0 : fx, was = chord && notes.find(n => n[0] === step && n[1] === s && n[2] === f);
+    const l = fitLen(), old = notes.find(n => n[0] === step && n[1] === s), how = old ? old[4] || 0 : fx, off = chord && notes.find(n => n[0] === step && n[1] === s && n[2] === f);
     // heard first, then drawn: a long riff takes a moment to draw
-    if (!was && !playing) { ensureAudio(); tryNote(r, { midi: S().open[s] + f, open: S().open[s], fx: how & ~TECH.slide }); }
-    str = s;
+    if (!off && !playing) { ensureAudio(); tryNote(r, { midi: S().open[s] + f, open: S().open[s], fx: how & ~TECH.slide }); }
+    str = s; fill = false;
     const was0 = !!here();
-    if (!was && !chord) fx &= TECH.mute | TECH.dead;     // a bend or a slide is for one note
-    change(was ? notes.filter(n => n !== was) : putNote(notes, [step, s, f, l, how], chord || stay), chord || stay ? null : was0 ? after(step) : (step + l) % end());
+    if (!off && !chord) fx &= TECH.mute | TECH.dead;     // a bend or a slide is for one note
+    change(off ? notes.filter(n => n !== off) : putNote(notes, [step, s, f, l, how], chord || stay), chord || stay ? null : was0 ? after(step) : whole(step + l));
   };
-  const rest = () => change(notes.filter(n => n[0] < step || n[0] >= step + len).map(n => n[0] < step && n[0] + n[3] > step ? withLen(n, step - n[0]) : n), (step + len) % end());
+  const rest = () => change(notes.filter(n => n[0] < step || n[0] >= step + len).map(n => n[0] < step && n[0] + n[3] > step ? withLen(n, step - n[0]) : n), whole(step + len));
   const wipe = () => {
     const here = notes.filter(n => n[0] === step), one = here.find(n => n[1] === str) || here[0] || notes.filter(n => n[0] < step).sort((a, b) => b[0] - a[0])[0];
     if (one) change(notes.filter(n => n !== one), one[0]);
   };
-  const back = () => { const u = undo.pop(); if (u) { [notes, step] = u; step = Math.min(step, end() - 1); draw(); } };
+  const back = () => { const u = undo.pop(); if (u) { [notes, step, quant, was] = u; step = Math.min(step, end() - 1); draw(); } };
   const cells = [];
   function draw() {
     const top = grid.scrollTop;
@@ -224,8 +241,8 @@ function writeRiff(ctx, old) {
       const box = el("div", { class: "riff-cells", style: "--n:" + n + ";--c:" + per() });
       S().names.forEach((_, s) => box.append(el("i", { class: "riff-line", style: "--s:" + s })));
       for (let i = 0; i < per(); i++) {
-        const at = b * per() + i, c = el("button", { type: "button", tabindex: -1, class: "riff-cell" + (i % perBeat(r) === 0 ? " beat" : "") + (at === step ? " cur" : ""), "aria-label": (b + 1) + "." + (i + 1), style: "--i:" + i });
-        c.onclick = e => { const h = c.getBoundingClientRect(); step = at; if (e.detail) str = Math.max(0, Math.min(n - 1, Math.floor((e.clientY - h.top) / h.height * n))); grid.focus({ preventScroll: true }); draw(); };
+        const at = b * per() + i, c = el("button", { type: "button", tabindex: -1, class: "riff-cell" + (i % perBeat(r) === 0 ? " beat" : "") + (at === Math.floor(step) ? " cur" : ""), "aria-label": (b + 1) + "." + (i + 1), style: "--i:" + i });
+        c.onclick = e => { const h = c.getBoundingClientRect(); if (e.detail) str = Math.max(0, Math.min(n - 1, Math.floor((e.clientY - h.top) / h.height * n))); const on = notes.filter(x => Math.floor(x[0]) === at); step = (on.find(x => x[1] === str) || on[0] || [at])[0]; grid.focus({ preventScroll: true }); draw(); };
         cells.push(c); box.append(c);
       }
       // how long each note sounds: a line after its number (into the next bar too)
@@ -251,12 +268,13 @@ function writeRiff(ctx, old) {
     fr.forEach(f => neck.append(el("small", null, String(f))));
     neck.style.setProperty("--f", fr.length);
     posTxt.textContent = "Fret " + pos + " tot " + (pos + frets - 1);
-    tip.textContent = chord ? "Akkoord staat aan: tik zoveel noten als je wil, dan Volgende." : "Tik op een noot: ze komt op de oranje plek, en die schuift op.";
+    tip.textContent = fill ? "Kies nu de noten: tik ze één voor één aan op de hals." : chord ? "Akkoord staat aan: tik zoveel noten als je wil, dan Volgende." : "Tik op een noot: ze komt op de oranje plek, en die schuift op.";
     const l = here() ? here()[3] : dot ? len * 1.5 : len, base = [1, 2, 4, 8].find(v => v === l || v * 1.5 === l && v > 1);
     lenBox.set(base || 0); dotBtn.setAttribute("aria-pressed", String(!!base && base !== l)); dotBtn.disabled = base === 1;
     const m = marked(), f = m ? m[4] || 0 : fx;
     techs.forEach(([k, b]) => b.setAttribute("aria-pressed", String(!!(f & TECH[k]))));
     nextBtn.hidden = !chord; restBtn.hidden = chord;
+    quantBox.set(quant); quantRow.hidden = !quant && !tapped && !notes.some(x => x[0] % 1 || x[3] % 1);
     // changed while it plays: heard at once
     r.notes = formatNotes(notes);
   }
@@ -268,9 +286,11 @@ function writeRiff(ctx, old) {
   }
   const lit = i => { if (i >= 0 && i % per() === 0) seeBar(i / per()); if (cells[now]) cells[now].classList.remove("now"); now = i; if (cells[i]) cells[i].classList.add("now"); };
   const btn = (text, go, more) => el("button", Object.assign({ type: "button", class: "riff-sw", onclick: go }, more), text);
-  const nextBtn = btn("Volgende", () => { step = tapped ? after(step) : (step + len) % end(); draw(); }), restBtn = btn("Rust", rest);
+  const nextBtn = btn("Volgende", () => { step = tapped ? after(step) : whole(step + len); draw(); }), restBtn = btn("Rust", rest);
   const chordBtn = swatch("Akkoord", false, on => { chord = on; draw(); });
   const lenBox = pickOne([[1, "1/16"], [2, "1/8"], [4, "1/4"], [8, "1/2"]], len, v => setLen(v, false), "Lengte");
+  const quantBox = pickOne([[0, "Uit"], [2, "1/8"], [1, "1/16"]], 0, setQuant, "Quantize");
+  const quantRow = el("div", { class: "riff-row", hidden: true }, el("b", { "data-notr": "" }, "Quantize"), quantBox);
   const dotBtn = btn("•", () => { const on = dotBtn.getAttribute("aria-pressed") === "true", l = here() ? here()[3] : dot ? len * 1.5 : len; setLen(on ? l / 1.5 : [2, 4, 8].includes(l) ? l : len, !on); }, { "aria-label": "Met punt (anderhalve keer zo lang)", title: "Met punt (anderhalve keer zo lang)" });
   const techs = TECHS.map(([k, name, key, own]) => [k, btn([el("i", { "aria-hidden": "true" }, MARK[k]), el("span", own ? { "data-notr": "" } : null, name), wide ? el("kbd", { "data-notr": "" }, key.toUpperCase()) : null], () => { setTech(k); grid.focus({ preventScroll: true }); }, { "aria-pressed": "false" })]);
   const soundBox = pickOne([["", "Akoestisch"], ["clean", "Elektrisch"], ["drive", "Distortion"]], r.sound || "", v => {
@@ -326,13 +346,13 @@ function writeRiff(ctx, old) {
       typed = both; typedAt = t; put(str, +both, true);
     } else {
       typed = "";
-      if (k === "ArrowRight") step = Math.min(step + len, ...notes.map(n => n[0]).filter(x => x > step)) % end();
-      else if (k === "ArrowLeft") step = (Math.max(step - len, ...notes.map(n => n[0]).filter(x => x < step)) + end()) % end();
+      if (k === "ArrowRight") step = Math.min(Math.round(step + len), ...notes.map(n => n[0]).filter(x => x > step)) % end();
+      else if (k === "ArrowLeft") step = (Math.max(Math.round(step - len), ...notes.map(n => n[0]).filter(x => x < step)) + end()) % end();
       else if (k === "ArrowUp") str = Math.max(0, str - 1);
       else if (k === "ArrowDown") str = Math.min(n - 1, str + 1);
       else if (k === "Backspace" || k === "Delete") wipe();
       else if (k === " ") listen();
-      else if (k.toLowerCase() === "x" && !marked()) { const was = fx; fx = TECH.dead; put(str, 0, true); fx = was; }
+      else if (k.toLowerCase() === "x" && !marked()) { const keep = fx; fx = TECH.dead; put(str, 0, true); fx = keep; }
       else if (TECHS.some(t => t[2] === k.toLowerCase())) setTech(TECHS.find(t => t[2] === k.toLowerCase())[0]);
       else return;
       draw();
@@ -354,12 +374,13 @@ function writeRiff(ctx, old) {
     const when = e => (audio.currentTime - Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) - (audio.outputLatency || audio.baseLatency || 0) - t0) / sec;
     // in the tab while you play: where a note starts, and how it grows as long as you hold it
     const show = (t, till) => {
-      const a = from + nearStep(t.on, perBeat(r)), n = Math.max(1, t.off == null ? Math.ceil(till - t.on) : Math.round(till - t.on));
-      for (let i = 0; i < Math.max(n, t.seen || 1); i++) {
-        const c = cells[a + i]; if (!c) break;
-        if (!i) { c.classList.remove("held"); c.classList.add("tap"); } else if (!c.classList.contains("tap")) c.classList.toggle("held", i < n);
+      const a = Math.max(0, t.on), z = Math.min(total, Math.max(a + .5, till));
+      t.els = t.els || [];
+      for (let b = Math.floor(a / per()), i = 0; b * per() < z; b++, i++) {
+        const x = Math.max(a, b * per()), w = Math.min(z, (b + 1) * per()) - x;
+        if (!t.els[i]) { t.els[i] = el("i", { class: "riff-hit" + (i ? " more" : "") }); cells[from + b * per()].parentNode.append(t.els[i]); }
+        t.els[i].style.setProperty("--i", x - b * per()); t.els[i].style.setProperty("--w", w);
       }
-      t.seen = n;
     };
     const press = (e, id) => {
       if (down.has(id)) return;
@@ -391,17 +412,18 @@ function writeRiff(ctx, old) {
       const now = t0 ? when({ timeStamp: performance.now() }) : 0;
       taps.forEach(t => { if (t.off == null) t.off = Math.max(t.on, now); });
       tapping = false; pad.hidden = true; body.classList.remove("tapping"); padBtn.classList.remove("on"); lit(-1);
-      const got = drop ? [] : readTaps(taps, total, sec, per(), perBeat(r));
+      const got = drop ? [] : playedTaps(taps, total, sec);
       if (!got.length) return draw();
       // stopped halfway: the bars you didn't get to stay as they are
-      const last = got[got.length - 1], to = now >= total - 1 ? end() : from + Math.ceil((last.at + 1) / per()) * per();
+      const last = got[got.length - 1], to = now >= total - 1 ? end() : from + (Math.floor(last.at / per()) + 1) * per();
       last.len = Math.min(last.len, to - from - last.at);
       tapped = true;
-      const none = !pool.length, res = applyTaps(notes, got, from, to, [str, 0]);
+      fill = !pool.length;
+      const res = applyTaps(notes, got, from, to, [str, 0]);
       change(res.notes, from + got[0].at);
+      if (quant) { const i = notes.findIndex(x => x[0] === step), q = straighten(notes, quant); step = q[i][0]; notes = q; }
       const first = here(); if (first) str = first[1];
       draw();
-      if (none) tip.textContent = "Kies nu de noten: tik ze één voor één aan op de hals.";
       if (res.lost) toast("Noten zonder tik zijn weg: " + res.lost + ".", 4000);
     }, nextBar: i => {
       const pre = i === 0, b = bs.length ? bs[(bar + i - 1 + bs.length) % bs.length] : null;
@@ -433,6 +455,7 @@ function writeRiff(ctx, old) {
     grid,
     pad,
     el("div", { class: "riff-row" }, lenBox, dotBtn, btn([icon("tap", 18), "Ritme tikken"], tapRhythm)),
+    quantRow,
     el("p", { class: "hint riff-tip" }, "Tik op een noot in de tab om haar lengte of speelwijze te veranderen."),
     el("div", { class: "riff-row riff-tech", role: "group", "aria-label": "Speelwijze" }, techs.map(([, b]) => b)),
     el("div", { class: "riff-row" }, chordBtn, restBtn, nextBtn, btn(icon("trash", 18), wipe, { "aria-label": "Wissen", title: "Wissen" }), btn(icon("reply", 18), back, { "aria-label": "Ongedaan maken", title: "Ongedaan maken" })),
