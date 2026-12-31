@@ -202,11 +202,12 @@ function writeRiff(ctx, old) {
   const after = at => { const next = notes.map(n => n[0]).filter(x => x > at); return next.length ? Math.min(...next) : (at + fitLen()) % end(); };
   const put = (s, f, stay) => {
     const l = fitLen(), old = notes.find(n => n[0] === step && n[1] === s), how = old ? old[4] || 0 : fx, was = chord && notes.find(n => n[0] === step && n[1] === s && n[2] === f);
+    // heard first, then drawn: a long riff takes a moment to draw
+    if (!was && !playing) { ensureAudio(); tryNote(r, { midi: S().open[s] + f, open: S().open[s], fx: how & ~TECH.slide }); }
     str = s;
     const was0 = !!here();
     if (!was && !chord) fx &= TECH.mute | TECH.dead;     // a bend or a slide is for one note
     change(was ? notes.filter(n => n !== was) : putNote(notes, [step, s, f, l, how], chord || stay), chord || stay ? null : was0 ? after(step) : (step + l) % end());
-    if (!was) { if (!playing) { ensureAudio(); tryNote(r, { midi: S().open[s] + f, open: S().open[s], fx: how & ~TECH.slide }); } }
   };
   const rest = () => change(notes.filter(n => n[0] < step || n[0] >= step + len).map(n => n[0] < step && n[0] + n[3] > step ? withLen(n, step - n[0]) : n), (step + len) % end());
   const wipe = () => {
@@ -245,7 +246,7 @@ function writeRiff(ctx, old) {
     const fr = [0, ...Array.from({ length: frets }, (_, i) => pos + i)], names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
     S().open.forEach((o, s) => fr.forEach(f => {
       const on = notes.some(x => x[0] === step && x[1] === s && x[2] === f);
-      neck.append(el("button", { type: "button", class: (f === 0 ? "open" : [3, 5, 7, 9, 12, 15, 17, 19, 21, 24].includes(f) ? "dot" : "") + (on ? " on" : ""), "aria-label": S().names[s] + " " + f, onclick: () => put(s, f) }, note(names[(o + f) % 12])));
+      neck.append(el("button", { type: "button", class: (f === 0 ? "open" : [3, 5, 7, 9, 12, 15, 17, 19, 21, 24].includes(f) ? "dot" : "") + (on ? " on" : ""), "aria-label": S().names[s] + " " + f, onclick: () => put(s, f), onpointerdown: e => { if (e.pointerType === "mouse" && e.button === 0) { e.preventDefault(); put(s, f); grid.focus({ preventScroll: true }); } } }, note(names[(o + f) % 12])));
     }));
     fr.forEach(f => neck.append(el("small", null, String(f))));
     neck.style.setProperty("--f", fr.length);
@@ -353,8 +354,9 @@ function writeRiff(ctx, old) {
     const when = e => (audio.currentTime - Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) - (audio.outputLatency || audio.baseLatency || 0) - t0) / sec;
     const press = (e, id) => {
       if (down.has(id)) return;
+      padBtn.classList.add("on");
       const on = t0 ? when(e) : -9;
-      padBtn.classList.add("on"); down.set(id, null);
+      down.set(id, null);
       if (on < -1 || on >= total) return;
       const t = { on, off: null }, at = pool[Math.min(taps.length, pool.length - 1)], open = S().open;
       down.set(id, t); taps.push(t);

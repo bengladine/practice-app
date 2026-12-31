@@ -33,8 +33,8 @@ function inputOf(r) {
   b.amps = b.amps || {};
   return b.amps[r.sound] = b.amps[r.sound] || amp(r.sound, b);
 }
-// one note now, while you write
-function tryNote(r, note) { stroke(audio.currentTime + .02, note, .6, .5, VOL(r), r.ins, kitsOf(r), inputOf(r)); }
+// one note now, while you write: no wait at all, the sound card itself already adds some
+function tryNote(r, note) { stroke(audio.currentTime, note, .6, .5, VOL(r), r.ins, kitsOf(r), inputOf(r)); }
 const VOL = r => r.ins === "bass" ? .8 : .42;
 function hushRiff() { if (!out) return; const o = out; out = null; o.gain.setTargetAtTime(0, audio.currentTime, .015); setTimeout(() => o.disconnect(), 300); }
 // can it play at this tempo (beats of its own meter a minute)? (a written one always)
