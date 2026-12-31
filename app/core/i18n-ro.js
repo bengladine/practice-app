@@ -2792,7 +2792,6 @@ const RO = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Microfonul e ocupat. Închide celelalte aplicații care îl folosesc și încearcă din nou.",
   "Toon de tab": "Arată tabulatura",
   "Met punt (anderhalve keer zo lang)": "Cu punct (de o dată și jumătate mai lungă)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Atinge o notă din tabulatură ca să-i schimbi durata.",
   "Riffs": "Riffuri",
   "Riff · bas": "Riff · bas",
   "Riff · gitaar": "Riff · chitară",
@@ -2844,6 +2843,18 @@ const RO = {
   "Neem jezelf op": "Înregistrează-te",
   "Stuur je leraar een bericht": "Trimite un mesaj profesorului",
   "Afspelen": "Redă",
+  "Elektrische gitaar": "Chitară electrică",
+  "Klank": "Sunet",
+  "Akoestisch": "Acustică",
+  "Elektrisch": "Electrică",
+  "Distortion": "Distorsiune",
+  "Speelwijze": "Tehnică",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Notă moartă",
+  "Bend en terug": "Bend și revenire",
+  "Flageolet": "Flajolet",
+  "Accent": "Accent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Atinge o notă din tabulatură ca să-i schimbi durata sau tehnica.",
 };
 
 const RO_RULES = [

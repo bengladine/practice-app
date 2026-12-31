@@ -1841,3 +1841,11 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .along-more > .hint { margin: 0; padding: 10px 0; }
 .along-more .riff-fit { padding: 10px 0; }
 .along-more .along-opts { width: 100%; margin: 0; padding: 0 !important; justify-content: flex-start; border-inline: 0; border-bottom: 0; border-radius: 0; background: none; font-size: .95rem; }
+/* how a note is played (screens/riffs.js): on a phone one line that scrolls, on a computer all of them with their key */
+.riff-tech { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.riff-tech::-webkit-scrollbar { display: none; }
+.riff-tech .riff-sw { flex: none; gap: 7px; font-size: .92rem; }
+.riff-tech i { font: 700 1rem/1 ui-monospace, Menlo, Consolas, monospace; opacity: .7; }
+.riff-tech kbd { font: 600 .72rem/1 ui-monospace, Menlo, Consolas, monospace; opacity: .55; }
+@media (min-width: 700px) { .riff-tech { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; } }
+.riff-num sup { position: absolute; left: 100%; top: -3px; font-size: .68rem; line-height: 1; color: var(--accent); white-space: nowrap; }

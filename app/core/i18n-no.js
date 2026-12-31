@@ -2792,7 +2792,6 @@ const NO = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonen er i bruk. Lukk andre apper som bruker den, og prøv igjen.",
   "Toon de tab": "Vis tab",
   "Met punt (anderhalve keer zo lang)": "Punktert (halvannen gang så lang)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Trykk på en tone i taben for å endre lengden.",
   "Riffs": "Riff",
   "Riff · bas": "Riff · bass",
   "Riff · gitaar": "Riff · gitar",
@@ -2844,6 +2843,18 @@ const NO = {
   "Neem jezelf op": "Ta opp deg selv",
   "Stuur je leraar een bericht": "Send en melding til læreren din",
   "Afspelen": "Spill av",
+  "Elektrische gitaar": "Elgitar",
+  "Klank": "Klang",
+  "Akoestisch": "Akustisk",
+  "Elektrisch": "Elektrisk",
+  "Distortion": "Vreng",
+  "Speelwijze": "Spilleteknikk",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Død tone",
+  "Bend en terug": "Bend og tilbake",
+  "Flageolet": "Flageolett",
+  "Accent": "Aksent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Trykk på en tone i taben for å endre lengden eller spilleteknikken.",
 };
 
 const NO_RULES = [

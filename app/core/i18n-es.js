@@ -2792,7 +2792,6 @@ const ES = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Tu micrófono está ocupado. Cierra otras apps que lo usen e inténtalo de nuevo.",
   "Toon de tab": "Mostrar la tablatura",
   "Met punt (anderhalve keer zo lang)": "Con puntillo (una vez y media más larga)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Toca una nota en la tablatura para cambiar su duración.",
   "Riffs": "Riffs",
   "Riff · bas": "Riff · bajo",
   "Riff · gitaar": "Riff · guitarra",
@@ -2844,6 +2843,18 @@ const ES = {
   "Neem jezelf op": "Grábate",
   "Stuur je leraar een bericht": "Envía un mensaje a tu profe",
   "Afspelen": "Reproducir",
+  "Elektrische gitaar": "Guitarra eléctrica",
+  "Klank": "Sonido",
+  "Akoestisch": "Acústica",
+  "Elektrisch": "Eléctrica",
+  "Distortion": "Distorsión",
+  "Speelwijze": "Técnica",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Nota muerta",
+  "Bend en terug": "Bend y vuelta",
+  "Flageolet": "Armónico",
+  "Accent": "Acento",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Toca una nota en la tablatura para cambiar su duración o técnica.",
 };
 
 const ES_RULES = [

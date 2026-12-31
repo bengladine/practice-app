@@ -2794,7 +2794,6 @@ const AR = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "الميكروفون مشغول. أغلق التطبيقات الأخرى التي تستخدمه وحاول مجددًا.",
   "Toon de tab": "أظهر التاب",
   "Met punt (anderhalve keer zo lang)": "منقوطة (أطول مرة ونصف)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "انقر نغمة في التاب لتغيير طولها.",
   "Riffs": "ريفات",
   "Riff · bas": "ريف · باص",
   "Riff · gitaar": "ريف · جيتار",
@@ -2846,6 +2845,18 @@ const AR = {
   "Neem jezelf op": "سجّل عزفك",
   "Stuur je leraar een bericht": "أرسل رسالة إلى معلمك",
   "Afspelen": "تشغيل",
+  "Elektrische gitaar": "غيتار كهربائي",
+  "Klank": "الصوت",
+  "Akoestisch": "أكوستيك",
+  "Elektrisch": "كهربائي",
+  "Distortion": "تشويش",
+  "Speelwijze": "أسلوب العزف",
+  "Gedempt": "كتم براحة اليد",
+  "Dode noot": "نغمة مكتومة",
+  "Bend en terug": "رفع ثم رجوع",
+  "Flageolet": "هارمونيك",
+  "Accent": "نبرة",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "انقر نغمة في التاب لتغيير طولها أو أسلوب عزفها.",
 };
 
 const AR_RULES = [

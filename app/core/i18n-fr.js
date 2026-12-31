@@ -1768,7 +1768,6 @@ const FR = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Ton micro est occupé. Ferme les autres applis qui l'utilisent et réessaie.",
   "Toon de tab": "Afficher la tablature",
   "Met punt (anderhalve keer zo lang)": "Pointée (une fois et demie plus longue)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Tape une note dans la tablature pour changer sa durée.",
   "Riffs": "Riffs",
   "Riff · bas": "Riff · basse",
   "Riff · gitaar": "Riff · guitare",
@@ -1820,6 +1819,18 @@ const FR = {
   "Neem jezelf op": "Enregistre-toi",
   "Stuur je leraar een bericht": "Envoie un message à ton prof",
   "Afspelen": "Jouer",
+  "Elektrische gitaar": "Guitare électrique",
+  "Klank": "Son",
+  "Akoestisch": "Acoustique",
+  "Elektrisch": "Électrique",
+  "Distortion": "Distorsion",
+  "Speelwijze": "Technique",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Note étouffée",
+  "Bend en terug": "Bend et retour",
+  "Flageolet": "Harmonique",
+  "Accent": "Accent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tape une note dans la tablature pour changer sa durée ou sa technique.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

@@ -2792,7 +2792,6 @@ const KO = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "마이크가 사용 중이에요. 마이크를 쓰는 다른 앱을 닫고 다시 시도하세요.",
   "Toon de tab": "타브 보기",
   "Met punt (anderhalve keer zo lang)": "점음표 (1.5배 길이)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "타브에서 음을 탭하면 길이를 바꿀 수 있어요.",
   "Riffs": "리프",
   "Riff · bas": "리프 · 베이스",
   "Riff · gitaar": "리프 · 기타",
@@ -2844,6 +2843,18 @@ const KO = {
   "Neem jezelf op": "내 연주 녹음하기",
   "Stuur je leraar een bericht": "선생님께 메시지 보내기",
   "Afspelen": "재생",
+  "Elektrische gitaar": "일렉트릭 기타",
+  "Klank": "음색",
+  "Akoestisch": "어쿠스틱",
+  "Elektrisch": "일렉트릭",
+  "Distortion": "디스토션",
+  "Speelwijze": "주법",
+  "Gedempt": "팜 뮤트",
+  "Dode noot": "데드 노트",
+  "Bend en terug": "벤드 앤 릴리즈",
+  "Flageolet": "하모닉스",
+  "Accent": "악센트",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "타브에서 음을 탭하면 길이나 주법을 바꿀 수 있어요.",
 };
 
 const KO_RULES = [

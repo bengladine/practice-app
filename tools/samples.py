@@ -6,11 +6,15 @@ The guitar has its own script (tools/guitar-samples.py, it rings out recordings 
   python3 tools/samples.py piano   "<VCSL>/Chordophones/Zithers/Grand Piano, Steinway B/NoSus"   app/piano/samples
   python3 tools/samples.py organ   "<VCSL>/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud"      app/piano/samples
   python3 tools/samples.py bass    "<Black And Blue Basses>/Samples/darkblack/reg"               app/guitar/samples
+  python3 tools/samples.py electric "<Emilyguitar>/notes"  app/guitar/samples   (and electric2)
+  python3 tools/samples.py dead-guitar "<Emilyguitar>/noises"  app/guitar/samples   (dead-bass: "<Swagbass>/noises")
   python3 tools/samples.py ukulele "<FreePats ukulele1>/samples"                                 app/guitar/samples
 
 Sources (all CC0, free for any use, also commercial; the LICENSE-*.txt next to the notes):
   VCSL, the Versilian Community Sample Library: https://github.com/sgossner/VCSL
   Black And Blue Basses by Karoryfer Samples: https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
+  Emilyguitar by Karoryfer Samples (D. Smolken): https://github.com/sfzinstruments/karoryfer.emilyguitar
+  Swagbass by Karoryfer Samples (D. Smolken), only its dead notes: https://github.com/sfzinstruments/karoryfer.swagbass
   Ukulele by FreePats (recorded by Mateusz Dabrowski): https://github.com/freepats/ukulele1
 
 For each note: tuned to exact pitch (A = 440) by resampling, cut to at most MAX seconds with a fade, the loudness of
@@ -47,8 +51,30 @@ CONF = {
     # FreePats tenor ukulele, 13 notes C4 to C6
     "ukulele": dict(glob="*.flac", name=r"^([A-G]#?\d)\.flac", shift=0,
                     keep=lambda m: True, prefix="u", max=3.0, fade=0.2, tune=(0.1, 0.8), level=(0.0, 0.3)),
+    # Emilyguitar: an Epiphone electric, plugged straight in (the app adds the amplifier), played hard; 18 notes C#2 to D6.
+    # Two takes of every note, so a repeated note doesn't sound like a machine.
+    **{kind: dict(glob=f"*_f_{take}.wav", name=r"^([a-g]b?\d)_f_", shift=0, keep=lambda m: True, prefix=prefix, max=3.5, fade=0.4,
+                  tune=(0.15, 1.0), level=(0.0, 0.3)) for kind, take, prefix in (("electric", "rr1", "e"), ("electric2", "rr2", "f"))},
+}
+# strings held dead by the left hand (a dead note, x in tab): no pitch to tune, only evened out
+DEAD = {
+    "dead-guitar": ("muted[1-4]_rr[12].wav", "x"),            # Emilyguitar/noises
+    "dead-bass": ("noise_muted[acdg]_rr[12].wav", "y"),       # Swagbass/noises
 }
 TARGET_RMS = 0.2
+
+
+def dead(kind, src, dst):
+    pattern, prefix = DEAD[kind]
+    for i, path in enumerate(sorted(glob.glob(os.path.join(src, pattern)))):
+        x = load(path)
+        x = x[max(0, onset(x) - int(SR * 0.003)):][:int(SR * 0.22)].copy()
+        x *= TARGET_RMS / np.sqrt(np.mean(x[:int(SR * 0.05)] ** 2))
+        x[-int(SR * 0.05):] *= np.linspace(1, 0, int(SR * 0.05))
+        out = os.path.join(dst, f"{prefix}{i}.mp3")
+        ffmpeg(["-y", "-f", "f64le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-b:a", "64k", out],
+               np.clip(x, -0.99, 0.99).astype("<f8").tobytes())
+        print(f"{os.path.basename(out)}  {os.path.basename(path)}  {os.path.getsize(out) // 1024} KB")
 
 
 def hz(midi):
@@ -134,6 +160,8 @@ def add_loop(x, midi, on):
 
 
 def main(kind, src, dst):
+    if kind in DEAD:
+        return dead(kind, src, dst)
     c = CONF[kind]
     os.makedirs(dst, exist_ok=True)
     files = {}

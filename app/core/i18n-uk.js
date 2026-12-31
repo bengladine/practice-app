@@ -2792,7 +2792,6 @@ const UK = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Мікрофон зайнятий. Закрий інші застосунки, що його використовують, і спробуй ще раз.",
   "Toon de tab": "Показати табулатуру",
   "Met punt (anderhalve keer zo lang)": "З крапкою (у півтора раза довша)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Торкнись ноти в табулатурі, щоб змінити її тривалість.",
   "Riffs": "Рифи",
   "Riff · bas": "Риф · бас",
   "Riff · gitaar": "Риф · гітара",
@@ -2844,6 +2843,18 @@ const UK = {
   "Neem jezelf op": "Запиши себе",
   "Stuur je leraar een bericht": "Написати вчителю",
   "Afspelen": "Відтворити",
+  "Elektrische gitaar": "Електрогітара",
+  "Klank": "Звук",
+  "Akoestisch": "Акустика",
+  "Elektrisch": "Електро",
+  "Distortion": "Дисторшн",
+  "Speelwijze": "Прийом гри",
+  "Gedempt": "Палм-м’ют",
+  "Dode noot": "Мертва нота",
+  "Bend en terug": "Бенд і повернення",
+  "Flageolet": "Флажолет",
+  "Accent": "Акцент",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Торкнись ноти в табулатурі, щоб змінити її тривалість або прийом гри.",
 };
 
 const UK_RULES = [

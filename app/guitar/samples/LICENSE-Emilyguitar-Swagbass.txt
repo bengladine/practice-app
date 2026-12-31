@@ -1,0 +1,13 @@
+Electric guitar recordings (e<midi>.mp3, f<midi>.mp3: two takes of every note; x<n>.mp3: dead notes): Emilyguitar by
+Karoryfer Samples, an Epiphone Emily the Strange played and recorded by D. Smolken.
+Source: https://github.com/sfzinstruments/karoryfer.emilyguitar
+        (commit b4920dc662fd9cad6dcaccdeecffdd91c8725d8c, notes/<note>_f_rr1.wav and _rr2.wav, noises/muted[1-4]_rr[12].wav; copied 2026-12-31)
+Dead notes of the bass (y<n>.mp3): Swagbass by Karoryfer Samples, played and recorded by D. Smolken.
+Source: https://github.com/sfzinstruments/karoryfer.swagbass
+        (commit 9d10fcae71af1975988ddecd5af1c95d372c7355, noises/noise_muted[acdg]_rr[12].wav; copied 2026-12-31)
+
+License: both repositories' LICENSE file is the Creative Commons CC0 1.0 Universal legal code (public domain
+dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made here (tools/samples.py): notes retuned to exact pitch (A = 440 Hz) and shortened to 3.5 s with a fade,
+dead notes to 0.2 s, loudness evened out, encoded as 64 kbit/s mono MP3.

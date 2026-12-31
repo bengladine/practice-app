@@ -2792,7 +2792,6 @@ const DA = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Din mikrofon er optaget. Luk andre apps, der bruger den, og prøv igen.",
   "Toon de tab": "Vis tab",
   "Met punt (anderhalve keer zo lang)": "Punkteret (halvanden gang så lang)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Tryk på en tone i tabben for at ændre længden.",
   "Riffs": "Riffs",
   "Riff · bas": "Riff · bas",
   "Riff · gitaar": "Riff · guitar",
@@ -2844,6 +2843,18 @@ const DA = {
   "Neem jezelf op": "Optag dig selv",
   "Stuur je leraar een bericht": "Send en besked til din lærer",
   "Afspelen": "Afspil",
+  "Elektrische gitaar": "Elguitar",
+  "Klank": "Klang",
+  "Akoestisch": "Akustisk",
+  "Elektrisch": "Elektrisk",
+  "Distortion": "Distortion",
+  "Speelwijze": "Spilleteknik",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Død tone",
+  "Bend en terug": "Bend og tilbage",
+  "Flageolet": "Flageolet",
+  "Accent": "Accent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tryk på en tone i tabben for at ændre længden eller spilleteknikken.",
 };
 
 const DA_RULES = [

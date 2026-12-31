@@ -1805,7 +1805,6 @@ const EN = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Your microphone is in use. Close other apps that use it and try again.",
   "Toon de tab": "Show the tab",
   "Met punt (anderhalve keer zo lang)": "Dotted (one and a half times as long)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Tap a note in the tab to change its length.",
   "Riffs": "Riffs",
   "Riff · bas": "Riff · bass",
   "Riff · gitaar": "Riff · guitar",
@@ -1857,6 +1856,18 @@ const EN = {
   "Neem jezelf op": "Record yourself",
   "Stuur je leraar een bericht": "Send your teacher a message",
   "Afspelen": "Play",
+  "Elektrische gitaar": "Electric guitar",
+  "Klank": "Sound",
+  "Akoestisch": "Acoustic",
+  "Elektrisch": "Electric",
+  "Distortion": "Distortion",
+  "Speelwijze": "Technique",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Dead note",
+  "Bend en terug": "Bend and release",
+  "Flageolet": "Harmonic",
+  "Accent": "Accent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tap a note in the tab to change its length or technique.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

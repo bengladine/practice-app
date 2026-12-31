@@ -523,7 +523,8 @@ function exerciseForm(ex, onDone, e, fresh) {
     }
   };
   const changing = ex && !fresh;
-  // riffs that play along (only the owner for now, like "Wat speelt mee"); others keep the ones that are in it
+  // riffs that play along: with drum exercises (also a free one, if you drum); the owner with every exercise for now
+  const mayRiff = () => { const [k, ins] = choose.value.split("|"); return jamOn() || (moduleOf(k) ? ins === "drums" : myInstruments().includes("drums")); };
   const riffs = ((ex && ex.riffs) || []).slice();
   const stageOf = item => { try { return riffStage(item); } catch (err) { console.warn("riff:", err); return null; } };
   const ownTempos = () => numbers(tempos.value).length > 0;
@@ -533,7 +534,7 @@ function exerciseForm(ex, onDone, e, fresh) {
   const temposHint = el("p", { class: "hint own-tempos" }, "Je vulde zelf tempo's in bij Meer opties: die krijgt je leerling.");
   const drawOwn = () => { body.classList.toggle("has-tempos", ownTempos()); const g = body.querySelector(".groove-tempo"); if (g) g.append(temposHint); };
   tempos.addEventListener("input", drawOwn); choose.addEventListener("change", () => setTimeout(drawOwn)); setTimeout(drawOwn);
-  const riffBox = jamOn() && e ? el("div", { class: "hw-riffs" }, el("p", { class: "label" }, "Riff · optioneel"), riffRows(riffs, stage, {
+  const riffBox = e ? el("div", { class: "hw-riffs" }, el("p", { class: "label" }, "Riff · optioneel"), riffRows(riffs, stage, {
     more: (students || []).flatMap(s => s.homework || []).flatMap(h => h.exercises || []).flatMap(x => x.riffs || []),
     save: async (data, r) => (await putHwFile(e.id, r.name, "audio/x-practime-riff", data)).id },
     // a free exercise only gets a tempo ladder, and so something to play the riff with, when it has tempos
@@ -551,7 +552,7 @@ function exerciseForm(ex, onDone, e, fresh) {
   if (riffBox) riffBox.append(fit.box, anyRow);
   const drawFit = () => { fit.draw(riffBox && riffs[0]); anyRow.hidden = !uneven(); };
   body.addEventListener("groove-bars", () => setTimeout(drawFit));
-  const riffKind = () => { const m = moduleOf(choose.value.split("|")[0]); if (riffBox) riffBox.hidden = !!m && (m.unit === "s" || m.kind === "timing") && !riffs.length; };
+  const riffKind = () => { const m = moduleOf(choose.value.split("|")[0]); if (riffBox) riffBox.hidden = (!mayRiff() || (!!m && (m.unit === "s" || m.kind === "timing"))) && !riffs.length; };
   choose.addEventListener("change", riffKind); riffKind();
   choose.addEventListener("change", () => setTimeout(drawFit)); setTimeout(drawFit);
   let riffed = false;

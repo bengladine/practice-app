@@ -2792,7 +2792,6 @@ const JA = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "マイクが使用中です。使っている他のアプリを閉じてもう一度試してください。",
   "Toon de tab": "タブ譜を表示",
   "Met punt (anderhalve keer zo lang)": "付点（1.5倍の長さ）",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "タブ譜の音をタップすると長さを変えられます。",
   "Riffs": "リフ",
   "Riff · bas": "リフ · ベース",
   "Riff · gitaar": "リフ · ギター",
@@ -2844,6 +2843,18 @@ const JA = {
   "Neem jezelf op": "自分の演奏を録音",
   "Stuur je leraar een bericht": "先生にメッセージを送る",
   "Afspelen": "再生",
+  "Elektrische gitaar": "エレキギター",
+  "Klank": "音色",
+  "Akoestisch": "アコースティック",
+  "Elektrisch": "エレキ",
+  "Distortion": "ディストーション",
+  "Speelwijze": "奏法",
+  "Gedempt": "ブリッジミュート",
+  "Dode noot": "ブラッシング",
+  "Bend en terug": "チョーキング＆リリース",
+  "Flageolet": "ハーモニクス",
+  "Accent": "アクセント",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "タブ譜の音をタップすると長さや奏法を変えられます。",
 };
 
 const JA_RULES = [

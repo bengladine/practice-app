@@ -57,9 +57,10 @@ const fresh = () => cache && loadedFor === whoami() && Date.now() - loadedAt < F
 function forgetList() { cache = null; loadedAt = 0; try { localStorage.removeItem(DEVICE_KEY); } catch (e) { /* none */ } }
 
 // riffs (kind "riff": { ins, bars, count, unit, notes, tuning? }, modules/riff-data.js) are library items without a module:
-// they play along with an exercise. Only the owner sees them for now, like the rest of the riffs
+// they play along with an exercise. For everyone who drums (riffs go with drum exercises), and the owner
 const isRiff = x => x.type === "item" && x.kind === "riff" && !!x.item;
-const forMe = x => !isRiff(x) || jamOn();
+const withRiffs = () => jamOn() || myInstruments().includes("drums");
+const forMe = x => !isRiff(x) || withRiffs();
 // a library item as a riff to add to an exercise (null: damaged, or from a newer app)
 function riffOf(x) {
   const { kind, ...c } = x.item, r = Object.assign({}, c, { id: "lib-" + x.id, name: x.title, fromLib: x.id });
@@ -155,7 +156,7 @@ function libHead(title, back, right, under) {
 // (all instruments: the kinds of the ones you play, each name once)
 const kindsFor = ins => {
   const out = [["", "Alles"], ["routine", "Routines"], ["theory", "Theorie"]], names = new Set();
-  if (jamOn() && (!ins || ins === "guitar" || ins === "bass")) out.push(["riff", "Riffs"]);
+  if (withRiffs() && (!ins || ins === "guitar" || ins === "bass")) out.push(["riff", "Riffs"]);
   MODULES.filter(m => m.kind !== "timing" && (ins ? instrumentsOf(m).includes(ins) : instrumentsOf(m).some(k => myInstruments().includes(k)))).forEach(m => {
     const t = ((ins && m.labels && m.labels[ins]) || m.addLabel).replace(/^\S+\s+/, "").replace(/\s*\(.*\)$/, "");
     if (!names.has(t)) { names.add(t); out.push([m.kind, t]); }
@@ -655,7 +656,7 @@ function riffCard(x) {
   return r && el("section", { class: "card" }, el("div", { class: "riff-item" }, playBtn(r, () => null), el("div", { class: "grow" }, aboutLine(r))), el("pre", { class: "tab" + (r.bars > 8 ? " long" : ""), "data-notr": "" }, riffTab(r, innerWidth > 700 ? 2 : 1)));
 }
 function body(x) {
-  if (isRiff(x) && jamOn() && riffOf(x)) return riffCard(x);
+  if (isRiff(x) && riffOf(x)) return riffCard(x);
   if (x.type === "item") {
     const m = moduleOf(x.kind);
     if (!m) return el("p", { class: "hint" }, "Dit soort oefening kent deze versie van de app nog niet.");
@@ -863,6 +864,7 @@ function recordForRoutine(r) {
 function recordForRiff(r) {
   const item = { kind: "riff", ins: r.ins, bars: r.bars, count: r.count, unit: r.unit, notes: r.notes };
   if (r.tuning) item.tuning = r.tuning;
+  if (r.sound) item.sound = r.sound;
   return { type: "item", kind: "riff", item, instrument: r.ins, title: r.name.slice(0, 80), desc: "", tags: [], level: "medium", author: "" };
 }
 // share a written riff (screens/riffs.js); done(id): it is in the library now. A recording isn't shared: too big, and it's you

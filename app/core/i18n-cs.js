@@ -2792,7 +2792,6 @@ const CS = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofon je obsazený. Zavři ostatní aplikace, které ho používají, a zkus to znovu.",
   "Toon de tab": "Zobrazit tabulaturu",
   "Met punt (anderhalve keer zo lang)": "S tečkou (jedenapůlkrát delší)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Ťukni na tón v tabulatuře a změň jeho délku.",
   "Riffs": "Riffy",
   "Riff · bas": "Riff · basa",
   "Riff · gitaar": "Riff · kytara",
@@ -2844,6 +2843,18 @@ const CS = {
   "Neem jezelf op": "Nahraj se",
   "Stuur je leraar een bericht": "Napiš učiteli zprávu",
   "Afspelen": "Přehrát",
+  "Elektrische gitaar": "Elektrická kytara",
+  "Klank": "Zvuk",
+  "Akoestisch": "Akustická",
+  "Elektrisch": "Elektrická",
+  "Distortion": "Zkreslení",
+  "Speelwijze": "Technika",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Mrtvý tón",
+  "Bend en terug": "Vytažení a zpět",
+  "Flageolet": "Flažolet",
+  "Accent": "Akcent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Ťukni na tón v tabulatuře a změň jeho délku nebo techniku.",
 };
 
 const CS_RULES = [

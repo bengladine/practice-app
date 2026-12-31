@@ -2792,7 +2792,6 @@ const SV = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonen används redan. Stäng andra appar som använder den och försök igen.",
   "Toon de tab": "Visa tabben",
   "Met punt (anderhalve keer zo lang)": "Punkterad (en och en halv gång så lång)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Tryck på en ton i tabben för att ändra längden.",
   "Riffs": "Riff",
   "Riff · bas": "Riff · bas",
   "Riff · gitaar": "Riff · gitarr",
@@ -2844,6 +2843,18 @@ const SV = {
   "Neem jezelf op": "Spela in dig själv",
   "Stuur je leraar een bericht": "Skicka ett meddelande till din lärare",
   "Afspelen": "Spela upp",
+  "Elektrische gitaar": "Elgitarr",
+  "Klank": "Klang",
+  "Akoestisch": "Akustisk",
+  "Elektrisch": "Elektrisk",
+  "Distortion": "Distortion",
+  "Speelwijze": "Spelteknik",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Död ton",
+  "Bend en terug": "Bend och tillbaka",
+  "Flageolet": "Flageolett",
+  "Accent": "Accent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tryck på en ton i tabben för att ändra längden eller spelteknik.",
 };
 
 const SV_RULES = [

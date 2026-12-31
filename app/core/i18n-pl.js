@@ -2794,7 +2794,6 @@ const PL = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofon jest zajęty. Zamknij inne aplikacje, które go używają, i spróbuj ponownie.",
   "Toon de tab": "Pokaż tabulaturę",
   "Met punt (anderhalve keer zo lang)": "Z kropką (półtora raza dłuższa)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Stuknij nutę w tabulaturze, aby zmienić jej długość.",
   "Riffs": "Riffy",
   "Riff · bas": "Riff · bas",
   "Riff · gitaar": "Riff · gitara",
@@ -2846,6 +2845,18 @@ const PL = {
   "Neem jezelf op": "Nagraj się",
   "Stuur je leraar een bericht": "Wyślij wiadomość do nauczyciela",
   "Afspelen": "Odtwórz",
+  "Elektrische gitaar": "Gitara elektryczna",
+  "Klank": "Brzmienie",
+  "Akoestisch": "Akustyczna",
+  "Elektrisch": "Elektryczna",
+  "Distortion": "Przester",
+  "Speelwijze": "Technika",
+  "Gedempt": "Tłumienie",
+  "Dode noot": "Martwa nuta",
+  "Bend en terug": "Podciągnięcie i powrót",
+  "Flageolet": "Flażolet",
+  "Accent": "Akcent",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Stuknij nutę w tabulaturze, aby zmienić jej długość lub technikę.",
 };
 
 const PL_RULES = [

@@ -2794,7 +2794,6 @@ const RU = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Микрофон занят. Закрой другие приложения, которые его используют, и попробуй снова.",
   "Toon de tab": "Показать табулатуру",
   "Met punt (anderhalve keer zo lang)": "С точкой (в полтора раза длиннее)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Нажми ноту в табулатуре, чтобы изменить её длительность.",
   "Riffs": "Риффы",
   "Riff · bas": "Рифф · бас",
   "Riff · gitaar": "Рифф · гитара",
@@ -2846,6 +2845,18 @@ const RU = {
   "Neem jezelf op": "Запиши себя",
   "Stuur je leraar een bericht": "Написать учителю",
   "Afspelen": "Воспроизвести",
+  "Elektrische gitaar": "Электрогитара",
+  "Klank": "Звук",
+  "Akoestisch": "Акустика",
+  "Elektrisch": "Электро",
+  "Distortion": "Дисторшн",
+  "Speelwijze": "Приём игры",
+  "Gedempt": "Палм-мьют",
+  "Dode noot": "Мёртвая нота",
+  "Bend en terug": "Бенд и возврат",
+  "Flageolet": "Флажолет",
+  "Accent": "Акцент",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Нажми ноту в табулатуре, чтобы изменить её длительность или приём игры.",
 };
 
 const RU_RULES = [

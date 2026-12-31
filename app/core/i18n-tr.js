@@ -2792,7 +2792,6 @@ const TR = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonun kullanımda. Onu kullanan diğer uygulamaları kapat ve tekrar dene.",
   "Toon de tab": "Tabı göster",
   "Met punt (anderhalve keer zo lang)": "Noktalı (bir buçuk kat uzun)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Uzunluğunu değiştirmek için tabdaki bir notaya dokun.",
   "Riffs": "Riffler",
   "Riff · bas": "Riff · bas",
   "Riff · gitaar": "Riff · gitar",
@@ -2844,6 +2843,18 @@ const TR = {
   "Neem jezelf op": "Kendini kaydet",
   "Stuur je leraar een bericht": "Öğretmenine mesaj gönder",
   "Afspelen": "Çal",
+  "Elektrische gitaar": "Elektro gitar",
+  "Klank": "Ses",
+  "Akoestisch": "Akustik",
+  "Elektrisch": "Elektro",
+  "Distortion": "Distortion",
+  "Speelwijze": "Çalış tekniği",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Ölü nota",
+  "Bend en terug": "Bend ve geri",
+  "Flageolet": "Flajole",
+  "Accent": "Vurgu",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Uzunluğunu veya çalış tekniğini değiştirmek için tabdaki bir notaya dokun.",
 };
 
 const TR_RULES = [

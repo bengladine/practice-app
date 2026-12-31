@@ -2792,7 +2792,6 @@ const ID = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonmu sedang dipakai. Tutup aplikasi lain yang memakainya lalu coba lagi.",
   "Toon de tab": "Tampilkan tab",
   "Met punt (anderhalve keer zo lang)": "Bertitik (satu setengah kali lebih panjang)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Ketuk nada di tab untuk mengubah panjangnya.",
   "Riffs": "Riff",
   "Riff · bas": "Riff · bass",
   "Riff · gitaar": "Riff · gitar",
@@ -2844,6 +2843,18 @@ const ID = {
   "Neem jezelf op": "Rekam dirimu",
   "Stuur je leraar een bericht": "Kirim pesan ke gurumu",
   "Afspelen": "Putar",
+  "Elektrische gitaar": "Gitar listrik",
+  "Klank": "Suara",
+  "Akoestisch": "Akustik",
+  "Elektrisch": "Listrik",
+  "Distortion": "Distorsi",
+  "Speelwijze": "Teknik",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Dead note",
+  "Bend en terug": "Bend lalu kembali",
+  "Flageolet": "Harmonik",
+  "Accent": "Aksen",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Ketuk nada di tab untuk mengubah panjang atau tekniknya.",
 };
 
 const ID_RULES = [

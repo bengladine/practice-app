@@ -2792,7 +2792,6 @@ const EL = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Το μικρόφωνο χρησιμοποιείται. Κλείσε άλλες εφαρμογές που το χρησιμοποιούν και δοκίμασε ξανά.",
   "Toon de tab": "Εμφάνιση ταμπλατούρας",
   "Met punt (anderhalve keer zo lang)": "Παρεστιγμένη (μιάμιση φορά μεγαλύτερη)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Πάτα μια νότα στην ταμπλατούρα για να αλλάξεις τη διάρκειά της.",
   "Riffs": "Riff",
   "Riff · bas": "Riff · μπάσο",
   "Riff · gitaar": "Riff · κιθάρα",
@@ -2844,6 +2843,18 @@ const EL = {
   "Neem jezelf op": "Ηχογράφησε τον εαυτό σου",
   "Stuur je leraar een bericht": "Στείλε μήνυμα στον δάσκαλό σου",
   "Afspelen": "Αναπαραγωγή",
+  "Elektrische gitaar": "Ηλεκτρική κιθάρα",
+  "Klank": "Ήχος",
+  "Akoestisch": "Ακουστική",
+  "Elektrisch": "Ηλεκτρική",
+  "Distortion": "Παραμόρφωση",
+  "Speelwijze": "Τεχνική",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Νεκρή νότα",
+  "Bend en terug": "Bend και επιστροφή",
+  "Flageolet": "Αρμονική",
+  "Accent": "Τονισμός",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Πάτα μια νότα στην ταμπλατούρα για να αλλάξεις τη διάρκεια ή την τεχνική της.",
 };
 
 const EL_RULES = [

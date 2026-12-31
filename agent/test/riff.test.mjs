@@ -1,7 +1,7 @@
 // Riffs (app/modules/riff-data.js) and the sound of a recorded one (app/core/riff-dsp.js). No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RIFFS, STRINGS, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
+import { RIFFS, STRINGS, TECH, flipTech, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
 import { PRE, RATE, cut, decode, encode, lateBy, onsets, resample, stretch } from "../../app/core/riff-dsp.js";
 
 const sine = (hz, secs, rate = RATE) => Float32Array.from({ length: Math.round(secs * rate) }, (_, i) => .5 * Math.sin(2 * Math.PI * hz * i / rate));
@@ -44,7 +44,7 @@ test("writing: one line, chords, and what gives way", () => {
 });
 test("tab: a line per string, equally long", () => {
   for (const r of RIFFS) for (const block of riffTab(r).split("\n\n")) {
-    const l = block.split("\n");
+    const l = block.split("\n").filter(x => x.includes("|"));   // the m's of palm muting stand above
     assert.equal(l.length, STRINGS[r.ins].names.length);
     assert.equal(new Set(l.map(x => x.length)).size, 1, r.name);
   }
@@ -104,6 +104,29 @@ test("a late microphone: the recording still starts on the first beat, so the lo
       const got = lateBy(x, .3, step);
       assert.ok(Math.abs(got - late) < .01, name + " " + bpm + " bpm, late " + late + ": " + got);
     }
+});
+test("how a note is played: kept, read, and heard", () => {
+  const T = TECH, r = { id: "x", name: "x", ins: "guitar", sound: "drive", bars: 1, count: 4, unit: 4, notes: "0.2.5.2." + T.slide + " 2.2.7.2 4.2.7.2." + T.legato + " 6.2.5.2 8.2.7.4." + (T.full | T.vib) + " 12.5.0.2." + T.mute + " 14.4.3.2." + T.slide };
+  assert.ok(riffOk(r)); assert.equal(formatNotes(parseNotes(r.notes)), r.notes);
+  assert.ok(!riffOk({ ...r, sound: "banjo" })); assert.ok(!riffOk({ ...r, notes: "0.2.5.2.4096" })); assert.ok(!riffOk({ ...r, notes: "0.2.5.2.1.1" }));
+  assert.equal(notesAt(r, 0)[0].to, 2); assert.equal(notesAt(r, 0)[1].soft, true); assert.equal(notesAt(r, 0)[1].fx, undefined);
+  assert.equal(notesAt(r, 1)[1].soft, true); assert.equal(notesAt(r, 1)[0].to, undefined);
+  assert.equal(notesAt(r, 3)[1].to, -3);                        // nothing to slide to: down and away
+  const tab = riffTab(r).split("\n");
+  assert.equal(tab.length, 7); assert.ok(tab[0].includes("m")); assert.ok(tab[3].includes("5/") && tab[3].includes("7p") && tab[3].includes("7b~"));
+  // a slide from the last note into the first: only once it has gone round
+  const loop = { ...r, notes: "0.2.7.4 12.2.5.4." + T.slide };
+  assert.equal(notesAt(loop, 0)[0].soft, undefined); assert.equal(notesAt(loop, 4)[0].soft, true); assert.equal(notesAt(loop, 3)[0].to, 2);
+  // shorter, or something else on that spot: the rest keeps how it is played
+  assert.equal(formatNotes(setLength([[0, 2, 5, 4, T.vib]], 0, 2, 16)), "0.2.5.2." + T.vib);
+  assert.equal(formatNotes(putNote([[0, 2, 5, 4, T.vib]], [2, 2, 7, 2])), "0.2.5.2." + T.vib + " 2.2.7.2");
+});
+test("ways of playing that don't go together", () => {
+  const T = TECH, on = (...a) => a.reduce(flipTech, 0);
+  assert.equal(on("half", "full"), T.full); assert.equal(on("full", "vib"), T.full | T.vib); assert.equal(on("back"), T.full | T.back);
+  assert.equal(on("full", "back", "full"), 0); assert.equal(on("half", "back", "slide"), T.slide);
+  assert.equal(on("mute", "accent", "dead"), T.dead | T.accent); assert.equal(on("dead", "vib"), T.vib);
+  for (const a of Object.keys(T)) for (const b of Object.keys(T)) assert.ok(on(a, b) <= 2047);
 });
 test("a riff is 1 to 32 bars long", () => {
   const r = { id: "x", name: "Long", ins: "bass", bars: 32, count: 4, unit: 4, notes: "0.3.0.2 511.3.3.1" };

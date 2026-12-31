@@ -118,7 +118,8 @@ Teachers are made by the owner with a teacher link; practime.app/leraren/ explai
   E2–B5, tuned to A = 440 and rung out to silence by `tools/guitar-samples.py`, the notes in between a semitone up or
   down; a guitar exercise or the guitar tuner starts loading them when it opens. Bass and ukulele are recorded too
   (`pluck(..., "bass" / "ukulele")`, `core/sampler.js`, made by `tools/samples.py`, all CC0): a fingered electric
-  bass from Karoryfer's Black And Blue Basses, every 3rd note B0–D4 (`guitar/samples/LICENSE-BlackAndBlueBasses.txt`),
+  bass from Karoryfer's Black And Blue Basses, every 3rd note B0–D4 (`guitar/samples/LICENSE-BlackAndBlueBasses.txt`), the electric guitar of the riffs and the dead notes from his Emilyguitar and
+  Swagbass (`guitar/samples/LICENSE-Emilyguitar-Swagbass.txt`; the amplifier is `core/amp.js`),
   and a FreePats tenor ukulele, C4–C6 (`LICENSE-FreePats-Ukulele.txt`); `strum()` tells them apart by the open
   strings (`strumIns`), `loadStrings(ins)` loads them. The chimes (and every string until its notes have loaded) use
   Karplus-Strong plucked strings (noise burst through a one-period delay line,

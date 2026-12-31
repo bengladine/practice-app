@@ -2792,7 +2792,6 @@ const FI = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "Mikrofonisi on varattu. Sulje muut sitä käyttävät sovellukset ja yritä uudelleen.",
   "Toon de tab": "Näytä tabulatuuri",
   "Met punt (anderhalve keer zo lang)": "Pisteellinen (puolitoista kertaa pidempi)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Muuta sävelen pituutta napauttamalla sitä tabulatuurissa.",
   "Riffs": "Riffit",
   "Riff · bas": "Riffi · basso",
   "Riff · gitaar": "Riffi · kitara",
@@ -2844,6 +2843,18 @@ const FI = {
   "Neem jezelf op": "Äänitä itseäsi",
   "Stuur je leraar een bericht": "Lähetä viesti opettajallesi",
   "Afspelen": "Toista",
+  "Elektrische gitaar": "Sähkökitara",
+  "Klank": "Soundi",
+  "Akoestisch": "Akustinen",
+  "Elektrisch": "Sähköinen",
+  "Distortion": "Särö",
+  "Speelwijze": "Soittotapa",
+  "Gedempt": "Palm mute",
+  "Dode noot": "Kuollut nuotti",
+  "Bend en terug": "Venytys ja takaisin",
+  "Flageolet": "Huiluääni",
+  "Accent": "Aksentti",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Muuta sävelen pituutta tai soittotapaa napauttamalla sitä tabulatuurissa.",
 };
 
 const FI_RULES = [

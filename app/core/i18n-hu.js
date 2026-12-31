@@ -2792,7 +2792,6 @@ const HU = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "A mikrofonod foglalt. Zárd be a többi appot, ami használja, és próbáld újra.",
   "Toon de tab": "Tab megjelenítése",
   "Met punt (anderhalve keer zo lang)": "Pontozott (másfélszer olyan hosszú)",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "Koppints egy hangra a tabban a hossza módosításához.",
   "Riffs": "Riffek",
   "Riff · bas": "Riff · basszus",
   "Riff · gitaar": "Riff · gitár",
@@ -2844,6 +2843,18 @@ const HU = {
   "Neem jezelf op": "Vedd fel magad",
   "Stuur je leraar een bericht": "Írj üzenetet a tanárodnak",
   "Afspelen": "Lejátszás",
+  "Elektrische gitaar": "Elektromos gitár",
+  "Klank": "Hangzás",
+  "Akoestisch": "Akusztikus",
+  "Elektrisch": "Elektromos",
+  "Distortion": "Torzított",
+  "Speelwijze": "Játékmód",
+  "Gedempt": "Tenyértompítás",
+  "Dode noot": "Elfojtott hang",
+  "Bend en terug": "Nyújtás és vissza",
+  "Flageolet": "Üveghang",
+  "Accent": "Hangsúly",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Koppints egy hangra a tabban a hossza vagy játékmódja módosításához.",
 };
 
 const HU_RULES = [

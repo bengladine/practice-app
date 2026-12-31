@@ -2792,7 +2792,6 @@ const ZH = {
   "Je microfoon is bezet. Sluit andere apps die hem gebruiken en probeer opnieuw.": "麦克风正被占用。请关闭正在使用它的其他应用后重试。",
   "Toon de tab": "显示六线谱",
   "Met punt (anderhalve keer zo lang)": "附点（1.5 倍时长）",
-  "Tik op een noot in de tab om haar lengte te veranderen.": "点击谱上的音可更改其时长。",
   "Riffs": "Riff",
   "Riff · bas": "Riff · 贝斯",
   "Riff · gitaar": "Riff · 吉他",
@@ -2844,6 +2843,18 @@ const ZH = {
   "Neem jezelf op": "录下自己的演奏",
   "Stuur je leraar een bericht": "给老师发消息",
   "Afspelen": "播放",
+  "Elektrische gitaar": "电吉他",
+  "Klank": "音色",
+  "Akoestisch": "原声",
+  "Elektrisch": "电声",
+  "Distortion": "失真",
+  "Speelwijze": "演奏技巧",
+  "Gedempt": "手掌闷音",
+  "Dode noot": "死音",
+  "Bend en terug": "推弦并还原",
+  "Flageolet": "泛音",
+  "Accent": "重音",
+  "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "点击谱上的音可更改其时长或演奏技巧。",
 };
 
 const ZH_RULES = [

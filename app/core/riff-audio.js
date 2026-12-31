@@ -1,5 +1,7 @@
-import { ensureAudio, loadStrings, master, pluck } from "../guitar/sound.js";
+import { ensureAudio, loadStrings, master } from "../guitar/sound.js";
+import { loadDead, stroke } from "../guitar/technique.js";
 import { notesAt } from "../modules/riff-data.js";
+import { amp } from "./amp.js";
 import { prefs } from "./dom.js";
 import { audio } from "./metronome.js";
 import { micOf, micStream } from "./mic-in.js";
@@ -23,12 +25,23 @@ function bus() {
   if (!out) { out = audio.createGain(); out.gain.value = loud(); out.connect(master); }
   return out;
 }
+// what a written riff is played on: which recordings, and (electric) which amplifier. That hangs on the bus, so it stops with it
+const kitsOf = r => r.ins === "guitar" && r.sound ? ["electric", "electric2"] : [r.ins];
+function inputOf(r) {
+  const b = bus();
+  if (r.ins !== "guitar" || !r.sound) return b;
+  b.amps = b.amps || {};
+  return b.amps[r.sound] = b.amps[r.sound] || amp(r.sound, b);
+}
+// one note now, while you write
+function tryNote(r, note) { stroke(audio.currentTime + .02, note, .6, .5, VOL(r), r.ins, kitsOf(r), inputOf(r)); }
+const VOL = r => r.ins === "bass" ? .8 : .42;
 function hushRiff() { if (!out) return; const o = out; out = null; o.gain.setTargetAtTime(0, audio.currentTime, .015); setTimeout(() => o.disconnect(), 300); }
 // can it play at this tempo (beats of its own meter a minute)? (a written one always)
 const riffAt = (r, bpm) => !r.fid || (bpm / r.bpm >= NEAR[0] - 1e-9 && bpm / r.bpm <= NEAR[1] + 1e-9);
 // ready before the first beat: the notes of the instrument, or the recording (and at that tempo)
 function loadRiff(r, bpm) {
-  if (!r.fid) return Promise.resolve(loadStrings(r.ins));
+  if (!r.fid) return Promise.all([...kitsOf(r).map(loadStrings), loadDead(r.ins)]);
   const c = recs[r.fid] = recs[r.fid] || {};
   if (!c.p) c.p = fileBytes(r.fid).then(f => { c.x = decode(f.bytes); }).catch(e => { c.p = null; throw e; });
   return c.p.then(() => { if (bpm) recAt(r, bpm); });
@@ -49,7 +62,7 @@ function recAt(r, bpm) {
 }
 // beat n of the riff (it repeats) at t; the beat lasts `len` seconds
 function riffBeat(r, t, len, n) {
-  if (!r.fid) return notesAt(r, n).forEach(x => pluck(t + x.at * len, x.midi, r.ins === "bass" ? .8 : .42, x.len * len * .95, r.ins, bus()));
+  if (!r.fid) return notesAt(r, n).forEach(x => stroke(t + x.at * len, x, x.len * len * .95, len * r.unit / 4, VOL(r), r.ins, kitsOf(r), inputOf(r)));
   const bpm = 60 / len, buf = recAt(r, bpm);
   if (!buf) return;
   const b = n % (r.bars * r.count), at = PRE * r.bpm / bpm + b * len, src = audio.createBufferSource(), g = audio.createGain();
@@ -110,4 +123,4 @@ async function openMic() {
 // what goes to the account (store.putFile): base64
 const recB64 = x => readB64(new Blob([encode(x)]));
 
-export { cut, hushRiff, keepRec, loadRiff, openMic, recB64, riffAt, riffBeat, riffVolume, setRiffVolume };
+export { cut, hushRiff, keepRec, loadRiff, openMic, recB64, riffAt, riffBeat, riffVolume, setRiffVolume, tryNote };
