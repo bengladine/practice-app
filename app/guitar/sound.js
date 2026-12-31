@@ -101,7 +101,7 @@ function loadStrings(ins) {
 // like the top of a guitar), all low a bass, else a guitar
 const strumIns = open => !open ? "guitar" : open.length === 4 && Math.min(...open) >= 55 ? "ukulele" : Math.max(...open) < 50 ? "bass" : "guitar";
 // play a recorded note (false: none loaded close enough; down to 6 semitones below E2 for drop tunings)
-function guitarNote(t, midi, vol, dur) {
+function guitarNote(t, midi, vol, dur, to) {
   let m = null;
   for (const k of GUITAR) if (gbufs[k] && (m === null || Math.abs(k - midi) < Math.abs(m - midi))) m = k;
   if (m === null || midi - m > 4 || m - midi > 6) return false;
@@ -109,17 +109,19 @@ function guitarNote(t, midi, vol, dur) {
   src.buffer = s.buf; src.playbackRate.value = Math.pow(2, (midi - m) / 12);
   g.gain.setValueAtTime(v, t);
   g.gain.setValueAtTime(v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + .25);   // damp the string
-  src.connect(g).connect(master);
+  src.connect(g).connect(to);
   src.start(t, Math.max(0, s.on - .002)); src.stop(end + .3);
   return true;
 }
 // ins: the instrument it is for; "guitar", "bass" and "ukulele" play their recordings (once loaded)
-function pluck(t, midi, vol, dur, ins) {
+// to: where it goes (a riff has its own volume, core/riff-audio.js); default straight to the limiter
+function pluck(t, midi, vol, dur, ins, to) {
   ensureAudio();
+  to = to || master;
   dur = dur || 2;
-  if (ins === "guitar") { loadGuitar(); if (guitarNote(t, midi, vol, dur)) return; }
+  if (ins === "guitar") { loadGuitar(); if (guitarNote(t, midi, vol, dur, to)) return; }
   const r = SAMPLED[ins];
-  if (r && r[0].play(t, midi, (vol || .4) * r[1], Math.max(.05, dur), r[2], master)) return;
+  if (r && r[0].play(t, midi, (vol || .4) * r[1], Math.max(.05, dur), r[2], to)) return;
   const src = audio.createBufferSource(), g = audio.createGain(), fl = audio.createBiquadFilter();
   src.buffer = ksBuffer(midi);
   src.playbackRate.value = src.buffer.rate || 1;
@@ -127,7 +129,7 @@ function pluck(t, midi, vol, dur, ins) {
   g.gain.setValueAtTime(vol || .4, t);
   g.gain.setValueAtTime(vol || .4, t + Math.max(.05, dur));
   g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(.05, dur) + .25);   // damp the string
-  src.connect(fl).connect(g).connect(master);
+  src.connect(fl).connect(g).connect(to);
   src.start(t); src.stop(t + Math.min(2.5, dur + .3));
 }
 // strum a chord shape (low to high, like a downstroke)

@@ -1652,7 +1652,9 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .along-tile[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .along-head { flex: none; width: 44px; min-width: 0; min-height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--ink); }
 .along-head[aria-expanded="true"] { background: var(--soft); }
-.along-more { padding: 4px 0 0; }
+/* what the ⚙ opens: a quiet panel, one line per thing */
+.along-more { margin-top: 8px; padding: 4px 14px; border-radius: 16px; background: var(--bg); }
+.along-more > * + * { border-top: 1px solid var(--line); }
 .along-drums { margin-top: 10px; }
 .along-drums[hidden] { display: none; }
 .along-opts { color: var(--muted); min-height: 44px; margin-top: 4px; padding-inline: 4px !important; }
@@ -1779,7 +1781,7 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 /* the practice screen: − 90 bpm + and ▶ above the ladder */
 .lad-tempo { margin: 0 0 14px; gap: 6px; }
 .lad-tempo .label { display: none; }
-.lad-tempo .tempo-num { flex: 1; width: 0; min-width: 0; min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: end; font-family: var(--head); font-size: 1.9rem; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
+.lad-tempo .tempo-num { flex: 1; width: 0; min-width: 0; min-height: 48px; margin: 0; padding: 0 6px 0 0; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: end; font-family: var(--head); font-size: 1.9rem; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
 .lad-tempo .tempo-num + span { flex: 1; color: var(--muted); font-size: .9rem; padding-top: 8px; }
 .lad-tempo .fp-step { flex: none; width: 48px; min-height: 48px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); box-shadow: none; }
 .lad-tempo .tempo-play { flex: none; width: 52px; min-width: 0; min-height: 52px; margin-inline-start: 6px; padding: 0; justify-content: center; border-radius: 50%; }
@@ -1823,7 +1825,19 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 /* under the notation: two quiet links on one line */
 .card .row:has(a.ext) { align-items: center; justify-content: space-between; }
 .card .row a.ext { color: var(--muted); font-weight: 600; font-size: .95rem; text-decoration: none; padding: 10px 0; }
-.card .row:has(a.ext) > .ghost { color: var(--muted); padding-inline: 0; font-size: .95rem; }
+.card .row:has(a.ext) > .ghost { color: var(--muted); padding-inline: 0 !important; font-size: .95rem; }
 .card .row:has(a.ext) > * { margin: 0; }
-.card .row a.ext { display: inline-block; vertical-align: middle; }
+.card .row a.ext { margin: 0; }
 .card .row:has(a.ext) > span { display: flex; align-items: center; }
+.along-more .along-drums { margin: 0; padding: 4px 0; }
+.along-more .groove-vol { margin: 0; min-height: 44px; }
+.along-more .groove-vol b { flex: none; min-width: 3.2em; color: var(--ink); font-size: .95rem; }
+.along-more .jam-beats { margin: 0 -14px; padding: 3px 14px 6px; }
+.along-more .jam-beats[hidden] { display: none; }
+.along-more .riff-show { flex: none; min-height: 44px; font-size: .95rem; }
+.along-more .riff-show input { width: 22px; height: 22px; margin: 0; }
+.along-more .riff-row { margin: 0; }
+.along-more .riff-row .ghost { padding-inline: 0 12px !important; }
+.along-more > .hint { margin: 0; padding: 10px 0; }
+.along-more .riff-fit { padding: 10px 0; }
+.along-more .along-opts { width: 100%; margin: 0; padding: 0 !important; justify-content: flex-start; border-inline: 0; border-bottom: 0; border-radius: 0; background: none; font-size: .95rem; }

@@ -105,7 +105,7 @@ function practiceScreen(song, sec, opts = {}) {
   // the ladder's buttons: play at that tempo (■ on the one playing: tap to stop); for a groove in the Drumsheet player
   // (tempoOnly) they only choose the tempo (the player is another site, with its own ▶), so the chosen one is marked
   const tempoOnly = !!(drill && drill.tempoOnly);
-  // "Wat speelt mee" (screens/play-along.js; only the owner for now, like Jammen): metronome, drums and the exercise's own
+  // "Wat speelt mee" (screens/play-along.js; in other than drum exercises only the owner for now, like Jammen): metronome, drums and the exercise's own
   // notes on or off. A drum exercise then also plays in the app. Not for jamming, the games on time, or an exercise that
   // listens to your timing
   let along = null;
@@ -114,7 +114,8 @@ function practiceScreen(song, sec, opts = {}) {
   const ticked = () => secState(song, sec.key).ticks || [];
   // (and for everyone with homework that has a riff from the teacher: to play it, not to add one)
   const given = (song.riffs || []).filter(riffOk);
-  if (((jamOn() && !opts.view) || given.length) && !(opts.hw && song.noTempos) && alongFits(drill)) {
+  // a drum exercise: for everyone (its metronome, drums and tempo in the app)
+  if ((((jamOn() || (drill && drill.groove)) && !opts.view) || given.length) && !(opts.hw && song.noTempos) && alongFits(drill)) {
     const { bar } = meterOf(maatOf(song, sec.key));
     // the step you work on now: the first one not done yet, or the one you tapped
     const bpm = () => own != null ? own : pick != null ? pick : tempos.find(t => !ticked().includes(t)) || tempos[0];

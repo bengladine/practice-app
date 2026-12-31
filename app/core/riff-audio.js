@@ -14,9 +14,13 @@ const FADE = .02, NEAR = [.8, 1.25];       // a recording is stretched to a temp
 const riffVolume = () => prefs.riffVol == null ? .8 : +prefs.riffVol;
 const recs = {};                           // fid → { x (samples) } once loaded, buf: { bpm: AudioBuffer }
 let out = null;
+// the slider as loudness: squared, because everything together goes through a limiter that evens out small differences
+// (.8, where it starts, stays .8)
+const loud = () => riffVolume() ** 2 / .8;
+function setRiffVolume(v) { prefs.riffVol = v; if (out) out.gain.setTargetAtTime(loud(), audio.currentTime, .02); }
 function bus() {
   ensureAudio();
-  if (!out) { out = audio.createGain(); out.gain.value = 1; out.connect(master); }
+  if (!out) { out = audio.createGain(); out.gain.value = loud(); out.connect(master); }
   return out;
 }
 function hushRiff() { if (!out) return; const o = out; out = null; o.gain.setTargetAtTime(0, audio.currentTime, .015); setTimeout(() => o.disconnect(), 300); }
@@ -45,8 +49,7 @@ function recAt(r, bpm) {
 }
 // beat n of the riff (it repeats) at t; the beat lasts `len` seconds
 function riffBeat(r, t, len, n) {
-  const vol = riffVolume();
-  if (!r.fid) return notesAt(r, n).forEach(x => pluck(t + x.at * len, x.midi, vol * (r.ins === "bass" ? .8 : .42), x.len * len * .95, r.ins));
+  if (!r.fid) return notesAt(r, n).forEach(x => pluck(t + x.at * len, x.midi, r.ins === "bass" ? .8 : .42, x.len * len * .95, r.ins, bus()));
   const bpm = 60 / len, buf = recAt(r, bpm);
   if (!buf) return;
   const b = n % (r.bars * r.count), at = PRE * r.bpm / bpm + b * len, src = audio.createBufferSource(), g = audio.createGain();
@@ -54,8 +57,8 @@ function riffBeat(r, t, len, n) {
   // the last beat rings on over the start of the next round (what was kept after it), so the loop has no hole in it
   const ring = b === r.bars * r.count - 1 ? Math.min(.045, PRE * r.bpm / bpm) : 0;
   src.buffer = buf;
-  g.gain.setValueAtTime(0, t - FADE + late); g.gain.linearRampToValueAtTime(vol, t + late);
-  g.gain.setValueAtTime(vol, t + len - (ring ? 0 : FADE)); g.gain.linearRampToValueAtTime(0, t + len + ring);
+  g.gain.setValueAtTime(0, t - FADE + late); g.gain.linearRampToValueAtTime(1, t + late);
+  g.gain.setValueAtTime(1, t + len - (ring ? 0 : FADE)); g.gain.linearRampToValueAtTime(0, t + len + ring);
   src.connect(g).connect(bus());
   src.start(t - FADE + late, at - FADE + late, len + ring + FADE - late);
 }
@@ -107,4 +110,4 @@ async function openMic() {
 // what goes to the account (store.putFile): base64
 const recB64 = x => readB64(new Blob([encode(x)]));
 
-export { cut, hushRiff, keepRec, loadRiff, openMic, recB64, riffAt, riffBeat, riffVolume };
+export { cut, hushRiff, keepRec, loadRiff, openMic, recB64, riffAt, riffBeat, riffVolume, setRiffVolume };
