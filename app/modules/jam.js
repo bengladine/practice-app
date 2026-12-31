@@ -4,7 +4,7 @@ import { el } from "../core/dom.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
 import { libraryVisible } from "../core/library.js";
-import { stopMetronome } from "../core/metronome.js";
+import { beatMissing, stopMetronome } from "../core/metronome.js";
 import { secState, setSec, songs, temposOf } from "../core/state.js";
 import { PROGS, QUAL, progressionChords } from "../guitar/chords.js";
 import { fretboard } from "../guitar/neck.js";
@@ -110,7 +110,7 @@ function bandBars(d, ins, chords, get, onChord) {
     const now = get(), bars = now.beat ? cache[now.beat] || (cache[now.beat] = readBeat(now.beat)) : [], bar = bars.length ? bars[b % bars.length] : null;
     const len = bar ? bar.len : 4, events = [], add = (part, at, play) => events.push({ at, play: (t, q, later) => { if (!get().off.includes(part)) play(t, q, later); } });
     if (bar) bar.hits.forEach(h => add("drums", h.at, (t, q) => drum(t, h.v, h.dur && h.dur * q)));
-    else if (now.click) for (let i = 0; i < len; i++) add("drums", i, t => click(t, i === 0));
+    else if (now.click) for (let i = 0; i < len; i++) add("drums", i, t => { if (!beatMissing(i, len)) click(t, i === 0); });
     if (chords.length) for (let k = 0, n = d.beats === 2 ? 2 : 1, span = len / n; k < n; k++) {
       const ci = slot++ % chords.length, c = chords[ci], from = k * span, half = span >= 3 ? (span === 3 ? 1 : span / 2) : 0;
       events.push({ at: from, play: (t, q, later) => later(t, () => onChord(ci)) });

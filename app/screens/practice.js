@@ -160,7 +160,7 @@ function practiceScreen(song, sec, opts = {}) {
   };
   const nowPlaying = () => steps.querySelector(".lad-play.on");
   const tempoNow = () => { const on = nowPlaying(); return on ? +on.closest("[data-t]").dataset.t : own != null ? own : stepNow(); };
-  setTempoHook(setTempo && { here: () => steps.isConnected, set: setTempo, get: tempoNow });
+  setTempoHook(setTempo && { here: () => steps.isConnected, set: setTempo, get: tempoNow, bar: () => along ? along.beats() : meterOf(maatOf(song, sec.key)).bar });
   // the tempo row: − 90 bpm + and ▶; at a tempo of your own there is "Dit lukt" under it
   const ownRow = el("div", { class: "own-row", hidden: true });
   if (setTempo) {

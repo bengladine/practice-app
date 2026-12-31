@@ -20,9 +20,16 @@ function meterOf(maat) {
 // options for the click (⚙︎ in the metronome bar; per device, in prefs.metro), read at every bar so changes apply at once:
 // speed: +step bpm every `every` bars, up to `upTo` bpm above where you started (0 = no limit, max 300);
 // gap: `on` bars of click, then `off` bars of silence: keep the time yourself (the dots keep going, dimmed).
+// miss: beats that drop out in every bar: the ones you picked (missSel: per number of beats in the bar), or by chance (missPct);
 // countIn: one bar of higher clicks before the real start (the pendulum waits, the bar says "Aftellen…")
-const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2, countIn: false };
+const METRO_DEFAULTS = { speed: false, step: 5, every: 4, upTo: 20, gap: false, on: 2, off: 2, countIn: false, missOn: false, missSel: {}, missRand: false, missPct: 30 };
 const metroOpts = () => Object.assign({}, METRO_DEFAULTS, prefs.metro || {});
+const missOf = (o, bar) => o.missOn && !o.missRand ? (o.missSel[bar] || []).filter(i => i < bar) : [];
+// does the click leave out beat i (from 0) of a bar of `bar` beats? Ask once per beat: by chance, it throws the dice
+function beatMissing(i, bar) {
+  const o = metroOpts();
+  return o.missOn && (o.missRand ? Math.random() * 100 < o.missPct : missOf(o, bar).includes(i));
+}
 const maatOf = (song, key) => (key && secState(song, key).maat) || song.maat || "4/4";
 // one bar of higher clicks from t; returns when the real start is
 function countInFrom(t, bar, bpm) {
@@ -59,7 +66,7 @@ function startMetronome(bpm, onStop, maat) {
         const p = barPlan(metroOpts(), beat / bar, bpm, cur);
         if (p.silent !== silent || p.bpm !== cur) { cur = p.bpm; silent = p.silent; showAt(next, { t0: next, bpm: cur, gap: silent }); }
       }
-      if (!silent && !(beatHook && beatHook.beat(next, 60 / cur))) {
+      if (!silent && !(beatHook && beatHook.beat(next, 60 / cur)) && !beatMissing(b, bar)) {
         const o = audio.createOscillator(), g = audio.createGain();
         o.frequency.value = b === 0 ? 1500 : groups.includes(b) ? 1250 : 1000;
         g.gain.setValueAtTime(0.5, next); g.gain.exponentialRampToValueAtTime(0.001, next + 0.05);
@@ -145,7 +152,8 @@ function vizStart() {
     const angle = 26 * Math.cos(Math.PI * beats);                 // at the end of the swing on every beat
     v.arm.setAttribute("transform", "rotate(" + (beats < 0 ? 26 : angle).toFixed(2) + " 60 128)");
     const n = Math.floor(beats), idx = ((n % m.bar) + m.bar) % m.bar;
-    [...v.dots.children].forEach((d, i) => d.classList.toggle("f", beats >= 0 && i === idx));
+    const miss = missOf(metroOpts(), m.bar);
+    [...v.dots.children].forEach((d, i) => { d.classList.toggle("f", beats >= 0 && i === idx); d.classList.toggle("miss", miss.includes(i)); });
     v.raf = requestAnimationFrame(frame);
   };
   v.raf = requestAnimationFrame(frame);
@@ -154,26 +162,37 @@ function vizStart() {
 
 // ⚙︎ the click's options (count-in, speed training, gaps); they apply from the next bar. The same look as the
 // metronome screen (screens/metronome.js): switches that fold their settings open, scroll wheels, chips.
-// the exercise on screen (screens/practice.js): { here(), get() → bpm, set(bpm) }, so its tempo is one of the options
+// the exercise on screen (screens/practice.js): { here(), get() → bpm, set(bpm), bar() → beats in a bar }, so its tempo is one of the options
 let tempoHook = null;
 export function setTempoHook(v) { tempoHook = v; }
 function metroForm() {
   const o = metroOpts();
   const save = () => {
-    prefs.metro = { speed: o.speed, step: o.step, every: o.every, upTo: o.upTo, gap: o.gap, on: o.on, off: o.off, countIn: o.countIn };
+    prefs.metro = { speed: o.speed, step: o.step, every: o.every, upTo: o.upTo, gap: o.gap, on: o.on, off: o.off, countIn: o.countIn,
+      missOn: o.missOn, missSel: o.missSel, missRand: o.missRand, missPct: o.missPct };
     savePrefs();
   };
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const wheels = [];
   const syncWheels = () => wheels.forEach(w => w.sync());
-  const num = (key, values, label) => {
-    const w = wheel(values, () => o[key], v => { o[key] = v; save(); }, label);
+  // the beats that drop out, in the meter of what plays or is on screen
+  const bar = metro && metro.visual ? metro.visual.bar : tempoHook && tempoHook.here() && tempoHook.bar ? tempoHook.bar() : 4;
+  const missRow = el("div", { class: "mtr-miss" });
+  const drawMiss = () => {
+    const sel = o.missSel[bar] || [];
+    missRow.textContent = "";
+    range(0, bar - 1).forEach(i => missRow.append(el("button", { type: "button", class: "mtr-missb" + (sel.includes(i) ? " on" : ""), "aria-label": "Tel " + (i + 1), "aria-pressed": String(sel.includes(i)), "data-notr": "",
+      onclick: () => { o.missSel = Object.assign({}, o.missSel, { [bar]: sel.includes(i) ? sel.filter(x => x !== i) : sel.concat(i) }); save(); drawMiss(); } }, String(i + 1))));
+    missFixed.hidden = o.missRand; missChance.hidden = !o.missRand;
+  };
+  const num = (key, values, label, fmt) => {
+    const w = wheel(values, () => o[key], v => { o[key] = v; save(); }, label, fmt);
     wheels.push(w);
     return el("div", { class: "wh-field" }, el("span", { class: "wh-lbl" }, label), el("div", { class: "wh-wrap" }, w));
   };
-  const chips = (list, key) => {
+  const chips = (list, key, after) => {
     const box = el("div", { class: "mtr-chips" });
-    const draw = () => { box.textContent = ""; list.forEach(([v, n]) => box.append(el("button", { type: "button", class: "small" + (o[key] === v ? " on" : ""), onclick: () => { o[key] = v; save(); draw(); } }, n))); };
+    const draw = () => { box.textContent = ""; list.forEach(([v, n]) => box.append(el("button", { type: "button", class: "small" + (o[key] === v ? " on" : ""), onclick: () => { o[key] = v; save(); draw(); after && after(); } }, n))); };
     draw(); return box;
   };
   // a switch; what belongs to it folds open under it when it's on; ⓘ shows what it does
@@ -186,6 +205,10 @@ function metroForm() {
       e.preventDefault(); e.stopPropagation(); help.hidden = !help.hidden; info.setAttribute("aria-expanded", String(!help.hidden)); } }, icon("info", 16));
     return el("div", { class: "mtr-opt" }, el("label", { class: "mtr-optrow" }, el("span", { class: "grow" }, el("b", null, label), info, help), sw), more);
   };
+  const missFixed = el("div", null, missRow, el("p", { class: "hint" }, "Tik op de tellen die wegvallen. Hou ze zelf, de klik komt terug op de andere tellen."));
+  const missChance = el("div", null, el("div", { class: "wh-row" }, num("missPct", range(1, 9).map(v => v * 10), "Kans", v => v + "%")),
+    el("p", { class: "hint" }, "Elke tel kan wegvallen, je weet niet welke. Blijf zelf in de tijd."));
+  drawMiss();
   const ov = overlay("Metronoom",
     tempoHook && tempoHook.here() ? tempoBox(tempoHook.get(), v => tempoHook.set(v)) : null,
     option("countIn", "Eén maat aftellen", "Eerst een maat hogere tikken, dan begin je samen met de klik."),
@@ -197,6 +220,8 @@ function metroForm() {
     option("gap", "Stille maten", "Een paar maten klik, dan een paar maten stil.",
       el("div", { class: "wh-row" }, num("on", range(1, 16), "Maten klik"), num("off", range(1, 16), "Maten stil")),
       el("p", { class: "hint" }, "In de stille maten hou je zelf de tijd. Zit je nog gelijk als de klik terugkomt?")),
+    option("missOn", "Stille tellen", "Tellen die wegvallen in elke maat.",
+      chips([[false, "Kies tellen"], [true, "Willekeurig"]], "missRand", () => { drawMiss(); requestAnimationFrame(syncWheels); }), missFixed, missChance),
     el("p", { class: "hint", style: "margin-top:10px" }, "Geldt voor de klik (liedjes, oefeningen, routines). Drumsheet-oefeningen spelen hun eigen tempo."),
     el("div", { class: "row", style: "justify-content:flex-end;margin-top:14px" }, el("button", { class: "primary", onclick: () => { save(); ov.remove(); } }, "Klaar")));
   ov.canClose = () => { save(); return true; };   // closing it some other way keeps what you set too
@@ -218,4 +243,4 @@ export function setAudio(v) { return (audio = v); }
 export function setBeatHook(v) { beatHook = v; }
 export function setMetro(v) { return (metro = v); }
 
-export { METRO_DEFAULTS, MAATSOORTEN, audio, barPlan, beatHook, countInFrom, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };
+export { METRO_DEFAULTS, MAATSOORTEN, audio, barPlan, beatHook, beatMissing, countInFrom, metroForm, metroOpts, keepAwake, maatOf, meterOf, metro, startMetronome, stopMetronome, viz, vizEl, vizStart, wake };

@@ -43,7 +43,7 @@ let take = 0;
 // play drum v at t; dur: stop it after that many seconds (an open hi-hat that closes)
 function drum(t, v, dur, out) {
   ensureAudio();
-  if (v === "click") return click(t, false);
+  if (v === "click") return click(t, false, "count");
   if (v === "kickFoot") { drum(t, "kick", 0, out); return drum(t, "foot", 0, out); }
   const d = DRUMS[v];
   if (!d) return;

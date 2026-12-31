@@ -1849,3 +1849,4 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .riff-tech kbd { font: 600 .72rem/1 ui-monospace, Menlo, Consolas, monospace; opacity: .55; }
 @media (min-width: 700px) { .riff-tech { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; } }
 .riff-num sup { position: absolute; left: 100%; top: -3px; font-size: .68rem; line-height: 1; color: var(--accent); white-space: nowrap; }
+.mt-dots i.miss { opacity: .3; border-style: dashed; }

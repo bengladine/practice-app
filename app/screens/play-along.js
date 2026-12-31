@@ -4,7 +4,7 @@ import { el, prefs, savePrefs, toast } from "../core/dom.js";
 import { drum, loadDrums } from "../core/drums.js";
 import { icon } from "../core/icons.js";
 import { INSTRUMENTS, instrumentOf } from "../core/instruments.js";
-import { maatOf, meterOf, metro, metroForm, metroOpts, stopMetronome } from "../core/metronome.js";
+import { beatMissing, maatOf, meterOf, metro, metroForm, metroOpts, stopMetronome } from "../core/metronome.js";
 import { hushRiff, loadRiff, riffAt, riffBeat, riffVolume, setRiffVolume } from "../core/riff-audio.js";
 import { defaultTempos, secState, setSec } from "../core/state.js";
 import { click } from "../guitar/sound.js";
@@ -198,7 +198,7 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
       const now = riffOn(), n = i - from, base = n * rm.count, fit = (b.unit === 8) === (rm.unit === 8);
       const thirds = b.unit === 8 && b.count % 3 === 0 && b.count > 3;
       const events = quiet ? [] : Array.from({ length: b.count }, (_, k) => ({ at: k * beat, play: (x, quarter) => {
-        if (s.click) click(x, k === 0 || (thirds && k % 3 === 0));
+        if (s.click && !beatMissing(k, b.count)) click(x, k === 0 || (thirds && k % 3 === 0));
         if (now && fit && k < rm.count && riffOn() === now) riffBeat(now, x, quarter * beat, base + k);
       } }))
         .concat(b.hits.map(h => ({ at: h.at, play: (x, quarter) => s.drums && drum(x, h.v, h.dur && h.dur * quarter, drumsOut()) })));
@@ -211,7 +211,9 @@ function playAlong(item, key, { meter = {}, own = false, ownStart = false, groov
   }
   // you press a tempo that a recorded riff can't follow: say why it stays silent
   const warn = t => { const r = riffOn(); if (r && r.fid) loadRiff(r, t * k).catch(() => {}); if (r && r.fid && !riffAt(r, t * k)) toast("Opgenomen op " + r.shown + " bpm: te ver van dit tempo om mee te spelen.", 4000); };
-  return { box, play, warn };
+  // beats in a bar, for the metronome's options
+  const beats = () => { const b = groove && readBeat(groove())[0]; return b ? b.count : rm ? rm.count : bar; };
+  return { box, play, warn, beats };
 }
 
 export { alongFits, playAlong, riffFit, riffRoom, riffStage };

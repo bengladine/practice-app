@@ -1,4 +1,4 @@
-import { audio, barPlan, beatHook, countInFrom, metro, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
+import { audio, barPlan, beatHook, beatMissing, countInFrom, metro, setAudio, setMetro, stopMetronome, vizStart } from "../core/metronome.js";
 import { sampler } from "../core/sampler.js";
 import { OPEN } from "./theory.js";
 
@@ -111,10 +111,15 @@ function strum(frets, t, vol, dur, open) {
 // kind: "count" = counting in (always a click), "bar" = a bar of the piece starts here (after a pickup, or starting over).
 // In startSeq a drum groove can take its place (core/backing.js).
 let seqBeat = 0, seqQuiet = false;   // while startSeq asks for its steps: how long a beat lasts, and is this a quiet bar
+// which beat of the bar it is, counted along. An accent is the first one, except halfway a bar of 4 (chords of 2 beats each)
+let seqAt = -1, seqBar = 4;
 function click(t, accent, kind) {
-  if (seqBeat && kind !== "count" && beatHook) {
-    if (seqQuiet) return beatHook.skip();
-    if (beatHook.beat(t, seqBeat, kind === "bar")) return;
+  if (seqBeat && kind !== "count") {
+    seqAt = (seqAt + 1) % seqBar;
+    if (kind === "bar" || (accent && !(seqBar === 4 && seqAt === 2))) seqAt = 0;
+    if (beatHook && seqQuiet) return beatHook.skip();
+    if (beatHook && beatHook.beat(t, seqBeat, kind === "bar")) return;
+    if (beatMissing(seqAt, seqBar)) return;
   }
   const o = audio.createOscillator(), g = audio.createGain();
   o.frequency.value = accent ? 1500 : 1000;
@@ -132,7 +137,7 @@ function startSeq(bpm, stepsPerBeat, onStep, onStop, counted = 0) {
   const opts = () => beatHook && beatHook.opts(), o0 = opts(), bar = o0 ? o0.bar : 4;
   const counting = !!o0 && o0.countIn && !counted;
   if (counting) next = countInFrom(next, bar, bpm);
-  seqQuiet = false;
+  seqQuiet = false; seqAt = -1; seqBar = bar;
   const t0 = next;
   const timers = [];
   const later = (t, fn) => timers.push(setTimeout(fn, Math.max(0, (t - audio.currentTime) * 1000)));
@@ -147,7 +152,7 @@ function startSeq(bpm, stepsPerBeat, onStep, onStop, counted = 0) {
   } };
   const timer = setInterval(tick, 40);
   tick();
-  setMetro({ bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar: 4, countUntil: counting ? t0 : 0 } });
+  setMetro({ bpm, timer, onStop: () => { timers.forEach(clearTimeout); onStop && onStop(); }, visual: { t0, bpm, bar: seqBar, countUntil: counting ? t0 : 0 } });
   vizStart();
 }
 
