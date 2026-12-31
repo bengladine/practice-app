@@ -91,22 +91,39 @@ function putNote(list, note, chord) {
 // taps: [{ on, off }] in steps from the start (not rounded), sec: how long a step lasts → [{ at, len }] in whole steps, before `total`.
 // Tapped shortly: an eighth at most. Held: as long as you held it, and up to the next one if you let go just before it
 // (the last one: up to the bar line; bar: steps in a bar)
-function readTaps(taps, total, sec, bar = total) {
+// Where a tap belongs: the nearest step, but a beat pulls harder than an eighth, and an eighth harder than a sixteenth: just before
+// the 1 is the 1, not the last sixteenth of the bar before. beat: steps in a beat
+const pull = (at, beat) => at % beat === 0 ? 0 : beat % 2 === 0 && at % (beat / 2) === 0 ? .15 : .3;
+const early = sec => -Math.max(1, .15 / sec);          // this much before the start still counts as the first step
+function nearStep(x, beat) {
+  let best = 0, cost = Infinity;
+  for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.max(0, Math.floor(x) + 2); a++) { const c = Math.abs(x - a) + pull(a, beat); if (c < cost) { cost = c; best = a; } }
+  return best;
+}
+function readTaps(taps, total, sec, bar = total, beat = 4) {
+  // a finger that bounced isn't a second note
+  const list = [];
+  taps.slice().sort((a, b) => a.on - b.on).forEach(t => { if (!list.length || t.on - list[list.length - 1].on >= Math.min(.5, Math.max(.3, .05 / sec))) list.push(t); });
   // someone who taps a bit early or late does so all the time (and a screen is a bit late too): take that out first
   let shift = 0, best = Infinity;
-  if (taps.length > 3) for (let o = -.3; o <= .4; o += .02) {
-    const off = taps.reduce((a, t) => a + Math.abs(t.on - o - Math.round(t.on - o)), 0) / taps.length + Math.abs(o) * .1;
+  const most = Math.min(.7, .1 / sec);
+  if (list.length > 3) for (let k = -20; k <= 20; k++) {
+    const o = k / 20 * most, off = list.reduce((a, t) => { const x = t.on - o, n = nearStep(x, beat); return a + Math.abs(x - n) + pull(n, beat); }, 0) / list.length + Math.abs(o) * .15;
     if (off < best) { best = off; shift = o; }
   }
-  const out = [];
-  taps.slice().sort((a, b) => a.on - b.on).forEach(t => {
-    const last = out[out.length - 1];
-    let at = Math.round(t.on - shift);
-    if (at < -1) return;
-    at = Math.max(0, at);
-    if (last && at <= last.at) { if (t.on - last.on < .5) return; at = last.at + 1; }     // a finger that bounced, or two quick ones
-    if (at < total) out.push({ at, on: t.on, dur: t.off - t.on });
+  // every tap its own step, one after the other, with as little moving as possible all together
+  let rows = [{ at: -1, cost: 0, prev: null }];
+  list.forEach(t => {
+    const x = t.on - shift, next = [];
+    if (x < early(sec)) return;
+    for (let a = Math.max(0, Math.floor(x) - 1); a <= Math.max(0, Math.floor(x) + 2); a++) {
+      const from = rows.filter(r => r.at < a).sort((p, q) => p.cost - q.cost)[0];
+      if (from) next.push({ at: a, cost: from.cost + Math.abs(x - a) + pull(a, beat), prev: from, t });
+    }
+    if (next.length) rows = next;
   });
+  const out = [];
+  for (let r = rows.sort((p, q) => p.cost - q.cost)[0]; r.prev; r = r.prev) if (r.at < total) out.unshift({ at: r.at, dur: r.t.off - r.t.on });
   return out.map((t, i) => {
     const line = Math.min(total, Math.ceil((t.at + t.dur) / bar) * bar), gap = (i + 1 < out.length ? out[i + 1].at : total - line < bar || line - t.at - t.dur >= 1.25 ? total : line) - t.at, held = Math.max(1, Math.round(t.dur));
     return { at: t.at, len: Math.min(gap, t.dur * sec < .2 ? 2 : gap - t.dur < 1.25 ? gap : held) };
@@ -175,4 +192,4 @@ const RIFFS = [
   R("six-eight-arpeggio", "Six-eight arpeggio", "guitar", 2, "0.4.0.2 2.2.2.2 4.1.1.2 6.0.0.2 8.1.1.2 10.2.2.2 12.5.3.2 14.2.0.2 16.1.0.2 18.0.3.2 20.1.0.2 22.2.0.2", 6, 8)
 ];
 
-export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, putNote, readTaps, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen };
+export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, nearStep, putNote, readTaps, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen };

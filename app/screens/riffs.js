@@ -16,7 +16,7 @@ import { click, ensureAudio } from "../guitar/sound.js";
 import { readBeat } from "../modules/beat-data.js";
 import { TUNINGS, defaultTuning, tuningsFor } from "../guitar/theory.js";
 import { chooseMic, micList, micProblem } from "../core/mic-in.js";
-import { MAX_BARS, MAX_FRET, RIFFS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, perBeat, putNote, readTaps, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen } from "../modules/riff-data.js";
+import { MAX_BARS, MAX_FRET, RIFFS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, perBeat, nearStep, putNote, readTaps, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen } from "../modules/riff-data.js";
 import { byBest, isHidden, isOwnerUser, libraryVisible } from "../core/library.js";
 import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
 import { overlay, tempoBox } from "./forms.js";
@@ -354,7 +354,7 @@ function writeRiff(ctx, old) {
     const when = e => (audio.currentTime - Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) - (audio.outputLatency || audio.baseLatency || 0) - t0) / sec;
     // in the tab while you play: where a note starts, and how it grows as long as you hold it
     const show = (t, till) => {
-      const a = from + Math.max(0, Math.round(t.on)), n = Math.max(1, t.off == null ? Math.ceil(till - t.on) : Math.round(till - t.on));
+      const a = from + nearStep(t.on, perBeat(r)), n = Math.max(1, t.off == null ? Math.ceil(till - t.on) : Math.round(till - t.on));
       for (let i = 0; i < Math.max(n, t.seen || 1); i++) {
         const c = cells[a + i]; if (!c) break;
         if (!i) { c.classList.remove("held"); c.classList.add("tap"); } else if (!c.classList.contains("tap")) c.classList.toggle("held", i < n);
@@ -366,7 +366,7 @@ function writeRiff(ctx, old) {
       padBtn.classList.add("on");
       const on = t0 ? when(e) : -9;
       down.set(id, null);
-      if (on < -1 || on >= total) return;
+      if (on < -Math.max(1, .15 / sec) || on >= total) return;
       const t = { on, off: null }, at = pool[Math.min(taps.length, pool.length - 1)], open = S().open;
       down.set(id, t); taps.push(t);
       (at == null ? [[0, str, 0, 1]] : notes.filter(x => x[0] === at)).forEach(x => tryNote(r, { midi: open[x[1]] + x[2], open: open[x[1]], fx: (x[4] || 0) & (TECH.mute | TECH.dead | TECH.harm) }));
@@ -391,7 +391,7 @@ function writeRiff(ctx, old) {
       const now = t0 ? when({ timeStamp: performance.now() }) : 0;
       taps.forEach(t => { if (t.off == null) t.off = Math.max(t.on, now); });
       tapping = false; pad.hidden = true; body.classList.remove("tapping"); padBtn.classList.remove("on"); lit(-1);
-      const got = drop ? [] : readTaps(taps, total, sec, per());
+      const got = drop ? [] : readTaps(taps, total, sec, per(), perBeat(r));
       if (!got.length) return draw();
       // stopped halfway: the bars you didn't get to stay as they are
       const last = got[got.length - 1], to = now >= total - 1 ? end() : from + Math.ceil((last.at + 1) / per()) * per();

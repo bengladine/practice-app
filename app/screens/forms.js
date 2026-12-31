@@ -70,7 +70,9 @@ function popMenu(anchor, items) {
 // A tap on the dim backdrop closes the window; only when the press also started there (a drag that ends outside a
 // text field doesn't), and the tap goes no further, so nothing behind it is pressed.
 // Swiping the sheet down (from the top of the window) closes it too; a short swipe springs back.
-const NO_SWIPE = "input, textarea, select, iframe, [contenteditable], .fb-wrap, .kb-wrap, .lib-chips, .sheet-music, .files, pre";
+const NO_SWIPE = "input, textarea, select, iframe, [contenteditable], .fb-wrap, .kb-wrap, .lib-chips, .sheet-music, .files, .riff-pad, pre";
+// a part of the sheet that scrolls by itself (a long tab): swiping there scrolls it
+const scrolls = (x, sheet) => { for (; x && x !== sheet; x = x.parentElement) if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return true; return false; };
 function dismissable(ov, sheet) {
   let downHere = false;
   ov.addEventListener("pointerdown", e => { downHere = e.target === ov; });
@@ -83,7 +85,7 @@ function dismissable(ov, sheet) {
   let y0 = null, x0 = 0, dy = 0, t0 = 0, dragging = false;
   sheet.addEventListener("touchstart", e => {
     y0 = null;
-    if (e.touches.length !== 1 || ov.scrollTop > 0 || e.target.closest(NO_SWIPE)) return;
+    if (e.touches.length !== 1 || ov.scrollTop > 0 || e.target.closest(NO_SWIPE) || scrolls(e.target, sheet)) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); dragging = false;
   }, { passive: true });
   sheet.addEventListener("touchmove", e => {

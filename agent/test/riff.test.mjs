@@ -145,6 +145,13 @@ test("a tapped rhythm: short, held, a bit late, and two taps too close", () => {
   assert.equal(read(T([-.4, .5], [4, .5])), "0+2 4+2"); assert.equal(read(T([-3, .5], [4, .5], [16.2, .5])), "4+2");
   assert.deepEqual(readTaps(T([0, .6], [8, 7.3]), 64, .15, 16), [{ at: 0, len: 2 }, { at: 8, len: 8 }]);   // the last one: up to the bar line
   assert.equal(read(T([4, .1], [4.2, .5])), "4+2");                                              // a finger that bounced
+  // just before the beat is the beat, also with one tap, and so is the 1 of the next bar; a real sixteenth stays one
+  for (const d of [-.6, -.3, .3, .6]) assert.equal(read(T([4 + d, .5]), 32), "4+2", "off " + d);
+  assert.equal(read(T([0, .6], [4.1, .6], [8, .6], [15.4, .6]), 32), "0+2 4+2 8+2 16+2");
+  assert.equal(read(T([0, .6], [3, .6], [4, .6], [7.1, .6], [8, .6])), "0+2 3+1 4+2 7+1 8+2");
+  assert.equal(read(T(...Array.from({ length: 16 }, (_, i) => [i + [.2, -.3, .3, -.2][i % 4], .5]))), Array.from({ length: 16 }, (_, i) => i + "+" + 1).join(" "));
+  // fast (a sixteenth of 75 ms) and 50 ms early all the time; 90 ms before the very first beat
+  assert.equal(read(T([-1.2, .5], [3.3, .5], [7.4, .5], [11.3, .5]), 16, .075), "0+2 4+2 8+2 12+2");
 });
 test("a tapped rhythm goes to the notes that are there", () => {
   const a = parseNotes("0.3.0.2 2.3.3.2.1 4.2.2.2 4.1.2.2 16.3.5.4"), taps = [{ at: 0, len: 6 }, { at: 6, len: 2 }, { at: 8, len: 4 }];
