@@ -2855,6 +2855,12 @@ const KO = {
   "Flageolet": "하모닉스",
   "Accent": "악센트",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "타브에서 음을 탭하면 길이나 주법을 바꿀 수 있어요.",
+  "Ritme tikken": "리듬 탭하기",
+  "Tik het ritme mee": "리듬에 맞춰 탭하세요",
+  "Kort tikken is een korte noot, vasthouden een lange.": "짧게 탭하면 짧은 음, 길게 누르면 긴 음이에요.",
+  "Een toets op je toetsenbord werkt ook.": "키보드의 아무 키나 눌러도 돼요.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "이제 음을 고르세요. 넥에서 하나씩 탭하세요.",
+  "Noten zonder tik zijn weg: {#}.": "탭하지 않은 음이 삭제됐어요: {#}",
 };
 
 const KO_RULES = [

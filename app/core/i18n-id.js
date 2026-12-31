@@ -2855,6 +2855,12 @@ const ID = {
   "Flageolet": "Harmonik",
   "Accent": "Aksen",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Ketuk nada di tab untuk mengubah panjang atau tekniknya.",
+  "Ritme tikken": "Ketuk ritme",
+  "Tik het ritme mee": "Ketuk ritmenya",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Ketukan singkat berarti nada pendek, tahan untuk nada panjang.",
+  "Een toets op je toetsenbord werkt ook.": "Tombol apa pun di keyboard juga bisa.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Sekarang pilih nadanya: ketuk satu per satu di neck.",
+  "Noten zonder tik zijn weg: {#}.": "Nada tanpa ketukan dihapus: {#}.",
 };
 
 const ID_RULES = [

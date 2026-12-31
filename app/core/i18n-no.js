@@ -2855,6 +2855,12 @@ const NO = {
   "Flageolet": "Flageolett",
   "Accent": "Aksent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Trykk på en tone i taben for å endre lengden eller spilleteknikken.",
+  "Ritme tikken": "Trykk rytmen",
+  "Tik het ritme mee": "Trykk med i rytmen",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Et kort trykk er en kort tone, hold inne for en lang.",
+  "Een toets op je toetsenbord werkt ook.": "En tast på tastaturet fungerer også.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Velg nå tonene: trykk på dem én og én på halsen.",
+  "Noten zonder tik zijn weg: {#}.": "Toner uten trykk er fjernet: {#}.",
 };
 
 const NO_RULES = [

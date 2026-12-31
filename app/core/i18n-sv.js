@@ -2855,6 +2855,12 @@ const SV = {
   "Flageolet": "Flageolett",
   "Accent": "Accent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tryck på en ton i tabben för att ändra längden eller spelteknik.",
+  "Ritme tikken": "Tryck rytmen",
+  "Tik het ritme mee": "Tryck med i rytmen",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Ett kort tryck är en kort ton, håll in för en lång.",
+  "Een toets op je toetsenbord werkt ook.": "En tangent på tangentbordet fungerar också.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Välj nu tonerna: tryck på dem en i taget på halsen.",
+  "Noten zonder tik zijn weg: {#}.": "Toner utan tryck är borttagna: {#}.",
 };
 
 const SV_RULES = [

@@ -2855,6 +2855,12 @@ const CS = {
   "Flageolet": "Flažolet",
   "Accent": "Akcent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Ťukni na tón v tabulatuře a změň jeho délku nebo techniku.",
+  "Ritme tikken": "Vyťukat rytmus",
+  "Tik het ritme mee": "Ťukej do rytmu",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Krátké ťuknutí je krátký tón, podržení dlouhý.",
+  "Een toets op je toetsenbord werkt ook.": "Funguje i klávesa na klávesnici.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Teď vyber tóny: ťukej je jeden po druhém na krku.",
+  "Noten zonder tik zijn weg: {#}.": "Tóny bez ťuknutí jsou pryč: {#}.",
 };
 
 const CS_RULES = [

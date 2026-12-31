@@ -2855,6 +2855,12 @@ const HU = {
   "Flageolet": "Üveghang",
   "Accent": "Hangsúly",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Koppints egy hangra a tabban a hossza vagy játékmódja módosításához.",
+  "Ritme tikken": "Ritmus koppintása",
+  "Tik het ritme mee": "Koppintsd a ritmust",
+  "Kort tikken is een korte noot, vasthouden een lange.": "A rövid koppintás rövid hang, a nyomva tartás hosszú.",
+  "Een toets op je toetsenbord werkt ook.": "A billentyűzet bármely gombja is jó.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Most válaszd ki a hangokat: koppints rájuk egyenként a nyakon.",
+  "Noten zonder tik zijn weg: {#}.": "Koppintás nélküli hangok törölve: {#}.",
 };
 
 const HU_RULES = [

@@ -2857,6 +2857,12 @@ const RU = {
   "Flageolet": "Флажолет",
   "Accent": "Акцент",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Нажми ноту в табулатуре, чтобы изменить её длительность или приём игры.",
+  "Ritme tikken": "Настучать ритм",
+  "Tik het ritme mee": "Стучи ритм",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Короткое касание — короткая нота, удержание — длинная.",
+  "Een toets op je toetsenbord werkt ook.": "Можно и любой клавишей на клавиатуре.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Теперь выбери ноты: нажимай их по одной на грифе.",
+  "Noten zonder tik zijn weg: {#}.": "Удалено нот без касания: {#}.",
 };
 
 const RU_RULES = [

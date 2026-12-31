@@ -2855,6 +2855,12 @@ const JA = {
   "Flageolet": "ハーモニクス",
   "Accent": "アクセント",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "タブ譜の音をタップすると長さや奏法を変えられます。",
+  "Ritme tikken": "リズムをタップ",
+  "Tik het ritme mee": "リズムに合わせてタップ",
+  "Kort tikken is een korte noot, vasthouden een lange.": "短くタップで短い音、長押しで長い音になります。",
+  "Een toets op je toetsenbord werkt ook.": "キーボードのキーでもできます。",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "次は音を選びます。ネックで1つずつタップしてください。",
+  "Noten zonder tik zijn weg: {#}.": "タップしなかった音を削除しました: {#}",
 };
 
 const JA_RULES = [

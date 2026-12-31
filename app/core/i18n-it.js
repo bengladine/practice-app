@@ -2856,6 +2856,12 @@ const IT = {
   "Flageolet": "Armonico",
   "Accent": "Accento",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tocca una nota nella tablatura per cambiarne la durata o la tecnica.",
+  "Ritme tikken": "Batti il ritmo",
+  "Tik het ritme mee": "Batti il ritmo a tempo",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Un tocco breve è una nota corta, tenere premuto una lunga.",
+  "Een toets op je toetsenbord werkt ook.": "Funziona anche un tasto della tastiera.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Ora scegli le note: toccale una a una sul manico.",
+  "Noten zonder tik zijn weg: {#}.": "Note senza tocco eliminate: {#}.",
 };
 
 const IT_RULES = [

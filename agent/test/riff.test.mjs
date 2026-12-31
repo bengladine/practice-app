@@ -1,7 +1,7 @@
 // Riffs (app/modules/riff-data.js) and the sound of a recorded one (app/core/riff-dsp.js). No browser needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RIFFS, STRINGS, TECH, flipTech, formatNotes, notesAt, parseNotes, putNote, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
+import { RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, putNote, readTaps, riffFits, riffMeter, riffOk, riffTab, setLength, stepsOf } from "../../app/modules/riff-data.js";
 import { PRE, RATE, cut, decode, encode, lateBy, onsets, resample, stretch } from "../../app/core/riff-dsp.js";
 
 const sine = (hz, secs, rate = RATE) => Float32Array.from({ length: Math.round(secs * rate) }, (_, i) => .5 * Math.sin(2 * Math.PI * hz * i / rate));
@@ -134,4 +134,23 @@ test("a riff is 1 to 32 bars long", () => {
   assert.ok(!riffOk({ ...r, bars: 33 }));
   assert.equal(notesAt(r, 127).length, 1);
   assert.equal(notesAt(r, 128)[0].at, 0);
+});
+test("a tapped rhythm: short, held, a bit late, and two taps too close", () => {
+  const T = (...a) => a.map(([on, len]) => ({ on, off: on + len })), read = (t, total = 16, sec = .15) => readTaps(t, total, sec).map(x => x.at + "+" + x.len).join(" ");
+  assert.equal(read(T([0, .6], [4, .6], [8, .6], [12, .6])), "0+2 4+2 8+2 12+2");              // short: eighths
+  assert.equal(read(T([0, 3.4], [4, 3.6], [8, 7])), "0+4 4+4 8+8");                              // held: until the next one
+  assert.equal(read(T([0, 5.8], [8, 2.1])), "0+6 8+2");                                          // held, then a rest
+  assert.equal(read(T([0, .5], [1, .5], [2, .5], [3, .5])), "0+1 1+1 2+1 3+2");                  // sixteenths
+  for (const late of [-.28, .35]) assert.equal(read(T([late, .6], [3 + late, .6], [6 + late + .1, .6], [8 + late - .1, .6], [11 + late, .6])), "0+2 3+2 6+2 8+2 11+2", "late " + late);
+  assert.equal(read(T([-.4, .5], [4, .5])), "0+2 4+2"); assert.equal(read(T([-3, .5], [4, .5], [16.2, .5])), "4+2");
+  assert.deepEqual(readTaps(T([0, .6], [8, 7.3]), 64, .15, 16), [{ at: 0, len: 2 }, { at: 8, len: 8 }]);   // the last one: up to the bar line
+  assert.equal(read(T([4, .1], [4.2, .5])), "4+2");                                              // a finger that bounced
+});
+test("a tapped rhythm goes to the notes that are there", () => {
+  const a = parseNotes("0.3.0.2 2.3.3.2.1 4.2.2.2 4.1.2.2 16.3.5.4"), taps = [{ at: 0, len: 6 }, { at: 6, len: 2 }, { at: 8, len: 4 }];
+  let x = applyTaps(a, taps, 0, 16, [3, 0]);
+  assert.equal(formatNotes(x.notes), "0.3.0.6 6.3.3.2.1 8.1.2.4 8.2.2.4 16.3.5.4"); assert.equal(x.lost, 0);
+  x = applyTaps(a, taps.slice(0, 1), 0, 16, [3, 0]); assert.equal(formatNotes(x.notes), "0.3.0.6 16.3.5.4"); assert.equal(x.lost, 2);
+  x = applyTaps(a, taps, 16, 32, [3, 0]); assert.equal(formatNotes(x.notes.filter(n => n[0] >= 16)), "16.3.5.6 22.3.5.2 24.3.5.4");
+  assert.equal(formatNotes(applyTaps([], taps, 0, 16, [2, 0]).notes), "0.2.0.6 6.2.0.2 8.2.0.4");
 });

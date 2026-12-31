@@ -2855,6 +2855,12 @@ const EL = {
   "Flageolet": "Αρμονική",
   "Accent": "Τονισμός",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Πάτα μια νότα στην ταμπλατούρα για να αλλάξεις τη διάρκεια ή την τεχνική της.",
+  "Ritme tikken": "Χτύπα τον ρυθμό",
+  "Tik het ritme mee": "Χτύπα μαζί με τον ρυθμό",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Σύντομο χτύπημα για μικρή νότα, κράτημα για μεγάλη.",
+  "Een toets op je toetsenbord werkt ook.": "Λειτουργεί και οποιοδήποτε πλήκτρο.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Διάλεξε τώρα τις νότες: πάτα τες μία μία στο μπράτσο.",
+  "Noten zonder tik zijn weg: {#}.": "Νότες χωρίς χτύπημα αφαιρέθηκαν: {#}.",
 };
 
 const EL_RULES = [

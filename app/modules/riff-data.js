@@ -87,6 +87,42 @@ function putNote(list, note, chord) {
   }
   return out.concat([note]);
 }
+// ---- tapping a rhythm ----
+// taps: [{ on, off }] in steps from the start (not rounded), sec: how long a step lasts → [{ at, len }] in whole steps, before `total`.
+// Tapped shortly: an eighth at most. Held: as long as you held it, and up to the next one if you let go just before it
+// (the last one: up to the bar line; bar: steps in a bar)
+function readTaps(taps, total, sec, bar = total) {
+  // someone who taps a bit early or late does so all the time (and a screen is a bit late too): take that out first
+  let shift = 0, best = Infinity;
+  if (taps.length > 3) for (let o = -.3; o <= .4; o += .02) {
+    const off = taps.reduce((a, t) => a + Math.abs(t.on - o - Math.round(t.on - o)), 0) / taps.length + Math.abs(o) * .1;
+    if (off < best) { best = off; shift = o; }
+  }
+  const out = [];
+  taps.slice().sort((a, b) => a.on - b.on).forEach(t => {
+    const last = out[out.length - 1];
+    let at = Math.round(t.on - shift);
+    if (at < -1) return;
+    at = Math.max(0, at);
+    if (last && at <= last.at) { if (t.on - last.on < .5) return; at = last.at + 1; }     // a finger that bounced, or two quick ones
+    if (at < total) out.push({ at, on: t.on, dur: t.off - t.on });
+  });
+  return out.map((t, i) => {
+    const line = Math.min(total, Math.ceil((t.at + t.dur) / bar) * bar), gap = (i + 1 < out.length ? out[i + 1].at : total - line < bar || line - t.at - t.dur >= 1.25 ? total : line) - t.at, held = Math.max(1, Math.round(t.dur));
+    return { at: t.at, len: Math.min(gap, t.dur * sec < .2 ? 2 : gap - t.dur < 1.25 ? gap : held) };
+  });
+}
+// the notes from step `from` on get the tapped rhythm, in their order (a chord is one); more taps than notes: the last one again, or
+// `blank` [string, fret] when there are none. What wasn't tapped goes, unless it comes after `to` → { notes, lost }
+function applyTaps(notes, taps, from, to, blank) {
+  const pool = [...new Set(notes.filter(n => n[0] >= from).map(n => n[0]))].sort((a, b) => a - b).map(s => notes.filter(n => n[0] === s));
+  const left = pool.slice(taps.length), stay = left.filter(g => g[0][0] >= to);
+  return {
+    notes: notes.filter(n => n[0] < from).map(n => withLen(n, Math.min(n[3], from - n[0])))
+      .concat(taps.flatMap((t, i) => (pool[i] || pool[pool.length - 1] || [[0, ...blank, 1]]).map(n => [from + t.at, n[1], n[2], t.len, ...n.slice(4)])), stay.flat()),
+    lost: left.length - stay.length
+  };
+}
 // ---- on screen: tab ----
 // how a note reads: 7b½ and 7b bend (r: and back), 5h7, 7p5, 5/7, 7~, x, <12>, 5tr
 function noteText(n, all) {
@@ -139,4 +175,4 @@ const RIFFS = [
   R("six-eight-arpeggio", "Six-eight arpeggio", "guitar", 2, "0.4.0.2 2.2.2.2 4.1.1.2 6.0.0.2 8.1.1.2 10.2.2.2 12.5.3.2 14.2.0.2 16.1.0.2 18.0.3.2 20.1.0.2 22.2.0.2", 6, 8)
 ];
 
-export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, putNote, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen };
+export { MAX_BARS, MAX_FRET, RIFFS, STRINGS, TECH, applyTaps, flipTech, formatNotes, noteText, notesAt, parseNotes, perBeat, putNote, readTaps, riffFits, riffMeter, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen };

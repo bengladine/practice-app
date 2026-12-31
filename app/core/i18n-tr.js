@@ -2855,6 +2855,12 @@ const TR = {
   "Flageolet": "Flajole",
   "Accent": "Vurgu",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Uzunluğunu veya çalış tekniğini değiştirmek için tabdaki bir notaya dokun.",
+  "Ritme tikken": "Ritmi dokun",
+  "Tik het ritme mee": "Ritme göre dokun",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Kısa dokunuş kısa nota, basılı tutmak uzun nota.",
+  "Een toets op je toetsenbord werkt ook.": "Klavyendeki herhangi bir tuş da olur.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Şimdi notaları seç: sapta tek tek dokun.",
+  "Noten zonder tik zijn weg: {#}.": "Dokunulmayan notalar silindi: {#}.",
 };
 
 const TR_RULES = [

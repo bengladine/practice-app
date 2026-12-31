@@ -1831,6 +1831,12 @@ const FR = {
   "Flageolet": "Harmonique",
   "Accent": "Accent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tape une note dans la tablature pour changer sa durée ou sa technique.",
+  "Ritme tikken": "Taper le rythme",
+  "Tik het ritme mee": "Tape le rythme",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Un appui bref donne une note courte, un appui maintenu une longue.",
+  "Een toets op je toetsenbord werkt ook.": "Une touche du clavier fonctionne aussi.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Choisis maintenant les notes : tape-les une par une sur le manche.",
+  "Noten zonder tik zijn weg: {#}.": "Notes sans appui supprimées : {#}.",
 };
 
 // Texts with your own content (names, dates, numbers) in them: [pattern on the Dutch, function → French].

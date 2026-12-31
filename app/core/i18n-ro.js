@@ -2855,6 +2855,12 @@ const RO = {
   "Flageolet": "Flajolet",
   "Accent": "Accent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Atinge o notă din tabulatură ca să-i schimbi durata sau tehnica.",
+  "Ritme tikken": "Bate ritmul",
+  "Tik het ritme mee": "Bate în ritm",
+  "Kort tikken is een korte noot, vasthouden een lange.": "O atingere scurtă e o notă scurtă, ținută apăsat e una lungă.",
+  "Een toets op je toetsenbord werkt ook.": "Merge și orice tastă de pe tastatură.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Acum alege notele: atinge-le una câte una pe grif.",
+  "Noten zonder tik zijn weg: {#}.": "Notele fără atingere au dispărut: {#}.",
 };
 
 const RO_RULES = [

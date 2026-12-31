@@ -2857,6 +2857,12 @@ const PL = {
   "Flageolet": "Flażolet",
   "Accent": "Akcent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Stuknij nutę w tabulaturze, aby zmienić jej długość lub technikę.",
+  "Ritme tikken": "Wystukaj rytm",
+  "Tik het ritme mee": "Stukaj w rytm",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Krótkie stuknięcie to krótka nuta, przytrzymanie to długa.",
+  "Een toets op je toetsenbord werkt ook.": "Działa też dowolny klawisz klawiatury.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Teraz wybierz nuty: stukaj je po kolei na gryfie.",
+  "Noten zonder tik zijn weg: {#}.": "Usunięte nuty bez stuknięcia: {#}.",
 };
 
 const PL_RULES = [

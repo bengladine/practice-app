@@ -16,7 +16,7 @@ import { click, ensureAudio } from "../guitar/sound.js";
 import { readBeat } from "../modules/beat-data.js";
 import { TUNINGS, defaultTuning, tuningsFor } from "../guitar/theory.js";
 import { chooseMic, micList, micProblem } from "../core/mic-in.js";
-import { MAX_BARS, MAX_FRET, RIFFS, TECH, flipTech, formatNotes, notesAt, parseNotes, perBeat, putNote, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen } from "../modules/riff-data.js";
+import { MAX_BARS, MAX_FRET, RIFFS, TECH, applyTaps, flipTech, formatNotes, notesAt, parseNotes, perBeat, putNote, readTaps, riffFits, riffOk, riffStrings, riffTab, setLength, stepsOf, withLen } from "../modules/riff-data.js";
 import { byBest, isHidden, isOwnerUser, libraryVisible } from "../core/library.js";
 import { isRiff, libraryList, riffOf, shareRiff } from "./library.js";
 import { overlay, tempoBox } from "./forms.js";
@@ -174,7 +174,7 @@ function writeRiff(ctx, old) {
   const here = () => notes.find(n => n[0] === step);
   // how long the next note is: as long as the one it replaces, else what you chose
   // the ways to play it: for the note(s) on the orange spot, else for the next one. Muted and dead stay on for the ones after it
-  let fx = 0;
+  let fx = 0, tapped = false;     // tapped: there is a rhythm to fill in
   const spot = () => notes.filter(n => n[0] === step), marked = () => notes.find(n => n[0] === step && n[1] === str) || here();
   const setTech = k => {
     const m = marked();
@@ -198,11 +198,14 @@ function writeRiff(ctx, old) {
   const fitLen = () => Math.min(here() ? here()[3] : dot ? len * 1.5 : len, end() - step);
   // the length buttons: for the note on the orange spot, and for the next ones
   const setLen = (l, d) => { len = l; dot = d && l > 1; if (here()) change(setLength(notes, step, dot ? len * 1.5 : len, end())); else draw(); grid.focus({ preventScroll: true }); };
+  // another note in place of one that was there: on to the next one that is there (you tapped the rhythm, now you choose the notes)
+  const after = at => { const next = notes.map(n => n[0]).filter(x => x > at); return next.length ? Math.min(...next) : (at + fitLen()) % end(); };
   const put = (s, f, stay) => {
     const l = fitLen(), old = notes.find(n => n[0] === step && n[1] === s), how = old ? old[4] || 0 : fx, was = chord && notes.find(n => n[0] === step && n[1] === s && n[2] === f);
     str = s;
+    const was0 = !!here();
     if (!was && !chord) fx &= TECH.mute | TECH.dead;     // a bend or a slide is for one note
-    change(was ? notes.filter(n => n !== was) : putNote(notes, [step, s, f, l, how], chord || stay), chord || stay ? null : (step + l) % end());
+    change(was ? notes.filter(n => n !== was) : putNote(notes, [step, s, f, l, how], chord || stay), chord || stay ? null : was0 ? after(step) : (step + l) % end());
     if (!was) { if (!playing) { ensureAudio(); tryNote(r, { midi: S().open[s] + f, open: S().open[s], fx: how & ~TECH.slide }); } }
   };
   const rest = () => change(notes.filter(n => n[0] < step || n[0] >= step + len).map(n => n[0] < step && n[0] + n[3] > step ? withLen(n, step - n[0]) : n), (step + len) % end());
@@ -264,7 +267,7 @@ function writeRiff(ctx, old) {
   }
   const lit = i => { if (i >= 0 && i % per() === 0) seeBar(i / per()); if (cells[now]) cells[now].classList.remove("now"); now = i; if (cells[i]) cells[i].classList.add("now"); };
   const btn = (text, go, more) => el("button", Object.assign({ type: "button", class: "riff-sw", onclick: go }, more), text);
-  const nextBtn = btn("Volgende", () => { step = (step + len) % end(); draw(); }), restBtn = btn("Rust", rest);
+  const nextBtn = btn("Volgende", () => { step = tapped ? after(step) : (step + len) % end(); draw(); }), restBtn = btn("Rust", rest);
   const chordBtn = swatch("Akkoord", false, on => { chord = on; draw(); });
   const lenBox = pickOne([[1, "1/16"], [2, "1/8"], [4, "1/4"], [8, "1/2"]], len, v => setLen(v, false), "Lengte");
   const dotBtn = btn("•", () => { const on = dotBtn.getAttribute("aria-pressed") === "true", l = here() ? here()[3] : dot ? len * 1.5 : len; setLen(on ? l / 1.5 : [2, 4, 8].includes(l) ? l : len, !on); }, { "aria-label": "Met punt (anderhalve keer zo lang)", title: "Met punt (anderhalve keer zo lang)" });
@@ -299,6 +302,7 @@ function writeRiff(ctx, old) {
   const used = allRiffs().map(x => x.name), free = () => { let i = 1; while (used.includes("Riff " + i)) i++; return "Riff " + i; };
   name.placeholder = free();
   const save = () => {
+    if (tapping) stopMetronome();
     if (!notes.length) return toast("Schrijf eerst een paar noten.");
     const out = { id: old && !old.id.startsWith("lib-") && !RIFFS.some(x => x.id === old.id) ? old.id : rid(), name: name.value.trim() || free(), ins: r.ins, bars: r.bars, count, unit, notes: formatNotes(notes) };
     if (r.sound) out.sound = r.sound;
@@ -321,8 +325,8 @@ function writeRiff(ctx, old) {
       typed = both; typedAt = t; put(str, +both, true);
     } else {
       typed = "";
-      if (k === "ArrowRight") step = (step + len) % end();
-      else if (k === "ArrowLeft") step = (step - len + end()) % end();
+      if (k === "ArrowRight") step = Math.min(step + len, ...notes.map(n => n[0]).filter(x => x > step)) % end();
+      else if (k === "ArrowLeft") step = (Math.max(step - len, ...notes.map(n => n[0]).filter(x => x < step)) + end()) % end();
       else if (k === "ArrowUp") str = Math.max(0, str - 1);
       else if (k === "ArrowDown") str = Math.min(n - 1, str + 1);
       else if (k === "Backspace" || k === "Delete") wipe();
@@ -334,6 +338,72 @@ function writeRiff(ctx, old) {
     }
     e.preventDefault(); e.stopPropagation();
   };
+  // ---- tapping the rhythm: along with the click, from the bar you're in, one bar counted in ----
+  const pad = el("div", { class: "riff-pad", hidden: true }), padBig = el("b"), padBtn = el("div", { class: "riff-pad-tap", role: "button", "aria-label": "Tik het ritme mee" }, padBig, el("span", null, "Kort tikken is een korte noot, vasthouden een lange."), wide ? el("span", null, "Een toets op je toetsenbord werkt ook.") : null);
+  let tapping = false;
+  const tapRhythm = async () => {
+    stopMetronome(); ensureAudio();
+    await Promise.race([Promise.all([loadRiff(r), drums ? loadDrums() : null]), new Promise(ok => setTimeout(ok, 3000))]).catch(() => {});
+    if (tapping || !grid.isConnected) return;
+    const bar = Math.floor(step / per()), from = bar * per(), n = r.bars - bar, total = n * per(), beatLen = 60 / (bpm * ctx.k), sec = beatLen / perBeat(r);
+    const bs = drums && ctx.beat ? readBeat(ctx.beat) : [], one = 4 / unit, taps = [], down = new Map(), pool = [...new Set(notes.filter(x => x[0] >= from).map(x => x[0]))].sort((a, b) => a - b);
+    let t0 = 0, drop = false;
+    tapping = true;
+    // when it happened, on the clock of the sound you heard then
+    const when = e => (audio.currentTime - Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) - (audio.outputLatency || audio.baseLatency || 0) - t0) / sec;
+    const press = (e, id) => {
+      if (down.has(id)) return;
+      const on = t0 ? when(e) : -9;
+      padBtn.classList.add("on"); down.set(id, null);
+      if (on < -1 || on >= total) return;
+      const t = { on, off: null }, at = pool[Math.min(taps.length, pool.length - 1)], open = S().open;
+      down.set(id, t); taps.push(t);
+      (at == null ? [[0, str, 0, 1]] : notes.filter(x => x[0] === at)).forEach(x => tryNote(r, { midi: open[x[1]] + x[2], open: open[x[1]], fx: (x[4] || 0) & (TECH.mute | TECH.dead | TECH.harm) }));
+      const c = cells[from + Math.max(0, Math.round(on))]; if (c) c.classList.add("tap");
+    };
+    const release = (e, id) => { const t = down.get(id); if (t) t.off = when(e); down.delete(id); if (!down.size) padBtn.classList.remove("on"); };
+    padBtn.onpointerdown = e => { e.preventDefault(); try { padBtn.setPointerCapture(e.pointerId); } catch (x) { /* let go already */ } press(e, e.pointerId); };
+    padBtn.onpointerup = padBtn.onpointercancel = e => release(e, e.pointerId);
+    padBtn.oncontextmenu = e => e.preventDefault();
+    const key = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key === "Tab") return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === "Escape") { drop = true; return stopMetronome(); }
+      if (e.type === "keyup") release(e, e.code); else if (!e.repeat) press(e, e.code);
+    };
+    document.addEventListener("keydown", key, true); document.addEventListener("keyup", key, true);
+    pad.hidden = false; body.classList.add("tapping"); padBig.textContent = String(count);
+    let timer = null;
+    startBand({ bpm: bpm * ctx.k * one, countIn: false, onStop: () => {
+      clearInterval(timer);
+      document.removeEventListener("keydown", key, true); document.removeEventListener("keyup", key, true);
+      const now = t0 ? when({ timeStamp: performance.now() }) : 0;
+      taps.forEach(t => { if (t.off == null) t.off = Math.max(t.on, now); });
+      tapping = false; pad.hidden = true; body.classList.remove("tapping"); padBtn.classList.remove("on"); lit(-1);
+      const got = drop ? [] : readTaps(taps, total, sec, per());
+      if (!got.length) return draw();
+      // stopped halfway: the bars you didn't get to stay as they are
+      const last = got[got.length - 1], to = now >= total - 1 ? end() : from + Math.ceil((last.at + 1) / per()) * per();
+      last.len = Math.min(last.len, to - from - last.at);
+      tapped = true;
+      const none = !pool.length, res = applyTaps(notes, got, from, to, [str, 0]);
+      change(res.notes, from + got[0].at);
+      const first = here(); if (first) str = first[1];
+      draw();
+      if (none) tip.textContent = "Kies nu de noten: tik ze één voor één aan op de hals.";
+      if (res.lost) toast("Noten zonder tik zijn weg: " + res.lost + ".", 4000);
+    }, nextBar: i => {
+      const pre = i === 0, b = bs.length ? bs[(bar + i - 1 + bs.length) % bs.length] : null;
+      return { len: count * one, count, unit, events: i > n ? [] : Array.from({ length: count }, (_, k) => ({ at: k * one, play: (t, q, later) => {
+        if (i === 1 && k === 0) t0 = t;
+        if (pre || !b) click(t, k === 0, pre ? "count" : "");
+        later(t, () => { padBig.textContent = pre ? String(count - k) : "Tik het ritme mee"; });
+        if (!pre) for (let s = 0; s < perBeat(r); s++) later(t + s * sec, () => lit(from + ((i - 1) * count + k) * perBeat(r) + s));
+      } })).concat(!pre && b ? b.hits.map(h => ({ at: h.at, play: (t, q) => drum(t, h.v, h.dur && h.dur * q, drumsOut()) })) : []) };
+    } });
+    timer = setInterval(() => { if (t0 && when({ timeStamp: performance.now() }) > total + .5) stopMetronome(); }, 40);
+  };
+  pad.append(padBtn, el("button", { type: "button", class: "riff-sw", onclick: () => stopMetronome() }, icon("stop", 18), "Klaar"));
   const body = el("div", { class: "riff-write" },
     el("div", { class: "riff-row" },
       pickOne([["bass", "Bas"], ["guitar", "Gitaar"]], r.ins, v => { r.ins = v; delete r.tuning; delete r.sound; if (v === "guitar") { r.sound = prefs.riffSound == null ? "clean" : prefs.riffSound; if (!r.sound) delete r.sound; } soundBox.set(r.sound || ""); drawSound(); loadRiff(r); drawTune(); notes = []; rest0 = []; undo = []; step = 0; str = S().open.length - 1; draw(); }, "Instrument"),
@@ -345,7 +415,8 @@ function writeRiff(ctx, old) {
     ctx.tempo ? el("p", { class: "hint riff-tempo-hint" }, "Dit wordt ook het tempo van de groove.") : null,
     el("label", { class: "field riff-tune" }, "Stemming", tune),
     grid,
-    el("div", { class: "riff-row" }, lenBox, dotBtn),
+    pad,
+    el("div", { class: "riff-row" }, lenBox, dotBtn, btn([icon("tap", 18), "Ritme tikken"], tapRhythm)),
     el("p", { class: "hint riff-tip" }, "Tik op een noot in de tab om haar lengte of speelwijze te veranderen."),
     el("div", { class: "riff-row riff-tech", role: "group", "aria-label": "Speelwijze" }, techs.map(([, b]) => b)),
     el("div", { class: "riff-row" }, chordBtn, restBtn, nextBtn, btn(icon("trash", 18), wipe, { "aria-label": "Wissen", title: "Wissen" }), btn(icon("reply", 18), back, { "aria-label": "Ongedaan maken", title: "Ongedaan maken" })),

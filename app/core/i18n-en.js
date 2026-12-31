@@ -1868,6 +1868,12 @@ const EN = {
   "Flageolet": "Harmonic",
   "Accent": "Accent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tap a note in the tab to change its length or technique.",
+  "Ritme tikken": "Tap rhythm",
+  "Tik het ritme mee": "Tap the rhythm",
+  "Kort tikken is een korte noot, vasthouden een lange.": "A quick tap is a short note, holding makes a long one.",
+  "Een toets op je toetsenbord werkt ook.": "Any key on your keyboard works too.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Now choose the notes: tap them one by one on the neck.",
+  "Noten zonder tik zijn weg: {#}.": "Notes without a tap are gone: {#}.",
 };
 
 // Texts with your own content or other variable parts in them. tr = translate a piece (unknown = as it is).

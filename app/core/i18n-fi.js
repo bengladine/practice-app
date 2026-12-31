@@ -2855,6 +2855,12 @@ const FI = {
   "Flageolet": "Huiluääni",
   "Accent": "Aksentti",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Muuta sävelen pituutta tai soittotapaa napauttamalla sitä tabulatuurissa.",
+  "Ritme tikken": "Naputa rytmi",
+  "Tik het ritme mee": "Naputa rytmin mukana",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Lyhyt napautus on lyhyt sävel, pito pitkä.",
+  "Een toets op je toetsenbord werkt ook.": "Myös näppäimistön näppäin toimii.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Valitse nyt sävelet: napauta ne yksi kerrallaan kaulalta.",
+  "Noten zonder tik zijn weg: {#}.": "Napauttamatta jääneet sävelet poistettiin: {#}.",
 };
 
 const FI_RULES = [

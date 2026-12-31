@@ -2855,6 +2855,12 @@ const DE = {
   "Flageolet": "Flageolett",
   "Accent": "Akzent",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Tippe eine Note in der Tab an, um ihre Länge oder Spieltechnik zu ändern.",
+  "Ritme tikken": "Rhythmus tippen",
+  "Tik het ritme mee": "Tippe den Rhythmus mit",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Kurz tippen ist eine kurze Note, halten eine lange.",
+  "Een toets op je toetsenbord werkt ook.": "Eine Taste auf der Tastatur geht auch.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Wähle jetzt die Noten: Tippe sie nacheinander auf dem Hals an.",
+  "Noten zonder tik zijn weg: {#}.": "Noten ohne Tipp sind weg: {#}.",
 };
 
 const DE_RULES = [

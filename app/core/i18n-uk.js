@@ -2855,6 +2855,12 @@ const UK = {
   "Flageolet": "Флажолет",
   "Accent": "Акцент",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "Торкнись ноти в табулатурі, щоб змінити її тривалість або прийом гри.",
+  "Ritme tikken": "Настукати ритм",
+  "Tik het ritme mee": "Стукай ритм",
+  "Kort tikken is een korte noot, vasthouden een lange.": "Короткий дотик — коротка нота, утримання — довга.",
+  "Een toets op je toetsenbord werkt ook.": "Можна й будь-якою клавішею на клавіатурі.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "Тепер вибери ноти: торкайся їх по одній на грифі.",
+  "Noten zonder tik zijn weg: {#}.": "Видалено нот без дотику: {#}.",
 };
 
 const UK_RULES = [

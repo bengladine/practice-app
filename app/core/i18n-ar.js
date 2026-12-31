@@ -2857,6 +2857,12 @@ const AR = {
   "Flageolet": "هارمونيك",
   "Accent": "نبرة",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "انقر نغمة في التاب لتغيير طولها أو أسلوب عزفها.",
+  "Ritme tikken": "انقر الإيقاع",
+  "Tik het ritme mee": "انقر مع الإيقاع",
+  "Kort tikken is een korte noot, vasthouden een lange.": "النقرة السريعة نغمة قصيرة، والضغط المستمر نغمة طويلة.",
+  "Een toets op je toetsenbord werkt ook.": "يعمل أيضًا أي مفتاح على لوحة المفاتيح.",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "اختر النغمات الآن: انقرها واحدة تلو الأخرى على الرقبة.",
+  "Noten zonder tik zijn weg: {#}.": "حُذفت النغمات بلا نقرة: {#}.",
 };
 
 const AR_RULES = [

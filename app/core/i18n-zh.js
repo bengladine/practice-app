@@ -2855,6 +2855,12 @@ const ZH = {
   "Flageolet": "泛音",
   "Accent": "重音",
   "Tik op een noot in de tab om haar lengte of speelwijze te veranderen.": "点击谱上的音可更改其时长或演奏技巧。",
+  "Ritme tikken": "敲击节奏",
+  "Tik het ritme mee": "跟着节奏敲",
+  "Kort tikken is een korte noot, vasthouden een lange.": "轻点是短音，按住是长音。",
+  "Een toets op je toetsenbord werkt ook.": "也可以按键盘上的任意键。",
+  "Kies nu de noten: tik ze één voor één aan op de hals.": "现在选音：在指板上逐个点击。",
+  "Noten zonder tik zijn weg: {#}.": "未敲到的音已删除：{#}。",
 };
 
 const ZH_RULES = [
