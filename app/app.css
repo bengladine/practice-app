@@ -1859,3 +1859,4 @@ pre.tab.long { max-height: 60vh; overflow: auto; }
 .riff-pad-tap.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .riff-pad-tap.on b { color: #fff; }
 .riff-cell.tap { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.riff-cell.held { background: color-mix(in srgb, var(--accent) 22%, transparent); }

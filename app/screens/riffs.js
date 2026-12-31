@@ -352,6 +352,15 @@ function writeRiff(ctx, old) {
     tapping = true;
     // when it happened, on the clock of the sound you heard then
     const when = e => (audio.currentTime - Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) - (audio.outputLatency || audio.baseLatency || 0) - t0) / sec;
+    // in the tab while you play: where a note starts, and how it grows as long as you hold it
+    const show = (t, till) => {
+      const a = from + Math.max(0, Math.round(t.on)), n = Math.max(1, t.off == null ? Math.ceil(till - t.on) : Math.round(till - t.on));
+      for (let i = 0; i < Math.max(n, t.seen || 1); i++) {
+        const c = cells[a + i]; if (!c) break;
+        if (!i) { c.classList.remove("held"); c.classList.add("tap"); } else if (!c.classList.contains("tap")) c.classList.toggle("held", i < n);
+      }
+      t.seen = n;
+    };
     const press = (e, id) => {
       if (down.has(id)) return;
       padBtn.classList.add("on");
@@ -361,9 +370,9 @@ function writeRiff(ctx, old) {
       const t = { on, off: null }, at = pool[Math.min(taps.length, pool.length - 1)], open = S().open;
       down.set(id, t); taps.push(t);
       (at == null ? [[0, str, 0, 1]] : notes.filter(x => x[0] === at)).forEach(x => tryNote(r, { midi: open[x[1]] + x[2], open: open[x[1]], fx: (x[4] || 0) & (TECH.mute | TECH.dead | TECH.harm) }));
-      const c = cells[from + Math.max(0, Math.round(on))]; if (c) c.classList.add("tap");
+      show(t, on);
     };
-    const release = (e, id) => { const t = down.get(id); if (t) t.off = when(e); down.delete(id); if (!down.size) padBtn.classList.remove("on"); };
+    const release = (e, id) => { const t = down.get(id); if (t) { t.off = when(e); show(t, t.off); } down.delete(id); if (!down.size) padBtn.classList.remove("on"); };
     padBtn.onpointerdown = e => { e.preventDefault(); try { padBtn.setPointerCapture(e.pointerId); } catch (x) { /* let go already */ } press(e, e.pointerId); };
     padBtn.onpointerup = padBtn.onpointercancel = e => release(e, e.pointerId);
     padBtn.oncontextmenu = e => e.preventDefault();
@@ -403,7 +412,12 @@ function writeRiff(ctx, old) {
         if (!pre) for (let s = 0; s < perBeat(r); s++) later(t + s * sec, () => lit(from + ((i - 1) * count + k) * perBeat(r) + s));
       } })).concat(!pre && b ? b.hits.map(h => ({ at: h.at, play: (t, q) => drum(t, h.v, h.dur && h.dur * q, drumsOut()) })) : []) };
     } });
-    timer = setInterval(() => { if (t0 && when({ timeStamp: performance.now() }) > total + .5) stopMetronome(); }, 40);
+    timer = setInterval(() => {
+      if (!t0) return;
+      const now = when({ timeStamp: performance.now() });
+      down.forEach(t => { if (t) show(t, Math.min(now, total)); });
+      if (now > total + .5) stopMetronome();
+    }, 40);
   };
   pad.append(padBtn, el("button", { type: "button", class: "riff-sw", onclick: () => stopMetronome() }, icon("stop", 18), "Klaar"));
   const body = el("div", { class: "riff-write" },
