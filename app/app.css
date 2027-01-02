@@ -1690,7 +1690,7 @@ svg, pre, .fb-wrap, .sheet-music, .groove-frame, .groove-mini, .groove-card-prev
 .riff-sw[hidden] { display: none; }
 .riff-grid { display: grid; gap: 12px 20px; background: var(--card); border-radius: 14px; padding: 12px; margin: 0 0 12px; direction: ltr; }
 @media (min-width: 700px) { .riff-grid { grid-template-columns: 1fr 1fr; } }
-.riff-grid.long { max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+.riff-grid.long { max-height: min(46vh, 420px); overflow-y: auto; }
 .riff-bars { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 1rem; width: 4em !important; min-height: 44px; margin: 0; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
 .riff-bars::-webkit-inner-spin-button, .riff-bars::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .riff-grid:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
